@@ -1,4 +1,6 @@
 /** What the examples of all frameworks have in common, so that they show the same. */
+import { SHAPES } from "../../playground/examples/shared.js";
+
 export const FRUIT = [
   { value: "apple", label: "Apple" },
   { value: "banana", label: "Banana" },
@@ -18,6 +20,23 @@ export const TABS = [
 ];
 export const OSLO = "It lies at the end of a fjord, with forests on all other sides.";
 
+export const CITIES = [
+  ["Oslo", "Norway", "717,710"],
+  ["Bergen", "Norway", "291,940"],
+  ["Malmö", "Sweden", "362,133"],
+];
+export const SECTIONS = [
+  { title: "Delivery", text: "We send your order on the same day." },
+  { title: "Returns", text: "You can send it back for 30 days." },
+  { title: "Repairs", text: "Not yet.", disabled: true },
+];
+
+/** An icon of the playground, by its name. */
+export const Icon = ({ name, ...rest }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" {...rest}>
+    <path d={SHAPES[name]} />
+  </svg>
+);
 /** The icon that the examples of the playground use. */
 export const Plus = (props) => (
   <svg viewBox="0 0 24 24" {...props}>

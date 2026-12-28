@@ -1,4 +1,6 @@
 /** The page of one component: a section with a live code box for each example. */
+import "cuttle-ui/table.js";
+
 import { makeBox } from "./box.js";
 import { REFERENCE } from "./reference.js";
 
@@ -18,9 +20,14 @@ const row = (tag, cells) => {
 };
 const table = (headings, rows) => {
   const element = document.createElement("table");
-  element.append(row("th", headings), ...rows.map((cells) => row("td", cells)));
-  const scroller = document.createElement("div");
-  scroller.className = "table";
+  const head = document.createElement("thead");
+  head.append(row("th", headings));
+  const body = document.createElement("tbody");
+  body.append(...rows.map((cells) => row("td", cells)));
+  element.append(head, body);
+  const scroller = document.createElement("cuttle-table");
+  scroller.size = "small";
+  scroller.label = headings[0];
   scroller.append(element);
   return scroller;
 };

@@ -82,7 +82,7 @@ export const toast = {
 export const badge = {
   name: "badge",
   title: "Badge",
-  category: "Feedback",
+  category: "Content",
   examples: [
     {
       title: "Variants and intents",
@@ -138,6 +138,29 @@ ${INTENTS.map((intent) => `<cuttle-progress intent="${intent}" value="70" label=
   <cuttle-progress shape="circle" size="small" label="Loading"></cuttle-progress>
   <cuttle-progress shape="circle" size="large" label="Loading"></cuttle-progress>
 </div>`,
+    },
+  ],
+};
+
+export const skeleton = {
+  name: "skeleton",
+  title: "Skeleton",
+  category: "Feedback",
+  examples: [
+    {
+      title: "Basic",
+      original: "skeleton-basic",
+      code: `<div aria-busy="true" style="display: flex; gap: 16px; max-width: 320px">
+  <cuttle-skeleton shape="circle"></cuttle-skeleton>
+  <div style="flex: 1">
+    <cuttle-skeleton></cuttle-skeleton>
+    <cuttle-skeleton style="width: 60%"></cuttle-skeleton>
+  </div>
+</div>`,
+    },
+    {
+      title: "Box",
+      code: `<cuttle-skeleton shape="box" style="max-width: 320px"></cuttle-skeleton>`,
     },
   ],
 };

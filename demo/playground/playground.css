@@ -19,24 +19,27 @@
 body {
   margin: 0;
 }
-header {
-  position: sticky;
-  top: 0;
+#bar {
   z-index: 3;
-  box-sizing: border-box;
+  border-bottom: 1px solid var(--line);
+}
+#bar::part(base) {
+  gap: 8px 24px;
+  min-height: 64px;
+  padding-inline: 24px;
+}
+#choices {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px 24px;
   align-items: center;
-  min-height: 64px;
-  padding: 8px 24px;
-  border-bottom: 1px solid var(--line);
-  background: var(--cuttle-color-surface);
+  margin-inline-start: auto;
 }
 h1 a {
   color: inherit;
 }
 h1 {
-  margin: 0 auto 0 0;
+  margin: 0;
   font-size: 1.125rem;
   font-weight: var(--cuttle-font-weight-strong);
 }
@@ -69,51 +72,25 @@ main {
   min-width: 0;
   padding-bottom: 50vh;
 }
-nav {
+#side,
+#sections {
   position: sticky;
   top: var(--bar);
   box-sizing: border-box;
   align-self: start;
   max-height: calc(100vh - var(--bar));
-  padding: 24px 0;
+  padding: 16px 0;
   overflow-y: auto;
+}
+/* These menus are long, so their rows are lower than those of the themes. */
+cuttle-nav-item::part(base),
+cuttle-nav-item::part(action),
+cuttle-nav-group::part(label) {
+  min-height: 32px;
   font-size: 0.875rem;
 }
-nav h2 {
-  margin: 16px 12px 4px;
-  font-size: 0.75rem;
-  color: var(--cuttle-color-on-surface-muted);
-}
-nav h2:first-child {
-  margin-top: 0;
-}
-nav a {
-  display: block;
-  padding: 6px 12px;
-  border-radius: var(--cuttle-radius-control);
-  color: var(--cuttle-color-on-surface);
-  text-decoration: none;
-}
-nav a:hover {
-  background: color-mix(in srgb, var(--cuttle-color-on-surface) 6%, transparent);
-}
-nav a:focus-visible {
-  outline: 2px solid var(--cuttle-color-focus);
-  outline-offset: -2px;
-}
-#components a[aria-current] {
-  background: var(--cuttle-color-primary-soft);
-  color: var(--cuttle-color-on-primary-soft);
-  font-weight: var(--cuttle-font-weight-strong);
-}
-#sections a {
-  border-left: 2px solid var(--line);
-  border-radius: 0;
-}
-#sections a[aria-current] {
-  border-color: var(--cuttle-color-primary-text);
-  color: var(--cuttle-color-primary-text);
-  font-weight: var(--cuttle-font-weight-strong);
+cuttle-nav-item::part(action) {
+  padding-block: 4px;
 }
 .choice {
   display: flex;
@@ -190,21 +167,10 @@ nav a:focus-visible {
   margin: 8px;
 }
 
-.table {
-  overflow-x: auto;
-}
-table {
-  width: 100%;
+cuttle-table {
   margin: 8px 0 16px;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-  text-align: start;
 }
-th,
 td {
-  padding: 8px 12px 8px 0;
-  border-bottom: 1px solid var(--line);
-  text-align: start;
   vertical-align: top;
 }
 td:first-child {
@@ -231,7 +197,7 @@ td:first-child {
     border-bottom: 1px solid var(--line);
     background: var(--cuttle-color-surface);
   }
-  #components {
+  #side {
     top: calc(var(--bar) + 48px);
     max-height: calc(100vh - var(--bar) - 48px);
   }
@@ -240,9 +206,17 @@ td:first-child {
   :root {
     --bar: 104px;
   }
-  header {
+  #bar::part(base) {
     flex-wrap: wrap;
     padding: 8px 16px;
+  }
+  /* The choices are on a line of their own. */
+  #bar::part(content) {
+    flex-basis: 100%;
+    order: 1;
+  }
+  #choices {
+    margin: 0;
   }
   #layout {
     grid-template-columns: minmax(0, 1fr);
@@ -251,28 +225,8 @@ td:first-child {
   #menu-button {
     display: inline-flex;
   }
-  h1,
-  #report {
-    order: -1;
-  }
-  #menu-button {
-    order: -2;
-  }
-  #components {
-    position: fixed;
-    top: var(--bar);
-    bottom: 0;
-    left: 0;
-    z-index: 2;
+  #side {
     display: none;
-    width: 260px;
-    max-height: none;
-    padding: 16px;
-    border-right: 1px solid var(--line);
-    background: var(--cuttle-color-surface);
-  }
-  #components[data-open] {
-    display: block;
   }
   .box {
     grid-template-columns: minmax(0, 1fr);

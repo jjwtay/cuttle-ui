@@ -1,12 +1,15 @@
 /** The playground: the title bar, the menus, and the page of the chosen component. */
+import "cuttle-ui/app-bar.js";
 import "cuttle-ui/button.js";
 import "cuttle-ui/checkbox.js";
+import "cuttle-ui/drawer.js";
+import "cuttle-ui/nav.js";
 import "cuttle-ui/select.js";
 import { setStyleTheme } from "cuttle-ui/theme.js";
 
 import { addressOf, readAddress } from "./address.js";
 import { CATEGORIES, COMPONENTS } from "./examples.js";
-import { idOf, makePage } from "./page.js";
+import { makePage } from "./page.js";
 import { reportAddress } from "./report.js";
 import { THEMES } from "./themes.js";
 
@@ -18,6 +21,8 @@ const componentNav = find("components");
 const sectionNav = find("sections");
 const sectionSelect = find("section");
 const menuButton = find("menu-button");
+const drawer = find("drawer");
+const small = matchMedia("(max-width: 1050px)");
 
 const themes = new Map(
   await Promise.all(
@@ -40,8 +45,8 @@ const options = (select, entries, value) => {
   );
   select.value = value;
 };
-const link = (text, href) => {
-  const element = document.createElement("a");
+const navItem = (text, href) => {
+  const element = document.createElement("cuttle-nav-item");
   element.textContent = text;
   element.href = href;
   return element;
@@ -56,8 +61,8 @@ const sectionInView = (sections) => {
 };
 const markSection = () => {
   const section = sectionInView(pages.get(state.component).sections);
-  for (const one of sectionNav.querySelectorAll("a"))
-    one.toggleAttribute("aria-current", one.hash === `#${section.id}`);
+  for (const one of sectionNav.querySelectorAll("cuttle-nav-item"))
+    one.current = one.href.endsWith(`#${section.id}`);
   if (sectionSelect.value !== section.id) sectionSelect.value = section.id;
 };
 const goTo = (id) => {
@@ -91,14 +96,14 @@ const show = () => {
   for (const other of pages.values()) other.element.hidden = other !== page;
   for (const box of page.boxes) box.setOriginal(state.original);
 
-  for (const one of componentNav.querySelectorAll("a")) {
+  for (const one of componentNav.querySelectorAll("cuttle-nav-item")) {
     const { name } = one.dataset;
     one.href = addressOf({ ...state, component: name, section: "" });
-    one.toggleAttribute("aria-current", name === state.component);
+    one.current = name === state.component;
   }
   const entries = page.sections.map((one) => [one.id, one.querySelector("h3").textContent]);
   sectionNav.replaceChildren(
-    ...entries.map(([id, title]) => link(title, addressOf({ ...state, section: id }))),
+    ...entries.map(([id, title]) => navItem(title, addressOf({ ...state, section: id }))),
   );
   options(sectionSelect, entries, entries[0][0]);
   history.replaceState(null, "", addressOf(state));
@@ -108,22 +113,22 @@ const change = (next) => {
   Object.assign(state, next);
   show();
 };
-const openMenu = (open) => {
-  componentNav.toggleAttribute("data-open", open);
-  menuButton.setAttribute("aria-expanded", String(open));
+/** Puts the menu beside the page, or in the drawer when there is no room. */
+const placeMenu = () => {
+  if (!small.matches) drawer.close();
+  (small.matches ? drawer : find("side")).append(componentNav);
 };
 
 for (const category of CATEGORIES) {
   const components = COMPONENTS.filter((one) => one.category === category);
   if (components.length === 0) continue;
-  const title = document.createElement("h2");
-  title.textContent = category;
-  title.id = `category-${idOf(category)}`;
-  componentNav.append(title);
+  const group = document.createElement("cuttle-nav-group");
+  group.label = category;
+  componentNav.append(group);
   for (const { name, title: text } of components) {
-    const entry = link(text, "");
+    const entry = navItem(text, "");
     entry.dataset.name = name;
-    componentNav.append(entry);
+    group.append(entry);
   }
 }
 options(
@@ -145,30 +150,26 @@ find("report").addEventListener("click", () => {
   open(address, "_blank", "noopener");
 });
 sectionSelect.addEventListener("change", () => goTo(sectionSelect.value));
-menuButton.addEventListener("click", () => openMenu(!componentNav.hasAttribute("data-open")));
+menuButton.addEventListener("click", () => drawer.show());
+small.addEventListener("change", placeMenu);
+placeMenu();
 
 /** Follows a link in the page, unless it is opened in another tab. */
 const follow = (nav, action) =>
   nav.addEventListener("click", (event) => {
-    const target = event.target.closest("a");
+    const target = event.target.closest("cuttle-nav-item");
     if (!target || event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
     action(target);
   });
 follow(componentNav, (target) => {
-  openMenu(false);
+  drawer.close();
   if (target.dataset.name === state.component) return;
   history.pushState(null, "", target.href);
   change({ component: target.dataset.name, section: "" });
   scrollTo(0, 0);
 });
-follow(sectionNav, (target) => goTo(target.hash.slice(1)));
-addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && componentNav.hasAttribute("data-open")) {
-    openMenu(false);
-    menuButton.focus();
-  }
-});
+follow(sectionNav, (target) => goTo(target.href.split("#")[1]));
 addEventListener("popstate", () => {
   change(readAddress());
   if (state.section) document.getElementById(state.section)?.scrollIntoView();
@@ -188,12 +189,15 @@ addEventListener(
 );
 
 // The menus stay below the title bar, whose height depends on the theme and the window.
-const bar = document.querySelector("header");
+const bar = find("bar");
 new ResizeObserver(() =>
   document.documentElement.style.setProperty("--bar", `${bar.offsetHeight}px`),
 ).observe(bar);
 
 show();
+const items = [...componentNav.querySelectorAll("cuttle-nav-item")];
+await Promise.all(items.map((one) => one.updateComplete));
+items.find((one) => one.current)?.scrollIntoView({ block: "nearest" });
 if (state.section) {
   // The boxes above it get their height when their frames are ready, so go there again then.
   const until = performance.now() + 2000;

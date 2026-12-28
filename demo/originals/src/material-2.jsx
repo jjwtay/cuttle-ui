@@ -36,6 +36,7 @@ import {
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 import { useState } from "react";
 
+import { MORE } from "./material-2-more.jsx";
 import { ALERTS, Column, FRUIT, OSLO, Row, TABS } from "./shared.jsx";
 
 const Plus = () => (
@@ -54,6 +55,7 @@ const COLORS = [
 ];
 
 export const EXAMPLES = {
+  ...MORE,
   "button-basic": () => (
     <>
       <Button variant="contained">Save</Button>{" "}

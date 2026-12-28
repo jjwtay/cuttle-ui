@@ -104,3 +104,36 @@ ${INTENTS.map((intent) =>
     },
   ],
 };
+
+export const buttonGroup = {
+  name: "button-group",
+  title: "Button group",
+  category: "Actions",
+  examples: [
+    {
+      title: "Basic",
+      original: "button-group-basic",
+      code: `<cuttle-button-group label="Dates">
+  <cuttle-button variant="outline">Day</cuttle-button>
+  <cuttle-button variant="outline">Week</cuttle-button>
+  <cuttle-button variant="outline">Month</cuttle-button>
+</cuttle-button-group>`,
+    },
+    {
+      title: "Split button",
+      text: "A button for what people do most, and a menu with the rest.",
+      original: "button-group-split",
+      height: 200,
+      code: `<cuttle-button-group label="Save">
+  <cuttle-button intent="primary">Save</cuttle-button>
+  <cuttle-menu align="end" label="More ways to save">
+    <cuttle-button slot="trigger" intent="primary" icon-only aria-label="More ways to save">
+      ${shape("down")}
+    </cuttle-button>
+    <cuttle-menu-item value="copy">Save a copy</cuttle-menu-item>
+    <cuttle-menu-item value="close">Save and close</cuttle-menu-item>
+  </cuttle-menu>
+</cuttle-button-group>`,
+    },
+  ],
+};

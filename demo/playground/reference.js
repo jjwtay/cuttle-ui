@@ -38,6 +38,25 @@ const toggle = {
   ...size,
   ...intent("primary"),
 };
+const LOCALE = ["en-GB, de…", "The language. Default: that of the page"];
+const steps = (what) => ({
+  "previous-label": ["text", `The name of the button to the ${what} before`],
+  "next-label": ["text", `The name of the button to the ${what} after`],
+});
+const calendar = {
+  ...steps("month"),
+  "year-label": ["text", "What the button with the month does. Default: Choose a year"],
+};
+const picker = (example, open, problem) => ({
+  value: [example, "The value, in this form in every language"],
+  min: [example, "The first one that is allowed"],
+  max: [example, "The last one that is allowed"],
+  ...field,
+  placeholder: ["text", "An example. Default: how to write it in the language"],
+  locale: LOCALE,
+  "open-label": ["text", `The name of its button. Default: ${open}`],
+  "format-error": ["text", `The problem when it cannot be read. Default: ${problem}`],
+});
 const LABEL = { default: "The label" };
 const ICON = { start: "An icon" };
 const FIELD_PARTS = "base, label, required, control, input, outline, status-icon, help";
@@ -276,5 +295,269 @@ export const REFERENCE = {
       actions: "The buttons at the end",
     },
     parts: "base, media, header, heading, title, description, content, actions",
+  },
+  "cuttle-button-group": {
+    attributes: { label: ["text", "What the buttons are for, for a screen reader"] },
+    slots: { default: "The buttons, and a <cuttle-menu> with a button in it" },
+    parts: "base",
+  },
+  "cuttle-toggle-group": {
+    attributes: {
+      label: ["text", "Its name"],
+      value: ["text", "The value of the chosen one"],
+      multiple: [YES, "Several can be chosen. The property values has all of them"],
+      ...form,
+      ...size,
+    },
+    events: { change: "When another one is chosen" },
+    slots: { default: "The <cuttle-toggle> elements" },
+    parts: "base, label, required, items, help",
+  },
+  "cuttle-toggle": {
+    attributes: {
+      value: ["text", "Its value"],
+      ...disabled,
+      selected: [YES, "Chosen at the start"],
+    },
+    slots: { default: "The label, or an icon with an aria-label" },
+    parts: "base, effects",
+  },
+  "cuttle-slider": {
+    attributes: {
+      label: ["text", "Its name"],
+      value: ["number", "The number, or the lower one of two. Default: min"],
+      end: ["number", "The higher one of two. Without it there is one handle"],
+      min: ["number", "Default: 0"],
+      max: ["number", "Default: 100"],
+      step: ["number", "The step between values. Default: 1"],
+      unit: ["text", "What follows the number, such as km"],
+      "show-value": [YES, "Shows the number"],
+      "start-label": ["text", "The name of the lower handle for a screen reader. Default: From"],
+      "end-label": ["text", "The name of the higher handle for a screen reader. Default: To"],
+      ...form,
+      ...size,
+      ...intent("primary"),
+    },
+    events: { input: "While it moves", change: "When it is let go" },
+    parts: "base, header, label, value, control, track, fill, thumb, effects, help",
+  },
+  "cuttle-file-field": {
+    attributes: {
+      ...field,
+      multiple: [YES, "Several can be chosen"],
+      accept: ["text", "What can be chosen, as on an <input>"],
+      "browse-label": ["text", "The text of its button. Default: Choose file"],
+    },
+    events: { change: "When files are chosen or dropped. The property files has them" },
+    slots: ICON,
+    parts: `${FIELD_PARTS}, browse, names`,
+  },
+  "cuttle-calendar": {
+    attributes: {
+      value: ["2026-12-31", "The chosen day"],
+      min: ["2026-12-31", "The first day that can be chosen"],
+      max: ["2026-12-31", "The last day that can be chosen"],
+      locale: LOCALE,
+      label: ["text", "Its name for a screen reader"],
+      ...calendar,
+    },
+    events: { change: "When a day is chosen" },
+    parts: "base, header, title, step, previous, next, weekday, day, years, year",
+  },
+  "cuttle-date-picker": {
+    attributes: { ...picker("2026-12-31", "Choose a date", "Write a date like this"), ...calendar },
+    events: { input: "As change", change: "When the date is complete" },
+    slots: ICON,
+    parts: `${FIELD_PARTS}, toggle, popup, calendar`,
+  },
+  "cuttle-time-picker": {
+    attributes: {
+      ...picker("14:30", "Choose a time", "Write a time like this"),
+      "minute-step": ["number", "The minutes between the choices in the list. Default: 5"],
+      "hour-label": ["text", "The name of the list of hours. Default: Hour"],
+      "minute-label": ["text", "The name of the list of minutes. Default: Minute"],
+      "half-label": ["text", "The name of the list with AM and PM. Default: Half of the day"],
+    },
+    events: { input: "As change", change: "When the time is complete" },
+    slots: ICON,
+    parts: `${FIELD_PARTS}, toggle, popup, column, cell`,
+  },
+  "cuttle-app-bar": {
+    attributes: {
+      ...intent("neutral, the color of the page"),
+      sticky: [YES, "Stays at the top while the page scrolls"],
+    },
+    slots: {
+      default: "Links or buttons",
+      start: "A menu button or a logo",
+      title: "The name of the app or the page",
+      end: "Actions",
+    },
+    parts: "base, title, content, end",
+  },
+  "cuttle-nav": {
+    attributes: { label: ["text", "Its name for a screen reader"] },
+    slots: { default: "The items and groups" },
+    parts: "base",
+  },
+  "cuttle-nav-item": {
+    attributes: {
+      href: ["address", "Where it leads. Without it, it is a button"],
+      current: [YES, "Whether it is the page that is shown"],
+      ...disabled,
+    },
+    slots: { ...LABEL, ...ICON, end: "Something at the end, such as a badge" },
+    parts: "base, action, text, effects",
+  },
+  "cuttle-nav-group": {
+    attributes: {
+      label: ["text", "Its heading"],
+      collapsible: [YES, "The reader can open and close it"],
+      open: [YES, "Whether a collapsible one is open"],
+    },
+    events: { "cuttle-open": "When it opens", "cuttle-close": "When it closes" },
+    slots: { default: "The items", ...ICON },
+    parts: "base, label, arrow, items",
+  },
+  "cuttle-breadcrumb": {
+    attributes: { label: ["text", "Its name for a screen reader. Default: Breadcrumb"] },
+    slots: { default: "The <cuttle-breadcrumb-item> elements. The last one is this page" },
+    parts: "base",
+  },
+  "cuttle-breadcrumb-item": {
+    attributes: { href: ["address", "Where it leads"] },
+    slots: { ...LABEL, ...ICON },
+    parts: "base, separator",
+  },
+  "cuttle-pagination": {
+    attributes: {
+      page: ["number", "The page that is shown. The first one is 1"],
+      pages: ["number", "How many there are"],
+      around: ["number", "How many show on each side of the current one. Default: 1"],
+      ...size,
+      ...intent("primary"),
+      ...disabled,
+      label: ["text", "Its name for a screen reader. Default: Pagination"],
+      "page-label": ["text", "What comes before a number for a screen reader. Default: Page"],
+      ...steps("page"),
+    },
+    events: { change: "When the reader goes to another page" },
+    parts: "base, page, previous, next, gap",
+  },
+  "cuttle-drawer": {
+    attributes: {
+      open: [YES, "Whether it is shown. The methods show() and close() do the same"],
+      side: ["start, end, top, bottom", "Default: end"],
+      ...close,
+      label: ["text", "Its name, when it has no title"],
+    },
+    events: {
+      "cuttle-close": "As in the dialog",
+      "cuttle-closed": "When it is gone",
+    },
+    slots: {
+      default: "The content",
+      title: "The title",
+      description: "A short text under the title",
+      actions: "The buttons at the end",
+    },
+    parts: "base, scrim, panel, header, title, description, close, content, actions",
+  },
+  "cuttle-popover": {
+    attributes: {
+      open: [YES, "Whether it is open. The methods show() and close() do the same"],
+      side: ["bottom, top, left, right", "Where it is, when there is room. Default: bottom"],
+      align: ["start, center, end", "How it lines up with the button. Default: start"],
+      label: ["text", "Its name, when it has no title. Default: the text of the button"],
+    },
+    events: { "cuttle-open": "When it opens", "cuttle-close": "When it closes" },
+    slots: { default: "The content", trigger: "The button that opens it", title: "The title" },
+    parts: "popup, title, content, arrow",
+  },
+  "cuttle-skeleton": {
+    attributes: { shape: ["text, circle, box", "Default: text. Set the size with CSS"] },
+    parts: "base",
+  },
+  "cuttle-accordion": {
+    attributes: { single: [YES, "Opening one closes the others"] },
+    slots: { default: "The <cuttle-accordion-item> elements" },
+    parts: "base",
+  },
+  "cuttle-accordion-item": {
+    attributes: {
+      open: [YES, "Whether its content is shown"],
+      ...disabled,
+      level: ["1 to 6", "The level of its heading on the page. Default: 3"],
+    },
+    events: { "cuttle-open": "When it opens", "cuttle-close": "When it closes" },
+    slots: { default: "The content", title: "The title", ...ICON },
+    parts: "base, trigger, title, arrow, panel, content",
+  },
+  "cuttle-avatar": {
+    attributes: {
+      src: ["address", "The picture"],
+      name: ["text", "Who it is. Its first letters show when there is no picture"],
+      ...size,
+      shape: ["round, square", "Default: round"],
+      ...intent("neutral"),
+    },
+    slots: { default: "An icon or text to show instead" },
+    parts: "base, image, letters, icon",
+  },
+  "cuttle-chip": {
+    attributes: {
+      variant: ["solid, soft, outline", "Default: solid"],
+      ...intent("neutral"),
+      ...size,
+      selectable: [YES, "The reader can choose it"],
+      selected: [YES, "Whether it is chosen"],
+      removable: [YES, "Has a button with a cross"],
+      "remove-label": ["text", "The name of that button. Default: Remove"],
+      ...disabled,
+    },
+    events: {
+      change: "When it is chosen or not",
+      "cuttle-remove": "When its cross is pressed. preventDefault() keeps it",
+    },
+    slots: { ...LABEL, start: "An icon or an avatar" },
+    parts: "base, action, mark, label, remove, effects",
+  },
+  "cuttle-divider": {
+    attributes: { orientation: ["horizontal, vertical", "Default: horizontal"] },
+    slots: { default: "A word in the middle of the line" },
+    parts: "base, label",
+  },
+  "cuttle-list": {
+    attributes: { label: ["text", "Its name for a screen reader"] },
+    slots: { default: "The <cuttle-list-item> elements" },
+    parts: "base",
+  },
+  "cuttle-list-item": {
+    attributes: {
+      href: ["address", "Where it leads"],
+      interactive: [YES, "Can be pressed. Listen to click"],
+      selected: [YES, "Whether it is the chosen one"],
+      ...disabled,
+    },
+    slots: {
+      default: "The text",
+      description: "A second line",
+      start: "An icon or an avatar",
+      end: "Something at the end. It can be a button of its own",
+    },
+    parts: "base, action, text, description, effects",
+  },
+  "cuttle-table": {
+    attributes: {
+      ...size,
+      striped: [YES, "Every other row has a background"],
+      hover: [YES, "The row under the mouse stands out"],
+      label: ["text", "Its name for a screen reader when it scrolls. Default: its caption"],
+    },
+    slots: {
+      default:
+        'The <table>. data-numeric lines a cell up at the end, and aria-selected="true" marks a row',
+    },
+    parts: "base",
   },
 };

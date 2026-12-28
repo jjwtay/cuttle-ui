@@ -1,33 +1,60 @@
 /** All components of the playground, in the order of the menu. Add a new one here. */
-import { button } from "./examples/button.js";
-import { alert, badge, progress, toast } from "./examples/feedback.js";
+import { button, buttonGroup } from "./examples/button.js";
+import { accordion, avatar, card, chip, divider, list, table } from "./examples/content.js";
+import { alert, badge, progress, skeleton, toast } from "./examples/feedback.js";
 import {
+  calendar,
   checkbox,
+  datePicker,
+  fileField,
   radioGroup,
   select,
+  slider,
   switchComponent,
   textarea,
   textField,
+  timePicker,
+  toggleGroup,
 } from "./examples/forms.js";
-import { card, tabs } from "./examples/layout.js";
-import { dialog, menu, tooltip } from "./examples/popups.js";
+import { appBar, breadcrumb, nav, pagination, tabs } from "./examples/navigation.js";
+import { dialog, drawer, menu, popover, tooltip } from "./examples/popups.js";
 
-export const CATEGORIES = ["Actions", "Forms", "Popups", "Feedback", "Layout"];
+export const CATEGORIES = ["Actions", "Forms", "Navigation", "Popups", "Feedback", "Content"];
 export const COMPONENTS = [
   button,
+  buttonGroup,
   textField,
   textarea,
   select,
   checkbox,
   radioGroup,
   switchComponent,
+  toggleGroup,
+  slider,
+  fileField,
+  calendar,
+  datePicker,
+  timePicker,
+  appBar,
+  nav,
+  breadcrumb,
+  pagination,
+  tabs,
   dialog,
+  drawer,
   menu,
+  popover,
   tooltip,
   alert,
   toast,
-  badge,
   progress,
-  tabs,
+  skeleton,
+  accordion,
+  avatar,
+  badge,
   card,
+  chip,
+  divider,
+  list,
+  table,
 ];

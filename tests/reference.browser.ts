@@ -1,20 +1,40 @@
 import { expect, it } from "vitest";
 
+import "../src/accordion.js";
 import "../src/alert.js";
+import "../src/app-bar.js";
+import "../src/avatar.js";
 import "../src/badge.js";
+import "../src/breadcrumb.js";
 import "../src/button.js";
+import "../src/button-group.js";
+import "../src/calendar.js";
 import "../src/card.js";
 import "../src/checkbox.js";
+import "../src/chip.js";
+import "../src/date-picker.js";
 import "../src/dialog.js";
+import "../src/divider.js";
+import "../src/drawer.js";
+import "../src/file-field.js";
+import "../src/list.js";
 import "../src/menu.js";
+import "../src/nav.js";
+import "../src/pagination.js";
+import "../src/popover.js";
 import "../src/progress.js";
 import "../src/radio-group.js";
 import "../src/select.js";
+import "../src/skeleton.js";
+import "../src/slider.js";
 import "../src/switch.js";
+import "../src/table.js";
 import "../src/tabs.js";
 import "../src/text-field.js";
 import "../src/textarea.js";
+import "../src/time-picker.js";
 import "../src/toast.js";
+import "../src/toggle-group.js";
 import "../src/tooltip.js";
 import { COMPONENT_NAMES } from "../src/internal/theme-registry.js";
 
@@ -33,8 +53,8 @@ it("describes every attribute of every tag in the playground, and no others", as
     const { observedAttributes } = customElements.get(`cuttle-${name}`) as unknown as {
       observedAttributes: readonly string[];
     };
-    // The selected option is only read at the start, so it is not observed.
-    const more = name === "option" ? ["selected"] : [];
+    // What is selected at the start is only read then, so it is not observed.
+    const more = name === "option" || name === "toggle" ? ["selected"] : [];
     // The button also passes on what ARIA has, as every button does.
     const own = observedAttributes.filter((one) => !one.startsWith("aria-"));
     return [`cuttle-${name}`, [...new Set([...own, ...more])].toSorted()];

@@ -30,7 +30,8 @@ if (STYLES[theme]) {
 
 const { EXAMPLES, Page = ({ children }) => children } = await LOADERS[theme]();
 const Example =
-  EXAMPLES[query.get("example")] ?? (() => <p>This framework does not have this component.</p>);
+  EXAMPLES[query.get("example")] ??
+  (() => <p>This framework does not have this component, or only in a separate package.</p>);
 createRoot(document.querySelector("#root")).render(
   <Page color={color}>
     <Example />
