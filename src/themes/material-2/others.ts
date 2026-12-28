@@ -3,6 +3,14 @@ import { ink, mix } from "../../internal/css.js";
 import { rippleCss } from "./ripple-css.js";
 
 const SURFACE = "var(--cuttle-color-surface)";
+/** The lowest shadow of Material, for a paper that lies on the page. */
+export const lowShadow = [
+  ["0 2px 1px -1px", 20],
+  ["0 1px 1px 0", 14],
+  ["0 1px 3px 0", 12],
+]
+  .map(([size, part]) => `${size} ${mix("var(--cuttle-color-shadow)", `${part}%`)}`)
+  .join(", ");
 const body = "font-size: 0.875rem; line-height: 1.43; letter-spacing: 0.01071em;";
 
 /** For the alert. */
@@ -119,13 +127,7 @@ export const card = `
   [part="base"] {
     border-radius: var(--cuttle-radius-container);
     background-color: ${mix("white", "5.1%", SURFACE)};
-    box-shadow: ${[
-      ["0 2px 1px -1px", 20],
-      ["0 1px 1px 0", 14],
-      ["0 1px 3px 0", 12],
-    ]
-      .map(([size, part]) => `${size} ${mix("var(--cuttle-color-shadow)", `${part}%`)}`)
-      .join(", ")};
+    box-shadow: ${lowShadow};
     ${body}
   }
   [part="header"] { gap: 8px; padding: 16px; }

@@ -4,7 +4,8 @@ import { field } from "./forms.js";
 
 const LINE = "var(--cuttle-border-width) solid var(--cuttle-color-border)";
 const HOVER = ink("4%");
-const surface = `
+/** The box of every popup. */
+export const surface = `
   [part="popup"] {
     --_gap: 2px;
     min-width: 160px;

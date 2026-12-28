@@ -15,7 +15,8 @@ const motion = `
   @keyframes zoom { from { opacity: 0; scale: 0.95; translate: var(--_from); } }
   @media (prefers-reduced-motion: reduce) { [part="popup"] { animation: none !important; } }
 `;
-const surface = `
+/** The box of every popup. */
+export const surface = `
   [part="popup"] {
     --_gap: 4px;
     min-width: 128px;

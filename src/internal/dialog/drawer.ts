@@ -1,0 +1,54 @@
+/** The drawer: a panel at one side of the window. */
+import type { PropertyOptions } from "../lit.js";
+import { Modal, modalBase, modalForcedColors } from "./modal.js";
+
+const base = `
+  ${modalBase}
+  dialog { padding: 0; overflow: hidden; }
+  [part="panel"] { position: absolute; margin: 0; }
+  [part="header"], [part="actions"] { flex: none; }
+  [part="content"] { flex: 1 1 auto; overflow-y: auto; }
+  [data-side="start"], [data-side="end"] { --_from: var(--_away) 0; }
+  [data-side="start"] { --_away: -100%; }
+  [data-side="end"], [data-side="start"]:dir(rtl) { --_away: 100%; }
+  [data-side="end"]:dir(rtl) { --_away: -100%; }
+  [data-side="start"] [part="panel"] { inset-block: 0; inset-inline-start: 0; }
+  [data-side="end"] [part="panel"] { inset-block: 0; inset-inline-end: 0; }
+  :is([data-side="start"], [data-side="end"]) [part="panel"] { width: min(var(--_width, 320px), 100vw - 48px); }
+  [data-side="top"] { --_from: 0 -100%; }
+  [data-side="bottom"] { --_from: 0 100%; }
+  [data-side="top"] [part="panel"] { inset: 0 0 auto; }
+  [data-side="bottom"] [part="panel"] { inset: auto 0 0; }
+  :is([data-side="top"], [data-side="bottom"]) [part="panel"] { max-height: calc(100dvh - 48px); }
+  @keyframes drawer-slide { from { translate: var(--_from); } }
+  @keyframes drawer-fade { from { opacity: 0; } }
+`;
+
+/** The side of the window. `start` is the left one, except in a language that starts at the right. */
+export type DrawerSide = "start" | "end" | "top" | "bottom";
+
+/**
+ * A drawer. It works as a dialog does.
+ *
+ * Slots: the content, `title`, `description` and `actions`.
+ * Events: `cuttle-close` when the reader closes it, with `detail.reason`. Calling
+ * `preventDefault()` on it keeps it open. `cuttle-closed` when it is gone.
+ * Parts: those of the dialog.
+ */
+export class CuttleDrawer extends Modal {
+  static override properties: Readonly<Record<string, PropertyOptions>> = { side: {} };
+
+  /** Default: `end`. */
+  declare side: DrawerSide;
+
+  protected override readonly component = "drawer";
+  protected override readonly componentStyles = { base, forcedColors: modalForcedColors };
+
+  constructor() {
+    super();
+    this.side = "end";
+  }
+  protected override get place(): DrawerSide {
+    return this.side;
+  }
+}

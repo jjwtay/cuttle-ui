@@ -1,0 +1,75 @@
+/** The app bar: the name of an app, its main pages and actions, at the top of the window. */
+import { CuttleElement } from "../element.js";
+import { intentStylesFor } from "../intents.js";
+import { html } from "../lit.js";
+import type { PropertyOptions } from "../lit.js";
+import { flagSlot } from "../slots.js";
+import type { Intent } from "../variables.js";
+
+const base = `
+  ${intentStylesFor("neutral")}
+  :host { display: block; }
+  :host([sticky]) { position: sticky; top: 0; z-index: 10; }
+  [part="base"] {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    background: var(--cuttle-color-surface);
+    color: var(--cuttle-color-on-surface);
+    font-family: var(--cuttle-font-family);
+  }
+  [part="base"]:not([data-intent="neutral"]) { background: var(--cuttle-intent); color: var(--cuttle-on-intent); }
+  [part="title"] { flex: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [part="content"] { display: flex; flex: 1 1 auto; align-items: center; min-width: 0; }
+  [part="end"] { display: flex; flex: none; align-items: center; margin-inline-start: auto; }
+  [part="base"]:not([data-has-title]) [part="title"],
+  [part="base"]:not([data-has-content]) [part="content"],
+  [part="base"]:not([data-has-end]) [part="end"] { display: none; }
+  /* A button without a color takes that of the bar. */
+  [part="base"]:not([data-intent="neutral"]) ::slotted(*) {
+    --cuttle-color-neutral-text: currentColor;
+    --cuttle-color-focus: currentColor;
+  }
+  ::slotted(svg) { flex: none; width: 1.5em; height: 1.5em; }
+`;
+
+/**
+ * An app bar.
+ *
+ * Slots: `start` for a menu button or a logo, `title`, the content, such as links, and `end` for
+ * actions. Parts: `base`, `title`, `content` and `end`.
+ */
+export class CuttleAppBar extends CuttleElement {
+  static override properties: Readonly<Record<string, PropertyOptions>> = {
+    intent: { reflect: true, useDefault: true },
+    sticky: { type: Boolean, reflect: true },
+  };
+
+  /** Default: `neutral`, which is the color of the page. */
+  declare intent: Intent;
+  /** Whether it stays at the top while the page scrolls. */
+  declare sticky: boolean;
+
+  protected override readonly component = "app-bar";
+  protected override readonly componentStyles = {
+    base,
+    forcedColors: `[part="base"] { border-bottom: 1px solid CanvasText; }`,
+  };
+
+  constructor() {
+    super();
+    this.intent = "neutral";
+    this.sticky = false;
+  }
+  protected override render(): unknown {
+    return html`<header part="base" data-intent=${this.intent} @slotchange=${this.#slotChanged}>
+      <slot name="start"></slot>
+      <div part="title"><slot name="title"></slot></div>
+      <div part="content"><slot></slot></div>
+      <div part="end"><slot name="end"></slot></div>
+    </header>`;
+  }
+  readonly #slotChanged = (event: Event): void =>
+    flagSlot(event, event.currentTarget as HTMLElement);
+}

@@ -4,21 +4,41 @@
  */
 import type { ClassAttributes, HTMLAttributes } from "react";
 
+import type { CuttleAccordion, CuttleAccordionItem } from "./accordion.js";
 import type { CuttleAlert } from "./alert.js";
+import type { CuttleAppBar } from "./app-bar.js";
+import type { CuttleAvatar } from "./avatar.js";
 import type { CuttleBadge } from "./badge.js";
+import type { CuttleBreadcrumb, CuttleBreadcrumbItem } from "./breadcrumb.js";
 import type { CuttleButton } from "./button.js";
+import type { CuttleButtonGroup } from "./button-group.js";
+import type { CuttleCalendar } from "./calendar.js";
 import type { CuttleCard } from "./card.js";
 import type { CuttleCheckbox } from "./checkbox.js";
+import type { CuttleChip } from "./chip.js";
+import type { CuttleDatePicker } from "./date-picker.js";
 import type { CuttleDialog, DialogCloseReason } from "./dialog.js";
+import type { CuttleDivider } from "./divider.js";
+import type { CuttleDrawer } from "./drawer.js";
+import type { CuttleFileField } from "./file-field.js";
+import type { CuttleList, CuttleListItem } from "./list.js";
 import type { CuttleMenu, CuttleMenuDivider, CuttleMenuGroup, CuttleMenuItem } from "./menu.js";
+import type { CuttleNav, CuttleNavGroup, CuttleNavItem } from "./nav.js";
+import type { CuttlePagination } from "./pagination.js";
+import type { CuttlePopover } from "./popover.js";
 import type { CuttleProgress } from "./progress.js";
 import type { CuttleRadio, CuttleRadioGroup } from "./radio-group.js";
 import type { CuttleOption, CuttleSelect } from "./select.js";
+import type { CuttleSkeleton } from "./skeleton.js";
+import type { CuttleSlider } from "./slider.js";
 import type { CuttleSwitch } from "./switch.js";
+import type { CuttleTable } from "./table.js";
 import type { CuttleTab, CuttleTabPanel, CuttleTabs } from "./tabs.js";
 import type { CuttleTextField } from "./text-field.js";
 import type { CuttleTextarea } from "./textarea.js";
+import type { CuttleTimePicker } from "./time-picker.js";
 import type { CuttleToast, CuttleToaster } from "./toast.js";
+import type { CuttleToggle, CuttleToggleGroup } from "./toggle-group.js";
 import type { CuttleTooltip } from "./tooltip.js";
 
 /** The properties `Name` of `Element`, next to what every element has. */
@@ -37,19 +57,111 @@ interface Closing<Detail = null> {
 interface DialogEvents extends Closing<{ readonly reason: DialogCloseReason }> {
   "oncuttle-closed": (event: CustomEvent) => void;
 }
-interface MenuEvents extends Closing {
-  "oncuttle-open": (event: CustomEvent) => void;
+interface MenuEvents extends OpenEvents {
   "oncuttle-select": (event: CustomEvent<{ readonly value: string }>) => void;
+}
+
+interface OpenEvents extends Closing {
+  "oncuttle-open": (event: CustomEvent) => void;
+}
+interface ChipEvents {
+  "oncuttle-remove": (event: CustomEvent) => void;
 }
 
 type FormName = "name" | "disabled" | "required" | "help" | "error";
 type FieldName = FormName | "label" | "size" | "placeholder";
 type TextName = FieldName | "value" | "readOnly" | "minLength" | "maxLength" | "autocomplete";
+type MonthName = "previousLabel" | "nextLabel" | "yearLabel";
+type PickerName = FieldName | "value" | "min" | "max" | "locale" | "openLabel" | "formatError";
 type ToggleName = FormName | "checked" | "value" | "size" | "intent";
 
 declare module "react" {
   namespace JSX {
     interface IntrinsicElements {
+      "cuttle-accordion": Props<CuttleAccordion, "single">;
+      "cuttle-accordion-item": Props<
+        CuttleAccordionItem,
+        "open" | "disabled" | "level",
+        OpenEvents
+      >;
+      "cuttle-app-bar": Props<CuttleAppBar, "intent" | "sticky">;
+      "cuttle-avatar": Props<CuttleAvatar, "src" | "name" | "size" | "shape" | "intent">;
+      "cuttle-breadcrumb": Props<CuttleBreadcrumb, "label">;
+      "cuttle-breadcrumb-item": Props<CuttleBreadcrumbItem, "href">;
+      "cuttle-button-group": Props<CuttleButtonGroup, "label">;
+      "cuttle-calendar": Props<
+        CuttleCalendar,
+        MonthName | "value" | "min" | "max" | "locale" | "label"
+      >;
+      "cuttle-chip": Props<
+        CuttleChip,
+        | "intent"
+        | "variant"
+        | "size"
+        | "selectable"
+        | "selected"
+        | "removable"
+        | "removeLabel"
+        | "disabled",
+        ChipEvents
+      >;
+      "cuttle-date-picker": Props<CuttleDatePicker, PickerName | MonthName>;
+      "cuttle-divider": Props<CuttleDivider, "orientation">;
+      "cuttle-drawer": Props<
+        CuttleDrawer,
+        "open" | "side" | "closable" | "closeLabel" | "label",
+        DialogEvents
+      >;
+      "cuttle-file-field": Props<
+        CuttleFileField,
+        FieldName | "multiple" | "accept" | "browseLabel" | "files"
+      >;
+      "cuttle-list": Props<CuttleList, "label">;
+      "cuttle-list-item": Props<CuttleListItem, "href" | "interactive" | "selected" | "disabled">;
+      "cuttle-nav": Props<CuttleNav, "label">;
+      "cuttle-nav-group": Props<CuttleNavGroup, "label" | "collapsible" | "open", OpenEvents>;
+      "cuttle-nav-item": Props<CuttleNavItem, "href" | "current" | "disabled">;
+      "cuttle-pagination": Props<
+        CuttlePagination,
+        | "page"
+        | "pages"
+        | "around"
+        | "size"
+        | "intent"
+        | "disabled"
+        | "label"
+        | "pageLabel"
+        | "previousLabel"
+        | "nextLabel"
+      >;
+      "cuttle-popover": Props<CuttlePopover, "open" | "side" | "align" | "label", OpenEvents>;
+      "cuttle-skeleton": Props<CuttleSkeleton, "shape">;
+      "cuttle-slider": Props<
+        CuttleSlider,
+        | FormName
+        | "label"
+        | "value"
+        | "end"
+        | "min"
+        | "max"
+        | "step"
+        | "unit"
+        | "showValue"
+        | "startLabel"
+        | "endLabel"
+        | "size"
+        | "intent"
+      >;
+      "cuttle-table": Props<CuttleTable, "size" | "striped" | "hover" | "label">;
+      "cuttle-time-picker": Props<
+        CuttleTimePicker,
+        PickerName | "minuteStep" | "hourLabel" | "minuteLabel" | "halfLabel"
+      >;
+      "cuttle-toggle": Props<CuttleToggle, "value" | "disabled"> & { selected?: boolean };
+      "cuttle-toggle-group": Props<
+        CuttleToggleGroup,
+        FormName | "label" | "value" | "values" | "size" | "multiple"
+      >;
       "cuttle-alert": Props<CuttleAlert, "intent" | "closable" | "closeLabel", Closing>;
       "cuttle-badge": Props<CuttleBadge, "intent" | "variant" | "size">;
       "cuttle-button": Props<

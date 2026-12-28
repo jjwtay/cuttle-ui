@@ -1,0 +1,58 @@
+/** From `slider.tsx`, `input.tsx` and `calendar.tsx`. */
+import { mix, tint } from "../../internal/css.js";
+import { field } from "./forms.js";
+import { surface } from "./popups.js";
+
+const ACCENT = tint("var(--cuttle-color-on-surface)", 4);
+const chosen =
+  "background-color: var(--cuttle-color-primary) !important; color: var(--cuttle-color-on-primary);";
+
+/** For the slider. */
+export const slider = `
+  [part="base"] { --_thumb: 16px; --_track: 6px; line-height: 1.375; }
+  [data-size="small"] { --_thumb: 12px; --_track: 4px; }
+  [data-size="large"] { --_thumb: 20px; --_track: 8px; }
+  [part="header"] { margin-bottom: 6px; }
+  [part="label"] { font-weight: var(--cuttle-font-weight-strong); }
+  [part="value"] { color: var(--cuttle-color-on-surface-muted); }
+  [part="track"] { background-color: ${mix("var(--cuttle-color-on-surface)", "10%", "var(--cuttle-color-surface)")}; }
+  [part="thumb"] { border: 1px solid var(--cuttle-intent-text); background-color: ${mix("white", "100%")}; box-shadow: var(--cuttle-shadow-2); }
+  [part="effects"] { display: none; }
+  @media (hover: hover) {
+    [part="base"]:not([data-disabled]) [part="thumb"]:not(:has(input:focus-visible)):hover { outline: 4px solid ${mix("var(--cuttle-focus)", "50%")}; }
+  }
+  [part="help"] { margin-top: 6px; font-size: var(--cuttle-font-size-md); }
+  [data-disabled] { opacity: 0.5; }
+`;
+/** For the file field. */
+export const fileField = `${field} [part="browse"] { font-weight: var(--cuttle-font-weight-strong); }`;
+const picker = `
+  ${field}
+  ${surface}
+  [part="toggle"] { margin-inline-end: -4px; }
+  [part="toggle"] svg { width: 16px; height: 16px; }
+`;
+/** For the calendar. */
+export const calendar = `
+  [part="base"] { --_cell: 32px; padding: 8px; ${"font-size: var(--cuttle-font-size-md);"} }
+  [part="header"] { margin-bottom: 4px; }
+  [part="title"] { padding: 4px 8px; border-radius: 8px; font-weight: var(--cuttle-font-weight-strong); }
+  svg { width: 16px; height: 16px; }
+  [part~="step"], [part="day"], [part="year"] { border-radius: 8px; }
+  [part="weekday"] { font-size: 0.8rem; }
+  td { padding-top: 8px; }
+  @media (hover: hover) { :is([part="title"], [part~="step"], [part="day"], [part="year"]):not(:disabled):hover { background-color: ${ACCENT}; } }
+  [data-today] { background-color: var(--cuttle-color-neutral); color: var(--cuttle-color-on-neutral); }
+  [data-selected] { ${chosen} }
+  button:disabled { opacity: 0.5; }
+`;
+/** For the date picker. */
+export const datePicker = picker;
+/** For the time picker. */
+export const timePicker = `
+  ${picker}
+  [part="popup"] { min-width: 0; padding: 0; }
+  [part="cell"] { border-radius: 6px; }
+  @media (hover: hover) { [part="cell"]:not([aria-disabled="true"]):hover { background-color: ${ACCENT}; } }
+  [part="cell"][aria-selected="true"] { ${chosen} }
+`;

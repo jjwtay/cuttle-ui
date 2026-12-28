@@ -3,7 +3,8 @@ import { ink } from "../../internal/css.js";
 import { field } from "./forms.js";
 
 const HOVER = "var(--cuttle-color-neutral-hover)";
-const surface = `
+/** The box of every popup. */
+export const surface = `
   [part="popup"] {
     --_gap: 2px;
     min-width: 138px;
