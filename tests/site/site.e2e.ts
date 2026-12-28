@@ -72,12 +72,15 @@ it.concurrent.each(["material-2", "material-3", "bootstrap", "shadcn", "fluent"]
   },
 );
 
-it.each(["getting-started", "frameworks", "custom-theme"])("has the guide %s", async (guide) => {
-  const { page, problems } = await open(`${guide}.html`);
-  await page.getByRole("heading", { level: 1 }).waitFor();
-  expect(problems).toEqual([]);
-  await page.close();
-});
+it.each(["getting-started", "frameworks", "custom-theme", "review"])(
+  "has the guide %s",
+  async (guide) => {
+    const { page, problems } = await open(`${guide}.html`);
+    await page.getByRole("heading", { level: 1 }).waitFor();
+    expect(problems).toEqual([]);
+    await page.close();
+  },
+);
 
 it("has the licenses of what it contains", async () => {
   const text = await (await fetch(`${site}licenses.txt`)).text();

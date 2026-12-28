@@ -7,6 +7,7 @@ import { setStyleTheme } from "cuttle-ui/theme.js";
 import { addressOf, readAddress } from "./address.js";
 import { CATEGORIES, COMPONENTS } from "./examples.js";
 import { idOf, makePage } from "./page.js";
+import { reportAddress } from "./report.js";
 import { THEMES } from "./themes.js";
 
 const find = (id) => document.querySelector(`#${id}`);
@@ -134,6 +135,15 @@ options(
 themeSelect.addEventListener("change", () => change({ theme: themeSelect.value }));
 colorSelect.addEventListener("change", () => change({ color: colorSelect.value }));
 originalBox.addEventListener("change", () => change({ original: originalBox.checked }));
+find("report").addEventListener("click", () => {
+  const address = reportAddress({
+    component: COMPONENTS.find(({ name }) => name === state.component).title,
+    theme: THEMES.find(({ name }) => name === state.theme).label,
+    state: { ...state, section: sectionSelect.value },
+    browser: navigator.userAgent,
+  });
+  open(address, "_blank", "noopener");
+});
 sectionSelect.addEventListener("change", () => goTo(sectionSelect.value));
 menuButton.addEventListener("click", () => openMenu(!componentNav.hasAttribute("data-open")));
 
@@ -176,6 +186,12 @@ addEventListener(
   },
   { passive: true },
 );
+
+// The menus stay below the title bar, whose height depends on the theme and the window.
+const bar = document.querySelector("header");
+new ResizeObserver(() =>
+  document.documentElement.style.setProperty("--bar", `${bar.offsetHeight}px`),
+).observe(bar);
 
 show();
 if (state.section) {

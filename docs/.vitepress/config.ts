@@ -37,6 +37,7 @@ export default defineConfig({
       { text: "Getting started", link: "/getting-started" },
       { text: "Using it in your app", link: "/frameworks" },
       { text: "Making a theme", link: "/custom-theme" },
+      { text: "Reviewing the themes", link: "/review" },
       { text: "Playground", ...PLAYGROUND },
     ],
     outline: { level: [2, 3] },

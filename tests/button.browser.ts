@@ -139,7 +139,8 @@ describe("a button in a form", () => {
       sent.push([...new FormData(button.form ?? undefined).entries()].map(String));
     });
     await userEvent.click(button);
-    expect(sent).toEqual([["a,1", "action,save"]]);
+    // The button waits for other listeners, which could cancel the click.
+    await vi.waitFor(() => expect(sent).toEqual([["a,1", "action,save"]]));
     expect(new FormData(button.form ?? undefined).has("action")).toBe(false);
   });
 
@@ -149,6 +150,8 @@ describe("a button in a form", () => {
     button.form?.addEventListener("submit", submitted);
     button.addEventListener("click", (event) => event.preventDefault());
     await userEvent.click(button);
+    // Longer than the button waits for other listeners.
+    await new Promise((resolve) => setTimeout(resolve, 200));
     expect(submitted).not.toHaveBeenCalled();
   });
 
@@ -157,7 +160,7 @@ describe("a button in a form", () => {
     const input = document.querySelector("input");
     if (input) input.value = "2";
     await userEvent.click(button);
-    expect(input?.value).toBe("1");
+    await vi.waitFor(() => expect(input?.value).toBe("1"));
   });
 });
 

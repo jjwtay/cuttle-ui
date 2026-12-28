@@ -96,6 +96,20 @@ describe.concurrent.each([chromium, firefox, webkit].map((type) => [type.name(),
       await page.close();
     });
 
+    it("opens a report about what is shown", async ({ expect }) => {
+      const { page } = await open("?component=button&theme=shadcn&color=dark");
+      await page.context().route("https://github.com/**", (route) => route.fulfill({ body: "" }));
+      const [report] = await Promise.all([
+        page.context().waitForEvent("request", (one) => one.url().includes("/issues/new")),
+        page.getByRole("button", { name: "Report a problem" }).click(),
+      ]);
+      const { searchParams } = new URL(report.url());
+      expect(searchParams.get("component")).toBe("Button");
+      expect(searchParams.get("theme")).toBe("Tailwind (shadcn/ui), dark");
+      expect(searchParams.get("link")).toContain("#button-basic");
+      await page.context().close();
+    });
+
     it(
       "shows every example of every component without an error",
       { timeout: 90_000 },
@@ -141,6 +155,9 @@ describe.concurrent.each([chromium, firefox, webkit].map((type) => [type.name(),
       await components.waitFor({ state: "hidden" });
       await choose(page, "Section", "Sizes");
       await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(300);
+      const bar = await page.locator("header").boundingBox();
+      const sections = await page.locator("#sections-bar").boundingBox();
+      expect(sections?.y, "below the title bar").toBeCloseTo(bar?.height ?? 0, 0);
       await page.close();
     });
 
