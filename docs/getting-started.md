@@ -21,11 +21,12 @@ This is how a page uses it, without a build step:
 
 ## The components
 
-- **Actions:** button
-- **Forms:** text field, textarea, select, checkbox, radio group, switch
-- **Popups:** dialog, menu, tooltip
-- **Feedback:** alert, toast, badge, progress
-- **Layout:** tabs, card
+- **Actions:** button, button group
+- **Forms:** text field, textarea, select, checkbox, radio group, switch, toggle group, slider, file field, calendar, date picker, time picker
+- **Navigation:** app bar, navigation, breadcrumb, pagination, tabs
+- **Popups:** dialog, drawer, popover, menu, tooltip
+- **Feedback:** alert, toast, progress, skeleton
+- **Content:** accordion, avatar, badge, card, chip, divider, list, table
 
 The page of each component in the playground ends with its attributes, events, slots and parts.
 

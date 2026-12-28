@@ -61,9 +61,9 @@ It includes a **playground page** with the real, working components, not picture
 - An option shows the original framework's component beside ours, for judging how close it is.
 - The chosen themes are kept in the address, so a view can be linked to. Edited code is not.
 - Each result runs in its own sandboxed frame, so a mistake in the code shows an error in that box and can't break the page.
-- **A menu on the left lists the components by category,** and the page shows one component at a time. The categories are those of the baseline list in phase 1: Actions (button), Forms, Popups (including dialog), Feedback and Layout. The chosen component is kept in the address too, and changing it keeps the themes and the edited code. On a narrow screen the menu opens from a button.
+- **A menu on the left lists the components by category,** and the page shows one component at a time. The categories are Actions, Forms, Navigation, Popups, Feedback and Content. The chosen component is kept in the address too, and changing it keeps the themes and the edited code. On a narrow screen the menu is in a drawer, which opens from a button.
 - **A second menu on the right lists the sections of the chosen component,** such as Sizes and Icons. It stays in place while the page scrolls, marks the section in view, and each section has its own address. Where there is no room for it beside the examples, it moves to a dropdown under the title bar, which also stays in place.
-- **The page itself is made of our components,** such as the title bar with its dropdowns and checkbox, and the Reset buttons. It follows the chosen theme and color theme too. A plain HTML control is only a stand-in until we have the component.
+- **The page itself is made of our components,** such as the title bar with its dropdowns and checkbox, both menus, the drawer, the tables, and the Reset buttons. It follows the chosen theme and color theme too. A plain HTML control is only a stand-in until we have the component.
 - It uses an import map, with no build step. Every new component, theme and color theme is added to it, and it becomes part of the documentation site in phase 1.
 
 Phase 0 must also prove:
@@ -78,7 +78,7 @@ Done when reviewers who know Material and Tailwind well accept the result as "ve
 
 ### 1. Baseline release
 
-- 16 components:
+- 16 components to start with:
   - From phase 0: button (including icon buttons), text field, dialog
   - Forms: textarea, select, checkbox, radio group, switch
   - Popups: menu, tooltip
@@ -95,7 +95,12 @@ Done when reviewers who know Material and Tailwind well accept the result as "ve
   - Choosing one item or several. Several items show as plain text, shortened when they don't fit
   - Must work well on phones and with keyboard and screen readers, since the browser no longer handles that for us
 - Components accept any icon; we don't ship an icon set
-- Next batch, on request: single date picker, accordion, drawer, popover, pagination, breadcrumb, slider, avatar
+- 20 more, in three batches, chosen by comparing Bootstrap, Material 2, Material 3, Fluent and shadcn/ui:
+  - Surfaces: divider, accordion, popover, drawer, chip, button group (also as a split button), toggle group, avatar, skeleton
+  - Finding the way: list, breadcrumb, pagination, app bar, navigation, table (only the look; the data grid is an enterprise widget)
+  - Input: slider with one or two handles, file field, calendar, date picker, time picker
+- Only when someone asks: stepper, rating, carousel, floating action button, bottom navigation, color picker, one-time code field, tree view (planned as an enterprise widget), command palette
+- Not planned, because CSS or another component does it: grid, container, typography, transitions, aspect ratio, scroll area, and autocomplete, which is the searchable select of phase 2
 - Required framework themes:
   - Material 2 (Material UI's default look)
   - Material 3 (Google's current design)

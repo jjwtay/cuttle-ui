@@ -1,6 +1,6 @@
 # Cuttle Theme Contract (draft)
 
-Status: built, and waiting for review. All 16 components exist in all five themes, and what building them changed is part of this document. The paper tests in sections 7 to 9 and 12 are kept for their reasons; where a number differs, the code in `src/themes/` is right. See [PLAN.md](PLAN.md).
+Status: built, and waiting for review. All 36 components exist in all five themes, and what building them changed is part of this document. The paper tests in sections 7 to 9 and 12 are kept for their reasons; where a number differs, the code in `src/themes/` is right. See [PLAN.md](PLAN.md).
 
 The project is called **Cuttle**. Its npm package is `cuttle-ui`, and `cuttle-` is the prefix for tags and CSS variables.
 
@@ -218,6 +218,15 @@ The playground lists the parts of each. What themes need to know besides:
 | Select, menu, tooltip: `popup` | `data-side` is where it opened, `data-state` is `open` or `closing`, and a theme sets the distance with `--_gap`               |
 | Option, menu item, tab         | `effects` for a ripple. `data-selected`, `data-expanded` and `data-disabled`                                                   |
 | Alert, toast, card, dialog     | `data-has-title` and others like it say which slots are used                                                                   |
+| Drawer                         | The markup of the dialog. `data-side` is where it lies, and a theme sets its width with `--_width`                             |
+| Popover                        | `popup` as in the menu, with `title`, `content` and an `arrow`, which only shows when a theme says so                          |
+| Button group, toggle group     | `data-group` is `start`, `middle` or `end` on the button. Buttons overlap by the width of their border                         |
+| List item, navigation item     | The same `base` and `action`. `data-usable` when it can be pressed, `data-selected` or `data-current`, and `effects`           |
+| Accordion item                 | `trigger`, `arrow` and `content`. `data-open`                                                                                  |
+| Chip                           | `action`, `mark` and `remove`. Its colors are those of the button                                                              |
+| Slider                         | `track`, `fill` and a `thumb` for each handle, over real but invisible range inputs                                            |
+| Date and time picker           | The markup of the text field, with a `toggle` and a `popup`. The calendar sets the size of a day with `--_cell`                |
+| Table                          | Its CSS is in the page, not in a shadow root. Wrap every selector in `:where()`, so that the page can change it                |
 | Progress                       | `data-shape`, and `data-endless` without a value. The circle is an `<svg>` with a `track` and an `indicator`                   |
 
 A checked checkbox or switch with the intent `neutral` uses the text color, because a light gray would not show enough whether it is on.
@@ -462,6 +471,7 @@ All of this is, with three exceptions. How close a theme looks is for the mainta
 - Label state with autofill, form reset, start icons and values set from code
 - Dialog: exit animation, page scroll lock, initial focus with slotted content, and popups from other libraries inside it
 - Every button variant in every intent, including the ones we designed ourselves
+- The keyboard, forms, limits and languages of the newer components, such as the calendar and the slider
 - All components in high contrast mode, as Chromium imitates it. Not yet on a real Windows
 - A theme with missing variables still renders usably from the defaults
 - Changing framework theme at runtime leaves no ripple listeners behind
