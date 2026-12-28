@@ -1,0 +1,142 @@
+/** The popups of Material UI, from `Menu.js`, `MenuItem.js`, `Tooltip.js` and `Dialog.js`. */
+import { ink, mix, tint } from "../../internal/css.js";
+import { field } from "./forms.js";
+import { rippleCss } from "./ripple-css.js";
+
+const paper = `
+  [part="popup"] {
+    padding: 8px 0;
+    border-radius: var(--cuttle-radius-container);
+    box-shadow: var(--cuttle-shadow-3);
+    transform-origin: top left;
+  }
+  [part="popup"][data-side="top"] { transform-origin: bottom left; }
+  [part="popup"][data-side="left"] { transform-origin: top right; }
+  [part="popup"][data-state="open"] { animation: grow 225ms var(--cuttle-easing); }
+  [part="popup"][data-state="closing"] { animation: fade-out 195ms var(--cuttle-easing) forwards; }
+  @keyframes grow { from { opacity: 0; transform: scale(0.75, 0.5625); } }
+  @keyframes fade-out { to { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { [part="popup"] { animation: none !important; } }
+`;
+const itemText = `
+    gap: 12px;
+    min-height: 36px;
+    padding: 6px 16px;
+    font-size: 1rem;
+    line-height: 1.5;
+    letter-spacing: 0.00938em;`;
+const item = `
+  [part="base"] { ${itemText} }
+  @media (hover: hover) {
+    [part="base"]:not([data-disabled]):hover { background-color: ${tint("var(--cuttle-color-on-surface)", 4)}; }
+  }
+  :host(:focus-visible) [part="base"] { background-color: ${ink("12%")}; }
+  ::slotted([slot]) { color: var(--cuttle-color-on-surface-muted); }
+  [data-disabled] { opacity: 0.38; }
+  ${rippleCss}
+`;
+
+/** For the select. */
+export const select = `
+  ${field}
+  ${paper}
+  [part="arrow"] {
+    width: 1.5em;
+    height: 1.5em;
+    margin-inline-end: -7px;
+    color: var(--cuttle-color-on-surface-muted);
+    transition: rotate 225ms;
+  }
+  [part="input"][aria-expanded="true"] ~ [part="arrow"] { rotate: 180deg; }
+  [data-disabled] [part="arrow"] { color: ${ink("30%")}; }
+  [data-labeled]:not([data-filled], [data-focused], [data-has-start]) [part="input"] { color: transparent; }
+`;
+
+/** For a choice in the select. */
+export const option = `
+  ${item}
+  [data-selected] { background-color: ${mix("var(--cuttle-color-primary-text)", "8%")}; }
+  @media (hover: hover) {
+    [data-selected]:hover { background-color: ${mix("var(--cuttle-color-primary-text)", "12%")} !important; }
+  }
+  :host(:focus-visible) [data-selected] { background-color: ${mix("var(--cuttle-color-primary-text)", "20%")}; }
+  [part="base"]:not([data-multiple]) [part="mark"] { display: none; }
+  [part="mark"] { color: var(--cuttle-color-primary-text); }
+`;
+
+/** For the menu. */
+export const menu = `
+  ${paper}
+  [part="back"] { ${itemText} color: var(--cuttle-color-on-surface-muted); }
+`;
+/** For an item of a menu. */
+export const menuItem = `
+  ${item}
+  [part="base"]:not([data-intent="neutral"]) { color: var(--cuttle-intent-text); }
+  [data-expanded] { background-color: ${tint("var(--cuttle-color-on-surface)", 4)}; }
+  [part="arrow"] { margin-inline-end: -8px; color: var(--cuttle-color-on-surface-muted); }
+`;
+/** For a group in a menu: `ListSubheader.js`. */
+export const menuGroup = `
+  [part="label"] { padding: 0 16px; font-size: 0.875rem; font-weight: 500; line-height: 36px; }
+`;
+/** For a line in a menu. */
+export const menuDivider = `[part="base"] { margin: 8px 0; }`;
+
+/** For the tooltip. */
+export const tooltip = `
+  [part="popup"] {
+    --_gap: 14px;
+    padding: 4px 8px;
+    border-radius: var(--cuttle-radius-control);
+    background: ${mix("black", "62%", "white")};
+    color: white;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+  [part="popup"][data-state="open"] { animation: grow 200ms var(--cuttle-easing); }
+  [part="popup"][data-state="closing"] { animation: fade-out 150ms var(--cuttle-easing) forwards; }
+  @keyframes grow { from { opacity: 0; transform: scale(0.75); } }
+  @keyframes fade-out { to { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { [part="popup"] { animation: none !important; } }
+`;
+
+/** For the dialog. The surface gets lighter with its height, which only shows in the dark. */
+export const dialog = `
+  [part="base"] { padding: 32px; }
+  [part="panel"] {
+    width: fit-content;
+    min-width: min(280px, 100%);
+    max-width: min(600px, 100%);
+    max-height: calc(100dvh - 64px);
+    border-radius: var(--cuttle-radius-container);
+    background-color: ${mix("white", "16.5%", "var(--cuttle-color-surface)")};
+    box-shadow: var(--cuttle-shadow-4);
+    font-size: 1rem;
+    line-height: 1.5;
+    letter-spacing: 0.00938em;
+  }
+  [part="header"] { flex: none; padding: 16px 24px; }
+  [part="title"] { font-size: 1.25rem; font-weight: 500; line-height: 1.6; letter-spacing: 0.0075em; }
+  [data-closable] [part="title"] { padding-inline-end: 32px; }
+  [part="description"] { margin-top: 16px; color: var(--cuttle-color-on-surface-muted); }
+  [part="content"] { flex: 1 1 auto; padding: 0 24px 20px; overflow-y: auto; }
+  [part="base"]:not([data-has-title], [data-has-description], [data-closable]) [part="content"] { padding-top: 20px; }
+  [part="actions"] { flex: none; gap: 8px; padding: 8px; }
+  [part="close"] {
+    position: absolute;
+    top: 12px;
+    inset-inline-end: 12px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    color: var(--cuttle-color-on-surface-muted);
+    font-size: 1.2rem;
+  }
+  @media (hover: hover) { [part="close"]:hover { background-color: ${ink("8%")}; } }
+  [data-state="open"] { animation: fade 225ms var(--cuttle-easing); }
+  [data-state="closing"] { animation: fade 195ms var(--cuttle-easing) reverse forwards; }
+  @keyframes fade { from { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { [part="base"] { animation: none !important; } }
+`;

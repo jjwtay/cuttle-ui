@@ -1,0 +1,115 @@
+/** The popups of Bootstrap: `dropdown-menu`, `tooltip` and `modal`. */
+import { ink, mix } from "../../internal/css.js";
+import { field } from "./forms.js";
+
+const LINE = "var(--cuttle-border-width) solid var(--cuttle-color-border)";
+const HOVER = ink("4%");
+const surface = `
+  [part="popup"] {
+    --_gap: 2px;
+    min-width: 160px;
+    padding: 8px 0;
+    border: ${LINE};
+    border-radius: var(--cuttle-radius-container);
+  }
+`;
+const itemText = `
+    gap: 8px;
+    padding: 4px 16px;
+    font-size: var(--cuttle-font-size-md);
+    line-height: 1.5;`;
+const item = `
+  [part="base"] { ${itemText} }
+  @media (hover: hover) { [part="base"]:not([data-disabled]):hover { background-color: ${HOVER}; } }
+  :host(:focus) [part="base"] { background-color: ${HOVER}; }
+  :host(:focus-visible) [part="base"] { outline-width: 2px; outline-offset: -2px; }
+  :host(:active) [part="base"]:not([data-disabled]) {
+    background-color: var(--cuttle-color-primary);
+    color: var(--cuttle-color-on-primary);
+  }
+  ::slotted([slot="end"]) { color: var(--cuttle-color-on-surface-muted); font-size: 0.875em; }
+  ::slotted(svg) { width: 1em; height: 1em; }
+  [part="mark"], [part="arrow"] { width: 1em; height: 1em; }
+  [data-disabled] { opacity: 0.5; }
+`;
+
+/** For the select. Bootstrap uses the list of the browser, so ours looks like its dropdown. */
+export const select = `
+  ${field}
+  ${surface}
+  [part="arrow"] { width: 1em; height: 1em; }
+`;
+/** For a choice in the select. */
+export const option = `
+  ${item}
+  [data-selected]:not([data-multiple]) {
+    background-color: var(--cuttle-color-primary) !important;
+    color: var(--cuttle-color-on-primary);
+  }
+  [data-selected]:not([data-multiple]) [part="mark"], [part="base"]:not([data-multiple]) [part="mark"] { display: none; }
+`;
+/** For the menu. */
+export const menu = `${surface} [part="back"] { ${itemText} color: var(--cuttle-color-on-surface-muted); }`;
+/** For an item of a menu. */
+export const menuItem = `
+  ${item}
+  [part="base"]:not([data-intent="neutral"]) { color: var(--cuttle-intent-text); }
+  [data-expanded] { background-color: ${HOVER}; }
+`;
+/** For a group in a menu. */
+export const menuGroup = `[part="label"] { padding: 8px 16px; font-size: 0.875rem; line-height: 1.5; }`;
+/** For a line in a menu. */
+export const menuDivider = `[part="base"] { margin: 8px 0; }`;
+
+/** For the tooltip. */
+export const tooltip = `
+  [part="popup"] {
+    --_gap: 6px;
+    max-width: min(200px, 100vw - 16px);
+    padding: 4px 8px;
+    border-radius: var(--cuttle-radius-control);
+    background: ${mix("var(--cuttle-color-on-surface)", "90%", "var(--cuttle-color-surface)")};
+    color: var(--cuttle-color-surface);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    text-align: center;
+  }
+  [part="arrow"] { display: block; }
+  [part="popup"][data-state="open"] { animation: fade 150ms linear; }
+  [part="popup"][data-state="closing"] { animation: fade 150ms linear reverse forwards; }
+  @keyframes fade { from { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { [part="popup"] { animation: none !important; } }
+`;
+
+/** For the dialog. All of it scrolls when it is long. */
+export const dialog = `
+  [part="base"] { padding: 8px; }
+  @media (min-width: 576px) { [part="base"] { padding: 28px; } }
+  [part="panel"] {
+    max-width: 500px;
+    margin: 0 auto auto;
+    border: ${LINE};
+    border-radius: 8px;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  [part="header"] {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: 16px;
+    border-bottom: ${LINE};
+  }
+  [part="title"] { font-size: 1.25rem; font-weight: 500; line-height: 1.5; }
+  [part="description"] { grid-row: 2; color: var(--cuttle-color-on-surface-muted); }
+  [part="close"] { grid-column: 2; grid-row: 1; padding: 4px; border-radius: 6px; color: ${ink("60%")}; font-size: 1.1rem; }
+  @media (hover: hover) { [part="close"]:hover { color: var(--cuttle-color-on-surface); } }
+  [part="content"] { padding: 16px; }
+  [part="actions"] { gap: 8px; padding: 12px; border-top: ${LINE}; }
+  [data-state="open"] { animation: fade 150ms linear; }
+  [data-state="closing"] { animation: fade 150ms linear reverse forwards; }
+  [data-state="open"] [part="panel"] { animation: slide 300ms ease-out; }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes slide { from { transform: translateY(-50px); } }
+  @media (prefers-reduced-motion: reduce) { [part="base"], [part="panel"] { animation: none !important; } }
+`;

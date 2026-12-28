@@ -1,0 +1,46 @@
+/** Runs inside the frame of each example: loads its components, applies the theme, and reports. */
+import { setStyleTheme } from "cuttle-ui/theme.js";
+
+import { THEMES } from "./themes.js";
+
+/** The tags that do not have a module of their own. */
+const MODULES = {
+  "cuttle-option": "select",
+  "cuttle-radio": "radio-group",
+  "cuttle-tab": "tabs",
+  "cuttle-tab-panel": "tabs",
+  "cuttle-menu-item": "menu",
+  "cuttle-menu-group": "menu",
+  "cuttle-menu-divider": "menu",
+  "cuttle-toaster": "toast",
+};
+const report = (message) => parent.postMessage(message, "*");
+
+/** Loads only the components that the example uses, as an app does. */
+const load = () => {
+  const tags = new Set(
+    [...document.querySelectorAll(":not(:defined)")].map((one) => one.localName),
+  );
+  const names = [...tags]
+    .filter((tag) => tag.startsWith("cuttle-"))
+    .map((tag) => MODULES[tag] ?? tag.slice("cuttle-".length));
+  return Promise.all([...new Set(names)].map((name) => import(`cuttle-ui/${name}.js`)));
+};
+const apply = async ({ theme, color }) => {
+  const entry = THEMES.find(({ name }) => name === theme) ?? THEMES[0];
+  const module = await import(entry.module);
+  setStyleTheme(module[entry.export]);
+  document.documentElement.dataset.cuttleColor = color;
+};
+addEventListener("message", (event) => {
+  if (event.source === parent) void apply(event.data);
+});
+
+// The theme first, so that the components never show without it.
+await apply(document.documentElement.dataset);
+await load();
+new MutationObserver(() => void load()).observe(document.body, { childList: true, subtree: true });
+new ResizeObserver(() =>
+  report({ type: "height", height: document.documentElement.offsetHeight }),
+).observe(document.documentElement);
+report({ type: "ready" });

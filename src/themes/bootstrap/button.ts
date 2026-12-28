@@ -1,0 +1,53 @@
+/** The button of Bootstrap. */
+import { mix } from "../../internal/css.js";
+
+const SHIFT = "var(--cuttle-intent-shift)";
+
+/** The CSS of the button. */
+export const button = `
+  [part="base"] {
+    gap: 0.5em;
+    padding: 6px 12px;
+    border: var(--cuttle-border-width) solid transparent;
+    border-radius: var(--cuttle-radius-control);
+    font: 400 var(--cuttle-font-size-md) / 1.5 var(--cuttle-font-family);
+    transition: color 150ms, background-color 150ms, border-color 150ms, box-shadow 150ms;
+  }
+  ::slotted(svg) { width: 1em; height: 1em; }
+  [data-size="small"] { padding: 4px 8px; border-radius: 4px; font-size: var(--cuttle-font-size-sm); }
+  [data-size="large"] { padding: 8px 16px; border-radius: 8px; font-size: var(--cuttle-font-size-lg); }
+  [data-icon-only] { padding: 6px; }
+  [data-icon-only][data-size="small"] { padding: 4px; }
+  [data-icon-only][data-size="large"] { padding: 8px; }
+  [data-icon-only] ::slotted(svg) { width: 1.5em; height: 1.5em; }
+
+  [data-variant="solid"] {
+    border-color: var(--cuttle-intent);
+    background-color: var(--cuttle-intent);
+    color: var(--cuttle-on-intent);
+  }
+  [data-variant="soft"] { background-color: var(--cuttle-intent-soft); color: var(--cuttle-on-intent-soft); }
+  [data-variant="outline"] { border-color: var(--cuttle-intent-text); color: var(--cuttle-intent-text); }
+  [data-variant="text"] { color: var(--cuttle-intent-text); text-decoration: underline; }
+
+  @media (hover: hover) {
+    [data-variant="solid"]:hover {
+      border-color: ${mix(SHIFT, "20%", "var(--cuttle-intent)")};
+      background-color: ${mix(SHIFT, "15%", "var(--cuttle-intent)")};
+    }
+    [data-variant="soft"]:hover { background-color: ${mix("var(--cuttle-on-intent-soft)", "10%", "var(--cuttle-intent-soft)")}; }
+    [data-variant="outline"]:hover {
+      border-color: var(--cuttle-intent);
+      background-color: var(--cuttle-intent);
+      color: var(--cuttle-on-intent);
+    }
+    [data-variant="text"]:hover { color: ${mix("var(--cuttle-color-on-surface)", "20%", "var(--cuttle-intent-text)")}; }
+  }
+  [data-variant="solid"]:active {
+    border-color: ${mix(SHIFT, "25%", "var(--cuttle-intent)")};
+    background-color: ${mix(SHIFT, "20%", "var(--cuttle-intent)")};
+  }
+  [data-variant="outline"]:active { background-color: var(--cuttle-intent); color: var(--cuttle-on-intent); }
+  [part="base"]:disabled { opacity: 0.65; }
+  @media (prefers-reduced-motion: reduce) { [part="base"] { transition: none; } }
+`;

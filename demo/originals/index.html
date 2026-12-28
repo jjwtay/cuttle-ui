@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Original</title>
+    <style>
+      @font-face {
+        font-family: Roboto;
+        font-weight: 400;
+        src: url("../../node_modules/@fontsource/roboto/files/roboto-latin-400-normal.woff2");
+      }
+      @font-face {
+        font-family: Roboto;
+        font-weight: 500;
+        src: url("../../node_modules/@fontsource/roboto/files/roboto-latin-500-normal.woff2");
+      }
+      #root {
+        padding: 24px;
+      }
+      .variants {
+        display: grid;
+        grid-template-columns: repeat(4, max-content) !important;
+        gap: 12px !important;
+      }
+    </style>
+    <script type="module" src="./dist/main.js"></script>
+  </head>
+  <body style="margin: 0">
+    <div id="root">The originals are not built yet. Run <code>npm run build:originals</code>.</div>
+  </body>
+</html>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Cuttle playground</title>
+    <link rel="stylesheet" href="./playground.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "cuttle-ui/": "../../dist/",
+          "codemirror": "../../node_modules/codemirror/dist/index.js",
+          "@codemirror/autocomplete": "../../node_modules/@codemirror/autocomplete/dist/index.js",
+          "@codemirror/commands": "../../node_modules/@codemirror/commands/dist/index.js",
+          "@codemirror/lang-css": "../../node_modules/@codemirror/lang-css/dist/index.js",
+          "@codemirror/lang-html": "../../node_modules/@codemirror/lang-html/dist/index.js",
+          "@codemirror/lang-javascript": "../../node_modules/@codemirror/lang-javascript/dist/index.js",
+          "@codemirror/language": "../../node_modules/@codemirror/language/dist/index.js",
+          "@codemirror/lint": "../../node_modules/@codemirror/lint/dist/index.js",
+          "@codemirror/search": "../../node_modules/@codemirror/search/dist/index.js",
+          "@codemirror/state": "../../node_modules/@codemirror/state/dist/index.js",
+          "@codemirror/streamparser": "../../node_modules/@codemirror/streamparser/dist/index.js",
+          "@codemirror/theme-one-dark": "../../node_modules/@codemirror/theme-one-dark/dist/index.js",
+          "@codemirror/view": "../../node_modules/@codemirror/view/dist/index.js",
+          "@lezer/common": "../../node_modules/@lezer/common/dist/index.js",
+          "@lezer/css": "../../node_modules/@lezer/css/dist/index.js",
+          "@lezer/highlight": "../../node_modules/@lezer/highlight/dist/index.js",
+          "@lezer/html": "../../node_modules/@lezer/html/dist/index.js",
+          "@lezer/javascript": "../../node_modules/@lezer/javascript/dist/index.js",
+          "@lezer/lr": "../../node_modules/@lezer/lr/dist/index.js",
+          "@marijn/find-cluster-break": "../../node_modules/@marijn/find-cluster-break/src/index.js",
+          "crelt": "../../node_modules/crelt/index.js",
+          "style-mod": "../../node_modules/style-mod/src/style-mod.js",
+          "w3c-keyname": "../../node_modules/w3c-keyname/index.js"
+        }
+      }
+    </script>
+    <script type="module" src="./playground.js"></script>
+  </head>
+  <body>
+    <header>
+      <cuttle-button
+        id="menu-button"
+        variant="text"
+        icon-only
+        aria-label="Components"
+        aria-expanded="false"
+      >
+        <svg viewBox="0 0 24 24">
+          <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" />
+        </svg>
+      </cuttle-button>
+      <h1>Cuttle playground</h1>
+      <span class="choice"
+        >Theme <cuttle-select id="theme" size="small" aria-label="Theme"></cuttle-select
+      ></span>
+      <span class="choice"
+        >Color <cuttle-select id="color" size="small" aria-label="Color"></cuttle-select
+      ></span>
+      <cuttle-checkbox id="original" size="small">Show original</cuttle-checkbox>
+    </header>
+    <div id="sections-bar">
+      <span class="choice"
+        >Section <cuttle-select id="section" size="small" aria-label="Section"></cuttle-select
+      ></span>
+    </div>
+    <div id="layout">
+      <nav id="components" aria-label="Components"></nav>
+      <main id="pages"></main>
+      <nav id="sections" aria-label="On this page"></nav>
+    </div>
+  </body>
+</html>

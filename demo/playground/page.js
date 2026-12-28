@@ -1,0 +1,66 @@
+/** The page of one component: a section with a live code box for each example. */
+import { makeBox } from "./box.js";
+import { REFERENCE } from "./reference.js";
+
+export const idOf = (title) => title.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-");
+
+const make = (tag, text, id) => {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  if (id) element.id = id;
+  return element;
+};
+
+const row = (tag, cells) => {
+  const line = document.createElement("tr");
+  line.append(...cells.map((cell) => make(tag, cell)));
+  return line;
+};
+const table = (headings, rows) => {
+  const element = document.createElement("table");
+  element.append(row("th", headings), ...rows.map((cells) => row("td", cells)));
+  const scroller = document.createElement("div");
+  scroller.className = "table";
+  scroller.append(element);
+  return scroller;
+};
+/** The attributes, events, slots and parts of a tag. */
+const makeReference = (tag) => {
+  const { attributes = {}, events = {}, slots = {}, parts } = REFERENCE[tag];
+  const section = document.createElement("section");
+  section.id = `${tag}-reference`;
+  section.append(make("h3", `<${tag}>`));
+  const add = (headings, rows) => rows.length > 0 && section.append(table(headings, rows));
+  add(
+    ["Attribute", "Values", "Meaning"],
+    Object.entries(attributes).map(([name, [values, meaning]]) => [name, values, meaning]),
+  );
+  add(["Event", "Meaning"], Object.entries(events));
+  add(
+    ["Slot", "What goes in it"],
+    Object.entries(slots).map(([name, what]) => [name === "default" ? "(none)" : name, what]),
+  );
+  section.append(make("p", `Parts for CSS: ${parts}`));
+  return section;
+};
+
+/** Makes the page. It is kept while another one is shown, so that edited code stays. */
+export const makePage = (component, look) => {
+  const element = document.createElement("article");
+  element.append(make("h2", component.title));
+  if (component.text) element.append(make("p", component.text));
+  const boxes = component.examples.map((example) => {
+    const box = makeBox(example, look);
+    const section = document.createElement("section");
+    section.id = `${component.name}-${idOf(example.title)}`;
+    section.append(make("h3", example.title));
+    if (example.text) section.append(make("p", example.text));
+    section.append(box.element);
+    element.append(section);
+    return box;
+  });
+  const own = `cuttle-${component.name}`;
+  const more = component.tags ?? [];
+  for (const tag of [own, ...more]) element.append(makeReference(tag));
+  return { element, boxes, sections: [...element.querySelectorAll("section")] };
+};
