@@ -1,0 +1,52 @@
+name: Problem with a component
+description: Something looks or works differently from what you expect.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The button **Report a problem** in the [playground](https://jjwtay.github.io/cuttle-ui/demo/playground/index.html) fills in the fields about where you saw it.
+        Some differences from the originals are [on purpose](https://jjwtay.github.io/cuttle-ui/review#different-on-purpose).
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong?
+      description: And what did you expect? A screenshot helps, and you can paste it here.
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is it about?
+      options:
+        - It looks different from the original
+        - It does not work as expected
+        - Accessibility
+        - The documentation
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: component
+    attributes:
+      label: Component
+      placeholder: Select
+  - type: input
+    id: theme
+    attributes:
+      label: Theme and color
+      placeholder: Bootstrap, dark
+  - type: input
+    id: browser
+    attributes:
+      label: Browser
+      placeholder: Firefox on Windows
+  - type: input
+    id: link
+    attributes:
+      label: Link to the example
+  - type: textarea
+    id: code
+    attributes:
+      label: Your code
+      description: Only if you changed the code of the example.
+      render: html

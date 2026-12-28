@@ -13,7 +13,7 @@ Web components that take on the look of different UI frameworks. They work in pl
 
 ## Try it
 
-The [playground](https://jjwtay.github.io/cuttle-ui/demo/playground/index.html) and the [guides](https://jjwtay.github.io/cuttle-ui/) are online. On your own computer:
+The [playground](https://jjwtay.github.io/cuttle-ui/demo/playground/index.html) and the [guides](https://jjwtay.github.io/cuttle-ui/) are online. To help, see [Reviewing the Themes](docs/review.md). On your own computer:
 
 ```sh
 npm ci

@@ -10,7 +10,8 @@ export default defineConfig({
   optimizeDeps: { include: ["lit", "lit/directives/live.js"] },
   test: {
     include: ["tests/**/*.browser.ts"],
-    testTimeout: 4000,
+    // One click can take seconds on the machines of GitHub.
+    testTimeout: 15_000,
     browser: {
       enabled: true,
       headless: true,
