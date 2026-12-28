@@ -105,7 +105,7 @@ Done when reviewers who know Material and Tailwind well accept the result as "ve
 - A custom 3D example theme with gradient buttons that look pressed when active
 - Color themes within every framework theme: light and dark in the framework's own colors, plus one shared vibrant palette of our own. These are the starting set; more can be added at any time
 - Verified in React 19, Angular, Vue and Svelte
-- Documentation site: the playground, with the reference of each component on its page, and the guides in `docs/`
+- Documentation site: the playground, with the reference of each component on its page, and the guides in `docs/`. A change in `main` publishes it to GitHub Pages
 - Guide to creating a custom theme
 
 ### 2. Enterprise widgets

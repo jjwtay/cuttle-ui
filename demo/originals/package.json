@@ -4,7 +4,7 @@
   "description": "The original components of the frameworks, to compare with ours in the playground.",
   "type": "module",
   "scripts": {
-    "build": "esbuild src/main.jsx --bundle --splitting --minify --format=esm --jsx=automatic --define:process.env.NODE_ENV='\"production\"' --outdir=dist && tailwindcss -i src/shadcn.css -o dist/shadcn.css --minify"
+    "build": "esbuild src/main.jsx --bundle --splitting --minify --format=esm --jsx=automatic --define:process.env.NODE_ENV='\"production\"' --outdir=dist --metafile=meta.json && tailwindcss -i src/shadcn.css -o dist/shadcn.css --minify"
   },
   "devDependencies": {
     "@emotion/react": "^11.14.0",

@@ -146,6 +146,8 @@
     "build:originals": "npm install --prefix demo/originals && npm run build --prefix demo/originals",
     "build:demos": "npm run build && node scripts/build-demos.ts",
     "playground": "npm run build && node scripts/serve.ts",
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "npm run build && npm run build:originals && vitepress build docs && node scripts/site-playground.ts",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -155,6 +157,8 @@
     "test:playground:docker": "npm run build && node scripts/test-browser-docker.ts --config vitest.playground.config.ts",
     "test:demos": "vitest run --config vitest.demos.config.ts",
     "test:demos:docker": "node scripts/test-browser-docker.ts --config vitest.demos.config.ts",
+    "test:site": "vitest run --config vitest.site.config.ts",
+    "test:site:docker": "node scripts/test-browser-docker.ts --config vitest.site.config.ts",
     "lint": "oxlint --deny-warnings",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
@@ -178,6 +182,8 @@
     "oxlint": "^1.100.0",
     "playwright": "^1.66.1",
     "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitepress": "^2.0.0-alpha.21",
     "vitest": "^5.1.2"
   },
   "engines": {

@@ -1,0 +1,92 @@
+import { chromium } from "playwright";
+import type { Browser, Page } from "playwright";
+import { preview } from "vite";
+import type { PreviewServer } from "vite";
+import { afterAll, beforeAll, expect, it } from "vitest";
+
+let server: PreviewServer;
+let browser: Browser;
+let site: string;
+
+beforeAll(async () => {
+  server = await preview({
+    base: "/cuttle-ui/",
+    configFile: false,
+    build: { outDir: "docs/.vitepress/dist" },
+    // GitHub Pages allows every other site too, which the sandboxed examples need.
+    preview: { host: "127.0.0.1", port: 4199, cors: { origin: "*" } },
+  });
+  site = server.resolvedUrls?.local[0] ?? "";
+  browser = await chromium.launch();
+});
+afterAll(async () => {
+  await browser.close();
+  await server.close();
+});
+
+/** A page, and everything that went wrong on it. */
+const open = async (path = ""): Promise<{ page: Page; problems: string[] }> => {
+  const page = await browser.newPage();
+  page.setDefaultTimeout(10_000);
+  const problems: string[] = [];
+  page.on("pageerror", (error) => problems.push(error.message));
+  page.on("requestfailed", (request) => problems.push(`failed: ${request.url()}`));
+  page.on("response", (response) => {
+    // This server sends its start page for what it does not have, where GitHub sends an error.
+    const type = response.headers()["content-type"] ?? "";
+    const isPage = response.request().resourceType() === "document";
+    if (response.status() >= 400 || (!isPage && type.includes("text/html")))
+      problems.push(`${response.status()} ${type}: ${response.url()}`);
+  });
+  await page.goto(site + path);
+  return { page, problems };
+};
+
+it("leads from the start page to the playground, and back", async () => {
+  const { page } = await open();
+  await page.getByRole("link", { name: "Open the playground" }).click();
+  await page.waitForURL("**/cuttle-ui/demo/playground/**");
+  await page.locator(".box iframe:not(.loading)").first().waitFor();
+  await page.getByRole("link", { name: "Cuttle", exact: true }).click();
+  await page.getByRole("link", { name: "Open the playground" }).waitFor();
+  await page.close();
+});
+
+it.concurrent.each(["material-2", "material-3", "bootstrap", "shadcn", "fluent"])(
+  "has all files that the playground needs in %s, with the originals",
+  async (theme) => {
+    const { page, problems } = await open(`demo/playground/index.html?theme=${theme}`);
+    const box = page.locator(".box").first();
+    await box
+      .frameLocator(".result iframe:not(.loading)")
+      .first()
+      .locator("button")
+      .first()
+      .waitFor();
+    await page.getByRole("checkbox", { name: "Show original" }).click();
+    const original = box.frameLocator('iframe[title^="Original"]');
+    await original.locator("button, md-filled-button").first().waitFor();
+    await page.waitForLoadState("networkidle");
+    expect(problems.join("\n")).toBe("");
+    await page.close();
+  },
+);
+
+it.each(["getting-started", "frameworks", "custom-theme"])("has the guide %s", async (guide) => {
+  const { page, problems } = await open(`${guide}.html`);
+  await page.getByRole("heading", { level: 1 }).waitFor();
+  expect(problems).toEqual([]);
+  await page.close();
+});
+
+it("has the licenses of what it contains", async () => {
+  const text = await (await fetch(`${site}licenses.txt`)).text();
+  for (const name of [
+    "Lit",
+    "@codemirror/view",
+    "@fluentui/react-components",
+    "bootstrap",
+    "@fontsource/roboto",
+  ])
+    expect(text).toContain(name);
+});
