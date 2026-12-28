@@ -32,6 +32,14 @@ jobs:
       matrix:
         browser: [chromium, firefox, webkit]
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Has the browsers, so that nothing is downloaded. The version is that of `playwright`.
+    container: &browsers
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+      options: --init --ipc=host
+    # Firefox refuses to start as root with the home folder of someone else.
+    env: &home
+      HOME: /root
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -39,7 +47,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps --only-shell ${{ matrix.browser }}
       - run: npm run test:browser -- --project ${{ matrix.browser }}
 
   playground:
@@ -47,12 +54,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: chromium, browser: chromium, tests: playground.e2e -t "playground in chromium" }
-          - { name: firefox, browser: firefox, tests: playground.e2e -t "playground in firefox" }
-          - { name: webkit, browser: webkit, tests: playground.e2e -t "playground in webkit" }
-          - { name: accessibility, browser: chromium, tests: accessibility.e2e }
+          - { name: chromium, tests: playground.e2e -t "playground in chromium" }
+          - { name: firefox, tests: playground.e2e -t "playground in firefox" }
+          - { name: webkit, tests: playground.e2e -t "playground in webkit" }
+          - { name: accessibility, tests: accessibility.e2e }
     name: playground (${{ matrix.name }})
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container: *browsers
+    env: *home
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -60,11 +70,13 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps --only-shell ${{ matrix.browser }}
       - run: npm run test:playground -- ${{ matrix.tests }}
 
   demos:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container: *browsers
+    env: *home
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -72,6 +84,5 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps --only-shell
       - run: npm run build:demos
       - run: npm run test:demos
