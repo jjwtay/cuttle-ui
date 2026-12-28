@@ -1,0 +1,49 @@
+# Getting Started
+
+**Cuttle is in development, and not on npm yet.** Until then, the [playground](https://jjwtay.github.io/cuttle-ui/demo/playground/index.html) is the best way to see it. Every example there is live, with code that you can edit, and **Show original** puts the component of the framework beside ours.
+
+This is how a page uses it, without a build step:
+
+```html
+<script type="importmap">
+  { "imports": { "cuttle-ui/": "/node_modules/cuttle-ui/dist/" } }
+</script>
+<script type="module">
+  import { setStyleTheme } from "cuttle-ui/theme.js";
+  import { material2 } from "cuttle-ui/themes/material-2.js";
+  import "cuttle-ui/button.js";
+
+  setStyleTheme(material2);
+</script>
+
+<cuttle-button intent="primary">Save</cuttle-button>
+```
+
+## The components
+
+- **Actions:** button
+- **Forms:** text field, textarea, select, checkbox, radio group, switch
+- **Popups:** dialog, menu, tooltip
+- **Feedback:** alert, toast, badge, progress
+- **Layout:** tabs, card
+
+The page of each component in the playground ends with its attributes, events, slots and parts.
+
+## Themes and colors
+
+A page has one theme, which gives the components the look of one framework:
+
+| Theme                | Import                           |
+| -------------------- | -------------------------------- |
+| Material 2           | `cuttle-ui/themes/material-2.js` |
+| Material 3           | `cuttle-ui/themes/material-3.js` |
+| Bootstrap            | `cuttle-ui/themes/bootstrap.js`  |
+| Tailwind (shadcn/ui) | `cuttle-ui/themes/shadcn.js`     |
+| Fluent               | `cuttle-ui/themes/fluent.js`     |
+
+Each has the color themes `light`, `dark` and `vibrant`. Put `data-cuttle-color="dark"` on `<html>`, or on any element for a dark section.
+
+## Next
+
+- [Using Cuttle in your app](./frameworks.md), with React, Angular, Vue or Svelte
+- [Making a theme](./custom-theme.md)

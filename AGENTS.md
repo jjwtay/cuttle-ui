@@ -41,7 +41,7 @@ One package at the root of the repository. It is not a monorepo.
 │   ├── playground/           # Live, editable examples of every component, with dropdowns for the themes. No build step
 │   ├── originals/            # The original components of the frameworks, to compare with. Has its own package.json
 │   └── react/, angular/, vue/, svelte/  # The same small app in each. Each has its own package.json
-├── docs/                     # Guides for users: frameworks, and making a theme
+├── docs/                     # The documentation site, in VitePress: guides for users. The playground is put into it
 ├── scripts/                  # Repository scripts and their tests
 ├── PLAN.md
 ├── THEME-CONTRACT.md
@@ -104,7 +104,7 @@ How close a theme looks to its original cannot be tested first. Compare it side 
 ## Definition of Done (Completion Gate)
 
 1. `npm run check` passes: `oxfmt --check`, `oxlint` without warnings, type-checking, tests and build.
-2. `npm run test:browser` and `npm run test:playground` pass in Chromium, Firefox and WebKit. On a computer that cannot run all three, add `:docker` to either. After a change to forms, events or `src/react.ts`, also `npm run build:demos` and `npm run test:demos`. Angular needs Node.js 24.15 or newer.
+2. `npm run test:browser` and `npm run test:playground` pass in Chromium, Firefox and WebKit. On a computer that cannot run all three, add `:docker` to either. After a change to forms, events or `src/react.ts`, also `npm run build:demos` and `npm run test:demos`. Angular needs Node.js 24.15 or newer. After a change to `docs/`, the originals or the import map of the playground, also `npm run docs:build` and `npm run test:site`.
 3. The component has live, editable examples in the playground for all its variants and states, works there in every theme and color theme that exists, and its attributes, events, slots and parts are in `demo/playground/reference.js`. When it takes part in forms, it is also in `src/react.ts` and in `demo/angular/src/cuttle-forms.ts`.
 4. `README.md`, `PLAN.md` and `THEME-CONTRACT.md` are updated to reflect any changes to public APIs, behavior, variables or decisions.
 5. A change that affects the published package has a changeset: run `npm run changeset`.

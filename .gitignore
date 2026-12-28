@@ -1,6 +1,8 @@
 node_modules/
 dist/
 .angular/
+docs/.vitepress/cache/
+demo/originals/meta.json
 *.tsbuildinfo
 coverage/
 test-results/

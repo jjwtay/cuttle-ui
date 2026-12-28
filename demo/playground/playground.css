@@ -32,6 +32,9 @@ header {
   border-bottom: 1px solid var(--line);
   background: var(--cuttle-color-surface);
 }
+h1 a {
+  color: inherit;
+}
 h1 {
   margin: 0 auto 0 0;
   font-size: 1.125rem;
