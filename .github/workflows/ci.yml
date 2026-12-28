@@ -43,6 +43,15 @@ jobs:
       - run: npm run test:browser -- --project ${{ matrix.browser }}
 
   playground:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: chromium, browser: chromium, tests: playground.e2e -t "playground in chromium" }
+          - { name: firefox, browser: firefox, tests: playground.e2e -t "playground in firefox" }
+          - { name: webkit, browser: webkit, tests: playground.e2e -t "playground in webkit" }
+          - { name: accessibility, browser: chromium, tests: accessibility.e2e }
+    name: playground (${{ matrix.name }})
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -51,8 +60,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps --only-shell
-      - run: npm run test:playground
+      - run: npx playwright install --with-deps --only-shell ${{ matrix.browser }}
+      - run: npm run test:playground -- ${{ matrix.tests }}
 
   demos:
     runs-on: ubuntu-latest

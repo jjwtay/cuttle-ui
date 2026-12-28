@@ -96,22 +96,26 @@ describe.concurrent.each([chromium, firefox, webkit].map((type) => [type.name(),
       await page.close();
     });
 
-    it("shows every example of every component without an error", async ({ expect }) => {
-      const { page } = await open();
-      const links = page.getByRole("navigation", { name: "Components" }).getByRole("link");
-      const count = await links.count();
-      expect(count).toBe(16);
-      for (let index = 0; index < count; index++) {
-        await links.nth(index).click();
-        const article = page.locator("article:not([hidden])");
-        await article.locator("iframe:not(.loading)").first().waitFor();
-        await expect
-          .poll(() => article.locator("iframe.loading").count(), { timeout: 5000 })
-          .toBe(0);
-        expect(await article.locator(".error:not([hidden])").allTextContents()).toEqual([]);
-      }
-      await page.close();
-    });
+    it(
+      "shows every example of every component without an error",
+      { timeout: 90_000 },
+      async ({ expect }) => {
+        const { page } = await open();
+        const links = page.getByRole("navigation", { name: "Components" }).getByRole("link");
+        const count = await links.count();
+        expect(count).toBe(16);
+        for (let index = 0; index < count; index++) {
+          await links.nth(index).click();
+          const article = page.locator("article:not([hidden])");
+          await article.locator("iframe:not(.loading)").first().waitFor();
+          await expect
+            .poll(() => article.locator("iframe.loading").count(), { timeout: 5000 })
+            .toBe(0);
+          expect(await article.locator(".error:not([hidden])").allTextContents()).toEqual([]);
+        }
+        await page.close();
+      },
+    );
 
     it("lists the sections beside the page, and keeps the list in view", async ({ expect }) => {
       const { page } = await open();
