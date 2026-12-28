@@ -1,0 +1,30 @@
+{
+  "name": "cuttle-originals",
+  "private": true,
+  "description": "The original components of the frameworks, to compare with ours in the playground.",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/main.jsx --bundle --splitting --minify --format=esm --jsx=automatic --define:process.env.NODE_ENV='\"production\"' --outdir=dist && tailwindcss -i src/shadcn.css -o dist/shadcn.css --minify"
+  },
+  "devDependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@fluentui/react-components": "^9.75.3",
+    "@material/web": "^2.5.0",
+    "@mui/material": "^9.6.0",
+    "@popperjs/core": "^2.11.8",
+    "@tailwindcss/cli": "^4.3.5",
+    "bootstrap": "^5.3.9",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "esbuild": "^0.28.2",
+    "lucide-react": "^1.96.0",
+    "radix-ui": "^1.10.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sonner": "^2.0.8",
+    "tailwind-merge": "^3.7.3",
+    "tailwindcss": "^4.3.5",
+    "tw-animate-css": "^1.5.0"
+  }
+}

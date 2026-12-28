@@ -1,0 +1,110 @@
+# AGENTS.md
+
+## Project Overview
+
+Cuttle (`cuttle-ui`) is a library of web components that take on the look of different UI frameworks: Material 2, Material 3, Bootstrap, Tailwind (shadcn/ui) and Fluent. It works in React, Angular, Vue, Svelte and plain HTML.
+
+- [PLAN.md](PLAN.md) has the scope, the principles, the phases and the decisions. Read it first.
+- [THEME-CONTRACT.md](THEME-CONTRACT.md) has the variables, the markup of the components and the format of a theme. Read it before working on a component or a theme.
+
+**Status:** the baseline (phases 0 and 1) is built: 16 components, five framework themes, the playground, and demos in four frameworks. It waits for a review by the maintainer, and nothing is released.
+
+## Working Rules
+
+- **Ask Before What Cannot Be Taken Back:** Creating the repository on GitHub, pushing, a pull request, merging into `main`, a release and publishing to npm need the approval of the maintainer, each time.
+- **Do Not Open Decisions Again** that are in `PLAN.md` or `THEME-CONTRACT.md` without a new fact. When one changes, update the document.
+- **Nothing Private in the Repository:** No names or details of organizations, people or applications that the work is for, also not in commit messages. Private notes go in `*.local.md`, which git ignores.
+- **Keep Personal Details Out of Requests:** What asks a server sends a general name as its user agent, and never an email address or a name of a person.
+
+## Tech Stack & Tooling
+
+- **Language:** TypeScript (strict mode enabled)
+- **Components:** Lit, without decorators
+- **Linter:** `oxlint`
+- **Formatter:** `oxfmt`
+- **Test Runner:** Vitest, with type-level tests, and in real browsers for what needs a DOM (`*.browser.ts`)
+- **Compiler:** `tsc`. Only the shared file with Lit is bundled.
+
+## Repository Structure
+
+One package at the root of the repository. It is not a monorepo.
+
+```text
+├── src/
+│   ├── <component>.ts        # Public entry point of one component, such as button.ts
+│   ├── themes/<theme>/       # One framework theme: its style, component CSS, colors and behaviors
+│   └── internal/
+│       ├── lit.ts            # The only module that imports Lit
+│       └── <component>/      # The small modules a component is made of
+├── tests/                    # Unit, type-level and browser tests mirroring src/
+├── demo/                     # Not published
+│   ├── playground/           # Live, editable examples of every component, with dropdowns for the themes. No build step
+│   ├── originals/            # The original components of the frameworks, to compare with. Has its own package.json
+│   └── react/, angular/, vue/, svelte/  # The same small app in each. Each has its own package.json
+├── docs/                     # Guides for users: frameworks, and making a theme
+├── scripts/                  # Repository scripts and their tests
+├── PLAN.md
+├── THEME-CONTRACT.md
+├── AGENTS.md
+└── package.json
+```
+
+- **One Package:** Do not add workspaces or a second published package unless explicitly requested. The widget platform is a separate library.
+- **One Entry Point per Component,** imported as `cuttle-ui/button.js`. Importing it registers its tag. List each one in `exports`, and in `sideEffects` so that bundlers keep it.
+- **Small Files:** Each file holds a single idea or feature, or a small group of related ones, and starts with a one-line comment saying what.
+- **No Circular Dependencies.**
+
+## Cuttle Conventions
+
+### Components
+
+- **Never a Visual Value in a Component:** Colors, sizes and motion come from the theme. A component never knows which theme or color theme is active.
+- **Frameworks Decide the Look, We Decide the Features:** A component has the same features and behavior in every theme.
+- **Baseline Components Stay Simple:** Propose a richer version as a separate widget, not as another option.
+- **Markup Is Shared:** It has the parts that every theme needs, and what a theme does not use is hidden. The names of a `part` are public API.
+- **Reactive Properties Use `static properties`,** with `declare` for the field. A class field without it silently breaks updates.
+
+### Themes
+
+- **Every Theme Sets Every Variable.** A new variable needs a value that cancels its effect, written down in the contract, and a default in the library.
+- **Derive Colors Inside the Component,** never on `:root`, or nested color themes break.
+- **Behaviors Only Decorate:** They never change values, focus or ARIA, and respect `prefers-reduced-motion`.
+- **Check Against the Original:** Take values from the published source of the framework, and write down its version. Never copy its code without checking its license.
+
+### Accessibility
+
+- **Accessibility Wins** where it conflicts with an exact match. The target is WCAG 2.2 AA.
+- **Every Component Works With a Keyboard, a Screen Reader and in Windows High Contrast Mode.**
+- **Contrast Is Tested:** Focus indicators and `border-control` reach 3:1 in every color theme.
+
+### Loading
+
+- **Import Maps Are the Baseline:** The published files work from a static server with an import map and no build step, and in a bundler without configuration.
+- **ECMAScript Modules Only.** Published files have no CSS imports, `process.env` or anything else that needs a build tool.
+- **Lit Stays Internal:** Published code and types never import `lit`. Other modules get it from `src/internal/lit.ts`.
+- **No Other Runtime Dependencies** unless explicitly requested.
+
+### Playground
+
+- **Use Our Own Components for the Page Itself,** not only in the examples. When a component is finished, replace the plain HTML controls that it can stand in for, in the same change.
+
+## Strict Test-Driven Development (TDD) Workflow
+
+Every feature, bug fix, or refactor **must** follow the **Red-Green-Refactor** cycle: a failing test first, that fails for the right reason, then the least code that makes it pass, then cleaning up. Test behavior through the public API whenever possible: the attributes, properties, events, slots and parts of an element. Include type-level assertions (`expectTypeOf`) for generic or complex public types.
+
+How close a theme looks to its original cannot be tested first. Compare it side by side in the playground, and leave that judgment to the maintainer.
+
+## Coding Conventions
+
+- **Strict TypeScript:** Never use `any`, `@ts-ignore`, or `@ts-expect-error` without an explicit, documented justification. Prefer `unknown` and type guards over `as`.
+- **Explicit Exports:** Explicitly type all exported functions, classes, and constants, with a TSDoc comment on each public one.
+- **Immutability:** Prefer `readonly` properties, `as const`, and pure functions where practical.
+- **No Inline Suppressions:** Do not disable rules of `oxlint` in comments. Fix the code instead.
+
+## Definition of Done (Completion Gate)
+
+1. `npm run check` passes: `oxfmt --check`, `oxlint` without warnings, type-checking, tests and build.
+2. `npm run test:browser` and `npm run test:playground` pass in Chromium, Firefox and WebKit. On a computer that cannot run all three, add `:docker` to either. After a change to forms, events or `src/react.ts`, also `npm run build:demos` and `npm run test:demos`. Angular needs Node.js 24.15 or newer.
+3. The component has live, editable examples in the playground for all its variants and states, works there in every theme and color theme that exists, and its attributes, events, slots and parts are in `demo/playground/reference.js`. When it takes part in forms, it is also in `src/react.ts` and in `demo/angular/src/cuttle-forms.ts`.
+4. `README.md`, `PLAN.md` and `THEME-CONTRACT.md` are updated to reflect any changes to public APIs, behavior, variables or decisions.
+5. A change that affects the published package has a changeset: run `npm run changeset`.

@@ -1,0 +1,17 @@
+{
+  "name": "cuttle-demo-svelte",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite"
+  },
+  "dependencies": {
+    "cuttle-ui": "file:../..",
+    "svelte": "^5.63.0"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "vite": "^8.4.6"
+  }
+}

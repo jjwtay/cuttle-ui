@@ -1,0 +1,53 @@
+/** The buttons of Material 3, from the tokens of `filled-button` and the others. */
+import { ink, mix } from "../../internal/css.js";
+import { rippleCss } from "./ripple-css.js";
+
+const layer = (part: string, over: string): string => mix("currentColor", part, over);
+
+/** The CSS of the button. */
+export const button = `
+  [part="base"] {
+    --_x: 23px;
+    gap: 8px;
+    height: 40px;
+    padding: 0 var(--_x);
+    border: var(--cuttle-border-width) solid transparent;
+    border-radius: 99px;
+    font: var(--cuttle-font-weight-strong) var(--cuttle-font-size-md) / 1.25rem var(--cuttle-font-family);
+    letter-spacing: 0;
+    transition: background-color 150ms, box-shadow 280ms var(--cuttle-easing);
+  }
+  [part="effects"] { inset: calc(-1 * var(--cuttle-border-width)); }
+  ::slotted(svg) { width: 18px; height: 18px; }
+  ::slotted([slot="start"]) { margin-inline-start: -8px; }
+  ::slotted([slot="end"]) { margin-inline-end: -8px; }
+  [data-size="small"] { --_x: 15px; height: 32px; }
+  [data-size="large"] { --_x: 31px; height: 48px; font-size: var(--cuttle-font-size-lg); }
+  [data-variant="text"] { --_x: 11px; }
+  [data-variant="text"] ::slotted([slot]) { margin-inline: 0; }
+
+  [data-variant="solid"] { background-color: var(--cuttle-intent); color: var(--cuttle-on-intent); }
+  [data-variant="soft"] { background-color: var(--cuttle-intent-soft); color: var(--cuttle-on-intent-soft); }
+  [data-variant="outline"] { border-color: var(--cuttle-border-control); color: var(--cuttle-intent-text); }
+  [data-variant="text"] { color: var(--cuttle-intent-text); }
+
+  @media (hover: hover) {
+    [data-variant="solid"]:hover { background-color: ${layer("8%", "var(--cuttle-intent)")}; box-shadow: var(--cuttle-shadow-1); }
+    [data-variant="soft"]:hover { background-color: ${layer("8%", "var(--cuttle-intent-soft)")}; box-shadow: var(--cuttle-shadow-1); }
+    [data-variant="outline"]:hover, [data-variant="text"]:hover { background-color: ${layer("8%", "transparent")}; }
+  }
+  [part="base"]:active { box-shadow: none; }
+
+  [data-icon-only] { width: 40px; padding: 0; }
+  [data-icon-only][data-size="small"] { width: 32px; }
+  [data-icon-only][data-size="large"] { width: 48px; }
+  [data-icon-only] [part="label"] { display: flex; }
+  [data-icon-only] ::slotted(svg) { width: 24px; height: 24px; }
+  [data-icon-only][data-size="small"] ::slotted(svg) { width: 18px; height: 18px; }
+
+  [part="base"]:disabled { color: ${ink("38%")}; box-shadow: none; }
+  [data-variant="solid"]:disabled, [data-variant="soft"]:disabled { background-color: ${ink("12%")}; }
+  [data-variant="outline"]:disabled { border-color: ${ink("12%")}; }
+  ${rippleCss}
+  @media (prefers-reduced-motion: reduce) { [part="base"] { transition: none; } }
+`;

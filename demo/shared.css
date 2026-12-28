@@ -1,0 +1,19 @@
+/* The page of every demo. */
+body {
+  margin: 0;
+  background: var(--cuttle-color-surface);
+  color: var(--cuttle-color-on-surface);
+  font-family: var(--cuttle-font-family);
+}
+main,
+form {
+  display: grid;
+  gap: 16px;
+  max-width: 400px;
+}
+main {
+  padding: 24px;
+}
+cuttle-button {
+  justify-self: start;
+}

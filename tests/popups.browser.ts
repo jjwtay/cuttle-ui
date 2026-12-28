@@ -1,0 +1,401 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
+
+import "../src/button.js";
+import type { CuttleDialog } from "../src/dialog.js";
+import "../src/dialog.js";
+import type { CuttleMenu, CuttleMenuItem } from "../src/menu.js";
+import "../src/menu.js";
+import type { CuttleSelect } from "../src/select.js";
+import "../src/select.js";
+import { setStyleTheme } from "../src/theme.js";
+import { material2 } from "../src/themes/material-2.js";
+import type { CuttleTooltip } from "../src/tooltip.js";
+import "../src/tooltip.js";
+import { entries, inside, mount, rendered } from "./helpers.js";
+import { THEMES } from "./themes.js";
+
+const popupOf = (element: Element): HTMLElement => inside(element, '[part="popup"]');
+const isOpen = (element: Element): boolean => popupOf(element).matches(":popover-open");
+const opened = (element: Element): Promise<void> =>
+  vi.waitFor(() => expect(isOpen(element)).toBe(true));
+const closed = (element: Element): Promise<void> =>
+  vi.waitFor(() => expect(isOpen(element)).toBe(false));
+const focusIsOn = (element: Element | null | undefined): Promise<void> =>
+  vi.waitFor(() => expect(document.activeElement).toBe(element));
+const item = (id: string): CuttleMenuItem => {
+  const found = document.querySelector<CuttleMenuItem>(`#${id}`);
+  if (!found) throw new Error(`There is no #${id}`);
+  return found;
+};
+
+const form = (): HTMLFormElement => document.querySelector("form") as HTMLFormElement;
+const shown = (select: CuttleSelect): string => inside(select, "#input").textContent.trim();
+const native = (dialog: CuttleDialog): HTMLDialogElement => inside(dialog, "dialog");
+const send = (target: Element, type: string): boolean =>
+  target.dispatchEvent(new MouseEvent(type, { bubbles: true, composed: true }));
+
+beforeEach(async () => {
+  setStyleTheme(material2);
+  await page.viewport(1000, 700);
+});
+afterEach(() => {
+  document.body.innerHTML = "";
+});
+
+describe("a select", () => {
+  it.each(THEMES.map((theme) => [theme.name, theme] as const))(
+    "opens and closes with a click anywhere in its box, in %s",
+    async (_, theme) => {
+      setStyleTheme(theme);
+      const select = await mount<CuttleSelect>(
+        `<cuttle-select label="Fruit"><cuttle-option value="a">Apple</cuttle-option></cuttle-select>`,
+      );
+      const box = inside(select, '[part="control"]');
+      const { width, height } = box.getBoundingClientRect();
+      const places = [
+        { x: 4, y: height / 2 },
+        { x: width - 16, y: height / 2 },
+        { x: width / 2, y: 3 },
+      ];
+      for (const position of places) {
+        await userEvent.click(box, { position });
+        await opened(select);
+        expect(select.querySelector(":focus-visible"), "a ring is only for the keyboard").toBe(
+          null,
+        );
+        await userEvent.click(box, { position });
+        await closed(select);
+      }
+    },
+  );
+
+  it("only gets the focus from its label, as in a page without us", async () => {
+    const select = await mount<CuttleSelect>(
+      `<cuttle-select label="Fruit"><cuttle-option value="a">Apple</cuttle-option></cuttle-select>`,
+    );
+    setStyleTheme(THEMES[2] ?? material2);
+    await userEvent.click(inside(select, '[part="label"]'));
+    expect(select.shadowRoot?.activeElement?.id).toBe("input");
+    expect(isOpen(select)).toBe(false);
+  });
+
+  const SELECT = `<form><cuttle-select name="fruit" label="Fruit" required>
+    <cuttle-option value="a">Apple</cuttle-option>
+    <cuttle-option value="b" disabled>Banana</cuttle-option>
+    <cuttle-option value="c">Cherry</cuttle-option>
+  </cuttle-select></form>`;
+
+  it("is chosen from with the keyboard, and gives the focus back", async () => {
+    const select = await mount<CuttleSelect>(SELECT, "cuttle-select");
+    const changed = vi.fn();
+    select.addEventListener("change", () => changed(select.value));
+    const [apple, , cherry] = select.querySelectorAll("cuttle-option");
+    expect(select.validity.valueMissing).toBe(true);
+    select.focus();
+    await userEvent.keyboard("{ArrowDown}");
+    await opened(select);
+    await focusIsOn(apple);
+    await userEvent.keyboard("{ArrowDown}");
+    await focusIsOn(cherry);
+    await userEvent.keyboard("{Enter}");
+    await closed(select);
+    expect(document.activeElement).toBe(select);
+    expect(changed.mock.calls).toEqual([["c"]]);
+    expect(shown(select)).toBe("Cherry");
+    expect(entries(form())).toEqual([["fruit", "c"]]);
+    expect(select.checkValidity()).toBe(true);
+    form().reset();
+    await rendered(select);
+    expect(select.value).toBe("");
+  });
+
+  it("closes with Escape and a press outside, and changes nothing", async () => {
+    const select = await mount<CuttleSelect>(`${SELECT}<p>Outside</p>`, "cuttle-select");
+    await userEvent.click(inside(select, "#input"));
+    await opened(select);
+    await userEvent.keyboard("{Escape}");
+    await closed(select);
+    await userEvent.click(inside(select, "#input"));
+    await opened(select);
+    window.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    await closed(select);
+    expect(select.value).toBe("");
+  });
+
+  it("chooses several, in the order of the list", async () => {
+    const select = await mount<CuttleSelect>(
+      SELECT.replace("required", "multiple"),
+      "cuttle-select",
+    );
+    const [apple, , cherry] = select.querySelectorAll("cuttle-option");
+    await userEvent.click(inside(select, "#input"));
+    await opened(select);
+    cherry?.click();
+    apple?.click();
+    await rendered(select);
+    expect(isOpen(select)).toBe(true);
+    expect(shown(select)).toBe("Apple, Cherry");
+    expect(entries(form())).toEqual([
+      ["fruit", "a"],
+      ["fruit", "c"],
+    ]);
+    apple?.click();
+    expect(select.values).toEqual(["c"]);
+  });
+
+  it("starts with the attribute value, or with the selected ones", async () => {
+    const select = await mount<CuttleSelect>(
+      SELECT.replace('value="c"', 'value="c" selected'),
+      "cuttle-select",
+    );
+    await vi.waitFor(() => expect(select.value).toBe("c"));
+    const other = await mount<CuttleSelect>(
+      SELECT.replace("<cuttle-select", '<cuttle-select value="a"'),
+      "cuttle-select",
+    );
+    expect(other.value).toBe("a");
+    expect(shown(other)).toBe("Apple");
+  });
+
+  it("finds a choice by typing", async () => {
+    const select = await mount<CuttleSelect>(SELECT, "cuttle-select");
+    select.focus();
+    await userEvent.keyboard("c");
+    await focusIsOn(select.querySelectorAll("cuttle-option")[2]);
+  });
+});
+
+describe("a menu", () => {
+  const MENU = `<cuttle-menu id="menu">
+    <cuttle-button slot="trigger">File</cuttle-button>
+    <cuttle-menu-item id="new" value="new">New</cuttle-menu-item>
+    <cuttle-menu-item id="grid" type="checkbox">Grid</cuttle-menu-item>
+    <cuttle-menu-divider></cuttle-menu-divider>
+    <cuttle-menu-group label="More">
+      <cuttle-menu-item id="share">Share
+        <cuttle-menu slot="submenu" id="sub">
+          <cuttle-menu-item id="mail" value="mail">Mail</cuttle-menu-item>
+          <cuttle-menu-item id="other">Other
+            <cuttle-menu slot="submenu" id="deep"><cuttle-menu-item id="link">Link</cuttle-menu-item></cuttle-menu>
+          </cuttle-menu-item>
+        </cuttle-menu>
+      </cuttle-menu-item>
+    </cuttle-menu-group>
+  </cuttle-menu>`;
+  const all = async (): Promise<[CuttleMenu, CuttleMenu, CuttleMenu]> => {
+    await mount(MENU);
+    return [...document.querySelectorAll("cuttle-menu")] as [CuttleMenu, CuttleMenu, CuttleMenu];
+  };
+
+  it("opens submenus of any depth with the keyboard, and goes back", async () => {
+    const [menu, sub, deep] = await all();
+    const selected = vi.fn();
+    menu.addEventListener("cuttle-select", (event) => selected((event.target as Element).id));
+    menu.querySelector("cuttle-button")?.focus();
+    await userEvent.keyboard("{Enter}");
+    await focusIsOn(item("new"));
+    await userEvent.keyboard("{ArrowUp}");
+    await focusIsOn(item("share"));
+    await userEvent.keyboard("{ArrowRight}");
+    await focusIsOn(item("mail"));
+    expect(popupOf(sub).getBoundingClientRect().left).toBeGreaterThan(
+      popupOf(menu).getBoundingClientRect().left,
+    );
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    await focusIsOn(item("link"));
+    await userEvent.keyboard("{ArrowLeft}");
+    await focusIsOn(item("other"));
+    await closed(deep);
+    await userEvent.keyboard("{Escape}");
+    await focusIsOn(item("share"));
+    expect(isOpen(menu)).toBe(true);
+    await userEvent.keyboard("{Enter}");
+    await focusIsOn(item("mail"));
+    await userEvent.keyboard("{Enter}");
+    await closed(menu);
+    await closed(sub);
+    expect(selected.mock.calls).toEqual([["mail"]]);
+    expect(document.activeElement).toBe(menu.querySelector("cuttle-button"));
+  });
+
+  it("opens a submenu under the mouse, and chooses with a click", async () => {
+    const [menu, sub] = await all();
+    await userEvent.click(menu.querySelector("cuttle-button") as Element);
+    await opened(menu);
+    await userEvent.hover(inside(item("share"), '[part="base"]'));
+    await opened(sub);
+    await userEvent.click(inside(item("mail"), '[part="base"]'));
+    await closed(menu);
+    await closed(sub);
+  });
+
+  it("stays open for a checkable item, and when the page asks for it", async () => {
+    const [menu] = await all();
+    menu.show();
+    await opened(menu);
+    item("grid").click();
+    expect(item("grid").checked).toBe(true);
+    menu.addEventListener("cuttle-select", (event) => event.preventDefault(), { once: true });
+    item("new").click();
+    expect(menu.open).toBe(true);
+    item("new").click();
+    await closed(menu);
+  });
+
+  it("replaces the menu with the submenu on a phone, with an item to go back", async () => {
+    await page.viewport(400, 700);
+    const [menu, sub] = await all();
+    menu.show();
+    await opened(menu);
+    item("share").click();
+    await opened(sub);
+    await rendered(sub);
+    expect(getComputedStyle(popupOf(menu)).visibility).toBe("hidden");
+    expect(popupOf(sub).getBoundingClientRect().left).toBe(
+      popupOf(menu).getBoundingClientRect().left,
+    );
+    expect(item("mail").checkVisibility({ visibilityProperty: true })).toBe(true);
+    inside(sub, '[part="back"]').click();
+    await closed(sub);
+    await focusIsOn(item("share"));
+    expect(getComputedStyle(popupOf(menu)).visibility).toBe("visible");
+  });
+
+  it("tells a screen reader about the trigger", async () => {
+    const [menu] = await all();
+    const trigger = inside(menu.querySelector("cuttle-button") as Element, "button");
+    expect(trigger.getAttribute("aria-haspopup")).toBe("menu");
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    menu.show();
+    await vi.waitFor(() => expect(trigger.getAttribute("aria-expanded")).toBe("true"));
+  });
+});
+
+describe("a tooltip", () => {
+  it("shows for the keyboard and the mouse, and hides with Escape", async () => {
+    const tooltip = await mount<CuttleTooltip>(
+      '<cuttle-tooltip content="Saves it" delay="0"><cuttle-button>Save</cuttle-button></cuttle-tooltip>',
+    );
+    const button = tooltip.querySelector("cuttle-button") as HTMLElement;
+    expect(inside(button, "button").getAttribute("aria-description")).toBe("Saves it");
+    await userEvent.tab();
+    await opened(tooltip);
+    await userEvent.keyboard("{Escape}");
+    await closed(tooltip);
+    await userEvent.unhover(button);
+    await userEvent.hover(button);
+    await opened(tooltip);
+    expect(popupOf(tooltip).dataset["side"]).toBe("bottom");
+    await userEvent.unhover(button);
+    await closed(tooltip);
+  });
+});
+
+const overflow = (): string => getComputedStyle(document.documentElement).overflowY;
+
+describe("a dialog", () => {
+  it("does not seem to open or close when a menu in it does", async () => {
+    const dialog = await mount<CuttleDialog>(
+      `<cuttle-dialog><cuttle-menu>
+        <cuttle-button slot="trigger">Menu</cuttle-button>
+        <cuttle-menu-item>Item</cuttle-menu-item>
+      </cuttle-menu></cuttle-dialog>`,
+    );
+    dialog.show();
+    await rendered(dialog);
+    const heard = vi.fn();
+    for (const type of ["cuttle-open", "cuttle-close"]) dialog.addEventListener(type, heard);
+    const menu = dialog.querySelector("cuttle-menu") as CuttleMenu;
+    const own = vi.fn();
+    menu.addEventListener("cuttle-close", own);
+    menu.show();
+    await rendered(menu);
+    menu.close();
+    await vi.waitFor(() => expect(own).toHaveBeenCalledOnce());
+    expect(heard).not.toHaveBeenCalled();
+  });
+
+  it("keeps the page from scrolling until it is gone", async () => {
+    const dialog = await mount<CuttleDialog>("<cuttle-dialog>Text</cuttle-dialog>");
+    const before = overflow();
+    dialog.show();
+    await rendered(dialog);
+    expect(overflow()).toBe("hidden");
+    dialog.close();
+    await vi.waitFor(() => expect(overflow()).toBe(before));
+  });
+
+  const DIALOG = `<cuttle-button id="before">Open</cuttle-button>
+    <cuttle-dialog closable><span slot="title">Title</span>Content
+      <cuttle-select id="inner"><cuttle-option value="a">A</cuttle-option></cuttle-select>
+      <cuttle-button slot="actions" id="ok">OK</cuttle-button></cuttle-dialog>`;
+
+  it("is modal, asks before it closes, and gives the focus back", async () => {
+    const dialog = await mount<CuttleDialog>(DIALOG, "cuttle-dialog");
+    const reasons: unknown[] = [];
+    dialog.addEventListener("cuttle-close", (event) => {
+      reasons.push((event as CustomEvent<{ reason: string }>).detail.reason);
+      if (reasons.length === 1) event.preventDefault();
+    });
+    const before = document.querySelector<HTMLElement>("#before");
+    before?.focus();
+    dialog.show();
+    await vi.waitFor(() => expect(native(dialog).matches(":modal")).toBe(true));
+    expect(document.documentElement.style.overflow).toBe("hidden");
+    await userEvent.keyboard("{Escape}");
+    expect(dialog.open).toBe(true);
+    inside(dialog, '[part="close"]').click();
+    await vi.waitFor(() => expect(native(dialog).open).toBe(false));
+    expect(reasons).toEqual(["escape", "button"]);
+    expect(document.activeElement).toBe(before);
+    expect(document.documentElement.style.overflow).toBe("");
+  });
+
+  it("closes with a press outside, and not when only its end is outside", async () => {
+    const dialog = await mount<CuttleDialog>(DIALOG, "cuttle-dialog");
+    dialog.show();
+    await vi.waitFor(() => expect(native(dialog).open).toBe(true));
+    const scrim = inside(dialog, '[part="scrim"]');
+    send(inside(dialog, '[part="content"]'), "pointerdown");
+    send(scrim, "click");
+    expect(dialog.open).toBe(true);
+    send(scrim, "pointerdown");
+    send(scrim, "click");
+    expect(dialog.open).toBe(false);
+  });
+
+  it("stays open when Escape closes a popup in it, which is above it", async () => {
+    const dialog = await mount<CuttleDialog>(DIALOG, "cuttle-dialog");
+    dialog.show();
+    await vi.waitFor(() => expect(native(dialog).open).toBe(true));
+    const select = document.querySelector("#inner") as CuttleSelect;
+    await userEvent.click(inside(select, "#input"));
+    await opened(select);
+    await userEvent.keyboard("{Escape}");
+    await closed(select);
+    expect(dialog.open).toBe(true);
+  });
+
+  it.each(THEMES)("fits in a small window in $name", async (theme) => {
+    setStyleTheme(theme);
+    await page.viewport(320, 400);
+    const dialog = await mount<CuttleDialog>(
+      DIALOG.replace("Content", "Content ".repeat(300)),
+      "cuttle-dialog",
+    );
+    dialog.show();
+    await vi.waitFor(() => expect(native(dialog).open).toBe(true));
+    const panel = inside(dialog, '[part="panel"]');
+    await Promise.all(
+      native(dialog)
+        .getAnimations({ subtree: true })
+        .map(({ finished }) => finished),
+    );
+    const { left, right } = panel.getBoundingClientRect();
+    expect(left).toBeGreaterThanOrEqual(0);
+    expect(right).toBeLessThanOrEqual(320);
+    document.querySelector("#ok")?.scrollIntoView();
+    expect(document.querySelector("#ok")?.getBoundingClientRect().bottom).toBeLessThanOrEqual(400);
+  });
+});

@@ -1,0 +1,156 @@
+/**
+ * The neutral palette of shadcn/ui. It only has a color for `danger`; `warning` is the example in
+ * its documentation, and the other intents are made of the palette of Tailwind.
+ */
+import { colorTheme } from "../../internal/color-theme.js";
+
+/** Light. */
+export const light: string = colorTheme({
+  scheme: "light",
+  intents: {
+    primary: {
+      color: "#171717",
+      on: "#fafafa",
+      shift: "white",
+      soft: "#f5f5f5",
+      onSoft: "#171717",
+      text: "#171717",
+    },
+    secondary: {
+      color: "#f5f5f5",
+      on: "#171717",
+      shift: "black",
+      soft: "#fafafa",
+      onSoft: "#404040",
+      text: "#404040",
+    },
+    success: {
+      color: "#008236",
+      on: "#ffffff",
+      shift: "black",
+      soft: "#f0fdf4",
+      onSoft: "#016630",
+      text: "#008236",
+    },
+    warning: {
+      color: "oklch(0.84 0.16 84)",
+      on: "oklch(0.28 0.07 46)",
+      shift: "white",
+      soft: "#fffbeb",
+      onSoft: "#973c00",
+      text: "#973c00",
+    },
+    danger: {
+      color: "#e7000b",
+      on: "#ffffff",
+      shift: "black",
+      soft: "#fef2f2",
+      onSoft: "#9f0712",
+      text: "#e7000b",
+    },
+    info: {
+      color: "#155dfc",
+      on: "#ffffff",
+      shift: "black",
+      soft: "#eff6ff",
+      onSoft: "#193cb8",
+      text: "#155dfc",
+    },
+    neutral: {
+      color: "#f5f5f5",
+      on: "#171717",
+      shift: "black",
+      soft: "#fafafa",
+      onSoft: "#404040",
+      text: "#0a0a0a",
+    },
+  },
+  surface: "#ffffff",
+  surfaceRaised: "#ffffff",
+  onSurface: "#0a0a0a",
+  onSurfaceMuted: "#737373",
+  border: "#e5e5e5",
+  borderControl: "#8f8f8f",
+  focus: "#858585",
+  shadow: "#000000",
+  scrim: "rgb(0 0 0 / 50%)",
+  tintScale: 1,
+  hoverToward: "black",
+  fieldFill: "transparent",
+});
+
+/** Dark. */
+export const dark: string = colorTheme({
+  scheme: "dark",
+  intents: {
+    primary: {
+      color: "#e5e5e5",
+      on: "#171717",
+      shift: "black",
+      soft: "#262626",
+      onSoft: "#fafafa",
+      text: "#fafafa",
+    },
+    secondary: {
+      color: "#262626",
+      on: "#fafafa",
+      shift: "white",
+      soft: "#1f1f1f",
+      onSoft: "#d4d4d4",
+      text: "#d4d4d4",
+    },
+    success: {
+      color: "#008236",
+      on: "#ffffff",
+      shift: "black",
+      soft: "#032e15",
+      onSoft: "#7bf1a8",
+      text: "#05df72",
+    },
+    warning: {
+      color: "oklch(0.41 0.11 46)",
+      on: "oklch(0.99 0.02 95)",
+      shift: "black",
+      soft: "#461901",
+      onSoft: "#fee685",
+      text: "#ffb900",
+    },
+    danger: {
+      // The original is #ff6467 at 60% on the surface.
+      color: "#9d4042",
+      on: "#ffffff",
+      shift: "black",
+      soft: "#460809",
+      onSoft: "#ffa2a2",
+      text: "#ff6467",
+    },
+    info: {
+      color: "#155dfc",
+      on: "#ffffff",
+      shift: "black",
+      soft: "#162456",
+      onSoft: "#8ec5ff",
+      text: "#51a2ff",
+    },
+    neutral: {
+      color: "#262626",
+      on: "#fafafa",
+      shift: "white",
+      soft: "#1f1f1f",
+      onSoft: "#d4d4d4",
+      text: "#fafafa",
+    },
+  },
+  surface: "#0a0a0a",
+  surfaceRaised: "#171717",
+  onSurface: "#fafafa",
+  onSurfaceMuted: "#a1a1a1",
+  border: "rgb(255 255 255 / 10%)",
+  borderControl: "#767676",
+  focus: "#828282",
+  shadow: "#000000",
+  scrim: "rgb(0 0 0 / 50%)",
+  tintScale: 2,
+  hoverToward: "white",
+  fieldFill: "rgb(255 255 255 / 4.5%)",
+});
