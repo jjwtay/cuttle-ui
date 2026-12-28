@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.angular/
+*.tsbuildinfo
+coverage/
+test-results/
+.env
+
+# Private notes
+*.local.md
