@@ -6,9 +6,11 @@
 
 Web components that take on the look of different UI frameworks. They work in plain HTML and in any framework, with an import map and no build step, or in a bundler.
 
+The [documentation](https://jjwtay.github.io/cuttle-ui/) has the guides, and the [playground](https://jjwtay.github.io/cuttle-ui/demo/playground/index.html) shows every component live, with code that you can edit.
+
 **In development, and not on npm yet.** The baseline is built, and waits for review. [PLAN.md](PLAN.md) says what comes next.
 
-- **Themes:** Material 2 (Material UI), Material 3, Bootstrap, Tailwind (shadcn/ui) and Fluent. Each has the color themes light, dark and vibrant, and you can [make your own](docs/custom-theme.md).
+- **Themes:** Material 2 (Material UI), Material 3, Bootstrap, Tailwind (shadcn/ui) and Fluent. Each has the color themes light, dark and vibrant, and you can [make your own](https://jjwtay.github.io/cuttle-ui/custom-theme).
 - **Actions:** button, button group
 - **Forms:** text field, textarea, select, checkbox, radio group, switch, toggle group, slider, file field, calendar, date picker, time picker
 - **Navigation:** app bar, navigation, breadcrumb, pagination, tabs
@@ -18,7 +20,7 @@ Web components that take on the look of different UI frameworks. They work in pl
 
 ## Try it
 
-The [playground](https://jjwtay.github.io/cuttle-ui/demo/playground/index.html) and the [guides](https://jjwtay.github.io/cuttle-ui/) are online. To help, see [Reviewing the Themes](docs/review.md). On your own computer:
+The [playground](https://jjwtay.github.io/cuttle-ui/demo/playground/index.html) is online. To help, see [Reviewing the Themes](https://jjwtay.github.io/cuttle-ui/review). To run it on your own computer:
 
 ```sh
 npm ci
@@ -46,8 +48,8 @@ Open <http://localhost:4173/>. Every example is a live component with code that 
 ```
 
 - **Color themes:** put `data-cuttle-color="dark"` on `<html>`, or on any element for a dark section.
-- **Your own colors and look:** see [Making a Theme](docs/custom-theme.md).
-- **React, Angular, Vue and Svelte:** see [Using Cuttle in Your App](docs/frameworks.md).
+- **Your own colors and look:** see [Making a Theme](https://jjwtay.github.io/cuttle-ui/custom-theme).
+- **React, Angular, Vue and Svelte:** see [Using Cuttle in Your App](https://jjwtay.github.io/cuttle-ui/frameworks).
 - **Fonts:** Material 2 and Material 3 use Roboto, which the page loads itself.
 
 ## License
