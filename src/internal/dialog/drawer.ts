@@ -20,6 +20,10 @@ const base = `
   [data-side="top"] [part="panel"] { inset: 0 0 auto; }
   [data-side="bottom"] [part="panel"] { inset: auto 0 0; }
   :is([data-side="top"], [data-side="bottom"]) [part="panel"] { max-height: calc(100dvh - 48px); }
+  /* Beside the page: only the panel takes clicks, and it lies above sticky parts of the page. */
+  [data-beside] { z-index: 1000; pointer-events: none; }
+  [data-beside] [part="panel"] { pointer-events: auto; }
+  [data-beside] [part="scrim"] { display: none; }
   @keyframes drawer-slide { from { translate: var(--_from); } }
   @keyframes drawer-fade { from { opacity: 0; } }
 `;
@@ -28,7 +32,7 @@ const base = `
 export type DrawerSide = "start" | "end" | "top" | "bottom";
 
 /**
- * A drawer. It works as a dialog does.
+ * A drawer. It works as a dialog does. With `non-modal`, the page beside it stays usable.
  *
  * Slots: the content, `title`, `description` and `actions`.
  * Events: `cuttle-open` when it is open. `cuttle-close` when the reader closes it, with `detail.reason`. Calling
@@ -36,10 +40,15 @@ export type DrawerSide = "start" | "end" | "top" | "bottom";
  * Parts: those of the dialog.
  */
 export class CuttleDrawer extends Modal {
-  static override properties: Readonly<Record<string, PropertyOptions>> = { side: {} };
+  static override properties: Readonly<Record<string, PropertyOptions>> = {
+    side: {},
+    nonModal: { type: Boolean, attribute: "non-modal" },
+  };
 
   /** Default: `end`. */
   declare side: DrawerSide;
+  /** Whether the page beside it stays usable. Set it before it opens. */
+  declare nonModal: boolean;
 
   protected override readonly component = "drawer";
   protected override readonly componentStyles = { base, forcedColors: modalForcedColors };
@@ -47,6 +56,10 @@ export class CuttleDrawer extends Modal {
   constructor() {
     super();
     this.side = "end";
+    this.nonModal = false;
+  }
+  protected override get blocksPage(): boolean {
+    return !this.nonModal;
   }
   protected override get place(): DrawerSide {
     return this.side;

@@ -11,6 +11,7 @@ import type { CuttleChip } from "../src/chip.js";
 import "../src/chip.js";
 import type { CuttleDrawer } from "../src/drawer.js";
 import "../src/drawer.js";
+import { topDialog } from "../src/internal/dialog/open-dialogs.js";
 import "../src/menu.js";
 import type { CuttlePopover } from "../src/popover.js";
 import "../src/popover.js";
@@ -134,6 +135,53 @@ describe("a drawer", () => {
     await userEvent.keyboard("{Escape}");
     await closed;
     expect(drawer.open).toBe(false);
+  });
+});
+
+describe("a drawer that is not modal", () => {
+  const MARKUP = `<div><button id="page" style="margin-top: 200px">Page</button>
+    <cuttle-drawer non-modal closable><b slot="title">Edit</b><input id="field" /></cuttle-drawer>
+  </div>`;
+
+  it("leaves the page beside it usable", async () => {
+    const drawer = await mount<CuttleDrawer>(MARKUP, "cuttle-drawer");
+    const clicked = vi.fn();
+    document.querySelector("#page")?.addEventListener("click", clicked);
+    drawer.show();
+    await rendered(drawer);
+    expect(document.documentElement.style.overflow).not.toBe("hidden");
+    expect(inside(drawer, "dialog").matches(":modal")).toBe(false);
+    expect(getComputedStyle(inside(drawer, '[part="scrim"]')).display).toBe("none");
+    await userEvent.click(document.querySelector("#page") as Element);
+    expect(clicked).toHaveBeenCalledOnce();
+    expect(drawer.open).toBe(true);
+  });
+
+  it("closes on Escape in it, but not on Escape in the page, and can refuse", async () => {
+    const drawer = await mount<CuttleDrawer>(MARKUP, "cuttle-drawer");
+    drawer.show();
+    await rendered(drawer);
+    (document.querySelector("#page") as HTMLElement).focus();
+    await userEvent.keyboard("{Escape}");
+    expect(drawer.open).toBe(true);
+    const reasons: string[] = [];
+    drawer.addEventListener("cuttle-close", (event) => {
+      reasons.push((event as CustomEvent<{ reason: string }>).detail.reason);
+      if (reasons.length === 1) event.preventDefault();
+    });
+    (document.querySelector("#field") as HTMLElement).focus();
+    await userEvent.keyboard("{Escape}");
+    expect(drawer.open).toBe(true);
+    await userEvent.keyboard("{Escape}");
+    expect(drawer.open).toBe(false);
+    expect(reasons).toEqual(["escape", "escape"]);
+  });
+
+  it("does not take the toasts of the page", async () => {
+    const drawer = await mount<CuttleDrawer>(MARKUP, "cuttle-drawer");
+    drawer.show();
+    await rendered(drawer);
+    expect(topDialog()).toBeUndefined();
   });
 });
 

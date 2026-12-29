@@ -115,7 +115,7 @@ declare module "react" {
       "cuttle-divider": Props<CuttleDivider, "orientation">;
       "cuttle-drawer": Props<
         CuttleDrawer,
-        "open" | "side" | "closable" | "closeLabel" | "label",
+        "open" | "side" | "nonModal" | "closable" | "closeLabel" | "label",
         DialogEvents
       >;
       "cuttle-file-field": Props<

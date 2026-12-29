@@ -113,6 +113,23 @@ Done when reviewers who know Material and Tailwind well accept the result as "ve
 - Documentation site: the playground, with the reference of each component on its page, and the guides in `docs/`. A change in `main` publishes it to GitHub Pages
 - Guide to creating a custom theme
 
+#### The theme editor
+
+A drawer at the right of the playground, opened with **Customize** in the title bar, makes a theme without writing code. The page stays usable beside it, and every example shows the changes at once.
+
+- **Colors and Style are two tabs of one drawer.** Colors sets the color variables, and Style the style variables: corners, fonts, spacing and shadows. A new look for a component still needs CSS, as in the guide.
+- **It starts from a theme that exists.** The reader picks ten colors, and the others follow from them. An advanced part has the others, for changing them by hand.
+- **It checks the contrast while the reader edits,** with the same pairs as our tests, and offers the nearest color that is enough.
+- **The drawer keeps its own colors, and always has a reset,** because a bad color theme makes the page itself unreadable.
+- **Uploads are data (JSON), and never code.** The page checks a file, and says what is wrong with it. Uploaded themes are in the dropdowns under "Yours", and only in the browser of the reader.
+- **Two downloads:** JSON, to upload or share, and a file that is ready to use in an app.
+
+In this order, each finished before the next:
+
+1. A drawer that leaves the page usable, and the editor for color themes: preview, contrast check, downloads
+2. Uploading color themes, and keeping them in the dropdown
+3. The same for style themes
+
 ### 2. Enterprise widgets
 
 Each widget is its own feature, starting from a written plan and reference images. References may be in any theme; the finished widget must fit all of them.
