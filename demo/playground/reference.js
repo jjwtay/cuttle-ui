@@ -744,19 +744,26 @@ export const REFERENCE = {
       value: ["text", "The value of the row that is chosen at the start"],
       size: ["small or medium", "The height of the rows. Default: medium"],
       guides: [YES, "Lines show the levels"],
+      multiple: [YES, "Several rows can be chosen, with checkboxes"],
+      independent: [YES, "A parent and the rows in it are checked apart from each other"],
+      "ends-only": [
+        YES,
+        "Only rows without others in them can be chosen. Pressing a parent opens it",
+      ],
     },
     events: {
       "cuttle-open": "When the reader opens a row. detail.item is the row",
       "cuttle-close": "When the reader closes a row. detail.item is the row",
       input: "As change",
-      change: "When another row is chosen. The property values has it",
+      change:
+        "When another row is chosen. The property values has all of them, also the parents that are checked",
     },
     slots: { default: "The <cuttle-tree-item> elements" },
     parts: parts("base"),
   },
   "cuttle-tree-item": {
     attributes: {
-      value: ["text", "What the tree gets when it is chosen"],
+      value: ["text", "What the tree gets when it is chosen. Default: its text"],
       open: [YES, "Whether the rows in it show"],
       selected: [YES, "Chosen at the start"],
       disabled: [YES, "Cannot be chosen. It can still be opened"],
@@ -767,10 +774,18 @@ export const REFERENCE = {
       end: "Something at the end, such as a badge. Not a button: a screen reader cannot find it",
       items: "Where the rows in it go, by themselves",
       ...icons("arrow"),
+      mark: "Another icon for what is checked",
+      dash: "Another icon for what is half checked",
     },
-    states: states("open, selected, disabled"),
+    states: {
+      ...states("open, selected, disabled"),
+      checked: "It is checked, when several can be chosen",
+      indeterminate: "Only some of the rows in it are checked",
+    },
     parts: {
       ...parts("base, arrow, text, effects"),
+      checkbox: "The box, when several can be chosen",
+      mark: "The icon in it",
       row: "The row itself, without the rows in it",
       items: "Around the rows in it",
       guide: "The line that shows which rows are in it",

@@ -95,6 +95,9 @@ const CONTROLS = `
     <cuttle-tree-item value="a" open>${ICON}Images<cuttle-badge slot="end">3</cuttle-badge>
       <cuttle-tree-item value="b">logo.svg</cuttle-tree-item></cuttle-tree-item>
     <cuttle-tree-item value="c" disabled>System</cuttle-tree-item></cuttle-tree>
+  <cuttle-tree label="Colors" multiple>
+    <cuttle-tree-item open>All<cuttle-tree-item selected>Red</cuttle-tree-item><cuttle-tree-item>Blue</cuttle-tree-item></cuttle-tree-item>
+    <cuttle-tree-item disabled selected>Green</cuttle-tree-item></cuttle-tree>
   <cuttle-button-group label="Text"><cuttle-button variant="outline">A</cuttle-button>
     <cuttle-button variant="outline">B</cuttle-button></cuttle-button-group>
   <cuttle-toggle-group label="Dates" value="a" help="Help"><cuttle-toggle value="a">Day</cuttle-toggle>
@@ -204,7 +207,7 @@ const problems = async (page: Page): Promise<readonly string[]> => {
         .filter(
           ({ target }) =>
             id !== "label-content-name-mismatch" ||
-            !String(target.at(-1)).startsWith("cuttle-tree-item"),
+            !/(?:^|[ >])cuttle-tree-item[^ >]*$/.test(String(target.at(-1))),
         )
         .map(({ target, failureSummary }) => `${id}: ${target.join(" ")} ${failureSummary}`),
     );
@@ -527,6 +530,14 @@ const PAIRS = {
   "a chosen row of a tree": [
     `<cuttle-tree value="b"><cuttle-tree-item value="a">A</cuttle-tree-item></cuttle-tree>`,
     `<cuttle-tree value="a"><cuttle-tree-item value="a">A</cuttle-tree-item></cuttle-tree>`,
+  ],
+  "a checked row of a tree": [
+    `<cuttle-tree multiple><cuttle-tree-item>A</cuttle-tree-item></cuttle-tree>`,
+    `<cuttle-tree multiple><cuttle-tree-item selected>A</cuttle-tree-item></cuttle-tree>`,
+  ],
+  "a half checked row of a tree": [
+    `<cuttle-tree multiple><cuttle-tree-item>A<cuttle-tree-item selected>B</cuttle-tree-item></cuttle-tree-item></cuttle-tree>`,
+    `<cuttle-tree multiple><cuttle-tree-item>A<cuttle-tree-item selected>B</cuttle-tree-item><cuttle-tree-item>C</cuttle-tree-item></cuttle-tree-item></cuttle-tree>`,
   ],
   "where we are": [
     `<cuttle-nav-item href="#a">A</cuttle-nav-item>`,

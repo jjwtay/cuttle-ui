@@ -5,7 +5,7 @@
  * before the arrow. The two names for the level are needed because a variable cannot count itself.
  */
 export const treeItemBase = `
-  :host { --_here: var(--_level, 0); --_indent: 24px; --_start: 4px; display: block; outline: none; }
+  :host { --_here: var(--_level, 0); --_indent: 24px; --_start: 4px; --_box-line: 1px; --_box-radius: 2px; display: block; outline: none; }
   :host([hidden]) { display: none; }
   [part="base"] { color: var(--cuttle-color-on-surface); font-family: var(--cuttle-font-family); }
   [part="row"] {
@@ -34,6 +34,28 @@ export const treeItemBase = `
   [part="arrow"]:dir(rtl) { rotate: 180deg; }
   [data-open] > [part="row"] [part="arrow"] { rotate: 90deg; }
   [part="base"]:not([data-parent]) > [part="row"] [part="arrow"] { visibility: hidden; }
+  [part="checkbox"] {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--_box);
+    height: var(--_box);
+    border: var(--_box-line) solid var(--cuttle-border-control);
+    border-radius: var(--_box-radius);
+  }
+  [part="base"] { --_box: 18px; }
+  [data-size="small"] { --_box: 16px; }
+  [part="mark"] { width: 100%; height: 100%; stroke-width: 3; }
+  [part="mark"] > span { display: none; width: 100%; height: 100%; }
+  [data-checked] > [part="row"] .check, [data-indeterminate] > [part="row"] .dash { display: block; }
+  :is([data-checked], [data-indeterminate]) > [part="row"] > [part="checkbox"] {
+    border-color: var(--cuttle-color-primary);
+    background-color: var(--cuttle-color-primary);
+    color: var(--cuttle-color-on-primary);
+  }
+  [data-disabled] > [part="row"] > [part="checkbox"] { opacity: 0.5; }
   [part="text"] { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
   [part="effects"] { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
   [data-disabled] > [part="row"] > [part="effects"] { display: none; }
@@ -59,5 +81,12 @@ export const treeItemForcedColors = `
   [data-selected] > [part="row"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   :host(:focus-visible) [data-selected] > [part="row"] { outline-color: HighlightText; }
   [data-disabled] > [part="row"] :is([part="text"], ::slotted(*)) { color: GrayText; opacity: 1; }
+  :is([data-checked], [data-indeterminate]) > [part="row"] > [part="checkbox"] {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+  [data-disabled] > [part="row"] > [part="checkbox"] { border-color: GrayText; opacity: 1; }
   [part="effects"] { display: none; }
 `;

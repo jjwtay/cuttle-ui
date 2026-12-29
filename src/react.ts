@@ -213,7 +213,7 @@ declare module "react" {
       >;
       "cuttle-tree": Props<
         CuttleTree,
-        "label" | "value" | "values" | "size" | "guides",
+        "label" | "value" | "values" | "size" | "guides" | "multiple" | "independent" | "endsOnly",
         TreeEvents
       >;
       "cuttle-tree-item": Props<CuttleTreeItem, "value" | "open" | "disabled"> & {

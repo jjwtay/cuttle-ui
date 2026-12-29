@@ -1,6 +1,6 @@
 # Plan: tree view
 
-Status: **step 1 is built**: a tree with one choice.
+Status: **steps 1 and 2 are built**: choosing one row, or several.
 
 Rows inside rows that open and close, such as folders, departments or categories. The reader chooses one, or several. The pages of an app still go in `<cuttle-nav>`, which stays as it is: the W3C [advises against a tree](https://www.w3.org/WAI/ARIA/apg/patterns/treeview/examples/treeview-navigation/) for the usual navigation of a site.
 
@@ -75,7 +75,7 @@ We do better, in what we saw in its code:
 
 - **Opens and closes** with the arrow of a row, or with the keyboard. Pressing the rest of a row chooses it.
 - **One choice:** another choice replaces the last one. Moving through the tree does not choose.
-- **Several choices** (`multiple`): each row has a checkbox. Checking a parent checks everything in it. A parent with only some of them checked is half checked. A disabled row keeps its state, and does not count for its parent.
+- **Several choices** (`multiple`): each row has a checkbox. Checking a parent checks everything in it. A parent with only some of them checked is half checked. A disabled row and what is in it keep their state, and do not count for the parent.
 - **Without that link** (`independent`): a parent and its children are checked apart from each other, such as for a department and its teams.
 - **Only the ends** (`ends-only`): a row with children cannot be chosen, and pressing it opens it. With `multiple` it has no checkbox.
 - **Rows from a server** (`lazy`): opening the row sends `cuttle-load`, and shows that it is busy. The page puts the children in it, and takes `lazy` away. When its parent is checked, they are too.
@@ -113,7 +113,7 @@ We do better, in what we saw in its code:
 
 | Attribute  | What it does                                                     |
 | ---------- | ---------------------------------------------------------------- |
-| `value`    | What `values` has when it is chosen                              |
+| `value`    | What `values` has when it is chosen. Default: its text           |
 | `open`     | Whether its children show                                        |
 | `selected` | Whether it is chosen at the start                                |
 | `disabled` | Whether it cannot be chosen. It can still be opened, and reached |
@@ -128,11 +128,11 @@ We do better, in what we saw in its code:
 
 The tree sends all of them, and not the row. They do not bubble, so a page listens in one place, and a row that opens does not look like its parent opening.
 
-| For CSS    | New names                                                                                                                              |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| **Slots**  | Of a row: the text and its children, `start` for an icon, `end`, `arrow`, and `error` for a text with markup                           |
-| **Parts**  | Of a row: `base`, `row`, `arrow`, `checkbox`, `text`, `items`, `guide`, `loading`, `error`, `retry` and `effects`. Of the tree: `base` |
-| **States** | `open`, `selected`, `checked`, `indeterminate`, `disabled`, `loading` and `invalid`. All exist already                                 |
+| For CSS    | New names                                                                                                                                      |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Slots**  | Of a row: the text and its children, `start` for an icon, `end`, `arrow`, `mark` and `dash`, and `error` for a text with markup                |
+| **Parts**  | Of a row: `base`, `row`, `arrow`, `checkbox`, `mark`, `text`, `items`, `guide`, `loading`, `error`, `retry` and `effects`. Of the tree: `base` |
+| **States** | `open`, `selected`, `checked`, `indeterminate`, `disabled`, `loading` and `invalid`. All exist already                                         |
 
 ## Keyboard
 
@@ -152,7 +152,7 @@ Arrow left and right change places in a language from right to left.
 
 ## Accessibility
 
-- It follows the [tree view pattern of the W3C](https://www.w3.org/WAI/ARIA/apg/patterns/treeview/): the roles `tree`, `treeitem` and `group`. One choice uses `aria-selected`, and several use `aria-checked`, never both. A row that cannot be chosen has neither.
+- It follows the [tree view pattern of the W3C](https://www.w3.org/WAI/ARIA/apg/patterns/treeview/): the roles `tree`, `treeitem` and `group`. One choice uses `aria-selected`, and several use `aria-checked`, never both. A row that cannot be chosen has neither, except a disabled one that is chosen or has a checkbox.
 - A row at the end has no `aria-expanded`, because it would sound like a parent. A `lazy` row has it.
 - The focus moves to the row itself. A trial with elements inside elements, and the roles set by the element, gave the right names and levels in what Chromium tells a screen reader: the name of a parent did not have the text of its children. The row now also gives its own text as its name, so that no browser has to work it out. Firefox and WebKit still need a check with a real screen reader.
 - The button to try again cannot be found inside a row either. So Enter on a row with an error tries again, and the name of the row says so. The button is for the mouse and for touch.

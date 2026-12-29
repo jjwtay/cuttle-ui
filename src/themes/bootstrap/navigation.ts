@@ -94,7 +94,8 @@ export const table = `
 export const tree = "";
 /** For a row of it. Bootstrap has none, so it is made of `list-group` and `nav-pills`. */
 export const treeItem = `
-  :host { --_indent: ${space(24)}; --_start: ${space(4)}; }
+  :host { --_indent: ${space(24)}; --_start: ${space(4)}; --_box-radius: 0.25em; }
+  [part="checkbox"] { margin-inline-end: ${space(4)}; }
   [part="row"] { gap: ${space(4)}; padding-block: ${space(6)}; padding-inline-end: ${space(12)}; border-radius: 6px; ${text} }
   [data-size="small"] > [part="row"] { padding-block: ${space(4)}; font-size: 0.875rem; }
   ::slotted(svg[slot="start"]) { margin-inline-end: ${space(4)}; }

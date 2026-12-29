@@ -202,6 +202,58 @@ export const tree = {
 </cuttle-tree>`,
     },
     {
+      title: "Several",
+      text: "Checking a parent checks everything in it. A parent with only some of it checked is half checked.",
+      code: `<cuttle-tree label="Categories" multiple value="shoes" style="max-width: 320px">
+  <cuttle-tree-item value="clothes" open>
+    Clothes
+    <cuttle-tree-item value="shoes">Shoes</cuttle-tree-item>
+    <cuttle-tree-item value="hats">Hats</cuttle-tree-item>
+    <cuttle-tree-item value="old" disabled>Last year</cuttle-tree-item>
+  </cuttle-tree-item>
+  <cuttle-tree-item value="books">
+    Books
+    <cuttle-tree-item value="poetry">Poetry</cuttle-tree-item>
+    <cuttle-tree-item value="travel">Travel</cuttle-tree-item>
+  </cuttle-tree-item>
+</cuttle-tree>
+<p id="what">shoes</p>
+
+<script type="module">
+  const tree = document.querySelector("cuttle-tree");
+  tree.addEventListener("change", () => {
+    document.querySelector("#what").textContent = tree.values.join(", ");
+  });
+</script>`,
+    },
+    {
+      title: "Parents by themselves",
+      text: "With independent, a department and its teams are different choices.",
+      code: `<cuttle-tree label="Departments" multiple independent style="max-width: 320px">
+  <cuttle-tree-item value="design" open>
+    Design
+    <cuttle-tree-item value="brand">Brand</cuttle-tree-item>
+    <cuttle-tree-item value="product">Product</cuttle-tree-item>
+  </cuttle-tree-item>
+  <cuttle-tree-item value="sales">Sales</cuttle-tree-item>
+</cuttle-tree>`,
+    },
+    {
+      title: "Only the ends",
+      text: "With ends-only, pressing a parent opens it.",
+      code: `<cuttle-tree label="Cities" ends-only style="max-width: 320px">
+  <cuttle-tree-item open>
+    Norway
+    <cuttle-tree-item value="oslo">Oslo</cuttle-tree-item>
+    <cuttle-tree-item value="bergen">Bergen</cuttle-tree-item>
+  </cuttle-tree-item>
+  <cuttle-tree-item>
+    Sweden
+    <cuttle-tree-item value="malmo">Malmö</cuttle-tree-item>
+  </cuttle-tree-item>
+</cuttle-tree>`,
+    },
+    {
       title: "Lines, icons and badges",
       code: `<cuttle-tree label="Mail" guides style="max-width: 320px">
   <cuttle-tree-item value="mail" open>

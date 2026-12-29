@@ -57,6 +57,12 @@ const told = (element: Element): ElementInternals =>
   (element as unknown as { internals: ElementInternals }).internals;
 const guide = (): string => getComputedStyle(inside(item("images"), '[part="guide"]')).display;
 const height = (): number => inside(item("logo"), '[part="row"]').offsetHeight;
+const state = (id: string): string =>
+  ["checked", "indeterminate", "selected"]
+    .filter((name) => item(id).matches(`:state(${name})`))
+    .join(" ");
+const boxOf = (id: string): Element | null | undefined =>
+  item(id).shadowRoot?.querySelector('[part="checkbox"]');
 /** What the tree says, in order. */
 const eventsOf = (element: Element): string[] => {
   const events: string[] = [];
@@ -171,6 +177,124 @@ describe("choosing in a tree", () => {
     expect(item("locked").open).toBe(true);
     await press("{ArrowRight} ");
     expect(element.values).toEqual(["secret"]);
+  });
+});
+
+describe("choosing several rows of a tree", () => {
+  const SEVERAL = FILES.replace("<cuttle-tree ", "<cuttle-tree multiple ").replaceAll(
+    'id="images"',
+    'id="images" open',
+  );
+
+  it("checks everything in a row, and says it once", async () => {
+    const element = await tree(SEVERAL);
+    const events = eventsOf(element);
+    item("images").click();
+    await settled();
+    expect(element.values).toEqual(["images", "logo", "old", "photo"]);
+    expect(["images", "logo", "photo"].map(state)).toEqual(["checked", "checked", "checked"]);
+    item("logo").focus();
+    await press(" ");
+    expect(element.values).toEqual(["old", "photo"]);
+    expect(["images", "logo", "old"].map(state)).toEqual(["indeterminate", "", "checked"]);
+    expect(events).toEqual(["input", "change", "input", "change"]);
+    // It is not opened by that.
+    expect(item("old").open).toBe(false);
+  });
+
+  it("tells a screen reader what is checked, and never that it is selected", async () => {
+    await tree(SEVERAL.replace("multiple", 'multiple value="logo"'));
+    expect(told(document.querySelector("cuttle-tree") as Element).ariaMultiSelectable).toBe("true");
+    expect(["images", "logo", "old"].map((id) => told(item(id)).ariaChecked)).toEqual([
+      "mixed",
+      "true",
+      "false",
+    ]);
+    expect(told(item("logo")).ariaSelected).toBe(null);
+    // A disabled checkbox can still be on or off.
+    expect([told(item("locked")).ariaChecked, told(item("locked")).ariaDisabled]).toEqual([
+      "false",
+      "true",
+    ]);
+  });
+
+  it("starts with every row that is selected, and takes values from the page", async () => {
+    const element = await tree(
+      SEVERAL.replace('id="logo"', 'id="logo" selected').replace(
+        'id="readme"',
+        'id="readme" selected',
+      ),
+    );
+    expect(element.values).toEqual(["logo", "readme"]);
+    const events = eventsOf(element);
+    element.values = ["images"];
+    // At once, also before it shows.
+    expect(element.values).toEqual(["images", "logo", "old", "photo"]);
+    await settled();
+    expect(state("photo")).toBe("checked");
+    expect(events).toEqual([]);
+  });
+
+  it("checks a row that is added to a checked one", async () => {
+    const element = await tree(SEVERAL.replace("multiple", 'multiple value="images"'));
+    const added = document.createElement("cuttle-tree-item");
+    added.value = "new";
+    added.textContent = "New";
+    item("images").append(added);
+    await vi.waitFor(() => expect(added.matches(":state(checked)")).toBe(true));
+    expect(element.values).toContain("new");
+  });
+
+  it("checks rows apart from each other when they are independent", async () => {
+    const element = await tree(SEVERAL.replace("multiple", "multiple independent"));
+    item("images").click();
+    await settled();
+    expect(element.values).toEqual(["images"]);
+    expect(state("logo")).toBe("");
+  });
+
+  it("does not choose a disabled row", async () => {
+    const element = await tree(SEVERAL);
+    item("locked").click();
+    item("locked").focus();
+    await press("{Enter}");
+    expect(element.values).toEqual([]);
+  });
+
+  it("uses the text of a row that has no value", async () => {
+    const element = await tree(`<cuttle-tree label="A" multiple>
+      <cuttle-tree-item>One</cuttle-tree-item><cuttle-tree-item>Two</cuttle-tree-item></cuttle-tree>`);
+    element.querySelector("cuttle-tree-item")?.click();
+    await settled();
+    expect(element.values).toEqual(["One"]);
+  });
+
+  it.each(["", "multiple"])("only lets the ends be chosen, %s", async (multiple) => {
+    const element = await tree(
+      FILES.replace("<cuttle-tree ", `<cuttle-tree ends-only ${multiple} `),
+    );
+    const events = eventsOf(element);
+    // Pressing a parent opens it, also when it is disabled.
+    item("images").click();
+    item("locked").click();
+    await settled();
+    expect([item("images").open, item("locked").open]).toEqual([true, true]);
+    item("images").focus();
+    await press("{Enter}");
+    expect(item("images").open).toBe(false);
+    await press(" {ArrowDown}{Enter}");
+    expect(element.values).toEqual(["logo"]);
+    expect(events).toEqual([
+      "cuttle-open images",
+      "cuttle-open locked",
+      "cuttle-close images",
+      "cuttle-open images",
+      "input",
+      "change",
+    ]);
+    expect(told(item("images")).ariaSelected).toBe(null);
+    expect(told(item("images")).ariaChecked).toBe(null);
+    expect([Boolean(boxOf("images")), Boolean(boxOf("logo"))]).toEqual([false, multiple !== ""]);
   });
 });
 
@@ -318,6 +442,11 @@ describe("a tree for a screen reader", () => {
       "true",
     ]);
     expect(inside(item("images"), '[part="items"]').getAttribute("role")).toBe("group");
+  });
+
+  it("says that a disabled row is chosen when the page chose it", async () => {
+    await tree(FILES.replace("<cuttle-tree ", '<cuttle-tree value="locked" '));
+    expect(told(item("locked")).ariaSelected).toBe("true");
   });
 
   it("follows the text of a row, with what is at its end", async () => {

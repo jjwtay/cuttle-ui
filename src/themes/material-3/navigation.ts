@@ -88,7 +88,7 @@ export const table = `
 export const tree = "";
 /** For a row of it: the list, with the height and the text of the tree of Angular Material 22.3.5. */
 export const treeItem = `
-  :host { --_indent: ${space(24)}; --_start: ${space(12)}; }
+  :host { --_indent: ${space(24)}; --_start: ${space(12)}; --_box-line: 2px; }
   [part="row"] { gap: ${space(8)}; min-height: 48px; padding-block: ${space(4)}; padding-inline-end: ${space(16)}; border-radius: 99px; ${large} }
   [data-size="small"] > [part="row"] { min-height: 36px; ${body} }
   ::slotted(svg[slot="start"]) { margin-inline-end: ${space(4)}; }
