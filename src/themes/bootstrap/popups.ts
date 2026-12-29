@@ -55,8 +55,8 @@ export const option = `
   [part="base"][data-current] { background-color: ${HOVER}; outline-width: 2px; outline-offset: -2px; }
   ${strong("[data-selected]:not([data-multiple])")} { background-color: var(--cuttle-color-primary); }
   [data-selected]:not([data-multiple]) { color: var(--cuttle-color-on-primary); }
-  /* The usual ring has the color of the fill. */
-  :host(:focus-visible) [data-selected]:not([data-multiple]), ${strong("[data-current][data-selected]:not([data-multiple])")} { outline-color: var(--cuttle-color-on-primary); }
+  /* The usual ring has the color of the fill, so this one is inside it. */
+  :host(:focus-visible) [data-selected]:not([data-multiple]), ${strong("[data-current][data-selected]:not([data-multiple])")} { outline-color: var(--cuttle-color-on-primary); outline-offset: -4px; }
   [data-selected]:not([data-multiple]) [part="mark"], [part="base"]:not([data-multiple]) [part="mark"] { display: none; }
 `;
 /** For the menu. */
