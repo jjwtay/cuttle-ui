@@ -28,6 +28,7 @@
     "./dist/checkbox.js",
     "./dist/chip.js",
     "./dist/combobox.js",
+    "./dist/data-grid.js",
     "./dist/date-picker.js",
     "./dist/date-range-picker.js",
     "./dist/dialog.js",
@@ -67,6 +68,7 @@
     "./src/checkbox.ts",
     "./src/chip.ts",
     "./src/combobox.ts",
+    "./src/data-grid.ts",
     "./src/date-picker.ts",
     "./src/date-range-picker.ts",
     "./src/dialog.ts",
@@ -146,6 +148,10 @@
     "./combobox.js": {
       "types": "./dist/combobox.d.ts",
       "import": "./dist/combobox.js"
+    },
+    "./data-grid.js": {
+      "types": "./dist/data-grid.d.ts",
+      "import": "./dist/data-grid.js"
     },
     "./date-picker.js": {
       "types": "./dist/date-picker.d.ts",
@@ -285,7 +291,7 @@
     }
   },
   "scripts": {
-    "build": "npm run clean && tsc -p tsconfig.build.json && node scripts/bundle-lit.ts && node scripts/check-dist.ts",
+    "build": "npm run clean && tsc -p tsconfig.build.json --declaration false --removeComments && tsc -p tsconfig.build.json --emitDeclarationOnly && node scripts/bundle-dependencies.ts && node scripts/minify.ts && node scripts/check-dist.ts",
     "build:originals": "npm install --prefix demo/originals && npm run build --prefix demo/originals",
     "build:demos": "npm run build && node scripts/build-demos.ts",
     "playground": "npm run build && node scripts/serve.ts",
@@ -321,6 +327,7 @@
     "codemirror": "^6.0.2",
     "esbuild": "^0.28.2",
     "lit": "^3.3.3",
+    "mingo": "^7.2.8",
     "oxfmt": "^0.85.0",
     "oxlint": "^1.100.0",
     "playwright": "^1.66.1",

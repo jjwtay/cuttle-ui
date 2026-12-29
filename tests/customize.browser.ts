@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 /** Every part, slot and state is documented, and a page can change what it wants with them. */
 import { page } from "vitest/browser";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { COMPONENT_NAMES } from "../src/internal/theme-registry.js";
 import { setStyleTheme } from "../src/theme.js";
@@ -96,6 +96,33 @@ const collect = async (name: string): Promise<Record<"parts" | "slots" | "states
   for (const html of markupOf(name)) {
     const element = await mount(html, `cuttle-${name}`);
     look(element);
+    if (name === "data-grid") {
+      // Rows are not an attribute.
+      Object.assign(element, {
+        rows: [{ id: 1, a: 2 }],
+        choose: "several",
+        toolbar: ["count", "columns", "export", "filters"],
+        pageSizes: [1, 2],
+        state: { sort: { id: 1, a: 1 } },
+      });
+      await rendered(element);
+      look(element);
+      // A server gives an error, and rows that are still to come.
+      Object.assign(element, { server: true, total: 2, pageSizes: [2], error: "No" });
+      await rendered(element);
+      look(element);
+      Object.assign(element, { error: "" });
+      await rendered(element);
+      look(element);
+      Object.assign(element, { rows: [], uiSchema: { id: { hide: true }, a: { hide: true } } });
+      await rendered(element);
+      look(element);
+      Object.assign(element, { rows: [{ id: 1, a: 2 }], uiSchema: {}, server: false });
+      await rendered(element);
+      element.shadowRoot?.querySelector<HTMLElement>('[part="filter"]')?.click();
+      await vi.waitFor(() => inside(element, "cuttle-grid-filter"));
+      look(element);
+    }
     element.focus();
     await rendered(element);
     look(element);

@@ -1,6 +1,7 @@
 /** All components of the playground, in the order of the menu. Add a new one here. */
 import { button, buttonGroup } from "./examples/button.js";
 import { accordion, avatar, card, chip, divider, list, table } from "./examples/content.js";
+import { dataGrid } from "./examples/data-grid.js";
 import { alert, badge, progress, skeleton, toast } from "./examples/feedback.js";
 import {
   calendar,
@@ -62,4 +63,5 @@ export const COMPONENTS = [
   divider,
   list,
   table,
+  dataGrid,
 ];

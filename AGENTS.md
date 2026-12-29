@@ -7,7 +7,7 @@ Cuttle (`cuttle-ui`) is a library of web components that take on the look of dif
 - [PLAN.md](PLAN.md) has the scope, the principles, the phases and the decisions. Read it first.
 - [THEME-CONTRACT.md](THEME-CONTRACT.md) has the variables, the markup of the components and the format of a theme. Read it before working on a component or a theme.
 
-**Status:** the baseline (phases 0 and 1) and three more batches are built: 36 components, five framework themes, the playground, and demos in four frameworks. It waits for a review by the maintainer, and nothing is released.
+**Status:** the baseline (phases 0 and 1) and three more batches are built: 37 components, five framework themes, the playground, and demos in four frameworks. It waits for a review by the maintainer, and nothing is released.
 
 ## Working Rules
 
@@ -23,7 +23,7 @@ Cuttle (`cuttle-ui`) is a library of web components that take on the look of dif
 - **Linter:** `oxlint`
 - **Formatter:** `oxfmt`
 - **Test Runner:** Vitest, with type-level tests, and in real browsers for what needs a DOM (`*.browser.ts`)
-- **Compiler:** `tsc`. Only the shared file with Lit is bundled.
+- **Compiler:** `tsc`. Only the files with Lit and with mingo are bundled.
 
 ## Repository Structure
 
@@ -35,6 +35,7 @@ One package at the root of the repository. It is not a monorepo.
 │   ├── themes/<theme>/       # One framework theme: its style, component CSS, colors and behaviors
 │   └── internal/
 │       ├── lit.ts            # The only module that imports Lit
+│       ├── mingo.ts          # The only module that imports mingo, for the data grid
 │       └── <component>/      # The small modules a component is made of
 ├── tests/                    # Unit, type-level and browser tests mirroring src/
 ├── demo/                     # Not published

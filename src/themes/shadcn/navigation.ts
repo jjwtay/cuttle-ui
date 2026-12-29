@@ -1,5 +1,6 @@
 /** From `item.tsx`, `breadcrumb.tsx`, `pagination.tsx`, `sidebar.tsx` and `table.tsx`. */
 import { ink, space, tint } from "../../internal/css.js";
+import { surface } from "./popups.js";
 
 const ACCENT = tint("var(--cuttle-color-on-surface)", 4);
 const text = "font-size: var(--cuttle-font-size-md); line-height: 1.25rem;";
@@ -79,6 +80,20 @@ export const table = `
   :where(cuttle-table[striped] tbody tr:nth-of-type(odd)) { background-color: ${ink("3%")}; }
   @media (hover: hover) { :where(cuttle-table[hover] tbody tr:hover) { background-color: ${ink("4%")}; } }
   :where(cuttle-table tr[aria-selected="true"]) { background-color: ${ink("8%")}; }
+`;
+
+/** For the data grid, from the border around its data table, and `table.tsx`. */
+export const dataGrid = `
+  ${surface}
+  [part="popup"] { padding: ${space(16)}; }
+  @media (hover: hover) { [part="filter"]:hover { background-color: ${ACCENT}; } }
+  [part="base"] { --_box: 16px; --_box-radius: 4px; --_row: 37px; --_head: 40px; --_pad: ${space(8)}; border: 1px solid var(--cuttle-color-border); border-radius: 8px; ${text} }
+  [data-size="small"] { --_row: 32px; --_head: 32px; }
+  [data-size="large"] { --_row: 45px; --_head: 48px; }
+  [part="header"] { font-weight: var(--cuttle-font-weight-strong); }
+  [data-striped] [part="row"][data-odd] { --_tint: ${ink("3%")}; }
+  @media (hover: hover) { [part="row"]:hover { --_tint: ${ink("4%")}; } }
+  [part="row"][aria-selected="true"] { --_tint: ${ink("8%")}; }
 `;
 
 /** For the tree. */

@@ -2,7 +2,12 @@
  * The only module that imports Lit. The build bundles Lit into it, so that nobody has to install
  * it, and gives it types of our own, so that our published types do not need those of Lit.
  */
-import { html as litHtml, LitElement as OriginalLitElement, nothing as litNothing } from "lit";
+import {
+  html as litHtml,
+  LitElement as OriginalLitElement,
+  nothing as litNothing,
+  render as litRender,
+} from "lit";
 import { live as litLive } from "lit/directives/live.js";
 
 /** How one reactive property behaves. */
@@ -23,6 +28,8 @@ declare class LitElementShape extends HTMLElement {
   static get observedAttributes(): string[];
   /** Resolves when the element has rendered all changes. */
   readonly updateComplete: Promise<boolean>;
+  /** Whether it has rendered before. */
+  readonly hasUpdated: boolean;
   /** Renders again soon. */
   requestUpdate(name?: PropertyKey, old?: unknown, options?: PropertyOptions): void;
   connectedCallback(): void;
@@ -43,6 +50,14 @@ export const LitElement: typeof LitElementShape =
 /** Makes a template. */
 export const html: (strings: TemplateStringsArray, ...values: readonly unknown[]) => unknown =
   litHtml;
+
+/** Renders in an element that a component manages by itself. */
+export const render: (template: unknown, container: HTMLElement) => void = (
+  template,
+  container,
+) => {
+  litRender(template, container);
+};
 
 /** Removes an attribute, or renders nothing. */
 export const nothing: unknown = litNothing;

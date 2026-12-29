@@ -21,7 +21,7 @@ Build our own web component library, rather than forcing one existing framework 
 - **Lit**, bundled into our published package so consumers don't install or manage it. The public API is standard custom elements; Lit stays an internal detail.
 - **TypeScript**, compiled to standard JavaScript.
 - **No decorators.** Declare reactive properties with Lit's `static properties`. The decorators proposal moved back to TC39 stage 2.7 in May 2026 and no browser engine ships it. Guard against class fields overwriting reactive properties (a missing `declare`) with a compiler setting, lint rule or test.
-- **Lit is the only default runtime dependency.** Anything else needs a specific justification, such as a rich text engine for the WYSIWYG editor.
+- **Lit is the only default runtime dependency.** Anything else needs a specific justification, such as a rich text engine for the WYSIWYG editor. The data grid uses mingo, for filters that mean the same as on a server. It is bundled as Lit is, and only loaded with the grid.
 - **One package, not a monorepo.** Everything ships in `cuttle-ui`, with a separate import path for each component. The widget platform is a separate library.
 - **Import maps are the baseline.** We target modern browsers that support import maps, and the library must work from plain static files with an import map and no build step. Bundling it into an app is equally supported and must work out of the box.
   - Published as standard ECMAScript modules only, with no CommonJS or UMD versions.
@@ -148,7 +148,7 @@ Each widget is its own feature, starting from a written plan and reference image
 
 1. Searchable select, for one or several choices, with several shown as removable chips. It goes first, because later widgets such as the data grid can use it. It is built, as `<cuttle-combobox>`. See [its plan](plans/searchable-select.md)
 2. Date range picker, because it can use our calendar. It is built. See [its plan](plans/date-range-picker.md). Then the tree view, as `<cuttle-tree>`: it is built. See [its plan](plans/tree-view.md)
-3. Further widgets, in increasing difficulty (TBD), including a data grid, which may wrap an existing engine
+3. Further widgets, in increasing difficulty (TBD), starting with the data grid, `<cuttle-data-grid>`: our own, without an engine. The first version is built: it shows data, sorts, lets a reader choose rows and change widths, keeps columns in view, filters, and has a toolbar, an export and pages. It takes rows from a server too. Moving columns and editing cells come later. See [its plan](plans/data-grid.md)
 4. WYSIWYG editor, last
 
 ### 3. Widget platform (separate library)

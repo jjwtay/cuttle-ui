@@ -1,5 +1,6 @@
 /** From the tokens of `list`, `navigation-drawer`, `top-app-bar` and others. The rest is made of those. */
 import { ink, mix, space, strong } from "../../internal/css.js";
+import { surface } from "./popups.js";
 import { rippleCss } from "./ripple-css.js";
 
 const LOW = mix("var(--cuttle-color-surface-raised)", "40%", "var(--cuttle-color-surface)");
@@ -82,6 +83,20 @@ export const table = `
   :where(cuttle-table[striped] tbody tr:nth-of-type(odd)) { background-color: ${ink("4%")}; }
   @media (hover: hover) { :where(cuttle-table[hover] tbody tr:hover) { background-color: ${ink("8%")}; } }
   :where(cuttle-table tr[aria-selected="true"]) { ${chosen} }
+`;
+
+/** For the data grid. There is no original, so it is made of our table. */
+export const dataGrid = `
+  ${surface}
+  [part="popup"] { padding: ${space(16)}; }
+  @media (hover: hover) { [part="filter"]:hover { background-color: ${ink("8%")}; } }
+  [part="base"] { --_box-line: 2px; --_row: 52px; --_head: 56px; --_pad: ${space(16)}; ${body} }
+  [data-size="small"] { --_row: 36px; --_head: 40px; }
+  [data-size="large"] { --_row: 64px; --_head: 64px; }
+  [part="header"] { color: var(--cuttle-color-on-surface-muted); font-weight: 500; }
+  [data-striped] [part="row"][data-odd] { --_tint: ${ink("4%")}; }
+  @media (hover: hover) { [part="row"]:hover { --_tint: ${ink("8%")}; } }
+  [part="row"][aria-selected="true"] { --_tint: var(--cuttle-color-secondary-soft); color: var(--cuttle-color-on-secondary-soft); }
 `;
 
 /** For the tree. */

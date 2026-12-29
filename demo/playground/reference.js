@@ -964,6 +964,171 @@ export const REFERENCE = {
     states: states("disabled, selected"),
     parts: parts("base, action, text, description, effects"),
   },
+  "cuttle-data-grid": {
+    attributes: {
+      label: ["text", "Its name for a screen reader"],
+      size: [SIZE, "The height of the rows. Default: medium"],
+      striped: [YES, "Every other row has a background"],
+      choose: [
+        "none, one, several",
+        "How many rows can be chosen. Several have checkboxes. Default: none",
+      ],
+      "row-key": ["text", "The key that tells rows apart. Default: id"],
+      "time-zone": ["Europe/Oslo, UTC+3…", "Of all times. Default: that of the reader"],
+      locale: LOCALE,
+      "empty-label": ["text", "The text without rows. Default: No rows"],
+      "yes-label": ["text", "The text for true. Default: Yes"],
+      "no-label": ["text", "The text for false. Default: No"],
+      "choose-label": ["text", "The name of a checkbox, before that of its row. Default: Choose"],
+      "choose-all-label": ["text", "The name of the one in the header. Default: Choose all rows"],
+      "no-matches-label": [
+        "text",
+        "The text when no row matches. Default: No rows match the filters",
+      ],
+      "count-label": [
+        "text",
+        "What a screen reader hears after filtering. Default: {shown} of {all} rows",
+      ],
+      "filter-label": ["text", "The name of a filter, before the title. Default: Filter"],
+      "filtered-label": [
+        "text",
+        "What a screen reader hears about a header with a filter. Default: filtered",
+      ],
+      "filter-chips": [
+        "auto, never",
+        "Whether a chip shows by itself for a filter on a hidden column. Default: auto",
+      ],
+      server: [
+        YES,
+        "The page sorts and filters, and the rows come in parts. The grid asks with cuttle-load",
+      ],
+      total: ["number", "With server: how many rows match"],
+      loading: [YES, "Rows are on their way. With server the grid sets it"],
+      error: ["text", "What went wrong. With server there is a button to try again"],
+      "loading-label": ["text", "For rows that are still to come. Default: Loading rows"],
+      "retry-label": ["text", "The button after an error. Default: Try again"],
+      "rows-label": ["text", "With server: how many rows there are. Default: {all} rows"],
+      "choose-page-label": [
+        "text",
+        "With server and pages: the name of the checkbox in the header. Default: Choose the rows of this page",
+      ],
+      page: ["number", "The page that shows, from 1. Needs pageSizes"],
+      "ascending-label": ["text", "What a screen reader hears. Default: ascending"],
+      "descending-label": ["text", "Default: descending"],
+      "unsorted-label": ["text", "Default: not sorted"],
+    },
+    properties: {
+      rows: [
+        "list of objects",
+        "The data. The grid never changes it. Set another list to change it",
+      ],
+      uiSchema: [
+        "object",
+        "For each key, or path such as address.city: title, humanize, type, unit, format, cell, header, sort, filter, filterMenu, derived, hide, width, pinned and rowHeader",
+      ],
+      schema: ["JSON Schema", "What the data of one row is. uiSchema wins over it"],
+      columnOrder: ["list of keys", "The columns that come first"],
+      formatters: ["functions by name", "Make a text of the value, the row and the column"],
+      cellWidgets: ["tag names by name", "Web components for a cell. They get the property cell"],
+      headerWidgets: [
+        "tag names by name",
+        "Web components for a header. They get the property header",
+      ],
+      state: [
+        "object",
+        "What the reader has changed, as JSON: sort, filters, visible, columnOrder, widths and pageSize. To read, to set and to save",
+      ],
+      values: ["list of keys", "The chosen rows"],
+      view: ["list of objects", "The rows that match, in the order of the reader. Only to read"],
+      toolbar: [
+        "list of names",
+        "What is in the toolbar: columns, export, count, filters, and names in toolbarWidgets",
+      ],
+      toolbarWidgets: [
+        "tag names by name",
+        "Web components for the toolbar. They get the grid in their property grid",
+      ],
+      pageSizes: [
+        "list of numbers",
+        "How many rows a page can have. Without it, all rows scroll. The first one is the default",
+      ],
+      labels: [
+        "object",
+        'The texts of the menus, the toolbar, the export and the pages, such as { columns: "Kolonner" }',
+      ],
+      filterTypes: [
+        "conditions by name",
+        "For a type of data, or for the name in filter. Each has operators with a label, query and read. Ours are filterTypes in cuttle-ui/data-grid.js",
+      ],
+      filterMenus: [
+        "tag names by name",
+        "Web components for the menu of a filter, for a type or for the name in filterMenu. They get the property filter",
+      ],
+      createFilter: [
+        "function",
+        "Decides which rows match. It gets the filters and what is usual, and gives a function for a row",
+      ],
+      sortTypes: [
+        "functions by name",
+        "Compare two values, for a type of data or for the name in sort",
+      ],
+      sortRows: [
+        "function",
+        "Puts all rows in order. It gets the rows, the order and what is usual",
+      ],
+      collation: [
+        "object or false",
+        "How texts are sorted, as in MongoDB. Default: as in the language",
+      ],
+    },
+    events: {
+      "input, change": "The reader has chosen other rows. values has them",
+      "cuttle-export":
+        "The reader exports. detail has the format, headers, rows, columns and values. Stop it to make the file yourself",
+      "cuttle-filter": "The reader filters. detail.filters has all filters. Can be stopped",
+      "cuttle-load":
+        "With server: rows are needed. detail has the first and the last, from 0, the sort, the filters, a signal for fetch, and show(rows, total) to give them. The method reload() asks for all again",
+      "cuttle-page": "The reader goes to another page. detail has the page and the pageSize",
+      "cuttle-resize":
+        "The reader changes a width. detail has the key and the width. Can be stopped",
+      "cuttle-sort": "The reader sorts. detail.sort is the new order. Can be stopped",
+      "cuttle-state": "The reader has changed something. detail.state has all of it",
+    },
+    slots: {
+      empty: "What shows without rows",
+      loading: "What shows when they are on their way",
+      error: "Another text for the error",
+      retry: "Another text for its button",
+      "toolbar-start": "At the start of the toolbar, such as a title",
+      "toolbar-end": "At its end, such as a button",
+    },
+    states: { loading: "Rows are on their way" },
+    parts: {
+      ...parts("base"),
+      toolbar:
+        "The toolbar. What is in it is toolbar-count, toolbar-columns, toolbar-export, filter-chip and filter-clear-all",
+      pages: "The bar with the pages. What is in it is page-size, page-range and pagination",
+      grid: "The headers and the rows, which scroll",
+      "header-row": "The row with the headers",
+      header: "One header",
+      "sort-icon": "The arrow of the order",
+      "sort-number": "Its place, when there are several",
+      filter: "The button that opens the menu of a filter",
+      "filter-icon": "The icon in it",
+      popup:
+        "The box around that menu. What is in ours is filter-condition, filter-field, filter-clear and filter-apply",
+      resizer: "The edge that changes the width",
+      row: "One row",
+      cell: "One cell",
+      checkbox: "A checkbox to choose rows",
+      mark: "The mark in it",
+      skeleton: "The gray shape in a cell that is still to come",
+      error: "The line with an error",
+      "error-text": "The text in it",
+      retry: "Its button",
+      empty: "The text without rows",
+    },
+  },
   "cuttle-table": {
     attributes: {
       ...size,

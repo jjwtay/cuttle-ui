@@ -26,7 +26,7 @@ This is how a page uses it, without a build step:
 - **Navigation:** app bar, navigation, breadcrumb, pagination, tabs, tree view
 - **Popups:** dialog, drawer, popover, menu, tooltip
 - **Feedback:** alert, toast, progress, skeleton
-- **Content:** accordion, avatar, badge, card, chip, divider, list, table
+- **Content:** accordion, avatar, badge, card, chip, divider, list, table, data grid
 
 The page of each component in the playground ends with its attributes, events, slots and parts.
 
@@ -47,4 +47,5 @@ Each has the color themes `light`, `dark` and `vibrant`. Put `data-cuttle-color=
 ## Next
 
 - [Using Cuttle in your app](./frameworks.md), with React, Angular, Vue or Svelte
+- [The data grid](./data-grid.md)
 - [Making a theme](./custom-theme.md)

@@ -21,7 +21,7 @@ const THEMES = {
 };
 const COLORS = ["light", "dark", "vibrant"];
 const MODULES =
-  "accordion alert app-bar avatar badge breadcrumb button button-group calendar card checkbox chip combobox date-picker date-range-picker dialog divider drawer file-field list menu nav pagination popover progress radio-group select skeleton slider switch table tabs text-field textarea time-picker toast toggle-group tooltip tree";
+  "accordion alert app-bar avatar badge breadcrumb button button-group calendar card checkbox chip combobox data-grid date-picker date-range-picker dialog divider drawer file-field list menu nav pagination popover progress radio-group select skeleton slider switch table tabs text-field textarea time-picker toast toggle-group tooltip tree";
 const INTENTS = ["neutral", "primary", "secondary", "success", "warning", "danger", "info"];
 const AXE = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 
@@ -54,6 +54,49 @@ const EVERYTHING = `
     <cuttle-option value="a">Apple</cuttle-option><cuttle-option value="b">Banana</cuttle-option>
   </cuttle-select>`;
 const ICON = `<svg slot="start" viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor"><path d="M4 4h16v16H4z" /></svg>`;
+const GRID = `<cuttle-data-grid label="People" striped style="height: 200px"></cuttle-data-grid>
+  <script>
+    Object.assign(document.querySelector("cuttle-data-grid"), {
+      rows: [{ id: 1, name: "Ada", age: 36 }, { id: 2, name: "Bo", age: 41 }],
+      schema: { properties: { age: { type: "integer", description: "In years" } } },
+      uiSchema: { name: { rowHeader: true } },
+    });
+  </script>
+  <cuttle-data-grid label="Nobody" style="height: 200px"></cuttle-data-grid>`;
+const CHOICE = `<cuttle-data-grid label="Tasks" choose="several" style="height: 200px"></cuttle-data-grid>
+  <script>
+    Object.assign(document.querySelector("cuttle-data-grid[choose]"), {
+      rows: [{ id: 1, name: "Ada", age: 36 }, { id: 2, name: "Bo", age: 41 }, { name: "Cy", age: 2 }],
+      values: [1],
+      state: { sort: { name: 1, age: -1 }, filters: { id: { $ne: 99 } } },
+      uiSchema: { id: { pinned: "start", width: 80 } },
+    });
+  </script>`;
+const FILTER = `<cuttle-data-grid label="Tasks" style="height: 200px"></cuttle-data-grid>
+  <script>
+    Object.assign(document.querySelector("cuttle-data-grid"), {
+      rows: [{ name: "Ada", age: 36 }, { name: "Bo", age: null }],
+      state: { filters: { age: { $gte: 1, $lte: 40 } } },
+    });
+  </script>`;
+const TOOLBAR = (
+  tool: string,
+): string => `<cuttle-data-grid label="Tasks" choose="several" style="height: 300px"></cuttle-data-grid>
+  <script>
+    Object.assign(document.querySelector("cuttle-data-grid"), {
+      rows: [{ id: 1, name: "Ada", age: 36 }, { id: 2, name: "Bo", age: 7 }, { id: 3, name: "Cy", age: 9 }],
+      toolbar: ["count", "columns", "export", "filters"],
+      pageSizes: [2, 10],
+      values: [1],
+      state: { visible: { age: false }, filters: { age: { $gte: 1 }, id: { $lt: 9 } } },
+    });
+    document.documentElement.dataset.tool = "${tool}";
+  </script>`;
+const SERVER = `<cuttle-data-grid server error="No connection" label="Tasks" choose="several" style="height: 300px"></cuttle-data-grid>
+  <script>
+    Object.assign(document.querySelector("cuttle-data-grid"), { rows: [{ id: 1, name: "Ada" }], total: 9 });
+  </script>`;
+const [COLUMNS, EXPORT] = [TOOLBAR("columns"), TOOLBAR("export")];
 /** The components that show and order things. */
 const CONTENT = `
   ${INTENTS.map(
@@ -114,7 +157,8 @@ const CONTROLS = `
   <cuttle-date-picker label="Return" error="This is wrong"></cuttle-date-picker>
   <cuttle-date-range-picker label="Holiday" value="2026-12-24" end="2027-01-03"></cuttle-date-range-picker>
   <cuttle-time-picker label="Alarm" value="14:30"></cuttle-time-picker>
-  <cuttle-calendar value="2026-12-24" min="2026-12-05"></cuttle-calendar>`;
+  <cuttle-calendar value="2026-12-24" min="2026-12-05"></cuttle-calendar>
+  ${GRID}${CHOICE}`;
 const POPOVER = `<cuttle-popover open><cuttle-button slot="trigger">More</cuttle-button>
   <span slot="title">Title</span>Text <cuttle-button intent="primary">Save</cuttle-button></cuttle-popover>`;
 const DRAWER = `<cuttle-drawer open closable><span slot="title">Title</span>
@@ -231,11 +275,27 @@ describe.concurrent.each(
     ["open times", TIMES],
     ["an open period", PERIOD],
     ["an open combobox", COMBOBOX],
+    ["an open filter", FILTER],
+    ["a grid whose server failed", SERVER],
+    ["a grid that is loading", SERVER.replace('error="No connection"', "")],
+    ["the columns of a grid", COLUMNS],
+    ["the export of a grid", EXPORT],
   ])("finds nothing wrong with %s", async (_, html) => {
     const page = await show(html, { theme, color });
     if (html === COMBOBOX) {
       await page.locator("#input").click();
       await page.keyboard.press("ArrowDown");
+    }
+    if (html === COLUMNS || html === EXPORT) {
+      await page.locator("cuttle-grid-pages cuttle-pagination").waitFor();
+      const tool = html === COLUMNS ? "cuttle-grid-columns" : "cuttle-grid-export";
+      await page.locator(`${tool} cuttle-button[slot=trigger]`).click();
+      await page.waitForTimeout(400);
+    }
+    if (html === FILTER) {
+      await page.locator("[data-filtered] > [part=filter]").click();
+      await page.locator("cuttle-grid-filter cuttle-text-field").nth(1).waitFor();
+      await page.waitForTimeout(400);
     }
     if (html === DATES || html === TIMES || html === PERIOD)
       await page.locator("[part=toggle]").click();
@@ -360,7 +420,8 @@ it.concurrent.each(Object.keys(THEMES))(
       <cuttle-calendar value="2026-12-24"></cuttle-calendar>
       <cuttle-chip removable>Chip</cuttle-chip>
       <cuttle-tree><cuttle-tree-item lazy open error="No">Row</cuttle-tree-item></cuttle-tree>
-      <cuttle-alert closable>Text</cuttle-alert>`,
+      <cuttle-alert closable>Text</cuttle-alert>${CHOICE}
+      <cuttle-data-grid id="failed" server error="No" style="height: 90px"></cuttle-data-grid>`,
       { theme, color: "light" },
     );
     for (const selector of [
@@ -372,6 +433,10 @@ it.concurrent.each(Object.keys(THEMES))(
       "cuttle-tree-item [part=row]",
       "cuttle-tree-item [part=retry]",
       "cuttle-alert [part=close]",
+      "cuttle-data-grid [data-sortable] >> nth=0",
+      "cuttle-data-grid [part=checkbox] >> nth=1",
+      "cuttle-data-grid [data-filtered] > [part=filter]",
+      "#failed [part=retry]",
     ]) {
       const part = page.locator(selector);
       const shadow = (): Promise<string> =>
@@ -438,6 +503,21 @@ describe("what a screen reader gets", () => {
       "group",
       `<cuttle-tree label="A"><cuttle-tree-item open>B<cuttle-tree-item>C</cuttle-tree-item></cuttle-tree-item></cuttle-tree>`,
       ["treeitem C"],
+    ],
+    [
+      "row",
+      GRID,
+      [
+        "columnheader Id",
+        "columnheader Name",
+        "columnheader Age",
+        "gridcell 1",
+        "rowheader Ada",
+        "gridcell 36",
+        "gridcell 2",
+        "rowheader Bo",
+        "gridcell 41",
+      ],
     ],
   ])("has the items in the %s", async (list, html, items) => {
     const page = await show(html, { theme: "material-2" });
@@ -590,7 +670,7 @@ describe.concurrent.each(Object.keys(THEMES))("high contrast mode in %s", (theme
     const page = await show(EVERYTHING + CONTROLS + CONTENT, { theme, forced: true });
     const missing = await page.evaluate(async () => {
       const names =
-        "button checkbox switch text-field textarea select combobox tab toggle slider file-field date-picker date-range-picker time-picker calendar pagination breadcrumb-item nav-item accordion-item tree-item chip[selectable] list-item[href]".split(
+        "button checkbox switch text-field textarea select combobox tab toggle slider file-field date-picker date-range-picker time-picker calendar pagination breadcrumb-item nav-item accordion-item tree-item data-grid chip[selectable] list-item[href]".split(
           " ",
         );
       const without: string[] = [];

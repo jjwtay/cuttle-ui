@@ -17,6 +17,16 @@ import type { CuttleCard } from "./card.js";
 import type { CuttleCheckbox } from "./checkbox.js";
 import type { CuttleChip } from "./chip.js";
 import type { ComboboxSearchDetail, CuttleCombobox } from "./combobox.js";
+import type {
+  CuttleDataGrid,
+  GridExportDetail,
+  GridFilterDetail,
+  GridLoadDetail,
+  GridPageDetail,
+  GridResizeDetail,
+  GridSortDetail,
+  GridStateDetail,
+} from "./data-grid.js";
 import type { CuttleDatePicker } from "./date-picker.js";
 import type { CuttleDateRangePicker, CuttleDateShortcut } from "./date-range-picker.js";
 import type { CuttleDialog, DialogCloseReason } from "./dialog.js";
@@ -73,6 +83,15 @@ interface OpenEvents extends Closing {
 interface TreeEvents extends Closing<TreeToggleDetail> {
   "oncuttle-open": (event: CustomEvent<TreeToggleDetail>) => void;
   "oncuttle-load": (event: CustomEvent<TreeLoadDetail>) => void;
+}
+interface GridEvents {
+  "oncuttle-export": (event: CustomEvent<GridExportDetail>) => void;
+  "oncuttle-filter": (event: CustomEvent<GridFilterDetail>) => void;
+  "oncuttle-load": (event: CustomEvent<GridLoadDetail>) => void;
+  "oncuttle-page": (event: CustomEvent<GridPageDetail>) => void;
+  "oncuttle-resize": (event: CustomEvent<GridResizeDetail>) => void;
+  "oncuttle-sort": (event: CustomEvent<GridSortDetail>) => void;
+  "oncuttle-state": (event: CustomEvent<GridStateDetail>) => void;
 }
 interface SearchEvents extends OpenEvents {
   "oncuttle-search": (event: CustomEvent<ComboboxSearchDetail>) => void;
@@ -205,6 +224,58 @@ declare module "react" {
         | "endLabel"
         | "size"
         | "intent"
+      >;
+      "cuttle-data-grid": Props<
+        CuttleDataGrid,
+        | "label"
+        | "size"
+        | "striped"
+        | "locale"
+        | "rowKey"
+        | "timeZone"
+        | "emptyLabel"
+        | "yesLabel"
+        | "noLabel"
+        | "rows"
+        | "schema"
+        | "uiSchema"
+        | "columnOrder"
+        | "formatters"
+        | "cellWidgets"
+        | "headerWidgets"
+        | "choose"
+        | "chooseLabel"
+        | "chooseAllLabel"
+        | "ascendingLabel"
+        | "descendingLabel"
+        | "unsortedLabel"
+        | "sortTypes"
+        | "noMatchesLabel"
+        | "countLabel"
+        | "filterLabel"
+        | "filteredLabel"
+        | "filterTypes"
+        | "filterChips"
+        | "server"
+        | "total"
+        | "loading"
+        | "error"
+        | "loadingLabel"
+        | "retryLabel"
+        | "rowsLabel"
+        | "choosePageLabel"
+        | "labels"
+        | "toolbar"
+        | "toolbarWidgets"
+        | "pageSizes"
+        | "page"
+        | "filterMenus"
+        | "createFilter"
+        | "sortRows"
+        | "collation"
+        | "state"
+        | "values",
+        GridEvents
       >;
       "cuttle-table": Props<CuttleTable, "size" | "striped" | "hover" | "label">;
       "cuttle-time-picker": Props<
