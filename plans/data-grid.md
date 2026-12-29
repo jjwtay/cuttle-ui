@@ -522,6 +522,7 @@ In Chromium, Firefox and WebKit, in small trials without themes:
 - The guide says what a filter looks like, and not which database it comes from: that does not matter to a reader of it.
 - **A page can style even and odd rows, chosen rows and single columns,** because rows, cells and headers have more than one part name: `cell-even`, `row-selected`, `column-price`. The names of the columns come from their keys.
 - The color of a hovered or chosen row is a layer in each cell, over its background and behind its text. So it also shows over the colors of a page. What stays in view inherits the background of its row.
+- **A page sets the height of the rows and the headers, and the room in a cell, with variables:** `--cuttle-grid-row-height`, `--cuttle-grid-header-height` and `--cuttle-grid-cell-padding`. All rows keep the same height. Rows that grow with their text would make a long grid slower.
 
 ## Keyboard
 

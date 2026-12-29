@@ -4,7 +4,8 @@ import { popupBase, popupForcedColors } from "../popup/styles.js";
 
 /**
  * A theme sets `--_row` and `--_head`, the heights, `--_pad`, the room beside a text, and `--_line`
- * for the lines. Without a height from the page the grid has one of its own, because it only draws
+ * for the lines. A page can set the first three with `--cuttle-grid-row-height`,
+ * `--cuttle-grid-header-height` and `--cuttle-grid-cell-padding`. Without a height from the page the grid has one of its own, because it only draws
  * what is in view.
  */
 export const dataGridBase = `
@@ -48,8 +49,8 @@ export const dataGridBase = `
     width: 100%;
     border-bottom: var(--_line);
   }
-  [part="header-row"] { height: var(--_head); }
-  [part~="row"] { --_tint: transparent; position: absolute; height: var(--_row); }
+  [part="header-row"] { height: var(--cuttle-grid-header-height, var(--_head)); }
+  [part~="row"] { --_tint: transparent; position: absolute; height: var(--cuttle-grid-row-height, var(--_row)); }
   /* The tint is over the background of a cell, which can be that of the page, and behind its text. */
   [part~="row"] > .cell { position: relative; isolation: isolate; }
   [part~="row"] > .cell::before { position: absolute; z-index: -1; inset: 0; background-color: var(--_tint); content: ""; }
@@ -57,7 +58,7 @@ export const dataGridBase = `
   [part~="row"]::after { display: var(--_rest, none); background-color: var(--_tint); content: ""; }
   /* Its edge is partly outside it. What is in it can use the room beside it, and no more. */
   [part~="header"].cell { position: relative; overflow: visible; }
-  [part~="header"] > :not([part="resizer"]), [part~="header"] ::slotted(*) { clip-path: inset(0 calc(-1 * var(--_pad))); }
+  [part~="header"] > :not([part="resizer"]), [part~="header"] ::slotted(*) { clip-path: inset(0 calc(-1 * var(--cuttle-grid-cell-padding, var(--_pad)))); }
   [part~="header"] ::slotted(*) { flex: 1 1 auto; }
   [part~="header"][data-numeric] { text-align: end; }
   [part~="header"]:is(:hover, :focus-within) { --_active: 1; }
@@ -103,7 +104,7 @@ export const dataGridBase = `
     display: flex;
     align-items: center;
     min-width: 0;
-    padding-inline: var(--_pad);
+    padding-inline: var(--cuttle-grid-cell-padding, var(--_pad));
     overflow: hidden;
   }
   .cell:focus-visible {
@@ -150,7 +151,7 @@ export const dataGridBase = `
   .cell ::slotted(*) { min-width: 0; }
   [part="empty"] {
     position: absolute;
-    inset: var(--_head) 0 0;
+    inset: var(--cuttle-grid-header-height, var(--_head)) 0 0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -189,7 +190,7 @@ export const dataGridBase = `
   }
   [part="retry"]:focus-visible { outline: var(--cuttle-focus-width) solid var(--cuttle-focus); outline-offset: calc(-1 * var(--cuttle-focus-width)); }
   @media (hover: hover) { [part="retry"]:hover { text-decoration-thickness: 2px; } }
-  .probe { position: absolute; width: 0; height: var(--_row); visibility: hidden; }
+  .probe { position: absolute; width: 0; height: var(--cuttle-grid-row-height, var(--_row)); visibility: hidden; }
   .edge { position: absolute; outline: none; }
 `;
 

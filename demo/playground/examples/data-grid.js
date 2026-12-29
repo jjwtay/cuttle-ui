@@ -135,9 +135,9 @@ export const dataGrid = {
     },
     {
       title: "The look of one table",
-      text: "Every piece is a part, so CSS can change one table and leave the others alone. Even and odd rows, chosen rows and each column have names of their own, such as cell-even and column-hours. Its colors are light, so it has the light color theme, also on a dark page.",
+      text: "Every piece is a part, so CSS can change one table and leave the others alone. Even and odd rows, chosen rows and each column have names of their own, such as cell-even and column-hours. Variables set the height of its rows and the room in its cells. Its colors are light, so it has the light color theme, also on a dark page.",
       code: `<style>
-  #own { height: 280px; }
+  #own { height: 280px; --cuttle-grid-row-height: 30px; --cuttle-grid-cell-padding: 10px; }
   #own::part(toolbar) { background: #14304f; color: white; font-weight: bold; }
   #own::part(header-row) { background: #dbe7f3; color: #14304f; }
   #own::part(cell) { border-right: 1px dotted #7d93ab; color: #1c2733; font-size: 13px; }

@@ -1142,6 +1142,12 @@ export const REFERENCE = {
       retry: "Its button",
       empty: "The text without rows",
     },
+    variables: {
+      "--cuttle-grid-row-height":
+        "The height of every row, such as 32px. Default: that of the size",
+      "--cuttle-grid-header-height": "The height of the headers. Default: that of the size",
+      "--cuttle-grid-cell-padding": "The room at both sides of a text. Default: that of the size",
+    },
   },
   "cuttle-grid-header": {
     properties: {

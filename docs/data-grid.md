@@ -102,6 +102,18 @@ Every piece of the grid is a `part`, so the CSS of a page can change it, on top 
 | `row`, `row-odd`, `row-even`, `row-selected` | The same for a whole row, also beside the last column  |
 | `column-` and a key, such as `column-price`  | The header and the cells of one column                 |
 
+The sizes are variables, because the grid has to know how high a row is:
+
+```css
+#orders {
+  --cuttle-grid-row-height: 32px;
+  --cuttle-grid-header-height: 40px;
+  --cuttle-grid-cell-padding: 6px;
+}
+```
+
+They win over `size`. All rows have the same height, so choose one that fits your text.
+
 - **Two names together are one column in one kind of cell:** `::part(cell column-price)` leaves its header alone.
 - **In a key, everything but letters, digits, `-` and `_` becomes a `-`.** So the column `address.city` has the part `column-address-city`.
 - **Hovered and chosen rows** show their own color over the background that you give.

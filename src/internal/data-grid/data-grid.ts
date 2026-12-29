@@ -1112,6 +1112,8 @@ export class CuttleDataGrid extends CuttleElement {
     const height = this.shadowRoot?.querySelector(".probe")?.getBoundingClientRect().height ?? 0;
     const refill = isNew || height !== this.#rowHeight;
     this.#rowHeight = height;
+    if (height === 0 && this.#grid?.clientHeight)
+      this.#warn("--cuttle-grid-row-height is not a length. Give it one, such as 32px.");
     // Without columns a row has nothing in it.
     const hasRows = !this.server || this.#columns.length > 0;
     const full = hasRows ? this.#rows.length * height : 0;

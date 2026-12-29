@@ -1,5 +1,6 @@
 /** A page changes the look of one table with CSS. */
-import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { userEvent } from "vitest/browser";
 
 import type { CuttleDataGrid } from "../src/data-grid.js";
 import "../src/data-grid.js";
@@ -13,6 +14,7 @@ beforeAll(loadGridParts);
 beforeEach(() => setStyleTheme(material2));
 afterEach(() => {
   document.body.innerHTML = "";
+  vi.restoreAllMocks();
 });
 
 const RED = "rgb(200, 0, 0)";
@@ -37,11 +39,13 @@ const grid = async (
   properties: Partial<CuttleDataGrid> = {},
 ): Promise<CuttleDataGrid> => {
   const element = await mount<CuttleDataGrid>(
-    `<style>${css}</style><cuttle-data-grid id="a" label="People" style="width: 700px; height: 400px"></cuttle-data-grid>`,
+    `<style>${css}</style><cuttle-data-grid id="a" label="People" style="width: 700px; height: 400px"></cuttle-data-grid><p id="away">Away</p>`,
     "cuttle-data-grid",
   );
   Object.assign(element, { rows: ROWS, ...properties });
   await settle(element);
+  // The mouse can still be where another test left it, and a row under it has a color.
+  await userEvent.hover(document.querySelector("#away") ?? document.body);
   return element;
 };
 const rowAt = (element: Element, number: number): HTMLElement =>
@@ -194,5 +198,60 @@ describe("the look of one table", () => {
     expect(Number.parseFloat(rest.width)).toBeGreaterThan(300);
     expect(rest.backgroundColor).toBe(fill(cellAt(element, 2, 2), "::before"));
     expect(cellAt(element, 2, 2).getBoundingClientRect().width).toBe(100);
+  });
+});
+
+const heightOf = (element: Element): number => element.getBoundingClientRect().height;
+
+describe("the sizes of one table", () => {
+  it.each(THEMES.map((theme) => [theme.name, theme] as const))(
+    "come from the page, over those of the theme and its sizes, in %s",
+    async (_, theme) => {
+      setStyleTheme(theme);
+      const element = await grid(
+        "#a { --cuttle-grid-row-height: 28px; --cuttle-grid-header-height: 60px; --cuttle-grid-cell-padding: 3px; }",
+      );
+      for (const size of ["small", "medium", "large"] as const) {
+        element.size = size;
+        await settle(element);
+        expect([1, 2].map((row) => heightOf(rowAt(element, row)))).toEqual([28, 28]);
+        expect(heightOf(inside(element, '[part="header-row"]'))).toBe(60);
+        const paddings = [0, 1].map(
+          (row) => getComputedStyle(cellAt(element, row, 2)).paddingInlineStart,
+        );
+        expect(paddings).toEqual(["3px", "3px"]);
+      }
+    },
+  );
+  it("still finds every row by scrolling, also after a change", async () => {
+    const rows = Array.from({ length: 1000 }, (_, id) => ({ id }));
+    const element = await grid("#a { --cuttle-grid-row-height: 20px; }", { rows });
+    const view = inside(element, '[part="grid"]');
+    const head = heightOf(inside(element, '[part="header-row"]'));
+    const lastRow = async (): Promise<number> => {
+      view.scrollTop = view.scrollHeight;
+      await settle(element);
+      await settle(element);
+      return (
+        view.getBoundingClientRect().top +
+        view.clientHeight -
+        rowAt(element, 1000).getBoundingClientRect().bottom
+      );
+    };
+    expect(view.scrollHeight).toBeCloseTo(20_000 + head, 0);
+    expect(Math.abs(await lastRow())).toBeLessThan(2);
+    element.style.setProperty("--cuttle-grid-row-height", "50px");
+    await vi.waitFor(() => expect(view.scrollHeight).toBeCloseTo(50_000 + head, 0));
+    expect(Math.abs(await lastRow())).toBeLessThan(2);
+  });
+  it("says so when a height is not a length", async () => {
+    const warn = vi.spyOn(console, "warn").mockReturnValue();
+    const element = await grid("#a { --cuttle-grid-row-height: 32; }");
+    expect(warn.mock.calls.flat().join(" ")).toContain("--cuttle-grid-row-height");
+    element.remove();
+    warn.mockClear();
+    const hidden = await grid("#a { display: none; }");
+    expect(warn).not.toHaveBeenCalled();
+    hidden.remove();
   });
 });

@@ -24,7 +24,7 @@ const base = `
   [part="sort-icon"] {
     position: absolute;
     /* In the middle of that room. What does not fit is empty. */
-    inset-inline-start: calc(-0.5 * var(--_pad, 0px) - 7px);
+    inset-inline-start: calc(-0.5 * var(--cuttle-grid-cell-padding, var(--_pad, 0px)) - 7px);
     width: 14px;
     height: 14px;
     opacity: calc(0.6 * var(--_active, 0));

@@ -31,7 +31,7 @@ const table = (headings, rows) => {
   scroller.append(element);
   return scroller;
 };
-/** The attributes, properties, events, slots, parts and states of a tag. */
+/** The attributes, properties, events, slots, parts, states and variables of a tag. */
 const makeReference = (tag) => {
   const {
     attributes = {},
@@ -40,6 +40,7 @@ const makeReference = (tag) => {
     slots = {},
     parts,
     states = {},
+    variables = {},
   } = REFERENCE[tag];
   const section = document.createElement("section");
   section.id = `${tag}-reference`;
@@ -66,6 +67,7 @@ const makeReference = (tag) => {
     ["State, for CSS", "When"],
     Object.entries(states).map(([name, when]) => [`:state(${name})`, when]),
   );
+  add(["Variable, for CSS", "What it sets"], Object.entries(variables));
   return section;
 };
 
