@@ -107,7 +107,7 @@ describe("a color theme from ten colors", () => {
 
 describe("a download", () => {
   it("has a name that works in CSS and in code", () => {
-    expect(["Deep Ocean!", "  ", "2 blues", "Été"].map(nameOf)).toEqual([
+    expect(["Deep Ocean!", "  ", "2 blues", "Été"].map((text) => nameOf(text))).toEqual([
       "deep-ocean",
       "my-colors",
       "my-2-blues",

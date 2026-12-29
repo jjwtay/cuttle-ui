@@ -22,6 +22,8 @@ const RULES = {
 
 /** The theme in a value of unknown origin, or the problem with it. */
 export const checkTheme = (value) => {
+  if (value?.type === "cuttle-style-theme")
+    return { problem: "This is a style theme. Upload it in the tab Style." };
   if (value?.type !== "cuttle-color-theme")
     return { problem: "This is not a color theme of Cuttle. Use a file from Download JSON." };
   if (value.version !== 1)
@@ -47,10 +49,10 @@ export const checkTheme = (value) => {
 };
 
 /** The theme in the text of a file, or the problem with it. */
-export const readFile = (text) => {
-  if (text.length > MOST_LETTERS) return { problem: "This file is too large for a color theme." };
+export const readFile = (text, check = checkTheme) => {
+  if (text.length > MOST_LETTERS) return { problem: "This file is too large for a theme." };
   try {
-    return checkTheme(JSON.parse(text));
+    return check(JSON.parse(text));
   } catch {
     return { problem: "This file is not JSON. Use a file from Download JSON." };
   }

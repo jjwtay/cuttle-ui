@@ -117,7 +117,7 @@ Done when reviewers who know Material and Tailwind well accept the result as "ve
 
 A drawer at the right of the playground, opened with **Customize** in the title bar, makes a theme without writing code. The page stays usable beside it, and every example shows the changes at once.
 
-- **Colors and Style are two tabs of one drawer.** Colors sets the color variables, and Style the style variables: corners, fonts, spacing and shadows. A new look for a component still needs CSS, as in the guide.
+- **Colors and Style are two tabs of one drawer.** Colors sets the color variables, and Style the style variables: corners, lines, fonts, text sizes and shadows. A new look for a component still needs CSS, as in the guide.
 - **It starts from a theme that exists.** The reader picks ten colors, and the others follow from them. An advanced part has the others, for changing them by hand.
 - **It checks the contrast while the reader edits,** with the same pairs as our tests, and offers the nearest color that is enough.
 - **The drawer keeps its own colors, and always has a reset,** because a bad color theme makes the page itself unreadable.
@@ -128,7 +128,7 @@ In this order, each finished before the next:
 
 1. Done: a drawer that leaves the page usable, and the editor for color themes: preview, contrast check, downloads
 2. Done: uploading color themes, and keeping them in the dropdown. They are saved while the reader edits
-3. The same for style themes
+3. Done: the same for style themes. A style builds on one of ours and only has what is different. The form shows the variables that do something in that theme, and says which components follow them
 
 ### 2. Enterprise widgets
 
@@ -159,5 +159,6 @@ Loads components into one UI from a configuration file, with each `src` pointing
 
 ## Open questions
 
+- Eight style variables do nothing yet: `space-1` to `space-6`, `line-height` and `font-weight-normal`. Should the themes use them, or should they go? Others only reach a part of the components, because a theme has fixed values, such as the text sizes of Material.
 - Which shadcn/ui style should we match? The paper test used `new-york`.
 - Besides the data grid, which enterprise widgets come between the searchable select and the WYSIWYG editor?

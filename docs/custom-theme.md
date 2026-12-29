@@ -2,7 +2,7 @@
 
 There are three ways, from small to large. Start with the first one that is enough.
 
-**Without code:** press **Customize** in the [playground](https://jjwtay.github.io/cuttle-ui/demo/playground/index.html). Pick your colors, see them on every component, and download a color theme for your app. It also finds colors that are hard to read, and offers better ones. What you make is saved in your browser only. To give it to someone, or to change it later in another browser, download the JSON and upload it there.
+**Without code:** press **Customize** in the [playground](https://jjwtay.github.io/cuttle-ui/demo/playground/index.html). Pick your colors, or change the corners, lines, font, text size and shadows of a style theme. You see it on every component, and download a file for your app. It also finds colors that are hard to read, and offers better ones. What you make is saved in your browser only. To give it to someone, or to change it later in another browser, download the JSON and upload it there.
 
 ## 1. Your colors on an existing theme
 
