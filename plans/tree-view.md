@@ -1,6 +1,6 @@
 # Plan: tree view
 
-Status: **steps 1 to 3 are built**: choosing one row, or several, and rows from a server.
+Status: **all steps are built**. It waits for a review of its look, and for a try with a real screen reader.
 
 Rows inside rows that open and close, such as folders, departments or categories. The reader chooses one, or several. The pages of an app still go in `<cuttle-nav>`, which stays as it is: the W3C [advises against a tree](https://www.w3.org/WAI/ARIA/apg/patterns/treeview/examples/treeview-navigation/) for the usual navigation of a site.
 
@@ -182,7 +182,7 @@ Each step ends with something that works, with tests.
 It is done when it passes the completion gate in `AGENTS.md`, and also:
 
 - With 1,000 rows that all show, a press on a key moves the focus within 50 ms in Chromium on a normal computer. In the trial, about 1,100 empty elements inside each other took 20 to 31 ms to show in the three browsers. Step 1 measured the real ones, with 1,111 rows in Material 2: 1 to 2 ms for most keys and 25 ms at most, and 0.2 to 0.5 seconds to show them all for the first time
-- It can be used on a screen of 320 pixels wide, five levels deep
+- It can be used on a screen of 320 pixels wide, five levels deep. A test checks this in every theme
 - Somebody has tried it with a real screen reader
 
 ## Decided

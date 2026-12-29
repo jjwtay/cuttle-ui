@@ -764,7 +764,7 @@ export const REFERENCE = {
         "When a lazy row needs the rows in it. Put them in detail.item, and set its lazy to false, or its error to a text",
       input: "As change",
       change:
-        "When another row is chosen. The property values has all of them, also the parents that are checked",
+        "When another row is chosen. The property values has all of them, also the parents that are checked. Setting it to a parent later also checks rows that are new in it",
     },
     slots: { default: "The <cuttle-tree-item> elements" },
     parts: parts("base"),

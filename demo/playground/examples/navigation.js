@@ -203,7 +203,7 @@ export const tree = {
     },
     {
       title: "Several",
-      text: "Checking a parent checks everything in it. A parent with only some of it checked is half checked.",
+      text: "Checking a parent checks everything in it. A parent with only some of it checked is half checked. When you save values with a parent in it and set them again later, rows that are new in that parent are checked too.",
       code: `<cuttle-tree label="Categories" multiple value="shoes" style="max-width: 320px">
   <cuttle-tree-item value="clothes" open>
     Clothes

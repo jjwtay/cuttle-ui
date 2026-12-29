@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 
 import { setStyleTheme } from "../src/theme.js";
 import { material2 } from "../src/themes/material-2.js";
 import type { CuttleTree, CuttleTreeItem, TreeLoadDetail, TreeToggleDetail } from "../src/tree.js";
 import "../src/tree.js";
 import { inside, mount, rendered } from "./helpers.js";
+import { THEMES } from "./themes.js";
 
 beforeEach(() => setStyleTheme(material2));
 afterEach(() => {
@@ -630,4 +631,40 @@ it("has types for what its events say", () => {
   expectTypeOf<TreeToggleDetail["item"]>().toEqualTypeOf<CuttleTreeItem>();
   expectTypeOf<TreeLoadDetail["item"]>().toEqualTypeOf<CuttleTreeItem>();
   expectTypeOf<CuttleTree["values"]>().toEqualTypeOf<readonly string[]>();
+});
+
+describe("a tree on a screen of 320 pixels wide, five levels deep", () => {
+  const FIVE = `<cuttle-tree label="A" multiple guides>${["One", "Two", "Three", "Four"]
+    .map((name) => `<cuttle-tree-item open>${name}`)
+    .join("")}
+    <cuttle-tree-item id="deep">Quarterly report<b slot="end">12</b></cuttle-tree-item>
+    <cuttle-tree-item id="failed" lazy open error="The server could not be reached">Archive</cuttle-tree-item>
+    ${"</cuttle-tree-item>".repeat(4)}</cuttle-tree>`;
+
+  it.each(THEMES)("fits in $name", async (theme) => {
+    const { innerWidth, innerHeight } = window;
+    await page.viewport(320, 640);
+    try {
+      setStyleTheme(theme);
+      await tree(FIVE);
+      const { scrollWidth, clientWidth } = document.documentElement;
+      expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+      const pieces = [
+        inside(item("deep"), '[part="text"]'),
+        item("deep").querySelector("b"),
+        inside(item("failed"), '[part="error-text"]'),
+        inside(item("failed"), '[part="retry"]'),
+      ];
+      for (const piece of pieces) {
+        const { left, right } = piece?.getBoundingClientRect() ?? { left: -1, right: -1 };
+        expect(left).toBeGreaterThanOrEqual(0);
+        expect(right).toBeLessThanOrEqual(320);
+      }
+      // Room for a word, so that the text does not break in the middle of one.
+      const text = inside(item("deep"), '[part="text"]');
+      expect(text.getBoundingClientRect().width).toBeGreaterThanOrEqual(72);
+    } finally {
+      await page.viewport(innerWidth, innerHeight);
+    }
+  });
 });
