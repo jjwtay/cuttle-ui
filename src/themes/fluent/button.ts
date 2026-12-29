@@ -1,5 +1,6 @@
 /** The button of Fluent, from `useButtonStyles`. */
 import { ink, mix } from "../../internal/css.js";
+import { pressedCss } from "../pressed.js";
 
 const TOWARD = "var(--cuttle-color-hover-toward)";
 
@@ -38,8 +39,8 @@ export const button = `
     [data-variant="text"]:hover { background-color: ${mix("var(--cuttle-intent-text)", "calc(4% * var(--cuttle-color-tint-scale))")}; }
     [data-variant="outline"]:hover { border-color: var(--cuttle-intent-text); }
   }
-  [data-variant="solid"]:active { background-color: ${mix("black", "45%", "var(--cuttle-intent)")}; }
-  [data-variant="solid"][data-intent="neutral"]:active { background-color: ${ink("12%", "var(--cuttle-intent)")}; }
+  ${pressedCss({ solid: "45%", soft: "20%", tint: "16%" })}
+  [part="base"][data-variant="solid"][data-intent="neutral"]:active { background-color: ${ink("12%", "var(--cuttle-intent)")}; }
   [part="base"]:focus-visible { box-shadow: inset 0 0 0 1px var(--cuttle-color-surface); }
 
   [part="base"]:disabled { border-color: ${ink("14%")}; color: ${ink("30%")}; }

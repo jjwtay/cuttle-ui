@@ -70,6 +70,11 @@ export const forcedColors = `
     background: Highlight;
     color: HighlightText;
   }
+  [part="base"]:active { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  [part="base"][data-variant="solid"]:not([data-intent="neutral"]):active {
+    background: ButtonFace;
+    color: ButtonText;
+  }
   [part="base"]:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
   [part="base"]:disabled, [part="base"][data-variant="solid"]:not([data-intent="neutral"]):disabled {
     border-color: GrayText;

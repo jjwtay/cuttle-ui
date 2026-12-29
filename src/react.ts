@@ -20,7 +20,7 @@ import type { CuttleDatePicker } from "./date-picker.js";
 import type { CuttleDialog, DialogCloseReason } from "./dialog.js";
 import type { CuttleDivider } from "./divider.js";
 import type { CuttleDrawer } from "./drawer.js";
-import type { CuttleFileField } from "./file-field.js";
+import type { CuttleFileField, FileRejectDetail } from "./file-field.js";
 import type { CuttleList, CuttleListItem } from "./list.js";
 import type { CuttleMenu, CuttleMenuDivider, CuttleMenuGroup, CuttleMenuItem } from "./menu.js";
 import type { CuttleNav, CuttleNavGroup, CuttleNavItem } from "./nav.js";
@@ -55,14 +55,20 @@ interface Closing<Detail = null> {
   "oncuttle-close": (event: CustomEvent<Detail>) => void;
 }
 interface DialogEvents extends Closing<{ readonly reason: DialogCloseReason }> {
+  "oncuttle-open": (event: CustomEvent) => void;
   "oncuttle-closed": (event: CustomEvent) => void;
 }
 interface MenuEvents extends OpenEvents {
-  "oncuttle-select": (event: CustomEvent<{ readonly value: string }>) => void;
+  "oncuttle-select": (
+    event: CustomEvent<{ readonly value: string; readonly checked?: boolean }>,
+  ) => void;
 }
 
 interface OpenEvents extends Closing {
   "oncuttle-open": (event: CustomEvent) => void;
+}
+interface FileEvents {
+  "oncuttle-reject": (event: CustomEvent<FileRejectDetail>) => void;
 }
 interface ChipEvents {
   "oncuttle-remove": (event: CustomEvent) => void;
@@ -105,7 +111,7 @@ declare module "react" {
         | "disabled",
         ChipEvents
       >;
-      "cuttle-date-picker": Props<CuttleDatePicker, PickerName | MonthName>;
+      "cuttle-date-picker": Props<CuttleDatePicker, PickerName | MonthName, OpenEvents>;
       "cuttle-divider": Props<CuttleDivider, "orientation">;
       "cuttle-drawer": Props<
         CuttleDrawer,
@@ -114,7 +120,8 @@ declare module "react" {
       >;
       "cuttle-file-field": Props<
         CuttleFileField,
-        FieldName | "multiple" | "accept" | "browseLabel" | "files"
+        FieldName | "multiple" | "accept" | "browseLabel" | "files",
+        FileEvents
       >;
       "cuttle-list": Props<CuttleList, "label">;
       "cuttle-list-item": Props<CuttleListItem, "href" | "interactive" | "selected" | "disabled">;
@@ -155,7 +162,8 @@ declare module "react" {
       "cuttle-table": Props<CuttleTable, "size" | "striped" | "hover" | "label">;
       "cuttle-time-picker": Props<
         CuttleTimePicker,
-        PickerName | "minuteStep" | "hourLabel" | "minuteLabel" | "halfLabel"
+        PickerName | "minuteStep" | "hourLabel" | "minuteLabel" | "halfLabel",
+        OpenEvents
       >;
       "cuttle-toggle": Props<CuttleToggle, "value" | "disabled"> & { selected?: boolean };
       "cuttle-toggle-group": Props<
@@ -192,7 +200,7 @@ declare module "react" {
         CuttleRadioGroup,
         FormName | "label" | "value" | "size" | "intent" | "orientation"
       >;
-      "cuttle-select": Props<CuttleSelect, FieldName | "value" | "values" | "multiple">;
+      "cuttle-select": Props<CuttleSelect, FieldName | "value" | "values" | "multiple", OpenEvents>;
       "cuttle-switch": Props<CuttleSwitch, ToggleName>;
       "cuttle-tab": Props<CuttleTab, "value" | "disabled">;
       "cuttle-tab-panel": Props<CuttleTabPanel, "value">;

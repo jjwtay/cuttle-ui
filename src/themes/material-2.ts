@@ -1,4 +1,5 @@
 /** The theme for Material 2: the default look of Material UI. */
+import { withPressed } from "./pressed.js";
 import type { StyleTheme } from "../internal/theme-registry.js";
 import { button } from "./material-2/button.js";
 import { dark, light } from "./material-2/colors.js";
@@ -60,7 +61,7 @@ export const material2: StyleTheme = {
   target: "@mui/material 9.6.0",
   variables,
   derived,
-  components: {
+  components: withPressed({
     button,
     "text-field": field,
     textarea,
@@ -111,7 +112,7 @@ export const material2: StyleTheme = {
     calendar,
     "date-picker": datePicker,
     "time-picker": timePicker,
-  },
+  }),
   behaviors: {
     button: ripple,
     checkbox: centeredRipple,

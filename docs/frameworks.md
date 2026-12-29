@@ -22,17 +22,73 @@ setStyleTheme(material3); // Once, before the first component shows
 
 ## React 19
 
-React sets properties and listens to events of custom elements by itself. For types, import `cuttle-ui/react` once, as a type:
+React 19 sets properties and listens to events of custom elements by itself, so there is nothing to wrap: every event is a prop. **This needs React 19.** Older versions turn every prop into text, and ignore the events.
+
+Import the components that you use, and once, as a type, `cuttle-ui/react` for the types of the tags and events:
 
 ```tsx
+import "cuttle-ui/chip.js";
+import "cuttle-ui/dialog.js";
+import "cuttle-ui/text-field.js";
 import type * as _types from "cuttle-ui/react";
-
-<cuttle-text-field label="Name" value={name} onInput={(event) => setName(event.currentTarget.value)} />
-<cuttle-dialog open={open} oncuttle-close={() => setOpen(false)}>…</cuttle-dialog>
 ```
 
-- `onChange` runs when a change is complete, as in the browser. For every key, use `onInput`.
-- Our own events keep their names: `cuttle-close` is `oncuttle-close`.
+### Regular events as props
+
+They have the names that you know from React, such as `onClick`, `onInput`, `onChange`, `onFocus` and `onKeyDown`:
+
+```tsx
+const [name, setName] = useState("");
+
+<cuttle-text-field
+  label="Name"
+  value={name}
+  onInput={(event) => setName(event.currentTarget.value)}
+/>
+<cuttle-button onClick={() => save(name)}>Save</cuttle-button>
+```
+
+`onChange` runs when a change is complete, as in the browser, and not on every key as on an `<input>` in React. For every key, use `onInput`.
+
+### Custom events as props
+
+Put `on` before the name of the event, and change nothing else: `cuttle-close` is `oncuttle-close`. It is not `onCuttleClose`. What the event says is in `event.detail`, with its type:
+
+```tsx
+const [open, setOpen] = useState(false);
+
+<cuttle-dialog
+  open={open}
+  closable
+  oncuttle-close={(event) => {
+    // Keeps it open when the reader clicks beside it
+    if (event.detail.reason === "backdrop") event.preventDefault();
+    else setOpen(false);
+  }}
+  oncuttle-closed={() => console.log("It is gone")}
+>
+  <span slot="title">Title</span>
+</cuttle-dialog>;
+```
+
+With `preventDefault()`, React can also decide by itself what is on the page:
+
+```tsx
+{
+  tags.map((tag) => (
+    <cuttle-chip
+      key={tag}
+      removable
+      oncuttle-remove={(event) => {
+        event.preventDefault();
+        setTags(tags.filter((one) => one !== tag));
+      }}
+    >
+      {tag}
+    </cuttle-chip>
+  ));
+}
+```
 
 ## Angular
 
@@ -76,7 +132,9 @@ Our own select, menu, tooltip and toast work in our dialog without anything. In 
 
 ## Events
 
-`cuttle-open`, `cuttle-close` and `cuttle-closed` do not bubble, so a menu that closes in a dialog does not look like the dialog closing. Listen on the component itself. `input`, `change` and `cuttle-select` do bubble, as in the browser. On `<cuttle-tabs>`, check `event.target` when its panels have form fields.
+The [README](https://github.com/jjwtay/cuttle-ui#events) lists the custom events, and the [playground](https://jjwtay.github.io/cuttle-ui/demo/playground/index.html) shows all events of a component under its examples.
+
+They do not bubble, so a menu that closes in a dialog does not look like the dialog closing. Listen on the component itself. `input` and `change` do bubble, as in the browser, and so does `cuttle-select`, which comes from the item. On `<cuttle-tabs>`, check `event.target` when its panels have form fields.
 
 ## Dates and times
 

@@ -1,4 +1,5 @@
 /** The theme for Bootstrap. */
+import { withPressed } from "./pressed.js";
 import type { StyleTheme } from "../internal/theme-registry.js";
 import { button } from "./bootstrap/button.js";
 import { dark, light } from "./bootstrap/colors.js";
@@ -59,7 +60,7 @@ export const bootstrap: StyleTheme = {
   target: "bootstrap 5.3.9",
   variables,
   derived,
-  components: {
+  components: withPressed({
     button,
     "text-field": field,
     textarea,
@@ -110,6 +111,6 @@ export const bootstrap: StyleTheme = {
     calendar,
     "date-picker": datePicker,
     "time-picker": timePicker,
-  },
+  }),
   colors: { light, dark, vibrant },
 };

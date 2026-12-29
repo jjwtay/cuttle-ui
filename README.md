@@ -49,8 +49,107 @@ Open <http://localhost:4173/>. Every example is a live component with code that 
 
 - **Color themes:** put `data-cuttle-color="dark"` on `<html>`, or on any element for a dark section.
 - **Your own colors and look:** see [Making a Theme](https://jjwtay.github.io/cuttle-ui/custom-theme).
-- **React, Angular, Vue and Svelte:** see [Using Cuttle in Your App](https://jjwtay.github.io/cuttle-ui/frameworks).
+- **React:** see [below](#use-it-in-react-19).
+- **Angular, Vue and Svelte:** see [Using Cuttle in Your App](https://jjwtay.github.io/cuttle-ui/frameworks).
 - **Fonts:** Material 2 and Material 3 use Roboto, which the page loads itself.
+
+## Events
+
+**Regular events** work as on any HTML element: `click`, `focus`, `keydown` and so on. Controls with a value also send `input` and `change`, as an `<input>` does.
+
+**Custom events** say what only our components do. Their names start with `cuttle-`:
+
+| Event           | Sent by                                                                                                                                                                                       | When                                                                                                                       |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `cuttle-open`   | `<cuttle-dialog>`, `<cuttle-drawer>`, `<cuttle-popover>`, `<cuttle-menu>`, `<cuttle-select>`, `<cuttle-date-picker>`, `<cuttle-time-picker>`, `<cuttle-accordion-item>`, `<cuttle-nav-group>` | It opens                                                                                                                   |
+| `cuttle-close`  | `<cuttle-popover>`, `<cuttle-menu>`, `<cuttle-select>`, `<cuttle-date-picker>`, `<cuttle-time-picker>`, `<cuttle-accordion-item>`, `<cuttle-nav-group>`, `<cuttle-toast>`                     | It closes                                                                                                                  |
+| `cuttle-close`  | `<cuttle-dialog>`, `<cuttle-drawer>`                                                                                                                                                          | The reader wants to close it. `detail.reason` is `escape`, `button` or `backdrop`. Can be stopped                          |
+| `cuttle-close`  | `<cuttle-alert>`                                                                                                                                                                              | The reader wants to close it. Can be stopped                                                                               |
+| `cuttle-closed` | `<cuttle-dialog>`, `<cuttle-drawer>`                                                                                                                                                          | It is gone, after its animation                                                                                            |
+| `cuttle-select` | `<cuttle-menu>`                                                                                                                                                                               | An item is chosen. `detail` has its `value`, and `checked` when it can be checked. Can be stopped, and the menu stays open |
+| `cuttle-remove` | `<cuttle-chip>`                                                                                                                                                                               | Its cross is pressed. Can be stopped                                                                                       |
+| `cuttle-reject` | `<cuttle-file-field>`                                                                                                                                                                         | Dropped files are of another type, or too many. `detail.files` has them                                                    |
+
+```js
+const dialog = document.querySelector("cuttle-dialog");
+
+dialog.addEventListener("cuttle-close", (event) => {
+  // "Can be stopped" means that this keeps it as it is
+  if (event.detail.reason === "backdrop") event.preventDefault();
+});
+```
+
+They do not bubble, so that a menu that closes in a dialog does not look like the dialog closing. Listen on the component itself. Only `cuttle-select` bubbles: it comes from the item. The [playground](https://jjwtay.github.io/cuttle-ui/demo/playground/index.html) lists all events of a component under its examples.
+
+## Use it in React 19
+
+React 19 sets properties and listens to events of custom elements by itself, so there is nothing to wrap: every event is a prop. **This needs React 19.** Older versions turn every prop into text, and ignore the events.
+
+Import the components that you use, and once, as a type, `cuttle-ui/react` for the types of the tags and events:
+
+```tsx
+import "cuttle-ui/chip.js";
+import "cuttle-ui/dialog.js";
+import "cuttle-ui/text-field.js";
+import type * as _types from "cuttle-ui/react";
+```
+
+### Regular events as props
+
+They have the names that you know from React, such as `onClick`, `onInput`, `onChange`, `onFocus` and `onKeyDown`:
+
+```tsx
+const [name, setName] = useState("");
+
+<cuttle-text-field
+  label="Name"
+  value={name}
+  onInput={(event) => setName(event.currentTarget.value)}
+/>
+<cuttle-button onClick={() => save(name)}>Save</cuttle-button>
+```
+
+`onChange` runs when a change is complete, as in the browser, and not on every key as on an `<input>` in React. For every key, use `onInput`.
+
+### Custom events as props
+
+Put `on` before the name of the event, and change nothing else: `cuttle-close` is `oncuttle-close`. It is not `onCuttleClose`. What the event says is in `event.detail`, with its type:
+
+```tsx
+const [open, setOpen] = useState(false);
+
+<cuttle-dialog
+  open={open}
+  closable
+  oncuttle-close={(event) => {
+    // Keeps it open when the reader clicks beside it
+    if (event.detail.reason === "backdrop") event.preventDefault();
+    else setOpen(false);
+  }}
+  oncuttle-closed={() => console.log("It is gone")}
+>
+  <span slot="title">Title</span>
+</cuttle-dialog>;
+```
+
+With `preventDefault()`, React can also decide by itself what is on the page:
+
+```tsx
+{
+  tags.map((tag) => (
+    <cuttle-chip
+      key={tag}
+      removable
+      oncuttle-remove={(event) => {
+        event.preventDefault();
+        setTags(tags.filter((one) => one !== tag));
+      }}
+    >
+      {tag}
+    </cuttle-chip>
+  ));
+}
+```
 
 ## License
 

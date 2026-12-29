@@ -9,7 +9,8 @@ import { PickerField, pickerBase, pickerForcedColors } from "../picker/picker-fi
  * A date picker. Its value is always such as `2026-12-31`, and it shows the date as people write it
  * in their language.
  *
- * Slot: `start` for an icon. Events: `input` and `change`, when the date is complete.
+ * Slot: `start` for an icon. Events: `input` and `change`, when the date is complete,
+ * and `cuttle-open` and `cuttle-close` for its popup.
  * Parts: those of the text field, and `toggle`, `popup` and `calendar`.
  */
 export class CuttleDatePicker extends PickerField {

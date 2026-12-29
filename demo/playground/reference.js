@@ -107,7 +107,11 @@ export const REFERENCE = {
       multiple: [YES, "Several can be chosen. The property values has all of them"],
       ...field,
     },
-    events: TYPING,
+    events: {
+      ...TYPING,
+      "cuttle-open": "When its popup opens",
+      "cuttle-close": "When its popup closes",
+    },
     slots: { default: "The options", ...ICON },
     parts: `${FIELD_PARTS}, popup, arrow`,
   },
@@ -157,6 +161,7 @@ export const REFERENCE = {
       label: ["text", "Its name, when it has no title"],
     },
     events: {
+      "cuttle-open": "When it opens",
       "cuttle-close":
         "When the reader closes it. detail.reason is escape, button or backdrop. preventDefault() keeps it open",
       "cuttle-closed": "When it is gone",
@@ -348,7 +353,10 @@ export const REFERENCE = {
       accept: ["text", "What can be chosen, as on an <input>"],
       "browse-label": ["text", "The text of its button. Default: Choose file"],
     },
-    events: { change: "When files are chosen or dropped. The property files has them" },
+    events: {
+      "cuttle-reject": "When files are of another type, or too many. detail.files has them",
+      change: "When files are chosen or dropped. The property files has them",
+    },
     slots: ICON,
     parts: `${FIELD_PARTS}, browse, names`,
   },
@@ -366,7 +374,12 @@ export const REFERENCE = {
   },
   "cuttle-date-picker": {
     attributes: { ...picker("2026-12-31", "Choose a date", "Write a date like this"), ...calendar },
-    events: { input: "As change", change: "When the date is complete" },
+    events: {
+      "cuttle-open": "When its popup opens",
+      "cuttle-close": "When its popup closes",
+      input: "As change",
+      change: "When the date is complete",
+    },
     slots: ICON,
     parts: `${FIELD_PARTS}, toggle, popup, calendar`,
   },
@@ -378,7 +391,12 @@ export const REFERENCE = {
       "minute-label": ["text", "The name of the list of minutes. Default: Minute"],
       "half-label": ["text", "The name of the list with AM and PM. Default: Half of the day"],
     },
-    events: { input: "As change", change: "When the time is complete" },
+    events: {
+      "cuttle-open": "When its popup opens",
+      "cuttle-close": "When its popup closes",
+      input: "As change",
+      change: "When the time is complete",
+    },
     slots: ICON,
     parts: `${FIELD_PARTS}, toggle, popup, column, cell`,
   },
@@ -452,6 +470,7 @@ export const REFERENCE = {
       label: ["text", "Its name, when it has no title"],
     },
     events: {
+      "cuttle-open": "When it opens",
       "cuttle-close": "As in the dialog",
       "cuttle-closed": "When it is gone",
     },

@@ -20,10 +20,17 @@ const base = `
   }
 `;
 
+/** What `cuttle-reject` of a file field says. */
+export interface FileRejectDetail {
+  /** Those of a type that it does not accept, or too many. */
+  readonly files: readonly File[];
+}
+
 /**
  * A file field.
  *
- * Slots: `start` for an icon. Events: `input` and `change`.
+ * Slots: `start` for an icon. Events: `input` and `change`, and
+ * `cuttle-reject` for files that it does not take, with `detail.files`.
  * Parts: those of the text field, and `browse` and `names`.
  */
 export class CuttleFileField extends Field {
@@ -101,12 +108,16 @@ export class CuttleFileField extends Field {
       />`;
   }
 
-  #take(files: Iterable<File>): void {
-    const all = [...files];
+  /** Takes files, and tells the page about those that it does not take. */
+  #take(files: readonly File[], refused: readonly File[] = []): void {
+    const taken = this.multiple ? files : files.slice(0, 1);
     // Closing the dialog of the browser without choosing keeps what there was.
-    if (all.length === 0) return;
-    this.files = this.multiple ? all : all.slice(0, 1);
-    this.announce("input", "change");
+    if (taken.length > 0) {
+      this.files = taken;
+      this.announce("input", "change");
+    }
+    const detail: FileRejectDetail = { files: [...refused, ...files.slice(taken.length)] };
+    if (detail.files.length > 0) this.dispatchEvent(new CustomEvent("cuttle-reject", { detail }));
   }
   readonly #browse = (): void => {
     this.shadowRoot?.querySelector<HTMLInputElement>('input[type="file"]')?.click();
@@ -114,7 +125,7 @@ export class CuttleFileField extends Field {
   readonly #chosen = (event: Event): void => {
     event.stopPropagation();
     const input = event.target as HTMLInputElement;
-    this.#take(input.files ?? []);
+    this.#take([...(input.files ?? [])]);
     // So that choosing the same file again is a change too.
     input.value = "";
   };
@@ -127,7 +138,12 @@ export class CuttleFileField extends Field {
     if (this.isDisabled || !event.dataTransfer) return;
     event.preventDefault();
     this.#mark(false);
-    this.#take([...event.dataTransfer.files].filter((file) => isAccepted(file, this.accept)));
+    const files = [...event.dataTransfer.files];
+    const accepted = files.filter((file) => isAccepted(file, this.accept));
+    this.#take(
+      accepted,
+      files.filter((file) => !accepted.includes(file)),
+    );
   };
   #mark(dragging: boolean): void {
     this.shadowRoot?.querySelector('[part="control"]')?.toggleAttribute("data-dragging", dragging);

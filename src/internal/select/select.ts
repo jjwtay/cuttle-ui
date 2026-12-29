@@ -32,7 +32,8 @@ const base = `
 /**
  * A select, with its choices as `<cuttle-option>`.
  *
- * Slots: the choices, and `start` for an icon. Events: `input` and `change`.
+ * Slots: the choices, and `start` for an icon. Events: `input` and `change`, and
+ * `cuttle-open` and `cuttle-close` for its list.
  * Parts: those of the text field, and `popup` and `arrow`.
  */
 export class CuttleSelect extends Field {
@@ -197,7 +198,10 @@ export class CuttleSelect extends Field {
   };
   #open(focus?: CuttleOption): void {
     if (this.isDisabled) return;
-    this.open = true;
+    if (!this.open) {
+      this.open = true;
+      this.dispatchEvent(new CustomEvent("cuttle-open"));
+    }
     const usable = this.#usable;
     void this.updateComplete.then(() =>
       (focus ?? this.#chosen.find(({ disabled }) => !disabled) ?? usable[0])?.focus(),
@@ -209,6 +213,7 @@ export class CuttleSelect extends Field {
     if (focus) this.shadowRoot?.querySelector<HTMLElement>("#input")?.focus();
     void this.#popup.close();
     this.requestUpdate();
+    this.dispatchEvent(new CustomEvent("cuttle-close"));
   }
   get #usable(): readonly CuttleOption[] {
     return this.#options.filter(({ disabled }) => !disabled);

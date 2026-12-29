@@ -64,6 +64,13 @@ One package at the root of the repository. It is not a monorepo.
 - **Markup Is Shared:** It has the parts that every theme needs, and what a theme does not use is hidden. The names of a `part` are public API.
 - **Reactive Properties Use `static properties`,** with `declare` for the field. A class field without it silently breaks updates.
 
+- **Consider Custom Events for Every Component:** Ask what an app needs to know, or wants to stop, that regular events do not say: that it opens, closes, is removed, or refuses something. Then:
+  - Use the regular event where one fits, such as `change` for a new value, and never both for the same thing.
+  - Name ours `cuttle-` and a verb, and use the names that exist before making a new one. What the page needs to know goes in `detail`, with an exported type.
+  - Make it cancelable when the page may want to stop it. Do not let it bubble, unless it comes from a child, or one component in another is mistaken for it.
+  - A component without custom events is fine. Say so in the pull request, so that it is a decision.
+- **Every Pressable Part Has a Pressed Look,** in every theme, that shows at once. See `src/themes/pressed.ts`.
+
 ### Themes
 
 - **Every Theme Sets Every Variable.** A new variable needs a value that cancels its effect, written down in the contract, and a default in the library.
@@ -108,4 +115,5 @@ How close a theme looks to its original cannot be tested first. Compare it side 
 2. `npm run test:browser` and `npm run test:playground` pass in Chromium, Firefox and WebKit. On a computer that cannot run all three, add `:docker` to either. After a change to forms, events or `src/react.ts`, also `npm run build:demos` and `npm run test:demos`. Angular needs Node.js 24.15 or newer. After a change to `docs/`, the originals or the import map of the playground, also `npm run docs:build` and `npm run test:site`.
 3. The component has live, editable examples in the playground for all its variants and states, works there in every theme and color theme that exists, and its attributes, events, slots and parts are in `demo/playground/reference.js`. When it takes part in forms, it is also in `src/react.ts` and in `demo/angular/src/cuttle-forms.ts`.
 4. `README.md`, `PLAN.md` and `THEME-CONTRACT.md` are updated to reflect any changes to public APIs, behavior, variables or decisions.
-5. A change that affects the published package has a changeset: run `npm run changeset`.
+5. Every custom event is documented in the same change: in the table in `README.md`, in `demo/playground/reference.js`, in the TSDoc of the component and in `src/react.ts`. `tests/events.test.ts` checks this.
+6. A change that affects the published package has a changeset: run `npm run changeset`.

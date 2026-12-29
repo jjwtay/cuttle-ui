@@ -7,7 +7,7 @@ export type { DialogCloseReason } from "./modal.js";
  * A modal dialog.
  *
  * Slots: the content, `title`, `description` and `actions`.
- * Events: `cuttle-close` when the reader closes it, with `detail.reason`. Calling
+ * Events: `cuttle-open` when it is open. `cuttle-close` when the reader closes it, with `detail.reason`. Calling
  * `preventDefault()` on it keeps the dialog open. `cuttle-closed` when it is gone.
  * Parts: `base`, `scrim`, `panel`, `header`, `title`, `description`, `close`, `content` and
  * `actions`.

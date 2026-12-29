@@ -1,5 +1,6 @@
 /** The buttons of Material 3, from the tokens of `filled-button` and the others. */
 import { ink, mix } from "../../internal/css.js";
+import { pressedCss } from "../pressed.js";
 import { rippleCss } from "./ripple-css.js";
 
 const layer = (part: string, over: string): string => mix("currentColor", part, over);
@@ -36,6 +37,7 @@ export const button = `
     [data-variant="soft"]:hover { background-color: ${layer("8%", "var(--cuttle-intent-soft)")}; box-shadow: var(--cuttle-shadow-1); }
     [data-variant="outline"]:hover, [data-variant="text"]:hover { background-color: ${layer("8%", "transparent")}; }
   }
+  ${pressedCss({ solid: "20%", toward: "black", soft: "16%", tint: "18%" })}
   [part="base"]:active { box-shadow: none; }
 
   [data-icon-only] { width: 40px; padding: 0; }

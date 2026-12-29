@@ -1,4 +1,5 @@
 /** The theme for Fluent. */
+import { withPressed } from "./pressed.js";
 import type { StyleTheme } from "../internal/theme-registry.js";
 import { button } from "./fluent/button.js";
 import { dark, light } from "./fluent/colors.js";
@@ -59,7 +60,7 @@ export const fluent: StyleTheme = {
   target: "@fluentui/react-components 9.75.3",
   variables,
   derived,
-  components: {
+  components: withPressed({
     button,
     "text-field": field,
     textarea,
@@ -110,6 +111,6 @@ export const fluent: StyleTheme = {
     calendar,
     "date-picker": datePicker,
     "time-picker": timePicker,
-  },
+  }),
   colors: { light, dark, vibrant },
 };

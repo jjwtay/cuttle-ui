@@ -1,4 +1,5 @@
 /** The theme for Material 3. */
+import { withPressed } from "./pressed.js";
 import type { StyleTheme } from "../internal/theme-registry.js";
 import { button } from "./material-3/button.js";
 import { dark, light } from "./material-3/colors.js";
@@ -60,7 +61,7 @@ export const material3: StyleTheme = {
   target: "@material/web 2.5.0",
   variables,
   derived,
-  components: {
+  components: withPressed({
     button,
     "text-field": field,
     textarea,
@@ -111,7 +112,7 @@ export const material3: StyleTheme = {
     calendar,
     "date-picker": datePicker,
     "time-picker": timePicker,
-  },
+  }),
   behaviors: {
     button: ripple,
     checkbox: centeredRipple,

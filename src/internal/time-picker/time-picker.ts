@@ -67,7 +67,8 @@ interface Cell {
  * A time picker. Its value is always such as `14:30`, and it shows the time as people write it in
  * their language.
  *
- * Slot: `start` for an icon. Events: `input` and `change`, when the time is complete.
+ * Slot: `start` for an icon. Events: `input` and `change`, when the time is complete,
+ * and `cuttle-open` and `cuttle-close` for its popup.
  * Parts: those of the text field, and `toggle`, `popup`, `column` and `cell`.
  */
 export class CuttleTimePicker extends PickerField {

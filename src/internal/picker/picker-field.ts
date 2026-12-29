@@ -209,6 +209,7 @@ export abstract class PickerField extends Field {
     this.open = false;
     if (focus) this.shadowRoot?.querySelector<HTMLElement>('[part="toggle"]')?.focus();
     void this.#popup.close();
+    this.dispatchEvent(new CustomEvent("cuttle-close"));
   }
   readonly #toggle = (): void => {
     if (this.open) {
@@ -216,6 +217,7 @@ export abstract class PickerField extends Field {
       return;
     }
     this.open = true;
+    this.dispatchEvent(new CustomEvent("cuttle-open"));
     void this.updateComplete.then(() => this.focusPicker());
   };
 
