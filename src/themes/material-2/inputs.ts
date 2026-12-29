@@ -1,0 +1,64 @@
+/** From `Slider.js` of Material UI, and the date and time pickers of MUI X. */
+import { ink, mix } from "../../internal/css.js";
+import { field } from "./forms.js";
+import { paper } from "./popups.js";
+import { rippleCss } from "./ripple-css.js";
+
+/** For the slider. */
+export const slider = `
+  [part="base"] { font-size: 1rem; line-height: 1.5; letter-spacing: 0.00938em; }
+  [data-size="small"] { --_thumb: 12px; --_track: 2px; }
+  [data-size="large"] { --_thumb: 28px; --_track: 6px; }
+  [part="track"] { background-color: ${mix("var(--cuttle-intent-text)", "38%", "var(--cuttle-color-surface)")}; }
+  [part="thumb"] { box-shadow: var(--cuttle-shadow-1); }
+  @media (hover: hover) {
+    [part="base"]:not([data-disabled]) [part="thumb"]:hover [part="effects"] { background-color: ${mix("currentColor", "16%")}; }
+  }
+  [part="base"]:not([data-disabled]) [part="thumb"]:has(input:focus-visible) [part="effects"] { background-color: ${mix("currentColor", "16%")}; }
+  [data-disabled] { color: ${ink("38%")}; }
+  [data-disabled] :is([part="fill"], [part="thumb"]) { background-color: ${ink("38%", "var(--cuttle-color-surface)")}; box-shadow: none; }
+  [data-disabled] [part="track"] { background-color: ${ink("14%", "var(--cuttle-color-surface)")}; }
+  [data-invalid] [part="help"] { color: var(--cuttle-color-danger-text); }
+  [part="help"] { line-height: 1.66; letter-spacing: 0.03333em; }
+`;
+/** For the file field: the outlined field, with the text of a button in it. */
+export const fileField = `
+  ${field}
+  [part="browse"] {
+    color: var(--cuttle-color-primary-text);
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.02857em;
+    text-transform: uppercase;
+  }
+  [data-disabled] [part="browse"] { color: inherit; }
+`;
+const picker = `
+  ${field}
+  ${paper}
+  [part="toggle"] { margin-inline-end: -4px; border-radius: 50%; }
+`;
+/** For the calendar. */
+export const calendar = `
+  [part="base"] { padding: 8px 16px; }
+  [part="header"] { margin-bottom: 4px; }
+  [part="title"] { padding: 4px 8px; border-radius: 4px; font-size: 1rem; font-weight: 500; }
+  [part~="step"] { border-radius: 50%; color: var(--cuttle-color-on-surface-muted); }
+  [part="day"] { font-size: 0.75rem; letter-spacing: 0.03333em; }
+  @media (hover: hover) {
+    :is([part~="step"], [part="day"], [part="year"]):not(:disabled):hover { background-color: ${mix("var(--cuttle-color-primary-text)", "8%")}; }
+  }
+  [data-today] { box-shadow: inset 0 0 0 1px var(--cuttle-color-on-surface-muted); }
+  [data-selected] { background-color: var(--cuttle-color-primary) !important; box-shadow: none; color: var(--cuttle-color-on-primary); font-weight: 500; }
+  button:disabled { color: ${ink("38%")}; }
+`;
+/** For the date picker. */
+export const datePicker = picker;
+/** For the time picker. */
+export const timePicker = `
+  ${picker}
+  [part="popup"] { min-width: 0; padding: 0; }
+  @media (hover: hover) { [part="cell"]:not([aria-disabled="true"]):hover { background-color: ${mix("var(--cuttle-color-primary-text)", "8%")}; } }
+  [part="cell"][aria-selected="true"] { background-color: var(--cuttle-color-primary); color: var(--cuttle-color-on-primary); }
+  ${rippleCss}
+`;

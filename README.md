@@ -5,11 +5,12 @@ Web components that take on the look of different UI frameworks. They work in pl
 **In development, and not on npm yet.** The baseline is built, and waits for review. [PLAN.md](PLAN.md) says what comes next.
 
 - **Themes:** Material 2 (Material UI), Material 3, Bootstrap, Tailwind (shadcn/ui) and Fluent. Each has the color themes light, dark and vibrant, and you can [make your own](docs/custom-theme.md).
-- **Actions:** button
-- **Forms:** text field, textarea, select, checkbox, radio group, switch
-- **Popups:** dialog, menu, tooltip
-- **Feedback:** alert, toast, badge, progress
-- **Layout:** tabs, card
+- **Actions:** button, button group
+- **Forms:** text field, textarea, select, checkbox, radio group, switch, toggle group, slider, file field, calendar, date picker, time picker
+- **Navigation:** app bar, navigation, breadcrumb, pagination, tabs
+- **Popups:** dialog, drawer, popover, menu, tooltip
+- **Feedback:** alert, toast, progress, skeleton
+- **Content:** accordion, avatar, badge, card, chip, divider, list, table
 
 ## Try it
 

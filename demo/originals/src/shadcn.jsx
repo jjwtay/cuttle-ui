@@ -43,6 +43,7 @@ import { Switch } from "./shadcn/switch.jsx";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./shadcn/tabs.jsx";
 import { Textarea } from "./shadcn/textarea.jsx";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./shadcn/tooltip.jsx";
+import { MORE } from "./shadcn-more.jsx";
 import { ALERTS, Column, FRUIT, OSLO, Plus, Row, TABS } from "./shared.jsx";
 
 const ICONS = { info: Info, success: CircleCheck, warning: TriangleAlert, danger: CircleAlert };
@@ -61,6 +62,7 @@ const Choice = ({ label, children }) => (
 );
 
 export const EXAMPLES = {
+  ...MORE,
   "button-basic": () => (
     <>
       <Button>Save</Button> <Button variant="secondary">Cancel</Button>

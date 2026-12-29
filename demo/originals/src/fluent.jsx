@@ -46,6 +46,7 @@ import {
 } from "@fluentui/react-components";
 import { useEffect, useState } from "react";
 
+import { MORE } from "./fluent-more.jsx";
 import { ALERTS, Column, FRUIT, OSLO, Plus, Row, TABS } from "./shared.jsx";
 
 const BADGES = [
@@ -57,6 +58,7 @@ const BADGES = [
 ];
 
 export const EXAMPLES = {
+  ...MORE,
   "button-basic": () => (
     <>
       <Button appearance="primary">Save</Button> <Button>Cancel</Button>

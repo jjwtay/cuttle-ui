@@ -3,6 +3,7 @@ import "@material/web/all.js";
 import { styles as typography } from "@material/web/typography/md-typescale-styles.js";
 import { useState } from "react";
 
+import { MORE } from "./material-3-more.jsx";
 import { Column, FRUIT, Plus, Row, TABS } from "./shared.jsx";
 
 document.adoptedStyleSheets.push(typography.styleSheet);
@@ -34,6 +35,7 @@ const Choice = ({ label, children }) => (
 );
 
 export const EXAMPLES = {
+  ...MORE,
   "button-basic": () => (
     <>
       <md-filled-button>Save</md-filled-button>{" "}

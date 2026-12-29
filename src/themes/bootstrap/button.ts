@@ -17,6 +17,7 @@ export const button = `
   [data-size="small"] { padding: 4px 8px; border-radius: 4px; font-size: var(--cuttle-font-size-sm); }
   [data-size="large"] { padding: 8px 16px; border-radius: 8px; font-size: var(--cuttle-font-size-lg); }
   [data-icon-only] { padding: 6px; }
+  [data-icon-only] [part="label"] { display: flex; }
   [data-icon-only][data-size="small"] { padding: 4px; }
   [data-icon-only][data-size="large"] { padding: 8px; }
   [data-icon-only] ::slotted(svg) { width: 1.5em; height: 1.5em; }

@@ -46,6 +46,7 @@ Add `CUSTOM_ELEMENTS_SCHEMA` to the component. For `ngModel`, `formControl` and 
 })
 ```
 
+- A slider with two handles has an array of two numbers as its value, and a file field an array of files.
 - What a component finds wrong, such as a missing value, is in the errors of the control as `cuttle`.
 - Angular turns off the check that browsers do before sending. Call `form.reportValidity()` on the `<form>` to do it, and to show the problems.
 
@@ -76,6 +77,15 @@ Our own select, menu, tooltip and toast work in our dialog without anything. In 
 ## Events
 
 `cuttle-open`, `cuttle-close` and `cuttle-closed` do not bubble, so a menu that closes in a dialog does not look like the dialog closing. Listen on the component itself. `input`, `change` and `cuttle-select` do bubble, as in the browser. On `<cuttle-tabs>`, check `event.target` when its panels have form fields.
+
+## Dates and times
+
+- The value is always text in the same form: `2026-12-31` for a day and `14:30` for a time. What the reader sees and types follows their language, which comes from `locale`, or else from `lang` on the page.
+- When the text in the field is not a date, the value is empty, and the field says how to write it.
+
+## Tables
+
+`<cuttle-table>` only gives a `<table>` the look of the theme. Sorting, filtering and long lists are not part of it. Its CSS goes into the page, and your own CSS always wins over it.
 
 ## Good to know
 

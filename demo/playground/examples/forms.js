@@ -248,3 +248,176 @@ export const switchComponent = {
     },
   ],
 };
+
+export const toggleGroup = {
+  name: "toggle-group",
+  tags: ["cuttle-toggle"],
+  title: "Toggle group",
+  category: "Forms",
+  examples: [
+    {
+      title: "Basic",
+      original: "toggle-group-basic",
+      code: `<cuttle-toggle-group aria-label="Dates" value="week">
+  <cuttle-toggle value="day">Day</cuttle-toggle>
+  <cuttle-toggle value="week">Week</cuttle-toggle>
+  <cuttle-toggle value="month">Month</cuttle-toggle>
+  <cuttle-toggle value="year" disabled>Year</cuttle-toggle>
+</cuttle-toggle-group>`,
+    },
+    {
+      title: "Icons",
+      code: `<cuttle-toggle-group aria-label="Align" value="left" required>
+  <cuttle-toggle value="left" aria-label="Left">${icon("left")}</cuttle-toggle>
+  <cuttle-toggle value="center" aria-label="Center">${icon("center")}</cuttle-toggle>
+  <cuttle-toggle value="right" aria-label="Right">${icon("right")}</cuttle-toggle>
+</cuttle-toggle-group>`,
+    },
+    {
+      title: "Several, with a label",
+      code: `<cuttle-toggle-group label="Toppings" multiple help="As many as you like.">
+  <cuttle-toggle value="cheese" selected>Cheese</cuttle-toggle>
+  <cuttle-toggle value="olives">Olives</cuttle-toggle>
+  <cuttle-toggle value="basil" selected>Basil</cuttle-toggle>
+</cuttle-toggle-group>`,
+    },
+  ],
+};
+
+export const slider = {
+  name: "slider",
+  title: "Slider",
+  category: "Forms",
+  examples: [
+    {
+      title: "Basic",
+      original: "slider-basic",
+      code: `${COLUMN}<cuttle-slider aria-label="Volume" value="40"></cuttle-slider>`,
+    },
+    {
+      title: "Range",
+      text: "With end it has two handles.",
+      original: "slider-range",
+      code: `${COLUMN}<cuttle-slider aria-label="Price" value="20" end="60"></cuttle-slider>`,
+    },
+    {
+      title: "Label and steps",
+      code: `${COLUMN}<cuttle-slider
+  label="Distance"
+  value="10"
+  min="5"
+  max="50"
+  step="5"
+  unit=" km"
+  show-value
+  help="From your home."
+></cuttle-slider>
+<cuttle-slider label="Disabled" value="40" disabled></cuttle-slider>`,
+    },
+    {
+      title: "Sizes",
+      code: `${COLUMN}<cuttle-slider aria-label="Small" size="small" value="30"></cuttle-slider>
+<cuttle-slider aria-label="Medium" value="50"></cuttle-slider>
+<cuttle-slider aria-label="Large" size="large" value="70"></cuttle-slider>`,
+    },
+  ],
+};
+
+export const fileField = {
+  name: "file-field",
+  title: "File field",
+  category: "Forms",
+  examples: [
+    {
+      title: "Basic",
+      text: "Files can also be dropped on it.",
+      original: "file-field-basic",
+      code: `${COLUMN}<cuttle-file-field label="Picture" accept="image/*"></cuttle-file-field>
+<cuttle-file-field
+  label="Documents"
+  multiple
+  browse-label="Choose files"
+  help="PDF or text."
+  accept=".pdf,.txt"
+></cuttle-file-field>
+<cuttle-file-field label="Disabled" disabled></cuttle-file-field>`,
+    },
+  ],
+};
+
+export const calendar = {
+  name: "calendar",
+  title: "Calendar",
+  category: "Forms",
+  examples: [
+    {
+      title: "Basic",
+      original: "calendar-basic",
+      code: `<cuttle-calendar value="2026-12-24"></cuttle-calendar>`,
+    },
+    {
+      title: "Limits and another language",
+      code: `<cuttle-calendar
+  value="2026-12-24"
+  min="2026-12-10"
+  max="2027-01-15"
+  locale="nb"
+></cuttle-calendar>`,
+    },
+  ],
+};
+
+export const datePicker = {
+  name: "date-picker",
+  title: "Date picker",
+  category: "Forms",
+  examples: [
+    {
+      title: "Basic",
+      text: "Type a date, or press the button. The value is always such as 2026-12-24.",
+      height: 480,
+      code: `${COLUMN}<cuttle-date-picker label="Birthday"></cuttle-date-picker>
+<cuttle-date-picker label="Departure" value="2026-12-24"></cuttle-date-picker>`,
+    },
+    {
+      title: "Limits and other languages",
+      height: 480,
+      code: `${COLUMN}<cuttle-date-picker
+  label="This month"
+  value="2026-12-24"
+  min="2026-12-01"
+  max="2026-12-31"
+  help="Only in December."
+></cuttle-date-picker>
+<cuttle-date-picker label="Datum" locale="de" value="2026-12-24"></cuttle-date-picker>
+<cuttle-date-picker label="Disabled" value="2026-12-24" disabled></cuttle-date-picker>`,
+    },
+  ],
+};
+
+export const timePicker = {
+  name: "time-picker",
+  title: "Time picker",
+  category: "Forms",
+  examples: [
+    {
+      title: "Basic",
+      text: "Type a time, or press the button. The value is always such as 14:30.",
+      height: 360,
+      code: `${COLUMN}<cuttle-time-picker label="Alarm"></cuttle-time-picker>
+<cuttle-time-picker label="Departure" value="14:30" locale="en-GB"></cuttle-time-picker>`,
+    },
+    {
+      title: "Limits and steps",
+      height: 360,
+      code: `${COLUMN}<cuttle-time-picker
+  label="Appointment"
+  locale="en-US"
+  min="09:00"
+  max="17:00"
+  minute-step="15"
+  help="Between 9 and 5."
+></cuttle-time-picker>`,
+    },
+  ],
+};

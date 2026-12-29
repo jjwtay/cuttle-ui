@@ -69,6 +69,7 @@ export const button = `
     font-size: 1.5rem;
     line-height: 1;
   }
+  :host([data-group]) [data-icon-only] { --_y: 6px; border-radius: var(--cuttle-radius-control); }
   [data-icon-only][data-size] [part="label"] { display: flex; }
   [data-icon-only][data-size="small"] { --_x: 4px; --_y: 4px; --_icon: 18px; font-size: 1.125rem; }
   [data-icon-only][data-size="large"] { --_x: 11px; --_y: 11px; --_icon: 28px; font-size: 1.75rem; }

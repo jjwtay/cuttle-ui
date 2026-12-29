@@ -13,6 +13,12 @@ const MODULES = {
   "cuttle-menu-group": "menu",
   "cuttle-menu-divider": "menu",
   "cuttle-toaster": "toast",
+  "cuttle-accordion-item": "accordion",
+  "cuttle-toggle": "toggle-group",
+  "cuttle-list-item": "list",
+  "cuttle-breadcrumb-item": "breadcrumb",
+  "cuttle-nav-item": "nav",
+  "cuttle-nav-group": "nav",
 };
 const report = (message) => parent.postMessage(message, "*");
 

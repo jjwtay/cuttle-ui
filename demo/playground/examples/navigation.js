@@ -1,0 +1,176 @@
+/** The examples of what brings people to other pages, or to other parts of one. */
+import { COLUMN, icon } from "./shared.js";
+
+export const tabs = {
+  name: "tabs",
+  tags: ["cuttle-tab", "cuttle-tab-panel"],
+  title: "Tabs",
+  category: "Navigation",
+  examples: [
+    {
+      title: "Basic",
+      original: "tabs-basic",
+      code: `<cuttle-tabs label="Account">
+  <cuttle-tab value="profile">Profile</cuttle-tab>
+  <cuttle-tab value="password">Password</cuttle-tab>
+  <cuttle-tab value="billing" disabled>Billing</cuttle-tab>
+
+  <cuttle-tab-panel value="profile">Your name and picture.</cuttle-tab-panel>
+  <cuttle-tab-panel value="password">Change your password.</cuttle-tab-panel>
+  <cuttle-tab-panel value="billing">Your invoices.</cuttle-tab-panel>
+</cuttle-tabs>`,
+    },
+    {
+      title: "Many tabs",
+      text: "They scroll when they do not fit.",
+      code: `<cuttle-tabs label="Months" value="Mar">
+${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+  .map(
+    (month) => `  <cuttle-tab value="${month}">${month}</cuttle-tab>
+  <cuttle-tab-panel value="${month}">What happened in ${month}</cuttle-tab-panel>`,
+  )
+  .join("\n")}
+</cuttle-tabs>`,
+    },
+  ],
+};
+
+export const breadcrumb = {
+  name: "breadcrumb",
+  tags: ["cuttle-breadcrumb-item"],
+  title: "Breadcrumb",
+  category: "Navigation",
+  examples: [
+    {
+      title: "Basic",
+      original: "breadcrumb-basic",
+      code: `<cuttle-breadcrumb>
+  <cuttle-breadcrumb-item href="#home">Home</cuttle-breadcrumb-item>
+  <cuttle-breadcrumb-item href="#books">Books</cuttle-breadcrumb-item>
+  <cuttle-breadcrumb-item>Poetry</cuttle-breadcrumb-item>
+</cuttle-breadcrumb>`,
+    },
+  ],
+};
+
+export const pagination = {
+  name: "pagination",
+  title: "Pagination",
+  category: "Navigation",
+  examples: [
+    {
+      title: "Basic",
+      original: "pagination-basic",
+      code: `<cuttle-pagination page="3" pages="10"></cuttle-pagination>`,
+    },
+    {
+      title: "Sizes",
+      code: `${COLUMN}<cuttle-pagination size="small" page="1" pages="5"></cuttle-pagination>
+<cuttle-pagination page="1" pages="5"></cuttle-pagination>
+<cuttle-pagination size="large" page="1" pages="5"></cuttle-pagination>`,
+    },
+    {
+      title: "In use",
+      code: `<p id="text">Page 5</p>
+<cuttle-pagination page="5" pages="20" around="2"></cuttle-pagination>
+
+<script type="module">
+  const text = document.querySelector("#text");
+  document.querySelector("cuttle-pagination").addEventListener("change", ({ target }) => {
+    text.textContent = "Page " + target.page;
+  });
+</script>`,
+    },
+  ],
+};
+
+export const appBar = {
+  name: "app-bar",
+  title: "App bar",
+  category: "Navigation",
+  examples: [
+    {
+      title: "Basic",
+      original: "app-bar-basic",
+      code: `<cuttle-app-bar intent="primary">
+  <cuttle-button slot="start" variant="text" icon-only aria-label="Menu">
+    ${icon("menu")}
+  </cuttle-button>
+  <span slot="title">Notes</span>
+  <cuttle-button slot="end" variant="text">Log in</cuttle-button>
+</cuttle-app-bar>`,
+    },
+    {
+      title: "In the color of the page",
+      code: `<cuttle-app-bar>
+  <span slot="title">Notes</span>
+  <cuttle-button variant="text">Mine</cuttle-button>
+  <cuttle-button variant="text">Shared</cuttle-button>
+  <cuttle-avatar slot="end" name="Ada Lovelace"></cuttle-avatar>
+</cuttle-app-bar>`,
+    },
+  ],
+};
+
+export const nav = {
+  name: "nav",
+  tags: ["cuttle-nav-item", "cuttle-nav-group"],
+  title: "Navigation",
+  category: "Navigation",
+  examples: [
+    {
+      title: "Basic",
+      original: "nav-basic",
+      code: `<cuttle-nav label="Main" style="max-width: 280px">
+  <cuttle-nav-item href="#home" current>
+    ${icon("home", "start")}
+    Home
+  </cuttle-nav-item>
+  <cuttle-nav-item href="#mail">
+    ${icon("mail", "start")}
+    Mail
+    <cuttle-badge slot="end" intent="primary">3</cuttle-badge>
+  </cuttle-nav-item>
+  <cuttle-nav-group label="Settings">
+    <cuttle-nav-item href="#profile">Profile</cuttle-nav-item>
+    <cuttle-nav-item href="#security">Security</cuttle-nav-item>
+  </cuttle-nav-group>
+</cuttle-nav>`,
+    },
+    {
+      title: "Groups that open",
+      code: `<cuttle-nav label="Main" style="max-width: 280px">
+  <cuttle-nav-group label="Mail" collapsible open>
+    ${icon("mail", "start")}
+    <cuttle-nav-item href="#inbox" current>Inbox</cuttle-nav-item>
+    <cuttle-nav-item href="#sent">Sent</cuttle-nav-item>
+  </cuttle-nav-group>
+  <cuttle-nav-group label="Trash" collapsible>
+    ${icon("trash", "start")}
+    <cuttle-nav-item href="#old">Old</cuttle-nav-item>
+  </cuttle-nav-group>
+</cuttle-nav>`,
+    },
+    {
+      title: "In a drawer",
+      text: "For a small window.",
+      height: 360,
+      code: `<cuttle-button icon-only variant="text" aria-label="Menu">${icon("menu")}</cuttle-button>
+
+<cuttle-drawer side="start" label="Menu">
+  <cuttle-nav label="Main">
+    <cuttle-nav-item href="#home" current>Home</cuttle-nav-item>
+    <cuttle-nav-item href="#mail">Mail</cuttle-nav-item>
+  </cuttle-nav>
+</cuttle-drawer>
+
+<script type="module">
+  const drawer = document.querySelector("cuttle-drawer");
+  document.querySelector("cuttle-button").addEventListener("click", () => drawer.show());
+  drawer.addEventListener("click", ({ target }) => {
+    if (target.closest("cuttle-nav-item")) drawer.close();
+  });
+</script>`,
+    },
+  ],
+};

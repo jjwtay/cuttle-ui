@@ -18,11 +18,11 @@ One report for each problem is easiest to follow. Small things are welcome.
 
 ## Splitting the work
 
-One framework for each person works best: someone who uses it every day sees what others miss. A framework takes the 16 components in two colors.
+One framework for each person works best: someone who uses it every day sees what others miss. A framework takes the 36 components in two colors.
 
 These need only one person each, in any theme:
 
-- **A phone:** the menus, selects and dialogs, by touch
+- **A phone:** the menus, selects, dialogs, drawers, sliders, and the date and time pickers, by touch
 - **A screen reader:** see below
 - **High contrast on Windows:** see below
 - **`vibrant` and 3D (custom):** these are our own, so the question is whether they look good
@@ -36,7 +36,9 @@ Please do not report these, unless they look bad:
 - **Every theme has every variant, intent and size**, also where the framework does not. The original then shows only what it has. For example, Bootstrap has no soft button.
 - **Every theme can do the same.** Menus have submenus in Bootstrap too, for example.
 - **Icons in alerts** are our own.
-- **Material 3 has no original** for the alert, toast, badge, card and tooltip, because its library for the web does not have them.
+- **Many components have no original** in some frameworks. Then **Show original** says so, and ours is made from the parts that the framework does have. Material 3 has the most of these, because its library for the web is small.
+- **Our calendar** has its month on the left, with the arrows beside each other on the right, in every theme. The month is a button that opens a list of years.
+- **Letters in a gray avatar** are dark in Material 2, where the original has white ones that are hard to read.
 
 ## Accessibility
 
@@ -48,6 +50,8 @@ Automatic tests cover contrast, names and roles, but they do not replace a perso
 - Does a select say which option is chosen, and does a menu say that it has a submenu?
 - Is the title read when a dialog opens, and does the focus go back when it closes?
 - Are toasts read when they appear?
+- Can you choose a day in the calendar with the arrow keys, and is each day read in full?
+- Does a slider say what it is, and its value with its unit?
 
 **With high contrast on Windows** (Settings > Accessibility > Contrast themes):
 

@@ -3,6 +3,7 @@ import "bootstrap";
 import { useEffect, useRef } from "react";
 import { Tooltip } from "bootstrap";
 
+import { MORE } from "./bootstrap-more.jsx";
 import { ALERTS, Column, FRUIT, OSLO, Plus, Row, TABS } from "./shared.jsx";
 
 const COLORS = [
@@ -40,6 +41,7 @@ const Check = ({ label, className = "", some, ...rest }) => (
 );
 
 export const EXAMPLES = {
+  ...MORE,
   "button-basic": () => (
     <>
       <Button kind="primary">Save</Button> <Button kind="light">Cancel</Button>

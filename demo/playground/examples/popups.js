@@ -171,3 +171,84 @@ ${["top", "right", "bottom", "left"]
     },
   ],
 };
+
+export const drawer = {
+  name: "drawer",
+  title: "Drawer",
+  category: "Popups",
+  examples: [
+    {
+      title: "Basic",
+      original: "drawer-basic",
+      height: 360,
+      code: `<cuttle-button id="open" intent="primary">Open</cuttle-button>
+
+<cuttle-drawer id="drawer" closable>
+  <span slot="title">Filters</span>
+  <cuttle-checkbox checked>In stock</cuttle-checkbox>
+  <cuttle-button slot="actions" id="done" intent="primary">Done</cuttle-button>
+</cuttle-drawer>
+
+<script type="module">
+  const drawer = document.querySelector("#drawer");
+  document.querySelector("#open").addEventListener("click", () => drawer.show());
+  document.querySelector("#done").addEventListener("click", () => drawer.close());
+</script>`,
+    },
+    {
+      title: "Sides",
+      height: 360,
+      code: `${["start", "end", "top", "bottom"]
+        .map(
+          (side) => `<cuttle-button data-side="${side}">${side}</cuttle-button>
+<cuttle-drawer side="${side}" closable>
+  <span slot="title">At the ${side}</span>
+  Press Escape, or beside it, to close it.
+</cuttle-drawer>`,
+        )
+        .join("\n")}
+
+<script type="module">
+  for (const button of document.querySelectorAll("[data-side]"))
+    button.addEventListener("click", () => button.nextElementSibling.show());
+</script>`,
+    },
+  ],
+};
+
+export const popover = {
+  name: "popover",
+  title: "Popover",
+  category: "Popups",
+  examples: [
+    {
+      title: "Basic",
+      original: "popover-basic",
+      height: 220,
+      code: `<cuttle-popover>
+  <cuttle-button slot="trigger">Details</cuttle-button>
+  <span slot="title">Oslo</span>
+  It lies at the end of a fjord, with forests on all other sides.
+</cuttle-popover>`,
+    },
+    {
+      title: "With controls",
+      text: "The keyboard goes to what has autofocus.",
+      height: 300,
+      code: `<cuttle-popover label="Rename">
+  <cuttle-button slot="trigger">Rename</cuttle-button>
+  <form style="display: grid; gap: 12px; width: 220px">
+    <cuttle-text-field autofocus label="Name" value="Notes" size="small"></cuttle-text-field>
+    <cuttle-button type="submit" intent="primary" size="small">Save</cuttle-button>
+  </form>
+</cuttle-popover>
+
+<script type="module">
+  document.querySelector("form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    document.querySelector("cuttle-popover").close();
+  });
+</script>`,
+    },
+  ],
+};

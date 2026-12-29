@@ -21,7 +21,7 @@ const THEMES = {
 };
 const COLORS = ["light", "dark", "vibrant"];
 const MODULES =
-  "alert badge button card checkbox dialog menu progress radio-group select switch tabs text-field textarea toast tooltip";
+  "accordion alert app-bar avatar badge breadcrumb button button-group calendar card checkbox chip date-picker dialog divider drawer file-field list menu nav pagination popover progress radio-group select skeleton slider switch table tabs text-field textarea time-picker toast toggle-group tooltip";
 const INTENTS = ["neutral", "primary", "secondary", "success", "warning", "danger", "info"];
 const AXE = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 
@@ -53,6 +53,63 @@ const EVERYTHING = `
   <cuttle-select label="Fruit" value="a">
     <cuttle-option value="a">Apple</cuttle-option><cuttle-option value="b">Banana</cuttle-option>
   </cuttle-select>`;
+const ICON = `<svg slot="start" viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor"><path d="M4 4h16v16H4z" /></svg>`;
+/** The components that show and order things. */
+const CONTENT = `
+  ${INTENTS.map(
+    (intent) => `
+    ${["solid", "soft", "outline"].map((variant) => `<cuttle-chip intent="${intent}" variant="${variant}" removable>${intent}</cuttle-chip>`).join("")}
+    <cuttle-chip selectable selected intent="${intent}">${intent}</cuttle-chip>
+    <cuttle-avatar name="Ada Lovelace" intent="${intent}"></cuttle-avatar>`,
+  ).join("")}
+  <cuttle-chip selectable>Fruit</cuttle-chip>
+  <cuttle-divider>or</cuttle-divider><cuttle-avatar></cuttle-avatar><cuttle-skeleton></cuttle-skeleton>
+  <cuttle-accordion>
+    <cuttle-accordion-item open>${ICON}<span slot="title">Delivery</span>Text</cuttle-accordion-item>
+    <cuttle-accordion-item><span slot="title">Returns</span>Text</cuttle-accordion-item>
+  </cuttle-accordion>
+  <cuttle-list>
+    <cuttle-list-item>${ICON}Text<span slot="description">More</span></cuttle-list-item>
+    <cuttle-list-item href="#a" selected>Link<span slot="description">More</span></cuttle-list-item>
+    <cuttle-list-item interactive>Button</cuttle-list-item>
+  </cuttle-list>
+  <cuttle-table label="Cities" striped><table>
+    <caption>Cities</caption>
+    <thead><tr><th>City</th><th>People</th></tr></thead>
+    <tbody><tr aria-selected="true"><td>Oslo</td><td>1</td></tr><tr><td>Bergen</td><td>2</td></tr></tbody>
+  </table></cuttle-table>`;
+/** The components to find the way with, and the newer controls. */
+const CONTROLS = `
+  <cuttle-app-bar><span slot="title">Notes</span>
+    <cuttle-button variant="text">Mine</cuttle-button></cuttle-app-bar>
+  <cuttle-app-bar intent="primary"><span slot="title">Notes</span>
+    <cuttle-button slot="end" variant="text">Log in</cuttle-button></cuttle-app-bar>
+  <cuttle-breadcrumb><cuttle-breadcrumb-item href="#a">Home</cuttle-breadcrumb-item>
+    <cuttle-breadcrumb-item>Poetry</cuttle-breadcrumb-item></cuttle-breadcrumb>
+  <cuttle-pagination page="5" pages="20"></cuttle-pagination>
+  <cuttle-nav label="Main"><cuttle-nav-item href="#a" current>${ICON}Home</cuttle-nav-item>
+    <cuttle-nav-group label="Settings"><cuttle-nav-item href="#b">Profile</cuttle-nav-item></cuttle-nav-group>
+    <cuttle-nav-group label="More" collapsible open><cuttle-nav-item href="#c">Files</cuttle-nav-item></cuttle-nav-group>
+  </cuttle-nav>
+  <cuttle-button-group label="Text"><cuttle-button variant="outline">A</cuttle-button>
+    <cuttle-button variant="outline">B</cuttle-button></cuttle-button-group>
+  <cuttle-toggle-group label="Dates" value="a" help="Help"><cuttle-toggle value="a">Day</cuttle-toggle>
+    <cuttle-toggle value="b">Week</cuttle-toggle></cuttle-toggle-group>
+  <cuttle-slider label="Distance" value="40" unit="kilometer" show-value help="Help"></cuttle-slider>
+  <cuttle-slider label="Price" value="20" end="60" error="Too much"></cuttle-slider>
+  <cuttle-file-field label="Picture" help="Help"></cuttle-file-field>
+  <cuttle-date-picker label="Departure" value="2026-12-24"></cuttle-date-picker>
+  <cuttle-date-picker label="Return" error="This is wrong"></cuttle-date-picker>
+  <cuttle-time-picker label="Alarm" value="14:30"></cuttle-time-picker>
+  <cuttle-calendar value="2026-12-24" min="2026-12-05"></cuttle-calendar>`;
+const POPOVER = `<cuttle-popover open><cuttle-button slot="trigger">More</cuttle-button>
+  <span slot="title">Title</span>Text <cuttle-button intent="primary">Save</cuttle-button></cuttle-popover>`;
+const DRAWER = `<cuttle-drawer open closable><span slot="title">Title</span>
+  <span slot="description">Description</span><cuttle-nav label="Main">
+    <cuttle-nav-item href="#a" current>Home</cuttle-nav-item><cuttle-nav-item href="#b">Mail</cuttle-nav-item>
+  </cuttle-nav><cuttle-button slot="actions" intent="primary">Save</cuttle-button></cuttle-drawer>`;
+const DATES = `<cuttle-date-picker label="Day" value="2026-12-24" min="2026-12-05"></cuttle-date-picker>`;
+const TIMES = `<cuttle-time-picker label="Time" value="14:30" locale="en-US"></cuttle-time-picker>`;
 const MENU = `<cuttle-menu open><cuttle-button slot="trigger">Edit</cuttle-button>
   <cuttle-menu-group label="Group"><cuttle-menu-item type="checkbox" checked>Grid</cuttle-menu-item></cuttle-menu-group>
   <cuttle-menu-divider></cuttle-menu-divider>
@@ -76,7 +133,7 @@ const show = async (
   html: string,
   { theme, color = "light", forced = false }: { theme: string; color?: string; forced?: boolean },
 ): Promise<Page> => {
-  const page = await browser.newPage({ viewport: { width: 800, height: 900 } });
+  const page = await browser.newPage({ viewport: { width: 800, height: 1600 } });
   await page.emulateMedia({
     reducedMotion: "reduce",
     forcedColors: forced ? "active" : "none",
@@ -131,8 +188,15 @@ describe.concurrent.each(
     ["everything", EVERYTHING],
     ["an open menu", MENU],
     ["an open dialog", DIALOG],
+    ["the content", CONTENT],
+    ["the controls", CONTROLS],
+    ["an open popover", POPOVER],
+    ["an open drawer", DRAWER],
+    ["open days", DATES],
+    ["open times", TIMES],
   ])("finds nothing wrong with %s", async (_, html) => {
     const page = await show(html, { theme, color });
+    if (html === DATES || html === TIMES) await page.locator("[part=toggle]").click();
     const found = await problems(page);
     await page.close();
     if (found.length > 0) throw new Error(found.slice(0, 12).join("\n"));
@@ -173,6 +237,11 @@ describe("what a screen reader gets", () => {
       "listbox",
       `<cuttle-select label="Fruit"><cuttle-option value="a">Apple</cuttle-option></cuttle-select>`,
       ["option Apple"],
+    ],
+    [
+      "list",
+      "<cuttle-list><cuttle-list-item>A</cuttle-list-item><cuttle-list-item>B</cuttle-list-item></cuttle-list>",
+      ["listitem ", "listitem "],
     ],
   ])("has the items in the %s", async (list, html, items) => {
     const page = await show(html, { theme: "material-2" });
@@ -219,6 +288,37 @@ const PAIRS = {
   ],
   "a card": ["<div>A</div>", "<cuttle-card>A</cuttle-card>"],
   "a badge": ["<span>A</span>", "<cuttle-badge>A</cuttle-badge>"],
+  "a chosen chip": [
+    "<cuttle-chip selectable>A</cuttle-chip>",
+    "<cuttle-chip selectable selected>A</cuttle-chip>",
+  ],
+  "a chosen toggle": [
+    `<cuttle-toggle-group value="a"><cuttle-toggle value="a">A</cuttle-toggle><cuttle-toggle value="b">A</cuttle-toggle></cuttle-toggle-group>`,
+    `<cuttle-toggle-group value="b"><cuttle-toggle value="a">A</cuttle-toggle><cuttle-toggle value="b">A</cuttle-toggle></cuttle-toggle-group>`,
+  ],
+  "a slider": [
+    `<cuttle-slider aria-label="A" value="20"></cuttle-slider>`,
+    `<cuttle-slider aria-label="A" value="80"></cuttle-slider>`,
+  ],
+  "a chosen row": [
+    `<cuttle-list-item href="#a">A</cuttle-list-item>`,
+    `<cuttle-list-item href="#a" selected>A</cuttle-list-item>`,
+  ],
+  "where we are": [
+    `<cuttle-nav-item href="#a">A</cuttle-nav-item>`,
+    `<cuttle-nav-item href="#a" current>A</cuttle-nav-item>`,
+  ],
+  "the current page": [
+    `<cuttle-pagination page="2" pages="3"></cuttle-pagination>`,
+    `<cuttle-pagination page="3" pages="4"></cuttle-pagination>`,
+  ],
+  "a skeleton": ["<div></div>", "<cuttle-skeleton></cuttle-skeleton>"],
+  "a divider": ["<div></div>", "<cuttle-divider></cuttle-divider>"],
+  "an avatar": ["<span>A</span>", `<cuttle-avatar name="A"></cuttle-avatar>`],
+  "a chosen table row": [
+    "<cuttle-table><table><tr><td>A</td></tr></table></cuttle-table>",
+    `<cuttle-table><table><tr aria-selected="true"><td>A</td></tr></table></cuttle-table>`,
+  ],
   "an alert": ["<div>A</div>", "<cuttle-alert>A</cuttle-alert>"],
 } as const;
 
@@ -249,9 +349,12 @@ describe.concurrent.each(Object.keys(THEMES))("high contrast mode in %s", (theme
   });
 
   it("shows the keyboard focus on every control", async ({ expect: check }) => {
-    const page = await show(EVERYTHING, { theme, forced: true });
+    const page = await show(EVERYTHING + CONTROLS + CONTENT, { theme, forced: true });
     const missing = await page.evaluate(async () => {
-      const names = ["button", "checkbox", "switch", "text-field", "textarea", "select", "tab"];
+      const names =
+        "button checkbox switch text-field textarea select tab toggle slider file-field date-picker time-picker calendar pagination breadcrumb-item nav-item accordion-item chip[selectable] list-item[href]".split(
+          " ",
+        );
       const without: string[] = [];
       for (const name of names) {
         const host = document.querySelector<HTMLElement>(`cuttle-${name}`);

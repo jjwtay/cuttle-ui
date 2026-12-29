@@ -38,37 +38,46 @@
     <script type="module" src="./playground.js"></script>
   </head>
   <body>
-    <header>
+    <cuttle-app-bar id="bar" sticky>
       <cuttle-button
         id="menu-button"
+        slot="start"
         variant="text"
         icon-only
         aria-label="Components"
-        aria-expanded="false"
+        aria-haspopup="dialog"
       >
         <svg viewBox="0 0 24 24">
           <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" />
         </svg>
       </cuttle-button>
-      <h1><a href="../../">Cuttle</a> playground</h1>
-      <span class="choice"
-        >Theme <cuttle-select id="theme" size="small" aria-label="Theme"></cuttle-select
-      ></span>
-      <span class="choice"
-        >Color <cuttle-select id="color" size="small" aria-label="Color"></cuttle-select
-      ></span>
-      <cuttle-checkbox id="original" size="small">Show original</cuttle-checkbox>
-      <cuttle-button id="report" size="small" variant="outline">Report a problem</cuttle-button>
-    </header>
+      <h1 slot="title"><a href="../../">Cuttle</a> playground</h1>
+      <div id="choices">
+        <span class="choice"
+          >Theme <cuttle-select id="theme" size="small" aria-label="Theme"></cuttle-select
+        ></span>
+        <span class="choice"
+          >Color <cuttle-select id="color" size="small" aria-label="Color"></cuttle-select
+        ></span>
+        <cuttle-checkbox id="original" size="small">Show original</cuttle-checkbox>
+      </div>
+      <cuttle-button id="report" slot="end" size="small" variant="outline"
+        >Report a problem</cuttle-button
+      >
+    </cuttle-app-bar>
     <div id="sections-bar">
       <span class="choice"
         >Section <cuttle-select id="section" size="small" aria-label="Section"></cuttle-select
       ></span>
     </div>
     <div id="layout">
-      <nav id="components" aria-label="Components"></nav>
+      <div id="side"><cuttle-nav id="components" label="Components"></cuttle-nav></div>
       <main id="pages"></main>
-      <nav id="sections" aria-label="On this page"></nav>
+      <cuttle-nav id="sections" label="On this page"></cuttle-nav>
     </div>
+    <!-- In a small window, the menu of the components is in here. -->
+    <cuttle-drawer id="drawer" side="start" closable>
+      <span slot="title">Components</span>
+    </cuttle-drawer>
   </body>
 </html>

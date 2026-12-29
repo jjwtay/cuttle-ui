@@ -115,9 +115,9 @@ describe.concurrent.each([chromium, firefox, webkit].map((type) => [type.name(),
       { timeout: 90_000 },
       async ({ expect }) => {
         const { page } = await open();
-        const links = page.getByRole("navigation", { name: "Components" }).getByRole("link");
+        const links = page.locator("#components").getByRole("link");
         const count = await links.count();
-        expect(count).toBe(16);
+        expect(count).toBe(36);
         for (let index = 0; index < count; index++) {
           await links.nth(index).click();
           const article = page.locator("article:not([hidden])");
@@ -133,11 +133,11 @@ describe.concurrent.each([chromium, firefox, webkit].map((type) => [type.name(),
 
     it("lists the sections beside the page, and keeps the list in view", async ({ expect }) => {
       const { page } = await open();
-      const sections = page.getByRole("navigation", { name: "On this page" });
+      const sections = page.locator("#sections");
       const top = async (): Promise<number> => (await sections.boundingBox())?.y ?? -1;
       const before = await top();
       await sections.getByRole("link", { name: "Disabled" }).click();
-      await sections.locator("a[aria-current]", { hasText: "Disabled" }).waitFor();
+      await page.locator("#sections cuttle-nav-item[current]", { hasText: "Disabled" }).waitFor();
       expect(await page.evaluate(() => scrollY)).toBeGreaterThan(300);
       expect(await top()).toBe(before);
       expect(page.url()).toContain("#button-disabled");
@@ -147,15 +147,15 @@ describe.concurrent.each([chromium, firefox, webkit].map((type) => [type.name(),
     it("has both menus in a small window too", async ({ expect }) => {
       const { page } = await open();
       await page.setViewportSize({ width: 500, height: 800 });
-      const components = page.getByRole("navigation", { name: "Components" });
+      const components = page.locator("#components");
       expect(await components.isVisible()).toBe(false);
       await page.getByRole("button", { name: "Components" }).click();
-      await components.getByRole("link", { name: "Button" }).waitFor();
+      await components.getByRole("link", { name: "Button", exact: true }).waitFor();
       await page.keyboard.press("Escape");
       await components.waitFor({ state: "hidden" });
       await choose(page, "Section", "Sizes");
       await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(300);
-      const bar = await page.locator("header").boundingBox();
+      const bar = await page.locator("#bar").boundingBox();
       const sections = await page.locator("#sections-bar").boundingBox();
       expect(sections?.y, "below the title bar").toBeCloseTo(bar?.height ?? 0, 0);
       await page.close();

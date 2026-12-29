@@ -3,7 +3,8 @@ import { ink, mix, tint } from "../../internal/css.js";
 import { field } from "./forms.js";
 import { rippleCss } from "./ripple-css.js";
 
-const paper = `
+/** The box of every popup. */
+export const paper = `
   [part="popup"] {
     padding: 8px 0;
     border-radius: var(--cuttle-radius-container);
