@@ -291,7 +291,7 @@
     }
   },
   "scripts": {
-    "build": "npm run clean && tsc -p tsconfig.build.json --declaration false --removeComments && tsc -p tsconfig.build.json --emitDeclarationOnly && node scripts/bundle-dependencies.ts && node scripts/check-dist.ts",
+    "build": "npm run clean && tsc -p tsconfig.build.json --declaration false --removeComments && tsc -p tsconfig.build.json --emitDeclarationOnly && node scripts/bundle-dependencies.ts && node scripts/minify.ts && node scripts/check-dist.ts",
     "build:originals": "npm install --prefix demo/originals && npm run build --prefix demo/originals",
     "build:demos": "npm run build && node scripts/build-demos.ts",
     "playground": "npm run build && node scripts/serve.ts",

@@ -494,7 +494,7 @@ In Chromium, Firefox and WebKit, in small trials without themes:
 - The toolbar is a row of normal tab stops before the grid, and not one stop, because a page can put fields in it.
 - CSV for a spreadsheet starts with a mark that Excel needs for letters such as "ø". Raw CSV does not have it. The values have a comma between them, also in a language where Excel expects a semicolon.
 - A text in a CSV that a spreadsheet would run as a formula gets a `'` before it. A plain number such as -5 does not.
-- The files of the grid are now 31 KB zipped, each file by itself, so further over the limit of 25 KB. The toolbar, the menus, the export and the pages are 12 KB more, and load later. If we also minified what we publish, the grid would be 24 KB, and what loads later 10 KB. That is not decided.
+- The files of the grid are now 31 KB zipped, each file by itself, so further over the limit of 25 KB. The toolbar, the menus, the export and the pages are 12 KB more, and load later. After this step the published files are minified: the grid is 25 KB, and what loads later 10 KB. The source maps still lead to our TypeScript.
 - With 100,000 rows, sorting by 100,000 different names takes 0.3 to 0.5 seconds, and another page about 20 ms.
 
 ## Keyboard

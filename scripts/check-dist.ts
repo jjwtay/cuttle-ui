@@ -24,12 +24,17 @@ export function problemsOf(text: string, allowed: readonly string[] = []): reado
 export const hasComments = (text: string): boolean =>
   /^[ \t]*(?:\/\/(?!# source)|\/\*\*(?!\s*\*?\s*@license))/m.test(text);
 
+/** Whether a statement still has a line of its own. The CSS in a file keeps its lines. */
+export const isMinified = (text: string): boolean =>
+  !/(?:^|\n)[ \t]*(?:import \{|export const \w+ =|const \w+ =|return\b)/.test(text);
+
 if (process.argv[1] === import.meta.filename) {
   const problems: string[] = [];
   for (const file of globSync("dist/**/*.{js,d.ts}")) {
     const text = readFileSync(file, "utf8");
     problems.push(...problemsOf(text, ALLOWED[file]).map((problem) => `${file} ${problem}`));
     if (file.endsWith(".js") && hasComments(text)) problems.push(`${file} has comments`);
+    if (file.endsWith(".js") && !isMinified(text)) problems.push(`${file} is not minified`);
     for (const [, path] of text.matchAll(/\bfrom\s*["'](\.[^"']+)["']/g))
       if (path && !existsSync(resolve(dirname(file), path)))
         problems.push(`${file} imports ${path}, which does not exist`);
