@@ -86,6 +86,7 @@ One package at the root of the repository. It is not a monorepo.
 
 ### Playground
 
+- **Logos Are in `docs/public/`.** The README uses `logo-banner.svg`, which has its own background, and not a `<picture>` with `prefers-color-scheme`: that follows the system, which can differ from the theme of GitHub. The site switches the wordmark with its own theme.
 - **Use Our Own Components for the Page Itself,** not only in the examples. When a component is finished, replace the plain HTML controls that it can stand in for, in the same change.
 
 ## Strict Test-Driven Development (TDD) Workflow

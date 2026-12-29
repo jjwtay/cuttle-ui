@@ -1,4 +1,8 @@
-# Cuttle
+<h1 align="center">
+  <!-- One image with its own background: GitHub picks <picture> sources by the
+       color scheme of the system, which can differ from the GitHub theme. -->
+  <img src="docs/public/logo-banner.svg" alt="Cuttle" height="120">
+</h1>
 
 Web components that take on the look of different UI frameworks. They work in plain HTML and in any framework, with an import map and no build step, or in a bundler.
 

@@ -3,7 +3,12 @@
   "version": "0.0.0",
   "private": true,
   "description": "Web components that take on the look of different UI frameworks.",
+  "homepage": "https://jjwtay.github.io/cuttle-ui/",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jjwtay/cuttle-ui.git"
+  },
   "files": [
     "dist",
     "THIRD-PARTY-NOTICES.md"

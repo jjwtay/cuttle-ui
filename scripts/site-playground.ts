@@ -61,6 +61,7 @@ if (process.argv[1] === import.meta.filename) {
     [
       "dist",
       "demo/playground",
+      "docs/public/logo.svg",
       `${ORIGINALS}/index.html`,
       `${ORIGINALS}/dist`,
       ...modules,

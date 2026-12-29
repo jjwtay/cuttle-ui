@@ -5,6 +5,9 @@ hero:
   name: Cuttle
   text: One set of components, the look of your framework
   tagline: Web components that look like Material, Bootstrap, Tailwind or Fluent, and work in any framework or none.
+  image:
+    src: /logo.svg
+    alt: A cuttlefish with a skin of five colors, holding a switch
   actions:
     - theme: brand
       text: Open the playground
