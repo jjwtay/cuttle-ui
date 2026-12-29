@@ -1,6 +1,6 @@
 # Plan: searchable select
 
-Status: **proposed**. Nothing is built before the maintainer approves it.
+Status: **approved**.
 
 A field to type in that finds choices from a list, for one or several choices. It is for lists that are too long to read, or that come from a server. A short list still goes in `<cuttle-select>`, which stays as it is.
 
@@ -104,8 +104,8 @@ It is done when it passes the completion gate in `AGENTS.md`, and also:
 - With 1,000 choices, the list follows each letter within 50 ms in Chromium on a normal computer
 - Somebody has tried it with a real screen reader
 
-## To decide
+## Decided
 
-1. **The name.** Proposed: `<cuttle-combobox>`, as in shadcn/ui, Fluent and the W3C. `<cuttle-search-select>` says more to somebody who does not know that word.
-2. **Several choices in one component.** Proposed: yes, with `multiple`, as in the select. The other way is a second component.
-3. **Adding new choices.** Proposed: later.
+1. **The name** is `<cuttle-combobox>`, as in shadcn/ui, Fluent and the W3C.
+2. **Several choices** are in the same component, with `multiple`, as in the select.
+3. **Adding new choices** comes later.
