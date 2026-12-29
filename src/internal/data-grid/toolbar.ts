@@ -20,7 +20,7 @@ class GridToolbar extends GridPart {
   protected override readonly css = `
     :host { display: flex; flex-direction: column; gap: ${space(8)}; }
     :host([hidden]) { display: none; }
-    [part="content"] { justify-content: space-between; }
+    [part="content"] { justify-content: space-between; min-height: 32px; }
     [part="content"], [part="chips"] { display: flex; flex-wrap: wrap; align-items: center; gap: ${space(8)}; }
     [part="content"]:not([data-filled]) { display: none; }
     [part="count"] { padding-inline: ${space(4)}; color: var(--cuttle-color-on-surface-muted); }

@@ -35,7 +35,7 @@ import { Resizer, usableWidth } from "./resizer.js";
 import { RowLoader } from "./row-loader.js";
 import { RowPool } from "./row-pool.js";
 import type { UiSchema } from "./settings.js";
-import { shownColumnsOf, widthsOf } from "./shown-columns.js";
+import { partOf, shownColumnsOf, widthsOf } from "./shown-columns.js";
 import type { ShownColumn } from "./shown-columns.js";
 import { nextSort, sortedRows, withDirection } from "./sorting.js";
 import type { Sort, SortTypes } from "./sorting.js";
@@ -1033,9 +1033,10 @@ export class CuttleDataGrid extends CuttleElement {
     if (!base || !grid || !head) return;
     const preview = this.#preview && { [this.#preview.key]: this.#preview.width };
     const chosen = { ...this.state.widths, ...preview };
-    const { columns, atLeast } = widthsOf(this.#columns, this.#lead > 0, chosen);
+    const { columns, atLeast, hasRest } = widthsOf(this.#columns, this.#lead > 0, chosen);
     base.style.setProperty("--_columns", columns);
     base.style.setProperty("--_width", atLeast);
+    base.style.setProperty("--_rest", hasRest ? "block" : "none");
     const widths = this.#pins.some(Boolean)
       ? Array.from(head.children, (one) => one.getBoundingClientRect().width)
       : [];
@@ -1148,18 +1149,21 @@ export class CuttleDataGrid extends CuttleElement {
   #fill(element: HTMLElement, index: number): void {
     const row = this.#rows[index];
     if (!row && !this.server) return;
-    element.part.value = "row";
+    const turn = index % 2 === 0 ? "odd" : "even";
+    element.part.value = `row row-${turn}`;
     element.role = "row";
     element.ariaRowIndex = String(this.#page.start + index + 2);
     element.toggleAttribute("data-odd", index % 2 === 0);
     element.style.top = `${index * this.#rowHeight}px`;
     if (!row) {
-      this.#fillLater(element);
+      this.#fillLater(element, `cell cell-${turn}`);
       return;
     }
     const rowKey = this.#keyOf(row);
     const canChoose = isRowKey(rowKey);
     const isChosen = canChoose && this.#chosen.has(rowKey);
+    element.part.toggle("row-selected", isChosen);
+    const names = `cell cell-${turn}${isChosen ? " cell-selected" : ""}`;
     if (this.choose === "none") element.removeAttribute("aria-selected");
     else element.setAttribute("aria-selected", String(isChosen));
     element.toggleAttribute("data-choosable", this.choose === "one" && canChoose);
@@ -1182,7 +1186,7 @@ export class CuttleDataGrid extends CuttleElement {
         this.#widgets.show(slot, cellTag, { cell });
       }
       return html`<div
-        part="cell"
+        part=${`${names} ${partOf(key)}`}
         class="cell"
         role=${settings.rowHeader ? "rowheader" : "gridcell"}
         tabindex="-1"
@@ -1197,21 +1201,21 @@ export class CuttleDataGrid extends CuttleElement {
     });
     const label = this.#chooseName(row);
     const box = { checked: isChosen, label, isDisabled: !canChoose, pin: this.#pins[0] };
-    render(this.#lead ? [checkboxCell("cell", box), ...cells] : cells, element);
+    render(this.#lead ? [checkboxCell(names, box), ...cells] : cells, element);
     this.#widgets.clear(start, slots);
   }
 
   /** A row that is still to come. */
-  #fillLater(element: HTMLElement): void {
+  #fillLater(element: HTMLElement, names: string): void {
     element.removeAttribute("aria-selected");
     element.toggleAttribute("data-choosable", false);
     const cells = Array.from({ length: this.#columns.length + this.#lead }, (_, at) => {
-      const { isNumeric = false } = this.#columns[at - this.#lead] ?? {};
+      const { isNumeric = false, key } = this.#columns[at - this.#lead] ?? {};
       const pin = this.#pins[at];
       // After an error nothing is on its way.
       const isComing = !this.error && at >= this.#lead;
       return html`<div
-        part="cell"
+        part=${key === undefined ? names : `${names} ${partOf(key)}`}
         class="cell"
         role="gridcell"
         tabindex="-1"

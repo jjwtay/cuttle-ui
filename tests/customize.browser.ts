@@ -88,7 +88,8 @@ const collect = async (name: string): Promise<Record<"parts" | "slots" | "states
   const [parts, slots, states] = [new Set<string>(), new Set<string>(), new Set<string>()];
   const look = (element: HTMLElement): void => {
     for (const one of element.shadowRoot?.querySelectorAll("[part]") ?? [])
-      for (const part of one.part) parts.add(part);
+      // The parts of the columns have the key of the column.
+      for (const part of one.part) parts.add(part.replace(/^column-(?:id|a)$/, "column-KEY"));
     for (const slot of element.shadowRoot?.querySelectorAll("slot") ?? [])
       slots.add(slot.name || "default");
     for (const state of STATES) if (element.matches(`:state(${state})`)) states.add(state);
@@ -111,16 +112,20 @@ const collect = async (name: string): Promise<Record<"parts" | "slots" | "states
     if (name === "data-grid") {
       // Rows are not an attribute.
       Object.assign(element, {
-        rows: [{ id: 1, a: 2 }],
+        rows: [
+          { id: 1, a: 2 },
+          { id: 2, a: 3 },
+        ],
+        values: [1],
+        pageSizes: [2, 4],
         choose: "several",
         toolbar: ["count", "columns", "export", "filters"],
-        pageSizes: [1, 2],
         state: { sort: { id: 1, a: 1 } },
       });
       await rendered(element);
       look(element);
       // A server gives an error, and rows that are still to come.
-      Object.assign(element, { server: true, total: 2, pageSizes: [2], error: "No" });
+      Object.assign(element, { server: true, total: 3, pageSizes: [3], error: "No" });
       await rendered(element);
       look(element);
       Object.assign(element, { error: "" });

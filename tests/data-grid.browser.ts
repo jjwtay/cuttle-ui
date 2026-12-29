@@ -81,7 +81,7 @@ const start = async (element: CuttleDataGrid): Promise<void> => {
 };
 
 const names = (element: Element): string[] =>
-  all(element, '[part="row"]').map((row) => row.children[1]?.textContent.trim() ?? "");
+  all(element, '[part~="row"]').map((row) => row.children[1]?.textContent.trim() ?? "");
 const headerAt = (element: Element, index: number): HTMLElement => {
   const found = all(element, '[role="columnheader"]')[index];
   if (!found) throw new Error("There is no such header");
@@ -102,7 +102,7 @@ const listen = (element: CuttleDataGrid): string[] => {
   return told;
 };
 const selected = (element: Element): (string | null)[] =>
-  all(element, '[part="row"]').map((row) => row.getAttribute("aria-selected"));
+  all(element, '[part~="row"]').map((row) => row.getAttribute("aria-selected"));
 
 /** A widget with a button in it, that says what it got. */
 class NameCell extends HTMLElement {
@@ -234,11 +234,11 @@ describe("showing data", () => {
 describe("many rows", () => {
   it("draws only those in view, at the right place", async () => {
     const element = await grid({ rows: many(100_000) });
-    expect(all(element, '[part="row"]').length).toBeLessThan(30);
+    expect(all(element, '[part~="row"]').length).toBeLessThan(30);
     scroller(element).scrollTop = 2_000_000;
     await frame();
     await frame();
-    const rows = all(element, '[part="row"]');
+    const rows = all(element, '[part~="row"]');
     expect(rows.length).toBeLessThan(32);
     const shown = rows.map((row) => Number(row.getAttribute("aria-rowindex")));
     expect(shown).toEqual(shown.toSorted((a, b) => a - b));
@@ -266,11 +266,11 @@ describe("many rows", () => {
     element.style.height = "auto";
     await frame();
     await frame();
-    expect(all(element, '[part="row"]').length).toBeLessThanOrEqual(201);
+    expect(all(element, '[part~="row"]').length).toBeLessThanOrEqual(201);
   });
   it("follows another theme and another size", async () => {
     const element = await grid({ rows: many(500) });
-    const height = (): number => all(element, '[part="row"]')[1]?.offsetTop ?? 0;
+    const height = (): number => all(element, '[part~="row"]')[1]?.offsetTop ?? 0;
     const [first] = [height()];
     element.size = "small";
     await settle(element);
@@ -413,7 +413,7 @@ describe("widgets", () => {
     await frame();
     const after = widgets(element);
     expect(after.filter((one) => before.has(one)).length).toBeGreaterThan(5);
-    expect(after.length).toBe(all(element, '[part="row"]').length);
+    expect(after.length).toBe(all(element, '[part~="row"]').length);
     element.uiSchema = {};
     await settle(element);
     expect(widgets(element)).toEqual([]);
@@ -1427,9 +1427,9 @@ describe("pages", () => {
     expect(told).toEqual([{ page: 3, pageSize: 25 }]);
     expect(firstId(element)).toBe("50");
     expect(inside(element, ".body").offsetHeight).toBe(
-      10 * (all(element, '[part="row"]')[0]?.offsetHeight ?? 0),
+      10 * (all(element, '[part~="row"]')[0]?.offsetHeight ?? 0),
     );
-    expect(all(element, '[part="row"]')[0]?.ariaRowIndex).toBe("52");
+    expect(all(element, '[part~="row"]')[0]?.ariaRowIndex).toBe("52");
     expect(texts(await barOf(element), '[part="range"]')).toEqual(["51–60 of 60"]);
     expect(element.view).toHaveLength(60);
     expect(element.state).toEqual({});
@@ -1654,7 +1654,7 @@ describe("columns that stay in view", () => {
       scroller(element).scrollLeft = left;
       await frame();
       expect([sides(element, 0)[0], sides(element, 4)[1]]).toEqual([0, 0]);
-      const cells = all(element, '[part="row"]')[0]?.children;
+      const cells = all(element, '[part~="row"]')[0]?.children;
       const cell = cells?.[0]?.getBoundingClientRect().left;
       expect(cell).toBe(headerAt(element, 0).getBoundingClientRect().left);
     }
@@ -1713,7 +1713,7 @@ describe("columns that stay in view", () => {
         { rows: wideRows, uiSchema, striped: true, choose: "one", values: [1] },
         NARROW,
       );
-      for (const row of all(element, '[part="row"]').slice(0, 3)) {
+      for (const row of all(element, '[part~="row"]').slice(0, 3)) {
         const color = getComputedStyle(row.children[0] as Element).backgroundColor;
         expect(color).not.toMatch(/^(?:transparent|rgba\(.*, 0(?:\.\d+)?\)|.*\/ 0(?:\.\d+)?\))$/);
       }
@@ -1727,7 +1727,7 @@ describe("every theme", () => {
     async (_, theme) => {
       setStyleTheme(theme);
       const element = await grid({ rows: PEOPLE });
-      const [row] = all(element, '[part="row"]');
+      const [row] = all(element, '[part~="row"]');
       expect(row?.offsetHeight).toBeGreaterThanOrEqual(32);
       const [cell] = all(element, '[role="gridcell"]');
       if (!cell) throw new Error("There is no cell");
@@ -1739,7 +1739,7 @@ describe("every theme", () => {
       const small = row?.offsetHeight ?? 0;
       element.size = "large";
       await settle(element);
-      expect(all(element, '[part="row"]')[0]?.offsetHeight).toBeGreaterThan(small);
+      expect(all(element, '[part~="row"]')[0]?.offsetHeight).toBeGreaterThan(small);
     },
   );
 });

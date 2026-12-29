@@ -455,6 +455,35 @@ it.concurrent.each(Object.keys(THEMES))(
   },
 );
 
+it.concurrent.each(Object.keys(THEMES))(
+  "a pressed row of a data grid looks different, also when it is chosen, in %s",
+  async (theme) => {
+    const page = await show(
+      CHOICE.replace('choose="several"', 'choose="one"').replace("[choose]", ""),
+      {
+        theme,
+        color: "light",
+      },
+    );
+    for (const at of [0, 1]) {
+      const cell = page.locator("cuttle-data-grid [data-choosable] > [part~=column-name]").nth(at);
+      const box = await cell.boundingBox();
+      if (!box) throw new Error("There is no cell");
+      // A corner without text: what somebody sees, whatever layers it is made of.
+      const clip = { x: box.x + 2, y: box.y + 4, width: 4, height: 4 };
+      const look = async (): Promise<string> =>
+        (await page.screenshot({ clip, animations: "disabled" })).toString("base64");
+      await cell.hover();
+      const before = await look();
+      await page.mouse.down();
+      expect(await look(), `row ${at + 1}`).not.toBe(before);
+      await page.mouse.move(0, 0);
+      await page.mouse.up();
+    }
+    await page.close();
+  },
+);
+
 interface AxNode {
   readonly nodeId: string;
   readonly parentId?: string;

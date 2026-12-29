@@ -117,20 +117,26 @@ export const shownColumnsOf = (sources: ShownColumnSources): readonly ShownColum
   });
 };
 
+/** The part that the cells and the header of a column have, such as `column-home-city`. */
+export const partOf = (key: string): string => `column-${key.replaceAll(/[^\w-]+/gu, "-")}`;
+
 /** The widths for CSS, with those that the reader has chosen, and what they need together. The first one can be for the checkboxes. */
 export const widthsOf = (
   columns: readonly ShownColumn[],
   hasChoice: boolean,
   chosen: Readonly<Record<string, number>>,
-): { columns: string; atLeast: string } => {
+): { columns: string; atLeast: string; hasRest: boolean } => {
   const widths = columns.map(({ key, settings }) =>
     Object.hasOwn(chosen, key) ? chosen[key] : settings.width,
   );
   const sizes = widths.map((width) => (width ? `${width}px` : `minmax(${NARROWEST}px, 1fr)`));
+  // Without a column that grows, the room beside the last one is a place of its own.
+  if (widths.every(Boolean)) sizes.push("minmax(0, 1fr)");
   const start = hasChoice ? CHOOSE : 0;
   const sum = widths.reduce<number>((all, one) => all + (one ?? NARROWEST), start);
   return {
     columns: [...(hasChoice ? [`${CHOOSE}px`] : []), ...sizes].join(" "),
     atLeast: `${sum}px`,
+    hasRest: widths.every(Boolean),
   };
 };

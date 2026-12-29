@@ -107,10 +107,11 @@ export const dataGrid = `
   [part="base"] { --_box-line: 2px; --_row: 52px; --_head: 56px; --_pad: ${space(10)}; border: 1px solid var(--cuttle-color-border); border-radius: var(--cuttle-radius-control); font-size: 0.875rem; line-height: 1.43; letter-spacing: 0.01071em; }
   [data-size="small"] { --_row: 36px; --_head: 39px; }
   [data-size="large"] { --_row: 67px; --_head: 72px; }
-  [part="header"] { font-weight: 500; }
-  [data-striped] [part="row"][data-odd] { --_tint: ${ink("4%")}; }
-  @media (hover: hover) { [part="row"]:hover { --_tint: ${HOVER}; } }
-  [part="row"][aria-selected="true"] { --_tint: ${mix(PRIMARY, "8%")}; }
+  [part~="header"] { font-weight: 500; }
+  /* No stronger than those of a hovered and a chosen row, which come after it. */
+  :where([data-striped]) [part~="row"][data-odd] { --_tint: ${ink("4%")}; }
+  @media (hover: hover) { [part~="row"]:hover { --_tint: ${HOVER}; } }
+  [part~="row"][aria-selected="true"] { --_tint: ${mix(PRIMARY, "8%")}; }
 `;
 
 /** For the tree. */

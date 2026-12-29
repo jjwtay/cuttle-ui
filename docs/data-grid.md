@@ -73,6 +73,41 @@ customElements.define("star-header", StarHeader);
 - A column that names its own with `header` in `uiSchema` keeps that one.
 - **`default-cell`** does the same for the cells. The component gets the property `cell`, with the value, the text and the row.
 
+## The look of one table
+
+Every piece of the grid is a `part`, so the CSS of a page can change it, on top of any theme. Give the table an `id` or a class to change only that one:
+
+```css
+#orders::part(header-row) {
+  background: #1f3a5f;
+  color: white;
+}
+#orders::part(cell) {
+  border-right: 1px dotted #b8c4d0;
+  font-size: 13px;
+}
+#orders::part(cell-even) {
+  background: #f3f6fa;
+}
+#orders::part(column-price) {
+  font-family: monospace;
+}
+```
+
+| Part                                         | What it is                                             |
+| -------------------------------------------- | ------------------------------------------------------ |
+| `toolbar`, `header-row`, `pages`             | The bars above and below, and the row with the headers |
+| `header`, `cell`                             | Every header, and every cell                           |
+| `cell-odd`, `cell-even`, `cell-selected`     | The cells of every other row, and of the chosen rows   |
+| `row`, `row-odd`, `row-even`, `row-selected` | The same for a whole row, also beside the last column  |
+| `column-` and a key, such as `column-price`  | The header and the cells of one column                 |
+
+- **Two names together are one column in one kind of cell:** `::part(cell column-price)` leaves its header alone.
+- **In a key, everything but letters, digits, `-` and `_` becomes a `-`.** So the column `address.city` has the part `column-address-city`.
+- **Hovered and chosen rows** show their own color over the background that you give.
+- **Use opaque colors for a row when columns stay in view.** Otherwise the other columns show through while they scroll under them.
+- **Check the contrast** between your texts and backgrounds, also in a dark theme. A table that is always light can have `data-cuttle-color="light"`, so that its icons and its focus fit your colors.
+
 ## What the reader changes
 
 The order, the filters, the hidden columns, the widths and the size of a page are in `state`, as plain JSON. So one event saves a session, and one property brings it back:

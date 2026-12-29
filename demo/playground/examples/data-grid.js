@@ -134,6 +134,26 @@ export const dataGrid = {
 </script>`,
     },
     {
+      title: "The look of one table",
+      text: "Every piece is a part, so CSS can change one table and leave the others alone. Even and odd rows, chosen rows and each column have names of their own, such as cell-even and column-hours. Its colors are light, so it has the light color theme, also on a dark page.",
+      code: `<style>
+  #own { height: 280px; }
+  #own::part(toolbar) { background: #14304f; color: white; font-weight: bold; }
+  #own::part(header-row) { background: #dbe7f3; color: #14304f; }
+  #own::part(cell) { border-right: 1px dotted #7d93ab; color: #1c2733; font-size: 13px; }
+  #own::part(cell-odd) { background: white; }
+  #own::part(cell-even) { background: #f0f5fa; }
+  #own::part(cell column-hours) { color: #8a1c4a; font-family: monospace; }
+</style>
+<cuttle-data-grid id="own" data-cuttle-color="light" label="People" choose="several">
+  <span slot="toolbar-start">People</span>
+</cuttle-data-grid>
+
+<script type="module">
+  document.querySelector("cuttle-data-grid").rows = ${PEOPLE};
+</script>`,
+    },
+    {
       title: "100,000 rows",
       text: "Only the rows in view are drawn.",
       code: `${GRID(' striped size="small"')}

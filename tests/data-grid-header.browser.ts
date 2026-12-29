@@ -95,7 +95,7 @@ describe("our own header", () => {
   });
   it("lines its title up with the cells under it, until it has an arrow", async () => {
     const element = await grid();
-    const first = inside(element, '[part="row"]').children;
+    const first = inside(element, '[part~="row"]').children;
     const title = box(inside(own(element, 1), '[part="title"]'));
     expect(title.left).toBeCloseTo(box(first[1]!.querySelector(".text")!).left, 0);
     const number = box(inside(own(element, 2), '[part="title"]'));
@@ -109,7 +109,7 @@ describe("our own header", () => {
       expect(box(arrow(at)).width).toBeCloseTo(18, 0);
     }
     expect(getComputedStyle(arrow(2)).rotate).toBe("180deg");
-    await userEvent.hover(inside(element, '[part="row"]'));
+    await userEvent.hover(inside(element, '[part~="row"]'));
     expect(getComputedStyle(arrow(0)).opacity).toBe("0");
     element.state = {};
     await settle(element);

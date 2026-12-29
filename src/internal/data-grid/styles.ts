@@ -28,6 +28,8 @@ export const dataGridBase = `
     color: var(--cuttle-color-on-surface);
     font-family: var(--cuttle-font-family);
   }
+  /* A background of the page on the grid or on a row also shows in what stays in view. */
+  .view, [part="grid"], .head, .body, [part="header-row"], [part~="row"] { background-color: inherit; }
   .view { position: relative; display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
   /* Until they have loaded, they only keep their place. */
   [part="toolbar"]:not(:defined), [part="pages"]:not(:defined) { display: block; }
@@ -39,28 +41,32 @@ export const dataGridBase = `
   .body { position: relative; }
   .head { position: sticky; z-index: 2; top: 0; }
   .head, .body { min-width: var(--_width); }
-  [part="header-row"], [part="row"] {
+  [part="header-row"], [part~="row"] {
     box-sizing: border-box;
     display: grid;
     grid-template-columns: var(--_columns);
     width: 100%;
     border-bottom: var(--_line);
   }
-  [part="header-row"] { height: var(--_head); background-color: var(--cuttle-color-surface); }
-  [part="row"] { --_tint: transparent; position: absolute; height: var(--_row); background-color: var(--_tint); }
+  [part="header-row"] { height: var(--_head); }
+  [part~="row"] { --_tint: transparent; position: absolute; height: var(--_row); }
+  /* The tint is over the background of a cell, which can be that of the page, and behind its text. */
+  [part~="row"] > .cell { position: relative; isolation: isolate; }
+  [part~="row"] > .cell::before { position: absolute; z-index: -1; inset: 0; background-color: var(--_tint); content: ""; }
+  /* The room beside the last column, when all have a width. */
+  [part~="row"]::after { display: var(--_rest, none); background-color: var(--_tint); content: ""; }
   /* Its edge is partly outside it. What is in it can use the room beside it, and no more. */
-  [part="header"].cell { position: relative; overflow: visible; }
-  [part="header"] > :not([part="resizer"]), [part="header"] ::slotted(*) { clip-path: inset(0 calc(-1 * var(--_pad))); }
-  [part="header"] ::slotted(*) { flex: 1 1 auto; }
-  [part="header"][data-numeric] { text-align: end; }
-  [part="header"]:is(:hover, :focus-within) { --_active: 1; }
-  /* Opaque, with the same tint as the row, so that nothing shows through. */
+  [part~="header"].cell { position: relative; overflow: visible; }
+  [part~="header"] > :not([part="resizer"]), [part~="header"] ::slotted(*) { clip-path: inset(0 calc(-1 * var(--_pad))); }
+  [part~="header"] ::slotted(*) { flex: 1 1 auto; }
+  [part~="header"][data-numeric] { text-align: end; }
+  [part~="header"]:is(:hover, :focus-within) { --_active: 1; }
   [data-pinning] [data-pinned] {
     position: sticky;
     z-index: 1;
-    background: linear-gradient(var(--_tint, transparent) 0 0) var(--cuttle-color-surface);
+    background-color: inherit;
   }
-  [data-pinning] [part="header"][data-pinned] { z-index: 2; }
+  [data-pinning] [part~="header"][data-pinned] { z-index: 2; }
   [data-pinning] [data-pinned="start"][data-last] { border-inline-end: var(--_line); }
   [data-pinning] [data-pinned="end"][data-last] { border-inline-start: var(--_line); }
   /* It is on both sides of the line between two headers, and above the next one. */
@@ -79,7 +85,7 @@ export const dataGridBase = `
     user-select: none;
   }
   /* Outside the last one there is nothing, and it would make the grid wider. */
-  [part="header"]:last-child > [part="resizer"] { inset-inline-end: 0; justify-content: flex-end; }
+  [part~="header"]:last-child > [part="resizer"] { inset-inline-end: 0; justify-content: flex-end; }
   [part="resizer"]::after {
     width: 2px;
     height: 50%;
@@ -87,7 +93,7 @@ export const dataGridBase = `
     content: "";
     opacity: 0;
   }
-  @media (hover: hover) { [part="header"]:hover > [part="resizer"]::after { opacity: 1; } }
+  @media (hover: hover) { [part~="header"]:hover > [part="resizer"]::after { opacity: 1; } }
   @media (hover: none) { [part="resizer"] { inset-inline-end: -16px; width: 24px; } [part="resizer"]::after { opacity: 1; } }
   [data-resizing] > [part="resizer"]::after, [part="resizer"]:hover::after { height: 100%; background-color: var(--cuttle-color-primary-text); opacity: 1; }
   ${popupBase}
@@ -193,9 +199,10 @@ export const dataGridForcedColors = `
   [part="retry"] { color: ButtonText; }
   [part="base"] { --_line: 1px solid CanvasText; }
   .cell:focus-visible, [part="checkbox"]:focus-visible { outline-color: Highlight; }
-  [part="row"][aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  [part~="row"][aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   [part="resizer"]::after { background-color: ButtonText; }
-  [data-pinning] [aria-selected="true"] > [data-pinned] { background: Highlight; }
+  [aria-selected="true"] > .cell::before, [part~="row"][aria-selected="true"]::after { background: Highlight; }
+  [aria-selected="true"] > .cell > * { color: HighlightText; }
   [aria-selected="true"] .cell:focus-visible { outline-color: HighlightText; }
   [part="checkbox"] { border-color: ButtonText; }
   [part="checkbox"]:is([aria-checked="true"], [aria-checked="mixed"]) {

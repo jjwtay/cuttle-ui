@@ -5,3 +5,5 @@
 The data grid has its header as a component, `<cuttle-grid-header>`, with slots for the order, the title and the filter. `default-header` and `default-cell` are the tags of your own components for every column. The arrow of the order is always before the title, and the filter after it.
 
 The edge of a header is easier to take, the menu with the columns can always be searched, and the toolbar and the pages use their whole width.
+
+CSS can change even and odd rows, chosen rows and single columns, with parts such as `cell-even`, `row-selected` and `column-price`.

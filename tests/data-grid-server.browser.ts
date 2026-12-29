@@ -29,7 +29,7 @@ const texts = (element: Element, selector: string): string[] =>
   all(element, selector).map(({ textContent }) => textContent.trim());
 const scroller = (element: Element): HTMLElement => inside(element, '[part="grid"]');
 const rowAt = (element: Element, index: number): HTMLElement | undefined =>
-  all(element, '[part="row"]').find((row) => row.ariaRowIndex === String(index + 2));
+  all(element, '[part~="row"]').find((row) => row.ariaRowIndex === String(index + 2));
 const people = (first: number, last: number, name = "Person") =>
   Array.from({ length: last - first + 1 }, (_, at) => ({
     id: first + at,

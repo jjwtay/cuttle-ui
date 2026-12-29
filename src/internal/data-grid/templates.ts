@@ -3,6 +3,7 @@ import { svg } from "../icon.js";
 import { html, nothing } from "../lit.js";
 import { pinStyle } from "./pins.js";
 import type { Pin } from "./pins.js";
+import { partOf } from "./shown-columns.js";
 import type { ShownColumn } from "./shown-columns.js";
 import type { HeaderInfo } from "./widgets.js";
 
@@ -39,7 +40,7 @@ export const headerCell = (
     >${text}</cuttle-grid-header
   >`;
   return html`<div
-    part="header"
+    part=${`header ${partOf(key)}`}
     class="cell"
     role="columnheader"
     tabindex="-1"
@@ -72,13 +73,13 @@ export interface CheckboxInfo {
 
 /** The first cell of a row, or the first header, with a checkbox in it. */
 export const checkboxCell = (
-  kind: "header" | "cell",
+  part: string,
   { checked, label, isDisabled = false, pin }: CheckboxInfo,
 ): unknown =>
   html`<div
-    part=${kind}
+    part=${part}
     class="cell"
-    role=${kind === "header" ? "columnheader" : "gridcell"}
+    role=${part === "header" ? "columnheader" : "gridcell"}
     tabindex="-1"
     aria-colindex="1"
     data-choose
