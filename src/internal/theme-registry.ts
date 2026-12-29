@@ -105,6 +105,8 @@ const sheets = new Map<string, CSSStyleSheet>();
 const connected = new Set<Themed>();
 let active: StyleTheme | undefined;
 let installed: readonly CSSStyleSheet[] = [];
+/** One sheet that changes, so that old themes do not stay in memory while someone edits one. */
+let page: CSSStyleSheet | undefined;
 
 /** A style sheet with this text. All components share it. */
 export const sheetOf = (css: string): CSSStyleSheet => {
@@ -129,10 +131,11 @@ const pageStyles = (theme: StyleTheme): string => {
 };
 
 const install = (): void => {
-  const next = [
-    sheetOf(`:where(:root) { ${defaultDeclarations()} }`),
-    ...(active ? [sheetOf(pageStyles(active))] : []),
-  ];
+  if (active) {
+    page ??= new CSSStyleSheet();
+    page.replaceSync(pageStyles(active));
+  }
+  const next = [sheetOf(`:where(:root) { ${defaultDeclarations()} }`), ...(page ? [page] : [])];
   const others = document.adoptedStyleSheets.filter((sheet) => !installed.includes(sheet));
   document.adoptedStyleSheets = [...next, ...others];
   installed = next;

@@ -10,7 +10,8 @@ import { setStyleTheme } from "cuttle-ui/theme.js";
 import { addressOf, readAddress } from "./address.js";
 import { cssOf } from "./editor/colors.js";
 import { makeEditor } from "./editor/editor.js";
-import { yours } from "./editor/yours.js";
+import { additionsOf, addTo } from "./editor/styles.js";
+import { yourColors, yourStyles } from "./editor/yours.js";
 import { CATEGORIES, COMPONENTS } from "./examples.js";
 import { makePage } from "./page.js";
 import { reportAddress } from "./report.js";
@@ -36,7 +37,7 @@ const themes = new Map(
 );
 const pages = new Map();
 const state = { ...readAddress() };
-if (!themes.has(state.theme)) state.theme = THEMES[0].name;
+if (!themes.has(state.theme) && !yourStyles.has(state.theme)) state.theme = THEMES[0].name;
 if (!COMPONENTS.some(({ name }) => name === state.component)) state.component = COMPONENTS[0].name;
 
 const options = (select, entries, value) => {
@@ -75,43 +76,56 @@ const goTo = (id) => {
   history.replaceState(null, "", addressOf({ ...state, section: id }));
 };
 
+/** The style theme that is shown: the one of ours, and what the reader changed in it. */
+const shownStyle = () => {
+  // Ours win: a new version can have a name that the reader took before.
+  const own = themes.has(state.theme) ? undefined : yourStyles.get(state.theme);
+  const name = own?.base ?? state.theme;
+  const theme = themes.get(name);
+  return { name, theme, changes: own && additionsOf(own, theme) };
+};
 /** Applies the themes to the page and to the examples, and returns what the examples need. */
 const paint = () => {
-  const theme = themes.get(state.theme);
-  const made = Object.fromEntries(yours.names().map((name) => [name, cssOf(yours.get(name))]));
-  // Ours win: a new version can have a name that the reader took before.
+  const { name, theme, changes } = shownStyle();
+  const made = Object.fromEntries(
+    yourColors.names().map((one) => [one, cssOf(yourColors.get(one))]),
+  );
   const colors = { ...made, ...theme.colors };
   if (!Object.hasOwn(colors, state.color)) state.color = "light";
-  setStyleTheme({ ...theme, colors });
+  setStyleTheme({ ...(changes ? addTo(theme, changes) : theme), colors });
   root.dataset.cuttleColor = state.color;
   const isMade = !Object.hasOwn(theme.colors, state.color);
   const look = {
-    theme: state.theme,
+    theme: name,
+    style: changes,
     color: state.color,
     custom: isMade ? made[state.color] : undefined,
-    dark: isMade ? yours.get(state.color).scheme === "dark" : state.color === "dark",
+    dark: isMade ? yourColors.get(state.color).scheme === "dark" : state.color === "dark",
   };
   for (const page of pages.values()) for (const box of page.boxes) box.setLook(look);
   return look;
 };
-const showColors = () => {
-  const entries = [
-    ...Object.keys(themes.get(state.theme).colors).map((name) => [name, name]),
-    ...yours.names().map((name) => [name, `${name} (yours)`]),
-  ];
-  // Not on every change: a color picker sends many while it moves.
+/** Fills a dropdown of the title bar with ours and those of the reader. */
+const showChoice = (select, ours, yours, value) => {
+  const entries = [...ours, ...yours.names().map((name) => [name, `${name} (yours)`])];
+  // Not on every change: a slider sends many while it moves.
   const key = entries.flat().join();
-  if (colorSelect.dataset.key !== key) options(colorSelect, entries, state.color);
-  colorSelect.dataset.key = key;
-  colorSelect.value = state.color;
+  if (select.dataset.key !== key) options(select, entries, value);
+  select.dataset.key = key;
+  select.value = value;
+};
+const showChoices = () => {
+  const ours = THEMES.map(({ name, label }) => [name, label]);
+  showChoice(themeSelect, ours, yourStyles, state.theme);
+  const colors = Object.keys(shownStyle().theme.colors).map((name) => [name, name]);
+  showChoice(colorSelect, colors, yourColors, state.color);
 };
 
 /** Shows what is in `state`. */
 const show = () => {
   const look = paint();
-  themeSelect.value = state.theme;
-  showColors();
-  editor.setColors(themes.get(state.theme).colors, state.color);
+  showChoices();
+  showInEditor();
   originalBox.checked = state.original;
 
   if (!pages.has(state.component)) {
@@ -154,19 +168,37 @@ const place = () => {
 };
 
 let painting = false;
-const editor = makeEditor(editorDrawer, (color) => {
-  const isNew = state.color !== color;
-  state.color = color;
-  showColors();
-  if (isNew) history.replaceState(null, "", addressOf(state));
-  // A color picker sends many changes while it moves.
+/** Shows a theme from the editor. */
+const showMade = (next) => {
+  const isNew = Object.entries(next).some(([key, value]) => state[key] !== value);
+  Object.assign(state, next);
+  showChoices();
+  if (isNew) {
+    history.replaceState(null, "", addressOf(state));
+    showInEditor();
+  }
+  // A slider sends many changes while it moves.
   if (painting) return;
   painting = true;
   requestAnimationFrame(() => {
     painting = false;
     paint();
   });
+};
+const editor = makeEditor(editorDrawer, {
+  themes,
+  showColor: (color) => showMade({ color }),
+  showStyle: (theme) => showMade({ theme }),
 });
+/** Says in the editor which themes are shown. */
+function showInEditor() {
+  const { theme } = shownStyle();
+  editor.setShown({ style: state.theme, color: state.color, colors: theme.colors });
+  // The editor keeps colors of ours, so that it can be read whatever the reader makes.
+  const own = Object.hasOwn(theme.colors, state.color) ? undefined : yourColors.get(state.color);
+  for (const element of document.querySelectorAll("#editor, #editor ~ cuttle-dialog"))
+    element.dataset.cuttleColor = own?.scheme ?? state.color;
+}
 
 for (const category of CATEGORIES) {
   const components = COMPONENTS.filter((one) => one.category === category);
@@ -180,20 +212,15 @@ for (const category of CATEGORIES) {
     group.append(entry);
   }
 }
-options(
-  themeSelect,
-  THEMES.map(({ name, label }) => [name, label]),
-  state.theme,
-);
-
 themeSelect.addEventListener("change", () => change({ theme: themeSelect.value }));
 colorSelect.addEventListener("change", () => change({ color: colorSelect.value }));
 originalBox.addEventListener("change", () => change({ original: originalBox.checked }));
 find("report").addEventListener("click", () => {
   const address = reportAddress({
     component: COMPONENTS.find(({ name }) => name === state.component).title,
-    theme: THEMES.find(({ name }) => name === state.theme).label,
-    state: { ...state, section: sectionSelect.value },
+    theme: THEMES.find(({ name }) => name === shownStyle().name).label,
+    // Only the reader has the themes of the reader.
+    state: { ...state, theme: shownStyle().name, section: sectionSelect.value },
     browser: navigator.userAgent,
   });
   open(address, "_blank", "noopener");

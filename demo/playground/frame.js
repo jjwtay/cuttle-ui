@@ -1,6 +1,7 @@
 /** Runs inside the frame of each example: loads its components, applies the theme, and reports. */
 import { setStyleTheme } from "cuttle-ui/theme.js";
 
+import { addTo } from "./editor/styles.js";
 import { THEMES } from "./themes.js";
 
 /** The tags that do not have a module of their own. */
@@ -32,11 +33,12 @@ const load = () => {
     .map((tag) => MODULES[tag] ?? tag.slice("cuttle-".length));
   return Promise.all([...new Set(names)].map((name) => import(`cuttle-ui/${name}.js`)));
 };
-/** `custom` has the declarations of a color theme that the reader made. */
-const apply = async ({ theme, color, custom }) => {
+/** `style` and `custom` are what the reader made: changes to the theme, and a color theme. */
+const apply = async ({ theme, style: changes, color, custom }) => {
   const entry = THEMES.find(({ name }) => name === theme) ?? THEMES[0];
   const module = await import(entry.module);
-  const style = module[entry.export];
+  const ours = module[entry.export];
+  const style = changes ? addTo(ours, changes) : ours;
   setStyleTheme(custom ? { ...style, colors: { ...style.colors, [color]: custom } } : style);
   document.documentElement.dataset.cuttleColor = color;
 };
@@ -45,7 +47,7 @@ addEventListener("message", (event) => {
 });
 
 // The theme first, so that the components never show without it.
-await apply(document.documentElement.dataset);
+await apply(JSON.parse(document.documentElement.dataset.look));
 await load();
 new MutationObserver(() => void load()).observe(document.body, { childList: true, subtree: true });
 new ResizeObserver(() =>

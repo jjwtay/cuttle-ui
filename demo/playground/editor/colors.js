@@ -118,15 +118,15 @@ export const cssOf = ({ scheme, values }) =>
     ...Object.entries(values).map(([name, value]) => `--cuttle-color-${name}: ${value};`),
   ].join("\n");
 
-/** A name for `data-cuttle-color` and for a file. */
-export const nameOf = (text) => {
+/** A name for `data-cuttle-color` and for a file, or `standard` when nothing is left of it. */
+export const nameOf = (text, standard = "my-colors") => {
   const name = text
     .normalize("NFD")
     .replaceAll(/\p{M}/gu, "")
     .toLowerCase()
     .replaceAll(/[^a-z0-9]+/g, "-")
     .replaceAll(/^-|-$/g, "");
-  if (!name) return "my-colors";
+  if (!name) return standard;
   return /^\d/.test(name) ? `my-${name}` : name;
 };
 

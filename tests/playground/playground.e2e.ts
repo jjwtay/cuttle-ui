@@ -255,7 +255,7 @@ describe.concurrent.each([chromium, firefox, webkit].map((type) => [type.name(),
       const name = page.getByRole("textbox", { name: "Name", exact: true });
       const primary = page.getByRole("textbox", { name: "Primary", exact: true });
       const upload = (file: string, text: string): Promise<void> =>
-        editor.locator('input[type="file"]').setInputFiles({
+        editor.locator('cuttle-tab-panel:visible input[type="file"]').setInputFiles({
           name: file,
           mimeType: "application/json",
           buffer: Buffer.from(text),
@@ -316,6 +316,72 @@ describe.concurrent.each([chromium, firefox, webkit].map((type) => [type.name(),
       await page.close();
     });
 
+    it("makes a style theme, shows it everywhere, and takes its file back", async ({ expect }) => {
+      const { page, result, errors } = await open("?theme=bootstrap");
+      const editor = page.locator("#editor");
+      const look = (): Promise<string[]> =>
+        result
+          .locator("cuttle-button button")
+          .first()
+          .evaluate((element) => {
+            const { borderRadius, fontFamily, fontSize } = getComputedStyle(element);
+            return [borderRadius, fontFamily.split(",")[0] ?? "", fontSize];
+          });
+      const slider = (name: string): ReturnType<Page["locator"]> =>
+        editor.getByRole("slider", { name, exact: true });
+      await page.getByRole("button", { name: "Customize" }).click();
+      await editor.locator("cuttle-tab", { hasText: "Style" }).click();
+      await slider("Corners of controls").press("End");
+      await expect.poll(async () => (await look())[0]).toBe("24px");
+      expect(await valueOf(page, "#theme")).toBe("my-style");
+      await choose(page, "Font", "Monospace");
+      await slider("Text size").press("End");
+      await expect.poll(look).toEqual(["24px", "ui-monospace", "24px"]);
+      // It says what follows, and hides what changes nothing.
+      await editor
+        .getByText(/^Changes: .* and \d+ more\.$/)
+        .first()
+        .waitFor();
+
+      await editor.getByText("Exact values").click();
+      const focus = editor.getByRole("textbox", { name: "Focus ring, exactly (px)", exact: true });
+      await focus.fill("0");
+      await focus.press("Tab");
+      await editor.getByText("From 2 to 6").waitFor();
+
+      const [file] = await Promise.all([
+        page.waitForEvent("download"),
+        editor.getByRole("button", { name: "Download JSON" }).click(),
+      ]);
+      expect(file.suggestedFilename()).toBe("my-style.json");
+      const text = await readFile(await file.path(), "utf8");
+
+      await page.reload();
+      await expect.poll(look).toEqual(["24px", "ui-monospace", "24px"]);
+      await page.getByRole("button", { name: "Customize" }).click();
+      const upload = (): Promise<void> =>
+        editor.locator('cuttle-tab-panel:visible input[type="file"]').setInputFiles({
+          name: "my-style.json",
+          mimeType: "application/json",
+          buffer: Buffer.from(text),
+        });
+      await upload();
+      await page.getByText("This is a style theme. Upload it in the tab Style.").waitFor();
+      await editor.locator("cuttle-tab", { hasText: "Style" }).click();
+      await editor.getByRole("button", { name: "Delete", exact: true }).click();
+      await page
+        .locator("#editor ~ cuttle-dialog")
+        .getByRole("button", { name: "Delete", exact: true })
+        .click();
+      await expect.poll(() => valueOf(page, "#theme")).toBe("bootstrap");
+      await expect.poll(async () => (await look())[0]).toBe("6px");
+      await upload();
+      await page.getByText("Added as my-style.").waitFor();
+      await expect.poll(async () => (await look())[0]).toBe("24px");
+      expect(errors).toEqual([]);
+      await page.close();
+    });
+
     it("has an editor without accessibility problems, beside the page", async ({ expect }) => {
       const { page } = await open("?theme=material-2");
       await page.setViewportSize({ width: 1400, height: 800 });
@@ -325,6 +391,23 @@ describe.concurrent.each([chromium, firefox, webkit].map((type) => [type.name(),
       await text.press("Tab");
       await page.getByText("All other colors").click();
       await page.addScriptTag({ path: "node_modules/axe-core/axe.min.js" });
+      const problems = (): Promise<string[]> =>
+        page.evaluate(async () => {
+          const { axe } = window as unknown as {
+            axe: {
+              run: (
+                where: string,
+                how: object,
+              ) => Promise<{ violations: { id: string; nodes: { html: string }[] }[] }>;
+            };
+          };
+          await Promise.all(document.getAnimations().map((animation) => animation.finished));
+          const { violations } = await axe.run("#editor", {
+            // It does not find children in a slot.
+            rules: { "aria-required-children": { enabled: false } },
+          });
+          return violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html}`);
+        });
       for (const theme of [
         "Material 2",
         "Material 3",
@@ -333,19 +416,11 @@ describe.concurrent.each([chromium, firefox, webkit].map((type) => [type.name(),
         "Fluent",
       ]) {
         await choose(page, "Theme", theme);
-        const found = await page.evaluate(async () => {
-          const { axe } = window as unknown as {
-            axe: {
-              run: (
-                where: string,
-              ) => Promise<{ violations: { id: string; nodes: { html: string }[] }[] }>;
-            };
-          };
-          await Promise.all(document.getAnimations().map((animation) => animation.finished));
-          const { violations } = await axe.run("#editor");
-          return violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html}`);
-        });
+        const found = await problems();
         expect(found, theme).toEqual([]);
+        await page.locator("#editor").locator("cuttle-tab", { hasText: "Style" }).click();
+        expect(await problems(), `${theme}, style`).toEqual([]);
+        await page.locator("#editor").locator("cuttle-tab", { hasText: "Colors" }).click();
         const panel = await page.locator("#editor dialog > [part=panel]").boundingBox();
         const main = await page.locator("#pages").boundingBox();
         expect((main?.x ?? 0) + (main?.width ?? 0), theme).toBeLessThanOrEqual(panel?.x ?? 0);
