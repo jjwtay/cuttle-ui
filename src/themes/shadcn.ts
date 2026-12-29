@@ -1,4 +1,5 @@
 /** The theme for Tailwind: the look of shadcn/ui. */
+import { withPressed } from "./pressed.js";
 import type { StyleTheme } from "../internal/theme-registry.js";
 import { button } from "./shadcn/button.js";
 import { dark, light } from "./shadcn/colors.js";
@@ -59,7 +60,7 @@ export const shadcn: StyleTheme = {
   target: "shadcn/ui new-york (v4), December 2026",
   variables,
   derived,
-  components: {
+  components: withPressed({
     button,
     "text-field": field,
     textarea,
@@ -110,6 +111,6 @@ export const shadcn: StyleTheme = {
     calendar,
     "date-picker": datePicker,
     "time-picker": timePicker,
-  },
+  }),
   colors: { light, dark, vibrant },
 };

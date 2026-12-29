@@ -1,5 +1,6 @@
 /** The button of Material UI, from `Button.js`, `IconButton.js` and `TouchRipple.js`. */
 
+import { pressedCss } from "../pressed.js";
 import { rippleCss } from "./ripple-css.js";
 
 /** The CSS of the button. */
@@ -58,6 +59,7 @@ export const button = `
     [data-variant="outline"]:hover { border-color: var(--cuttle-intent-text); }
   }
   [data-variant="solid"]:focus-visible { box-shadow: var(--cuttle-shadow-3); }
+  ${pressedCss({ solid: "30%", soft: "22%", tint: "18%" })}
   [data-variant="solid"]:active { box-shadow: var(--cuttle-shadow-3); }
 
   [data-icon-only] {

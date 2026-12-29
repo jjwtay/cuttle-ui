@@ -153,10 +153,12 @@ export abstract class Modal extends CuttleElement {
     const dialog = this.#dialog;
     if (!dialog || !changed.has("open")) return;
     if (this.open) {
-      if (!dialog.open) dialog.showModal();
+      const isNew = !dialog.open;
+      if (isNew) dialog.showModal();
       dialog.dataset["state"] = "open";
       lockScroll(this);
       dialogOpened(this);
+      if (isNew) this.dispatchEvent(new CustomEvent("cuttle-open"));
     } else if (dialog.open) void this.#leave(dialog);
   }
 

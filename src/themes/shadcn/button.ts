@@ -1,4 +1,5 @@
 /** The button of shadcn/ui, from `button.tsx` in the style `new-york`. */
+import { pressedCss } from "../pressed.js";
 
 /** The CSS of the button. */
 export const button = `
@@ -51,6 +52,9 @@ export const button = `
     }
   }
 
+  /* The original has none. */
+  ${pressedCss({ solid: "24%", soft: "20%", tint: "16%" })}
+  [data-variant="outline"]:active { background-image: none; }
   [part="base"]:focus-visible { border-color: var(--cuttle-focus); }
   [part="base"]:disabled { opacity: 0.5; }
   @media (prefers-reduced-motion: reduce) {

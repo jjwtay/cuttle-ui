@@ -1,0 +1,66 @@
+/** How buttons look while they are pressed. Each theme says how strong the change is. */
+import { mix } from "../internal/css.js";
+import type { ComponentName } from "../internal/theme-registry.js";
+
+/** How far the colors of each variant go. */
+interface PressedOptions {
+  /** `solid`: how far. Default color: black or white, whichever keeps its text readable. */
+  readonly solid: string;
+  readonly toward?: string;
+  /** `soft`: toward its text. */
+  readonly soft: string;
+  /** `outline` and `text`: how much of their text color fills them. */
+  readonly tint: string;
+}
+
+/** Goes after the hover styles. */
+export const pressedCss = ({
+  solid,
+  toward = "var(--cuttle-intent-shift)",
+  soft,
+  tint,
+}: PressedOptions): string => `
+  /* At once: a click is often shorter than the transition. Letting go still fades. */
+  [part="base"]:active { transition-duration: 0s; }
+  [part="base"][data-variant="solid"]:active { background-color: ${mix(toward, solid, "var(--cuttle-intent)")}; }
+  /* A gray can be too close to black or white to see a change toward it. */
+  [part="base"][data-variant="solid"][data-intent="neutral"]:active { background-color: ${mix("var(--cuttle-on-intent)", "26%", "var(--cuttle-intent)")}; }
+  [data-variant="soft"]:active {
+    background-color: ${mix("var(--cuttle-on-intent-soft)", soft, "var(--cuttle-intent-soft)")};
+    color: ${mix("var(--cuttle-color-on-surface)", "60%", "var(--cuttle-on-intent-soft)")};
+  }
+  :is([data-variant="outline"], [data-variant="text"]):active {
+    background-color: ${mix("var(--cuttle-intent-text)", tint)};
+    color: ${mix("var(--cuttle-color-on-surface)", "60%", "var(--cuttle-intent-text)")};
+  }
+`;
+
+/** The parts of other components that are pressed like a button. */
+const PRESSED: Readonly<Partial<Record<ComponentName, string>>> = {
+  toggle: '[part="base"]:not([data-disabled]):active',
+  pagination: '[part~="page"]:not(:disabled):active',
+  calendar:
+    ':is([part~="step"], [part="title"], [part="day"], [part="year"]):not(:disabled, [aria-disabled="true"]):active',
+  "date-picker": '[part="toggle"]:not(:disabled):active',
+  "time-picker":
+    ':is([part="toggle"], [part="cell"]):not(:disabled, [aria-disabled="true"]):active',
+  chip: '[part="remove"]:active, [part="base"]:has([part="action"]:active) [part="effects"]',
+  alert: '[part="close"]:active',
+  toast: '[part="close"]:active',
+  dialog: '[part="close"]:active',
+  drawer: '[part="close"]:active',
+};
+
+/** Adds a pressed look to those: a layer of their text color, over whatever fill they have. */
+export const withPressed = (
+  components: Readonly<Partial<Record<ComponentName, string>>>,
+): Partial<Record<ComponentName, string>> => ({
+  ...components,
+  ...Object.fromEntries(
+    Object.entries(PRESSED).map(([name, selector]) => [
+      name,
+      `${components[name as ComponentName] ?? ""}
+      ${selector} { box-shadow: inset 0 0 0 100vmax ${mix("currentColor", "18%")}; transition-duration: 0s; }`,
+    ]),
+  ),
+});

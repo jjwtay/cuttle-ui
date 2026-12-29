@@ -7,7 +7,7 @@ import { join } from "node:path";
 import process from "node:process";
 
 import { chromium } from "playwright";
-import type { Browser, Page } from "playwright";
+import type { Browser, Locator, Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { serve } from "../../scripts/serve.ts";
@@ -202,6 +202,116 @@ describe.concurrent.each(
     if (found.length > 0) throw new Error(found.slice(0, 12).join("\n"));
   });
 });
+
+/** The colors of a button as they are now, as `red green blue`. */
+const colorsOf = (button: Locator): Promise<readonly [fill: string, text: string]> =>
+  button.evaluate((element) => {
+    // Drawn on the page, so that what can be seen through is included.
+    const context = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+    if (!context) throw new Error("No canvas");
+    const style = getComputedStyle(element);
+    const draw = (...colors: readonly string[]): string => {
+      for (const color of colors) {
+        context.fillStyle = color;
+        context.fillRect(0, 0, 1, 1);
+      }
+      return context.getImageData(0, 0, 1, 1).data.slice(0, 3).join(" ");
+    };
+    const page = getComputedStyle(document.body).backgroundColor;
+    return [
+      draw(page, style.backgroundColor),
+      draw(page, style.backgroundColor, style.color),
+    ] as const;
+  });
+const channels = (color: string): number[] => color.split(" ").map(Number);
+/** How light a color is, from 0 to 1. */
+const light = (color: string): number => {
+  const [red = 0, green = 0, blue = 0] = channels(color).map((value) => {
+    const part = value / 255;
+    return part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+};
+const contrast = (a: string, b: string): number => {
+  const [low = 0, high = 0] = [light(a), light(b)].toSorted((one, other) => one - other);
+  return (high + 0.05) / (low + 0.05);
+};
+/** How far two colors are from each other, from 0 to 441. */
+const distance = (a: string, b: string): number => {
+  const other = channels(b);
+  return Math.hypot(...channels(a).map((value, index) => value - (other[index] ?? 0)));
+};
+
+describe.concurrent.each(
+  Object.keys(THEMES).flatMap((theme) => COLORS.map((color) => [theme, color] as const)),
+)("a pressed button in %s, %s", (theme, color) => {
+  it("looks different at once, and can still be read", async ({ expect: check }) => {
+    const variants = ["solid", "soft", "outline", "text"];
+    const kinds = INTENTS.flatMap((intent) => variants.map((variant) => `${intent} ${variant}`));
+    const html = kinds.map((kind) => {
+      const [intent, variant] = kind.split(" ");
+      return `<cuttle-button intent="${intent}" variant="${variant}">Save</cuttle-button>`;
+    });
+    const page = await show(html.join(" "), { theme, color });
+    // With motion, because a press must not wait for it.
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    const found: string[] = [];
+    for (const [index, kind] of kinds.entries()) {
+      const button = page.locator("cuttle-button button").nth(index);
+      const [rest] = await colorsOf(button);
+      await button.hover();
+      await button.evaluate((one) =>
+        Promise.all(one.getAnimations().map((animation) => animation.finished)),
+      );
+      const [hover] = await colorsOf(button);
+      await page.mouse.down();
+      const [fill, text] = await colorsOf(button);
+      await page.mouse.up();
+      const change = [distance(fill, rest), distance(fill, hover)].map(Math.round);
+      if ((change[0] ?? 0) < 20 || (change[1] ?? 0) < 8)
+        found.push(`${kind}: ${change[0]} from rest, ${change[1]} from hover`);
+      if (contrast(fill, text) < 4.5)
+        found.push(`${kind}: contrast ${contrast(fill, text).toFixed(2)}`);
+    }
+    await page.close();
+    check(found).toEqual([]);
+  });
+});
+
+it.concurrent.each(Object.keys(THEMES))(
+  "what else is pressed like a button shows it in %s",
+  async (theme) => {
+    const page = await show(
+      `<cuttle-toggle-group label="View"><cuttle-toggle>List</cuttle-toggle></cuttle-toggle-group>
+      <cuttle-pagination pages="3"></cuttle-pagination>
+      <cuttle-calendar value="2026-12-24"></cuttle-calendar>
+      <cuttle-chip removable>Chip</cuttle-chip>
+      <cuttle-alert closable>Text</cuttle-alert>`,
+      { theme, color: "light" },
+    );
+    for (const selector of [
+      "cuttle-toggle [part=base]",
+      "cuttle-pagination [part=page] >> nth=1",
+      "cuttle-calendar [part=day] >> nth=9",
+      "cuttle-calendar [part~=step] >> nth=0",
+      "cuttle-chip [part=remove]",
+      "cuttle-alert [part=close]",
+    ]) {
+      const part = page.locator(selector);
+      const shadow = (): Promise<string> =>
+        part.evaluate((element) => getComputedStyle(element).boxShadow);
+      await part.hover();
+      const before = await shadow();
+      await page.mouse.down();
+      expect(await shadow(), selector).toContain("inset");
+      expect(await shadow(), selector).not.toBe(before);
+      // Lets go elsewhere, so that nothing is chosen or closed.
+      await page.mouse.move(0, 0);
+      await page.mouse.up();
+    }
+    await page.close();
+  },
+);
 
 interface AxNode {
   readonly nodeId: string;
