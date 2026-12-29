@@ -52,6 +52,7 @@
     "./dist/time-picker.js",
     "./dist/toast.js",
     "./dist/toggle-group.js",
+    "./dist/tree.js",
     "./dist/tooltip.js",
     "./src/accordion.ts",
     "./src/alert.ts",
@@ -90,6 +91,7 @@
     "./src/time-picker.ts",
     "./src/toast.ts",
     "./src/toggle-group.ts",
+    "./src/tree.ts",
     "./src/tooltip.ts"
   ],
   "exports": {
@@ -272,6 +274,10 @@
     "./toggle-group.js": {
       "types": "./dist/toggle-group.d.ts",
       "import": "./dist/toggle-group.js"
+    },
+    "./tree.js": {
+      "types": "./dist/tree.d.ts",
+      "import": "./dist/tree.js"
     },
     "./tooltip.js": {
       "types": "./dist/tooltip.d.ts",

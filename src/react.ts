@@ -42,6 +42,7 @@ import type { CuttleTimePicker } from "./time-picker.js";
 import type { CuttleToast, CuttleToaster } from "./toast.js";
 import type { CuttleToggle, CuttleToggleGroup } from "./toggle-group.js";
 import type { CuttleTooltip } from "./tooltip.js";
+import type { CuttleTree, CuttleTreeItem, TreeLoadDetail, TreeToggleDetail } from "./tree.js";
 
 /** The properties `Name` of `Element`, next to what every element has. */
 type Props<Element, Name extends keyof Element = never, Events = unknown> = Omit<
@@ -68,6 +69,10 @@ interface MenuEvents extends OpenEvents {
 
 interface OpenEvents extends Closing {
   "oncuttle-open": (event: CustomEvent) => void;
+}
+interface TreeEvents extends Closing<TreeToggleDetail> {
+  "oncuttle-open": (event: CustomEvent<TreeToggleDetail>) => void;
+  "oncuttle-load": (event: CustomEvent<TreeLoadDetail>) => void;
 }
 interface SearchEvents extends OpenEvents {
   "oncuttle-search": (event: CustomEvent<ComboboxSearchDetail>) => void;
@@ -207,6 +212,27 @@ declare module "react" {
         PickerName | "minuteStep" | "hourLabel" | "minuteLabel" | "halfLabel",
         OpenEvents
       >;
+      "cuttle-tree": Props<
+        CuttleTree,
+        | "label"
+        | "value"
+        | "values"
+        | "size"
+        | "guides"
+        | "multiple"
+        | "independent"
+        | "endsOnly"
+        | "loadingLabel"
+        | "loadedLabel"
+        | "retryLabel",
+        TreeEvents
+      >;
+      "cuttle-tree-item": Props<
+        CuttleTreeItem,
+        "value" | "open" | "disabled" | "lazy" | "error"
+      > & {
+        selected?: boolean;
+      };
       "cuttle-toggle": Props<CuttleToggle, "value" | "disabled"> & { selected?: boolean };
       "cuttle-toggle-group": Props<
         CuttleToggleGroup,

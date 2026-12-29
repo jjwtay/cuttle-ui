@@ -38,6 +38,7 @@ import "../src/time-picker.js";
 import "../src/toast.js";
 import "../src/toggle-group.js";
 import "../src/tooltip.js";
+import "../src/tree.js";
 import { COMPONENT_NAMES } from "../src/internal/theme-registry.js";
 
 interface Entry {
@@ -56,7 +57,7 @@ it("describes every attribute of every tag in the playground, and no others", as
       observedAttributes: readonly string[];
     };
     // What is selected at the start is only read then, so it is not observed.
-    const more = name === "option" || name === "toggle" ? ["selected"] : [];
+    const more = ["option", "toggle"].includes(name) ? ["selected"] : [];
     // The button also passes on what ARIA has, as every button does.
     const own = observedAttributes.filter((one) => !one.startsWith("aria-"));
     return [`cuttle-${name}`, [...new Set([...own, ...more])].toSorted()];

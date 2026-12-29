@@ -85,3 +85,21 @@ export const table = `
   @media (hover: hover) { :where(cuttle-table[hover] tbody tr:hover) { background-color: ${HOVER}; } }
   :where(cuttle-table tr[aria-selected="true"]) { background-color: var(--cuttle-color-primary-soft); color: var(--cuttle-color-on-primary-soft); }
 `;
+
+/** For the tree. */
+export const tree = "";
+/** For a row of it, from the styles of `@fluentui/react-tree` 9.17.2. */
+export const treeItem = `
+  :host { --_indent: ${space(24)}; --_start: 0px; }
+  [part="base"] { --_box: 16px; }
+  [part="checkbox"] { margin-inline: ${space(4)} ${space(8)}; }
+  [data-indeterminate] > [part="row"] > [part="checkbox"] { border-color: var(--cuttle-color-primary-text); background-color: transparent; color: var(--cuttle-color-primary-text); }
+  [part="row"] { min-height: 32px; padding-inline-end: ${space(8)}; border-radius: var(--cuttle-radius-control); ${text} }
+  [data-size="small"] { --_indent: ${space(12)}; }
+  [data-size="small"] > [part="row"] { min-height: 24px; font-size: 0.75rem; line-height: 1rem; }
+  [part="arrow"] { padding: 5px; }
+  ::slotted(svg[slot="start"]) { width: 20px; height: 20px; margin-inline-end: ${space(4)}; }
+  @media (hover: hover) { [part="base"]:not([data-disabled]) > [part="row"]:hover { background-color: ${HOVER}; } }
+  [data-selected] > [part="row"] { background-color: ${ink("8%")}; }
+  [data-disabled] > [part="row"] > [part="text"] { color: ${ink("30%")}; }
+`;

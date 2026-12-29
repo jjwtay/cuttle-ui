@@ -46,6 +46,8 @@ import {
   navItem,
   pagination,
   table,
+  tree,
+  treeItem,
 } from "./material-2/navigation.js";
 import {
   accordion,
@@ -117,6 +119,8 @@ export const material2: StyleTheme = {
     "nav-item": navItem,
     "nav-group": navGroup,
     table,
+    tree,
+    "tree-item": treeItem,
     slider,
     "file-field": fileField,
     calendar,
@@ -137,6 +141,7 @@ export const material2: StyleTheme = {
     toggle: ripple,
     "list-item": pressRipple,
     "nav-item": pressRipple,
+    "tree-item": pressRipple,
   },
   colors: { light, dark, vibrant },
 };

@@ -21,7 +21,7 @@ const THEMES = {
 };
 const COLORS = ["light", "dark", "vibrant"];
 const MODULES =
-  "accordion alert app-bar avatar badge breadcrumb button button-group calendar card checkbox chip combobox date-picker date-range-picker dialog divider drawer file-field list menu nav pagination popover progress radio-group select skeleton slider switch table tabs text-field textarea time-picker toast toggle-group tooltip";
+  "accordion alert app-bar avatar badge breadcrumb button button-group calendar card checkbox chip combobox date-picker date-range-picker dialog divider drawer file-field list menu nav pagination popover progress radio-group select skeleton slider switch table tabs text-field textarea time-picker toast toggle-group tooltip tree";
 const INTENTS = ["neutral", "primary", "secondary", "success", "warning", "danger", "info"];
 const AXE = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 
@@ -91,6 +91,15 @@ const CONTROLS = `
     <cuttle-nav-group label="Settings"><cuttle-nav-item href="#b">Profile</cuttle-nav-item></cuttle-nav-group>
     <cuttle-nav-group label="More" collapsible open><cuttle-nav-item href="#c">Files</cuttle-nav-item></cuttle-nav-group>
   </cuttle-nav>
+  <cuttle-tree label="Files" value="a" guides>
+    <cuttle-tree-item value="a" open>${ICON}Images<cuttle-badge slot="end">3</cuttle-badge>
+      <cuttle-tree-item value="b">logo.svg</cuttle-tree-item></cuttle-tree-item>
+    <cuttle-tree-item value="c" disabled>System</cuttle-tree-item></cuttle-tree>
+  <cuttle-tree label="Colors" multiple>
+    <cuttle-tree-item open>All<cuttle-tree-item selected>Red</cuttle-tree-item><cuttle-tree-item>Blue</cuttle-tree-item></cuttle-tree-item>
+    <cuttle-tree-item disabled selected>Green</cuttle-tree-item></cuttle-tree>
+  <cuttle-tree label="Projects"><cuttle-tree-item lazy open>Notes</cuttle-tree-item>
+    <cuttle-tree-item lazy open error="No connection">Archive</cuttle-tree-item></cuttle-tree>
   <cuttle-button-group label="Text"><cuttle-button variant="outline">A</cuttle-button>
     <cuttle-button variant="outline">B</cuttle-button></cuttle-button-group>
   <cuttle-toggle-group label="Dates" value="a" help="Help"><cuttle-toggle value="a">Day</cuttle-toggle>
@@ -193,8 +202,16 @@ const problems = async (page: Page): Promise<readonly string[]> => {
     // axe does not see the roles that our items have without an attribute. The test below does.
     const rules = { "aria-required-children": { enabled: false } };
     const { violations } = await axe.run({ runOnly: tags, rules });
+    // axe wants the text of the rows in a row in its name too. A screen reader gets those by
+    // themselves, and the test of the tree below checks the names.
     return violations.flatMap(({ id, nodes }) =>
-      nodes.map(({ target, failureSummary }) => `${id}: ${target.join(" ")} ${failureSummary}`),
+      nodes
+        .filter(
+          ({ target }) =>
+            id !== "label-content-name-mismatch" ||
+            !/(?:^|[ >])cuttle-tree-item[^ >]*$/.test(String(target.at(-1))),
+        )
+        .map(({ target, failureSummary }) => `${id}: ${target.join(" ")} ${failureSummary}`),
     );
   });
 };
@@ -342,6 +359,7 @@ it.concurrent.each(Object.keys(THEMES))(
       <cuttle-pagination pages="3"></cuttle-pagination>
       <cuttle-calendar value="2026-12-24"></cuttle-calendar>
       <cuttle-chip removable>Chip</cuttle-chip>
+      <cuttle-tree><cuttle-tree-item lazy open error="No">Row</cuttle-tree-item></cuttle-tree>
       <cuttle-alert closable>Text</cuttle-alert>`,
       { theme, color: "light" },
     );
@@ -351,6 +369,8 @@ it.concurrent.each(Object.keys(THEMES))(
       "cuttle-calendar [part=day] >> nth=9",
       "cuttle-calendar [part~=step] >> nth=0",
       "cuttle-chip [part=remove]",
+      "cuttle-tree-item [part=row]",
+      "cuttle-tree-item [part=retry]",
       "cuttle-alert [part=close]",
     ]) {
       const part = page.locator(selector);
@@ -408,6 +428,16 @@ describe("what a screen reader gets", () => {
       "list",
       "<cuttle-list><cuttle-list-item>A</cuttle-list-item><cuttle-list-item>B</cuttle-list-item></cuttle-list>",
       ["listitem ", "listitem "],
+    ],
+    [
+      "tree",
+      `<cuttle-tree label="A"><cuttle-tree-item open>B<cuttle-tree-item>C</cuttle-tree-item></cuttle-tree-item></cuttle-tree>`,
+      ["treeitem B"],
+    ],
+    [
+      "group",
+      `<cuttle-tree label="A"><cuttle-tree-item open>B<cuttle-tree-item>C</cuttle-tree-item></cuttle-tree-item></cuttle-tree>`,
+      ["treeitem C"],
     ],
   ])("has the items in the %s", async (list, html, items) => {
     const page = await show(html, { theme: "material-2" });
@@ -500,6 +530,18 @@ const PAIRS = {
     `<cuttle-list-item href="#a">A</cuttle-list-item>`,
     `<cuttle-list-item href="#a" selected>A</cuttle-list-item>`,
   ],
+  "a chosen row of a tree": [
+    `<cuttle-tree value="b"><cuttle-tree-item value="a">A</cuttle-tree-item></cuttle-tree>`,
+    `<cuttle-tree value="a"><cuttle-tree-item value="a">A</cuttle-tree-item></cuttle-tree>`,
+  ],
+  "a checked row of a tree": [
+    `<cuttle-tree multiple><cuttle-tree-item>A</cuttle-tree-item></cuttle-tree>`,
+    `<cuttle-tree multiple><cuttle-tree-item selected>A</cuttle-tree-item></cuttle-tree>`,
+  ],
+  "a half checked row of a tree": [
+    `<cuttle-tree multiple><cuttle-tree-item>A<cuttle-tree-item selected>B</cuttle-tree-item></cuttle-tree-item></cuttle-tree>`,
+    `<cuttle-tree multiple><cuttle-tree-item>A<cuttle-tree-item selected>B</cuttle-tree-item><cuttle-tree-item>C</cuttle-tree-item></cuttle-tree-item></cuttle-tree>`,
+  ],
   "where we are": [
     `<cuttle-nav-item href="#a">A</cuttle-nav-item>`,
     `<cuttle-nav-item href="#a" current>A</cuttle-nav-item>`,
@@ -548,7 +590,7 @@ describe.concurrent.each(Object.keys(THEMES))("high contrast mode in %s", (theme
     const page = await show(EVERYTHING + CONTROLS + CONTENT, { theme, forced: true });
     const missing = await page.evaluate(async () => {
       const names =
-        "button checkbox switch text-field textarea select combobox tab toggle slider file-field date-picker date-range-picker time-picker calendar pagination breadcrumb-item nav-item accordion-item chip[selectable] list-item[href]".split(
+        "button checkbox switch text-field textarea select combobox tab toggle slider file-field date-picker date-range-picker time-picker calendar pagination breadcrumb-item nav-item accordion-item tree-item chip[selectable] list-item[href]".split(
           " ",
         );
       const without: string[] = [];

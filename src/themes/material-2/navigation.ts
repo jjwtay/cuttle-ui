@@ -94,3 +94,22 @@ export const table = `
   @media (hover: hover) { :where(cuttle-table[hover] tbody tr:hover) { background-color: ${ink("6%")}; } }
   :where(cuttle-table tr[aria-selected="true"]) { background-color: ${mix(PRIMARY, "10%")}; }
 `;
+
+/** For the tree. */
+export const tree = "";
+/** For a row of it, from `TreeItem.js` of `@mui/x-tree-view` 9.20.0. */
+export const treeItem = `
+  :host { --_indent: ${space(12)}; --_start: ${space(4)}; --_box-line: 2px; }
+  [part="row"] { gap: ${space(4)}; padding-block: ${space(4)}; padding-inline-end: ${space(8)}; border-radius: var(--cuttle-radius-control); ${text} }
+  [data-size="small"] > [part="row"] { padding-block: 0; font-size: 0.875rem; line-height: 1.43; }
+  [part="checkbox"] { margin-inline: 3px ${space(4)}; }
+  ::slotted(svg[slot="start"]) { margin-inline-end: ${space(4)}; color: var(--cuttle-color-on-surface-muted); }
+  @media (hover: hover) { [part="row"]:hover { background-color: ${HOVER}; } }
+  :host(:focus-visible) [part="row"] { background-color: ${ink("12%")}; }
+  :is([data-selected], [data-checked]) > [part="row"] { background-color: ${mix(PRIMARY, "8%")}; }
+  @media (hover: hover) { :is([data-selected], [data-checked]) > [part="row"]:hover { background-color: ${mix(PRIMARY, "12%")}; } }
+  :host(:focus-visible) :is([data-selected], [data-checked]) > [part="row"] { background-color: ${mix(PRIMARY, "20%")}; }
+  [data-disabled] > [part="row"] { background-color: transparent; }
+  [data-disabled] > [part="row"] > [part="text"] { opacity: 0.38; }
+  ${rippleCss}
+`;

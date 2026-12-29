@@ -44,6 +44,9 @@ const makeRipple = ({ centered = false, focus = true }: RippleOptions = {}): The
     let pressed: HTMLElement | undefined;
     let focused: HTMLElement | undefined;
     let waiting: ReturnType<typeof setTimeout> | undefined;
+    /** Not from a component of the same kind inside it, such as a row of a tree in another one. */
+    const isOwn = ({ target }: Event): boolean =>
+      target instanceof Element && target.closest(host.localName) === host;
 
     const press = (from?: Point): void => {
       leave(pressed);
@@ -60,7 +63,7 @@ const makeRipple = ({ centered = false, focus = true }: RippleOptions = {}): The
     host.addEventListener(
       "pointerdown",
       (event) => {
-        if (event.button !== 0) return;
+        if (event.button !== 0 || !isOwn(event)) return;
         const box = effects.getBoundingClientRect();
         const from = centered
           ? undefined
@@ -78,15 +81,15 @@ const makeRipple = ({ centered = false, focus = true }: RippleOptions = {}): The
     host.addEventListener(
       "keydown",
       (event) => {
-        if (!event.repeat && (event.key === " " || event.key === "Enter")) press();
+        if (isOwn(event) && !event.repeat && (event.key === " " || event.key === "Enter")) press();
       },
       { signal },
     );
     host.addEventListener("keyup", release, { signal });
     host.addEventListener(
       "focusin",
-      () => {
-        if (!focus) return;
+      (event) => {
+        if (!focus || !isOwn(event)) return;
         if (
           host.matches(":focus-visible") ||
           host.shadowRoot?.activeElement?.matches(":focus-visible")

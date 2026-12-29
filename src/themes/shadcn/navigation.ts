@@ -80,3 +80,19 @@ export const table = `
   @media (hover: hover) { :where(cuttle-table[hover] tbody tr:hover) { background-color: ${ink("4%")}; } }
   :where(cuttle-table tr[aria-selected="true"]) { background-color: ${ink("8%")}; }
 `;
+
+/** For the tree. */
+export const tree = "";
+/** For a row of it: the small ghost buttons of the file tree in its documentation. */
+export const treeItem = `
+  :host { --_indent: ${space(16)}; --_start: ${space(4)}; --_box-radius: 4px; }
+  [part="base"] { --_box: 16px; }
+  [part="checkbox"] { margin-inline-end: ${space(4)}; }
+  [part="row"] { gap: ${space(4)}; min-height: 32px; padding-block: ${space(4)}; padding-inline-end: ${space(12)}; border-radius: 8px; font-weight: var(--cuttle-font-weight-strong); ${text} }
+  [data-size="small"] > [part="row"] { min-height: 24px; padding-block: 0; font-size: 0.75rem; }
+  [part="arrow"] { padding: 4px; }
+  ::slotted(svg[slot="start"]) { width: 16px; height: 16px; margin-inline-end: ${space(4)}; }
+  @media (hover: hover) { [part="base"]:not([data-disabled]) > [part="row"]:hover { background-color: ${ACCENT}; } }
+  [data-selected] > [part="row"] { background-color: ${ink("7%")}; }
+  [data-disabled] > [part="row"] > [part="text"] { opacity: 0.5; }
+`;

@@ -99,7 +99,7 @@ Done when reviewers who know Material and Tailwind well accept the result as "ve
   - Surfaces: divider, accordion, popover, drawer, chip, button group (also as a split button), toggle group, avatar, skeleton
   - Finding the way: list, breadcrumb, pagination, app bar, navigation, table (only the look; the data grid is an enterprise widget)
   - Input: slider with one or two handles, file field, calendar, date picker, time picker
-- Only when someone asks: stepper, rating, carousel, floating action button, bottom navigation, color picker, one-time code field, tree view (planned as an enterprise widget), command palette
+- Only when someone asks: stepper, rating, carousel, floating action button, bottom navigation, color picker, one-time code field, command palette
 - Not planned, because CSS or another component does it: grid, container, typography, transitions, aspect ratio, scroll area, and autocomplete, which is the searchable select of phase 2
 - Required framework themes:
   - Material 2 (Material UI's default look)
@@ -147,7 +147,7 @@ Web Awesome showed how much a page can do with parts and slots. We follow the pr
 Each widget is its own feature, starting from a written plan and reference images. References may be in any theme; the finished widget must fit all of them.
 
 1. Searchable select, for one or several choices, with several shown as removable chips. It goes first, because later widgets such as the data grid can use it. It is built, as `<cuttle-combobox>`. See [its plan](plans/searchable-select.md)
-2. Date range picker, because it can use our calendar. It is built. See [its plan](plans/date-range-picker.md). Then the tree view
+2. Date range picker, because it can use our calendar. It is built. See [its plan](plans/date-range-picker.md). Then the tree view, as `<cuttle-tree>`: it is built. See [its plan](plans/tree-view.md)
 3. Further widgets, in increasing difficulty (TBD), including a data grid, which may wrap an existing engine
 4. WYSIWYG editor, last
 

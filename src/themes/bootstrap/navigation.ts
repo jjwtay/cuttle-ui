@@ -89,3 +89,18 @@ export const table = `
   @media (hover: hover) { :where(cuttle-table[hover] tbody tr:hover) { background-color: ${ink("7.5%")}; } }
   :where(cuttle-table tr[aria-selected="true"]) { background-color: ${mix("var(--cuttle-color-primary-text)", "14%")}; }
 `;
+
+/** For the tree. */
+export const tree = "";
+/** For a row of it. Bootstrap has none, so it is made of `list-group` and `nav-pills`. */
+export const treeItem = `
+  :host { --_indent: ${space(24)}; --_start: ${space(4)}; --_box-radius: 0.25em; }
+  [part="checkbox"] { margin-inline-end: ${space(4)}; }
+  [part="row"] { gap: ${space(4)}; padding-block: ${space(6)}; padding-inline-end: ${space(12)}; border-radius: 6px; ${text} }
+  [data-size="small"] > [part="row"] { padding-block: ${space(4)}; font-size: 0.875rem; }
+  ::slotted(svg[slot="start"]) { margin-inline-end: ${space(4)}; }
+  @media (hover: hover) { [part="base"]:not([data-selected], [data-disabled]) > [part="row"]:hover { background-color: ${HOVER}; } }
+  [data-selected] > [part="row"] { ${chosen} }
+  :host(:focus-visible) [data-selected] > [part="row"] { outline-color: currentColor; }
+  [data-disabled] > [part="row"] > [part="text"] { opacity: 0.5; }
+`;

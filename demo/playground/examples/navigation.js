@@ -174,3 +174,160 @@ export const nav = {
     },
   ],
 };
+
+export const tree = {
+  name: "tree",
+  tags: ["cuttle-tree-item"],
+  title: "Tree view",
+  category: "Navigation",
+  examples: [
+    {
+      title: "Basic",
+      text: "The arrow opens a row, and the rest of it chooses it. For the pages of an app, use the navigation.",
+      code: `<cuttle-tree label="Files" value="logo" style="max-width: 320px">
+  <cuttle-tree-item value="images" open>
+    Images
+    <cuttle-tree-item value="logo">logo.svg</cuttle-tree-item>
+    <cuttle-tree-item value="holiday">
+      Holiday
+      <cuttle-tree-item value="beach">beach.jpg</cuttle-tree-item>
+      <cuttle-tree-item value="hotel">hotel.jpg</cuttle-tree-item>
+    </cuttle-tree-item>
+  </cuttle-tree-item>
+  <cuttle-tree-item value="system" disabled>
+    System
+    <cuttle-tree-item value="log">log.txt</cuttle-tree-item>
+  </cuttle-tree-item>
+  <cuttle-tree-item value="readme">readme.md</cuttle-tree-item>
+</cuttle-tree>`,
+    },
+    {
+      title: "Several",
+      text: "Checking a parent checks everything in it. A parent with only some of it checked is half checked. When you save values with a parent in it and set them again later, rows that are new in that parent are checked too.",
+      code: `<cuttle-tree label="Categories" multiple value="shoes" style="max-width: 320px">
+  <cuttle-tree-item value="clothes" open>
+    Clothes
+    <cuttle-tree-item value="shoes">Shoes</cuttle-tree-item>
+    <cuttle-tree-item value="hats">Hats</cuttle-tree-item>
+    <cuttle-tree-item value="old" disabled>Last year</cuttle-tree-item>
+  </cuttle-tree-item>
+  <cuttle-tree-item value="books">
+    Books
+    <cuttle-tree-item value="poetry">Poetry</cuttle-tree-item>
+    <cuttle-tree-item value="travel">Travel</cuttle-tree-item>
+  </cuttle-tree-item>
+</cuttle-tree>
+<p id="what">shoes</p>
+
+<script type="module">
+  const tree = document.querySelector("cuttle-tree");
+  tree.addEventListener("change", () => {
+    document.querySelector("#what").textContent = tree.values.join(", ");
+  });
+</script>`,
+    },
+    {
+      title: "Parents by themselves",
+      text: "With independent, a department and its teams are different choices.",
+      code: `<cuttle-tree label="Departments" multiple independent style="max-width: 320px">
+  <cuttle-tree-item value="design" open>
+    Design
+    <cuttle-tree-item value="brand">Brand</cuttle-tree-item>
+    <cuttle-tree-item value="product">Product</cuttle-tree-item>
+  </cuttle-tree-item>
+  <cuttle-tree-item value="sales">Sales</cuttle-tree-item>
+</cuttle-tree>`,
+    },
+    {
+      title: "Only the ends",
+      text: "With ends-only, pressing a parent opens it.",
+      code: `<cuttle-tree label="Cities" ends-only style="max-width: 320px">
+  <cuttle-tree-item open>
+    Norway
+    <cuttle-tree-item value="oslo">Oslo</cuttle-tree-item>
+    <cuttle-tree-item value="bergen">Bergen</cuttle-tree-item>
+  </cuttle-tree-item>
+  <cuttle-tree-item>
+    Sweden
+    <cuttle-tree-item value="malmo">Malmö</cuttle-tree-item>
+  </cuttle-tree-item>
+</cuttle-tree>`,
+    },
+    {
+      title: "Rows from a server",
+      text: "The rows of a lazy row come when it opens. Here, the second one fails the first time.",
+      code: `<cuttle-tree label="Projects" style="max-width: 320px">
+  <cuttle-tree-item value="notes" lazy>Notes</cuttle-tree-item>
+  <cuttle-tree-item value="archive" lazy>Archive</cuttle-tree-item>
+</cuttle-tree>
+
+<script type="module">
+  const tree = document.querySelector("cuttle-tree");
+  let hasFailed = false;
+  // This stands in for your server.
+  const get = async (name) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    if (name === "archive" && !hasFailed) {
+      hasFailed = true;
+      throw new Error("No connection");
+    }
+    return ["First", "Second", "Third"];
+  };
+
+  tree.addEventListener("cuttle-load", async ({ detail: { item } }) => {
+    try {
+      for (const name of await get(item.value)) {
+        const row = document.createElement("cuttle-tree-item");
+        row.value = item.value + "/" + name;
+        row.textContent = name;
+        item.append(row);
+      }
+      item.lazy = false;
+    } catch (error) {
+      item.error = error.message;
+    }
+  });
+</script>`,
+    },
+    {
+      title: "Lines, icons and badges",
+      code: `<cuttle-tree label="Mail" guides style="max-width: 320px">
+  <cuttle-tree-item value="mail" open>
+    ${icon("mail", "start")}
+    Mail
+    <cuttle-badge slot="end" intent="primary">3</cuttle-badge>
+    <cuttle-tree-item value="work" open>
+      Work
+      <cuttle-tree-item value="invoices">Invoices</cuttle-tree-item>
+      <cuttle-tree-item value="travel">Travel</cuttle-tree-item>
+    </cuttle-tree-item>
+    <cuttle-tree-item value="home">Home</cuttle-tree-item>
+  </cuttle-tree-item>
+  <cuttle-tree-item value="trash">
+    ${icon("trash", "start")}
+    Trash
+  </cuttle-tree-item>
+</cuttle-tree>`,
+    },
+    {
+      title: "Small, with events",
+      code: `<cuttle-tree label="Departments" size="small" style="max-width: 320px">
+  <cuttle-tree-item value="design">
+    Design
+    <cuttle-tree-item value="brand">Brand</cuttle-tree-item>
+    <cuttle-tree-item value="product">Product</cuttle-tree-item>
+  </cuttle-tree-item>
+  <cuttle-tree-item value="sales">Sales</cuttle-tree-item>
+</cuttle-tree>
+<p id="what">Nothing yet</p>
+
+<script type="module">
+  const tree = document.querySelector("cuttle-tree");
+  const say = (text) => (document.querySelector("#what").textContent = text);
+  tree.addEventListener("change", () => say("Chosen: " + tree.value));
+  tree.addEventListener("cuttle-open", ({ detail }) => say("Opened: " + detail.item.value));
+  tree.addEventListener("cuttle-close", ({ detail }) => say("Closed: " + detail.item.value));
+</script>`,
+    },
+  ],
+};
