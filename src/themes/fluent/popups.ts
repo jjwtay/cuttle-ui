@@ -1,5 +1,5 @@
 /** The popups of Fluent, from the styles of its menu, listbox, tooltip and dialog. */
-import { ink } from "../../internal/css.js";
+import { ink, space } from "../../internal/css.js";
 import { field } from "./forms.js";
 
 const HOVER = "var(--cuttle-color-neutral-hover)";
@@ -8,7 +8,7 @@ export const surface = `
   [part="popup"] {
     --_gap: 2px;
     min-width: 138px;
-    padding: 4px;
+    padding: ${space(4)};
     border-radius: var(--cuttle-radius-control);
     box-shadow: var(--cuttle-shadow-3);
   }
@@ -17,9 +17,9 @@ export const surface = `
   @media (prefers-reduced-motion: reduce) { [part="popup"] { animation: none !important; } }
 `;
 const itemText = `
-    gap: 4px;
+    gap: ${space(4)};
     min-height: 32px;
-    padding: 6px;
+    padding: ${space(6)};
     border-radius: var(--cuttle-radius-control);
     font-size: var(--cuttle-font-size-md);
     line-height: 1.25rem;`;
@@ -47,17 +47,17 @@ export const menuItem = `
 `;
 /** For a group in a menu. */
 export const menuGroup = `
-  [part="label"] { padding: 8px; font-size: 0.75rem; font-weight: var(--cuttle-font-weight-strong); line-height: 1rem; }
+  [part="label"] { padding: ${space(8)}; font-size: 0.75rem; font-weight: var(--cuttle-font-weight-strong); line-height: 1rem; }
 `;
 /** For a line in a menu. */
-export const menuDivider = `[part="base"] { margin: 4px -4px; }`;
+export const menuDivider = `[part="base"] { margin: ${space(4)} ${space(-4)}; }`;
 
 /** For the tooltip. */
 export const tooltip = `
   [part="popup"] {
     --_gap: 4px;
     max-width: min(240px, 100vw - 16px);
-    padding: 4px 11px 6px;
+    padding: ${space(4)} ${space(11)} ${space(6)};
     border: 1px solid ${ink("0%")};
     border-radius: var(--cuttle-radius-control);
     box-shadow: var(--cuttle-shadow-2);
@@ -71,18 +71,18 @@ export const dialog = `
   [part="panel"] {
     max-width: 600px;
     max-height: calc(100dvh - 32px);
-    gap: 8px;
-    padding: 24px;
+    gap: ${space(8)};
+    padding: ${space(24)};
     border-radius: 8px;
     box-shadow: var(--cuttle-shadow-4);
     font-size: var(--cuttle-font-size-md);
     line-height: 1.25rem;
   }
-  [part="header"] { display: grid; flex: none; gap: 8px; }
+  [part="header"] { display: grid; flex: none; gap: ${space(8)}; }
   [part="title"] { padding-inline-end: 24px; font-size: 1.25rem; font-weight: var(--cuttle-font-weight-strong); line-height: 1.75rem; }
   [part="content"] { min-height: 32px; overflow-y: auto; }
-  [part="actions"] { flex: none; gap: 8px; }
-  [part="close"] { position: absolute; top: 24px; inset-inline-end: 20px; width: 28px; height: 28px; border-radius: 4px; font-size: 1rem; }
+  [part="actions"] { flex: none; gap: ${space(8)}; }
+  [part="close"] { position: absolute; top: ${space(24)}; inset-inline-end: ${space(20)}; width: 28px; height: 28px; border-radius: 4px; font-size: 1rem; }
   @media (hover: hover) { [part="close"]:hover { background-color: ${HOVER}; } }
   [data-state="open"] [part="scrim"] { animation: fade 250ms linear; }
   [data-state="open"] [part="panel"] { animation: zoom 250ms cubic-bezier(0, 0, 0, 1); }

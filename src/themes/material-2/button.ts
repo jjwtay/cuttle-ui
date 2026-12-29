@@ -1,13 +1,14 @@
 /** The button of Material UI, from `Button.js`, `IconButton.js` and `TouchRipple.js`. */
 
+import { space } from "../../internal/css.js";
 import { pressedCss } from "../pressed.js";
 import { rippleCss } from "./ripple-css.js";
 
 /** The CSS of the button. */
 export const button = `
   [part="base"] {
-    --_x: 15px;
-    --_y: 5px;
+    --_x: ${space(15)};
+    --_y: ${space(5)};
     --_icon: 20px;
     --_edge: -4px;
     min-width: 64px;
@@ -23,14 +24,14 @@ export const button = `
   }
   [part="effects"] { inset: calc(-1 * var(--cuttle-border-width)); }
   ::slotted(svg) { width: var(--_icon); height: var(--_icon); }
-  ::slotted([slot="start"]) { margin-inline: var(--_edge) 8px; }
-  ::slotted([slot="end"]) { margin-inline: 8px var(--_edge); }
+  ::slotted([slot="start"]) { margin-inline: var(--_edge) ${space(8)}; }
+  ::slotted([slot="end"]) { margin-inline: ${space(8)} var(--_edge); }
 
-  [data-size="small"] { --_x: 9px; --_y: 3px; --_icon: 18px; --_edge: -2px; font-size: var(--cuttle-font-size-sm); }
-  [data-size="large"] { --_x: 21px; --_y: 7px; --_icon: 22px; font-size: var(--cuttle-font-size-lg); }
-  [data-variant="text"] { --_x: 7px; }
-  [data-variant="text"][data-size="small"] { --_x: 4px; }
-  [data-variant="text"][data-size="large"] { --_x: 10px; }
+  [data-size="small"] { --_x: ${space(9)}; --_y: 3px; --_icon: 18px; --_edge: -2px; font-size: var(--cuttle-font-size-sm); }
+  [data-size="large"] { --_x: ${space(21)}; --_y: ${space(7)}; --_icon: 22px; font-size: var(--cuttle-font-size-lg); }
+  [data-variant="text"] { --_x: ${space(7)}; }
+  [data-variant="text"][data-size="small"] { --_x: ${space(4)}; }
+  [data-variant="text"][data-size="large"] { --_x: ${space(10)}; }
 
   [data-variant="solid"] {
     background-color: var(--cuttle-intent);
@@ -63,18 +64,18 @@ export const button = `
   [data-variant="solid"]:active { box-shadow: var(--cuttle-shadow-3); }
 
   [data-icon-only] {
-    --_x: 7px;
-    --_y: 7px;
+    --_x: ${space(7)};
+    --_y: ${space(7)};
     --_icon: 24px;
     min-width: 0;
     border-radius: 50%;
     font-size: 1.5rem;
     line-height: 1;
   }
-  :host([data-group]) [data-icon-only] { --_y: 6px; border-radius: var(--cuttle-radius-control); }
+  :host([data-group]) [data-icon-only] { --_y: ${space(6)}; border-radius: var(--cuttle-radius-control); }
   [data-icon-only][data-size] [part="label"] { display: flex; }
-  [data-icon-only][data-size="small"] { --_x: 4px; --_y: 4px; --_icon: 18px; font-size: 1.125rem; }
-  [data-icon-only][data-size="large"] { --_x: 11px; --_y: 11px; --_icon: 28px; font-size: 1.75rem; }
+  [data-icon-only][data-size="small"] { --_x: ${space(4)}; --_y: ${space(4)}; --_icon: 18px; font-size: 1.125rem; }
+  [data-icon-only][data-size="large"] { --_x: ${space(11)}; --_y: ${space(11)}; --_icon: 28px; font-size: 1.75rem; }
 
   [part="base"]:disabled {
     color: color-mix(in srgb, var(--cuttle-color-on-surface) 30%, transparent);

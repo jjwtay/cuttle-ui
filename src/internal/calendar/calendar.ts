@@ -1,4 +1,5 @@
 /** The calendar: the days of a month, of which one can be chosen. */
+import { space } from "../css.js";
 import { CuttleElement } from "../element.js";
 import { html, nothing } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
@@ -46,7 +47,7 @@ const base = `
   }
   svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 2; }
   [part="header"] { display: flex; align-items: center; }
-  [part="title"] { gap: 4px; margin-inline-end: auto; }
+  [part="title"] { gap: ${space(4)}; margin-inline-end: auto; }
   .month { display: inline-block; }
   .month::first-letter { text-transform: uppercase; }
   [part="title"] svg { transition: rotate var(--cuttle-duration-fast); }
@@ -66,7 +67,7 @@ const base = `
   [part="years"] {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 4px;
+    gap: ${space(4)};
     width: calc(7 * var(--_cell));
     height: calc(7 * var(--_cell));
     overflow-y: auto;

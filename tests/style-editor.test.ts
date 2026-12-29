@@ -55,7 +55,8 @@ describe("a style theme from one of ours", () => {
       expect(Object.keys(STYLE_VARIABLES)).toContain(`--cuttle-${name}`);
       expect(values[name], name).toBeTruthy();
     }
-    expect(usedBy(theme, "space-1")).toEqual([]);
+    expect(usedBy(theme, "space-2").length).toBeGreaterThan(0);
+    expect(usedBy(theme, "nothing")).toEqual([]);
     expect(usedBy(theme, "font-family").length).toBeGreaterThan(0);
   });
 
@@ -101,6 +102,7 @@ describe("a file of a style theme", () => {
     [{ values: { "radius-control": "9999px" } }, "Corners of controls"],
     [{ values: { "radius-control": "4px; } * { color: red" } }, "Corners of controls"],
     [{ values: { "focus-width": "0px" } }, "Focus ring"],
+    [{ values: { "space-2": "1px" } }, "Space 2"],
     [{ values: { "font-family": "x; color: red" } }, "Font"],
     [{ values: { "font-family": '"open' } }, "Font"],
     [{ values: { "font-family": "url(https://example.com/x)" } }, "Font"],

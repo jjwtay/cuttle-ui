@@ -1,5 +1,5 @@
 /** The popups of Bootstrap: `dropdown-menu`, `tooltip` and `modal`. */
-import { ink, mix } from "../../internal/css.js";
+import { ink, mix, space } from "../../internal/css.js";
 import { field } from "./forms.js";
 
 const LINE = "var(--cuttle-border-width) solid var(--cuttle-color-border)";
@@ -9,14 +9,14 @@ export const surface = `
   [part="popup"] {
     --_gap: 2px;
     min-width: 160px;
-    padding: 8px 0;
+    padding: ${space(8)} 0;
     border: ${LINE};
     border-radius: var(--cuttle-radius-container);
   }
 `;
 const itemText = `
-    gap: 8px;
-    padding: 4px 16px;
+    gap: ${space(8)};
+    padding: ${space(4)} ${space(16)};
     font-size: var(--cuttle-font-size-md);
     line-height: 1.5;`;
 const item = `
@@ -58,16 +58,16 @@ export const menuItem = `
   [data-expanded] { background-color: ${HOVER}; }
 `;
 /** For a group in a menu. */
-export const menuGroup = `[part="label"] { padding: 8px 16px; font-size: 0.875rem; line-height: 1.5; }`;
+export const menuGroup = `[part="label"] { padding: ${space(8)} ${space(16)}; font-size: 0.875rem; line-height: 1.5; }`;
 /** For a line in a menu. */
-export const menuDivider = `[part="base"] { margin: 8px 0; }`;
+export const menuDivider = `[part="base"] { margin: ${space(8)} 0; }`;
 
 /** For the tooltip. */
 export const tooltip = `
   [part="popup"] {
     --_gap: 6px;
     max-width: min(200px, 100vw - 16px);
-    padding: 4px 8px;
+    padding: ${space(4)} ${space(8)};
     border-radius: var(--cuttle-radius-control);
     background: ${mix("var(--cuttle-color-on-surface)", "90%", "var(--cuttle-color-surface)")};
     color: var(--cuttle-color-surface);
@@ -84,8 +84,8 @@ export const tooltip = `
 
 /** For the dialog. All of it scrolls when it is long. */
 export const dialog = `
-  [part="base"] { padding: 8px; }
-  @media (min-width: 576px) { [part="base"] { padding: 28px; } }
+  [part="base"] { padding: ${space(8)}; }
+  @media (min-width: 576px) { [part="base"] { padding: ${space(28)}; } }
   [part="panel"] {
     max-width: 500px;
     margin: 0 auto auto;
@@ -98,15 +98,15 @@ export const dialog = `
     display: grid;
     grid-template-columns: 1fr auto;
     align-items: center;
-    padding: 16px;
+    padding: ${space(16)};
     border-bottom: ${LINE};
   }
   [part="title"] { font-size: 1.25rem; font-weight: 500; line-height: 1.5; }
   [part="description"] { grid-row: 2; color: var(--cuttle-color-on-surface-muted); }
-  [part="close"] { grid-column: 2; grid-row: 1; padding: 4px; border-radius: 6px; color: ${ink("60%")}; font-size: 1.1rem; }
+  [part="close"] { grid-column: 2; grid-row: 1; padding: ${space(4)}; border-radius: 6px; color: ${ink("60%")}; font-size: 1.1rem; }
   @media (hover: hover) { [part="close"]:hover { color: var(--cuttle-color-on-surface); } }
-  [part="content"] { padding: 16px; }
-  [part="actions"] { gap: 8px; padding: 12px; border-top: ${LINE}; }
+  [part="content"] { padding: ${space(16)}; }
+  [part="actions"] { gap: ${space(8)}; padding: ${space(12)}; border-top: ${LINE}; }
   [data-state="open"] { animation: fade 150ms linear; }
   [data-state="closing"] { animation: fade 150ms linear reverse forwards; }
   [data-state="open"] [part="panel"] { animation: slide 300ms ease-out; }

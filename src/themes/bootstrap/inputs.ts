@@ -1,5 +1,5 @@
 /** From `form-range` and the file input. The calendar and the lists of times are made of its other parts. */
-import { ink } from "../../internal/css.js";
+import { ink, space } from "../../internal/css.js";
 import { field } from "./forms.js";
 import { surface } from "./popups.js";
 
@@ -37,8 +37,8 @@ export const fileField = `
 const picker = `${field} ${surface}`;
 /** For the calendar. */
 export const calendar = `
-  [part="base"] { padding: 4px 12px; font-size: 0.9375rem; }
-  [part="title"] { padding: 4px 8px; border-radius: 6px; font-weight: 500; }
+  [part="base"] { padding: ${space(4)} ${space(12)}; font-size: 0.9375rem; }
+  [part="title"] { padding: ${space(4)} ${space(8)}; border-radius: 6px; font-weight: 500; }
   [part~="step"], [part="day"], [part="year"] { border-radius: 6px; }
   [part="weekday"] { font-weight: 500; }
   @media (hover: hover) { :is([part="title"], [part~="step"], [part="day"], [part="year"]):not(:disabled):hover { background-color: ${HOVER}; } }

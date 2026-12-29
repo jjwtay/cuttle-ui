@@ -1,4 +1,5 @@
 /** The toggle group: joined buttons that show what is chosen, also known as a segmented button. */
+import { space } from "../css.js";
 import type { ControlSize } from "../form/field.js";
 import { FormControl } from "../form/form-control.js";
 import type { Problem } from "../form/form-control.js";
@@ -11,8 +12,8 @@ const base = `
   :host { display: inline-block; vertical-align: middle; }
   [part="base"] { color: var(--cuttle-color-on-surface); font-family: var(--cuttle-font-family); }
   [part="label"][hidden], [part="help"]:empty { display: none; }
-  [part="label"] { margin-bottom: 6px; font-size: var(--cuttle-font-size-md); line-height: 1.4; }
-  [part="help"] { margin-top: 4px; color: var(--cuttle-color-on-surface-muted); font-size: 0.75rem; line-height: 1.4; }
+  [part="label"] { margin-bottom: ${space(6)}; font-size: var(--cuttle-font-size-md); line-height: 1.4; }
+  [part="help"] { margin-top: ${space(4)}; color: var(--cuttle-color-on-surface-muted); font-size: 0.75rem; line-height: 1.4; }
   [data-invalid] [part="help"] { color: var(--cuttle-color-danger-text); }
   [part="required"] { margin-inline-start: 0.25em; }
   [part="items"] { box-sizing: border-box; display: inline-flex; max-width: 100%; }

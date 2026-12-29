@@ -1,5 +1,5 @@
 /** What shows information in shadcn/ui, from `alert.tsx`, `badge.tsx`, `tabs.tsx`, `card.tsx` and others. */
-import { ink, mix } from "../../internal/css.js";
+import { ink, mix, space } from "../../internal/css.js";
 
 const text = "font-size: var(--cuttle-font-size-md); line-height: 1.25rem;";
 const RAISED = "var(--cuttle-color-surface-raised)";
@@ -7,8 +7,8 @@ const RAISED = "var(--cuttle-color-surface-raised)";
 /** For the alert. It has a text in the color of its intent, on the color of a card. */
 export const alert = `
   [part="base"] {
-    gap: 12px;
-    padding: 11px 15px;
+    gap: ${space(12)};
+    padding: ${space(11)} ${space(15)};
     border: 1px solid var(--cuttle-color-border);
     border-radius: var(--cuttle-radius-container);
     background-color: ${RAISED};
@@ -21,15 +21,15 @@ export const alert = `
   [data-has-title]:is([data-intent="info"], [data-intent="neutral"]) [part="message"] {
     color: var(--cuttle-color-on-surface-muted);
   }
-  [part="close"] { margin: -2px -4px; border-radius: 4px; font-size: 0.8rem; }
+  [part="close"] { margin: -2px ${space(-4)}; border-radius: 4px; font-size: 0.8rem; }
 `;
 
 /** For the toast: `sonner.tsx`. */
 export const toast = `
   [part="base"] {
-    gap: 8px;
+    gap: ${space(8)};
     width: min(356px, 100%);
-    padding: 15px;
+    padding: ${space(15)};
     border: 1px solid var(--cuttle-color-border);
     border-radius: var(--cuttle-radius-container);
     background-color: ${RAISED};
@@ -47,21 +47,21 @@ export const toast = `
   @media (prefers-reduced-motion: reduce) { [part="base"] { animation: none !important; } }
 `;
 /** For the place of the toasts. */
-export const toaster = `[part="base"] { gap: 14px; }`;
+export const toaster = `[part="base"] { gap: ${space(14)}; }`;
 
 /** For the badge. */
 export const badge = `
   [part="base"] {
-    gap: 4px;
-    padding: 1px 7px;
+    gap: ${space(4)};
+    padding: 1px ${space(7)};
     border: 1px solid transparent;
     border-radius: 99px;
     font-size: 0.75rem;
     font-weight: var(--cuttle-font-weight-strong);
     line-height: 1rem;
   }
-  [data-size="small"] { padding: 0 5px; font-size: 0.6875rem; }
-  [data-size="large"] { padding: 3px 9px; font-size: 0.875rem; }
+  [data-size="small"] { padding: 0 ${space(5)}; font-size: 0.6875rem; }
+  [data-size="large"] { padding: 3px ${space(9)}; font-size: 0.875rem; }
   [data-variant="solid"] { background-color: var(--cuttle-intent); color: var(--cuttle-on-intent); }
   [data-variant="soft"] { background-color: var(--cuttle-intent-soft); color: var(--cuttle-on-intent-soft); }
   [data-variant="outline"] { border-color: var(--cuttle-color-border); color: var(--cuttle-intent-text); }
@@ -83,7 +83,7 @@ export const progress = `
 
 /** For the tabs. */
 export const tabs = `
-  [part="base"] { gap: 8px; }
+  [part="base"] { gap: ${space(8)}; }
   [part="list"] {
     align-self: flex-start;
     height: 36px;
@@ -96,8 +96,8 @@ export const tabs = `
 /** For one tab. */
 export const tab = `
   [part="base"] {
-    gap: 6px;
-    padding: 0 8px;
+    gap: ${space(6)};
+    padding: 0 ${space(8)};
     border: 1px solid transparent;
     border-radius: 8px;
     color: ${ink("70%")};
@@ -122,17 +122,17 @@ export const tabPanel = `[part="base"] { ${text} }`;
 /** For the card. */
 export const card = `
   [part="base"] {
-    gap: 24px;
-    padding: 23px 0;
+    gap: ${space(24)};
+    padding: ${space(23)} 0;
     border: 1px solid var(--cuttle-color-border);
     border-radius: 14px;
     box-shadow: var(--cuttle-shadow-2);
     ${text}
   }
-  [part="media"] { margin-top: -23px; }
-  [part="header"], [part="content"], [part="actions"] { padding: 0 23px; }
-  [part="heading"] { display: grid; gap: 8px; }
+  [part="media"] { margin-top: ${space(-23)}; }
+  [part="header"], [part="content"], [part="actions"] { padding: 0 ${space(23)}; }
+  [part="heading"] { display: grid; gap: ${space(8)}; }
   [part="title"] { font-size: 1rem; font-weight: 600; line-height: 1; }
   [part="description"] { color: var(--cuttle-color-on-surface-muted); }
-  [part="actions"] { gap: 8px; }
+  [part="actions"] { gap: ${space(8)}; }
 `;

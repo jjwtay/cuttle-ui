@@ -1,5 +1,5 @@
 /** The popups of Material 3, from the tokens of `menu`, `plain-tooltip` and `dialog`. */
-import { ink, mix } from "../../internal/css.js";
+import { ink, mix, space } from "../../internal/css.js";
 import { select as olderSelect } from "../material-2/popups.js";
 import { field } from "./forms.js";
 import { rippleCss } from "./ripple-css.js";
@@ -9,7 +9,7 @@ const MENU = `${mix("var(--cuttle-color-surface-raised)", "60%", "var(--cuttle-c
 export const surface = `
   [part="popup"] {
     min-width: 112px;
-    padding: 8px 0;
+    padding: ${space(8)} 0;
     border-radius: 4px;
     background: ${MENU};
     box-shadow: var(--cuttle-shadow-2);
@@ -23,9 +23,9 @@ export const surface = `
   @media (prefers-reduced-motion: reduce) { [part="popup"] { animation: none !important; } }
 `;
 const itemText = `
-    gap: 12px;
+    gap: ${space(12)};
     min-height: 56px;
-    padding: 12px 16px;
+    padding: ${space(12)} ${space(16)};
     font-size: 1rem;
     line-height: 1.5rem;
     letter-spacing: 0;`;
@@ -56,16 +56,16 @@ export const menuItem = `
   [data-expanded] { background-color: ${ink("8%")}; }
 `;
 /** For a group in a menu. */
-export const menuGroup = `[part="label"] { padding: 8px 12px; font-size: 0.75rem; font-weight: 500; line-height: 1rem; }`;
+export const menuGroup = `[part="label"] { padding: ${space(8)} ${space(12)}; font-size: 0.75rem; font-weight: 500; line-height: 1rem; }`;
 /** For a line in a menu. */
-export const menuDivider = `[part="base"] { margin: 8px 0; }`;
+export const menuDivider = `[part="base"] { margin: ${space(8)} 0; }`;
 
 /** For the tooltip. */
 export const tooltip = `
   [part="popup"] {
     --_gap: 4px;
     min-height: 24px;
-    padding: 4px 8px;
+    padding: ${space(4)} ${space(8)};
     border-radius: 4px;
     background: ${ink("90%", "var(--cuttle-color-surface)")};
     color: var(--cuttle-color-surface);
@@ -81,7 +81,7 @@ export const tooltip = `
 
 /** For the dialog. It slides down while it unfolds. */
 export const dialog = `
-  [part="base"] { padding: 24px; }
+  [part="base"] { padding: ${space(24)}; }
   [part="panel"] {
     width: fit-content;
     min-width: min(280px, 100%);
@@ -93,17 +93,17 @@ export const dialog = `
     line-height: 1.25rem;
     letter-spacing: 0;
   }
-  [part="header"] { flex: none; padding: 24px 24px 16px; }
+  [part="header"] { flex: none; padding: ${space(24)} ${space(24)} ${space(16)}; }
   [part="title"] { color: var(--cuttle-color-on-surface); font-size: 1.5rem; font-weight: 400; line-height: 2rem; letter-spacing: 0; }
   [data-closable] [part="title"] { padding-inline-end: 32px; }
-  [part="description"] { margin-top: 24px; }
-  [part="content"] { flex: 1 1 auto; padding: 0 24px 24px; overflow-y: auto; }
-  [part="base"]:not([data-has-title], [data-has-description], [data-closable]) [part="content"] { padding-top: 24px; }
-  [part="actions"] { flex: none; gap: 8px; padding: 8px 24px 24px; }
+  [part="description"] { margin-top: ${space(24)}; }
+  [part="content"] { flex: 1 1 auto; padding: 0 ${space(24)} ${space(24)}; overflow-y: auto; }
+  [part="base"]:not([data-has-title], [data-has-description], [data-closable]) [part="content"] { padding-top: ${space(24)}; }
+  [part="actions"] { flex: none; gap: ${space(8)}; padding: ${space(8)} ${space(24)} ${space(24)}; }
   [part="close"] {
     position: absolute;
-    top: 16px;
-    inset-inline-end: 16px;
+    top: ${space(16)};
+    inset-inline-end: ${space(16)};
     width: 40px;
     height: 40px;
     border-radius: 50%;

@@ -1,5 +1,5 @@
 /** From `ListItemButton.js`, `Breadcrumbs.js`, `PaginationItem.js`, `AppBar.js` and `TableCell.js`. */
-import { ink, mix, tint } from "../../internal/css.js";
+import { ink, mix, space, tint } from "../../internal/css.js";
 import { rippleCss } from "./ripple-css.js";
 
 const PRIMARY = "var(--cuttle-color-primary-text)";
@@ -7,10 +7,10 @@ const HOVER = tint("var(--cuttle-color-on-surface)", 4);
 const text = "font-size: 1rem; line-height: 1.5; letter-spacing: 0.00938em;";
 const row = `
   [part="base"] { ${text} }
-  [part="action"] { gap: 16px; padding: 8px 16px; }
-  [part="text"] { margin: 4px 0; }
+  [part="action"] { gap: ${space(16)}; padding: ${space(8)} ${space(16)}; }
+  [part="text"] { margin: ${space(4)} 0; }
   ::slotted(svg[slot="start"]) { color: var(--cuttle-color-on-surface-muted); }
-  ::slotted([slot="end"]) { margin-inline-end: 16px; }
+  ::slotted([slot="end"]) { margin-inline-end: ${space(16)}; }
   @media (hover: hover) { [data-usable]:hover { background-color: ${HOVER}; } }
   [part="action"]:focus-visible { background-color: ${ink("12%")}; }
   [data-disabled] [part="action"] { opacity: 0.38; }
@@ -20,7 +20,7 @@ const row = `
 `;
 
 /** For the list. */
-export const list = `[part="base"] { padding: 8px 0; }`;
+export const list = `[part="base"] { padding: ${space(8)} 0; }`;
 /** For a row of it. */
 export const listItem = `
   ${row}
@@ -32,7 +32,7 @@ export const breadcrumb = `[part="base"] { ${text} }`;
 export const breadcrumbItem = `
   @media (hover: hover) { a[part="base"]:hover { text-decoration: underline; } }
   [data-current] { color: var(--cuttle-color-on-surface); }
-  [part="separator"] { margin: 0 8px; }
+  [part="separator"] { margin: 0 ${space(8)}; }
   [part="separator"] svg { display: none; }
   [part="separator"]::before { content: "/"; }
 `;
@@ -41,8 +41,8 @@ export const pagination = `
   [part="base"] { --_size: 32px; font-size: 0.875rem; line-height: 1.43; letter-spacing: 0.01071em; }
   [data-size="small"] { --_size: 26px; }
   [data-size="large"] { --_size: 40px; font-size: 0.9375rem; }
-  [part~="page"], [part="gap"] { margin: 0 3px; padding: 0 6px; border-radius: 99px; }
-  [data-size="small"] > * { margin: 0 1px; padding: 0 4px; }
+  [part~="page"], [part="gap"] { margin: 0 3px; padding: 0 ${space(6)}; border-radius: 99px; }
+  [data-size="small"] > * { margin: 0 1px; padding: 0 ${space(4)}; }
   @media (hover: hover) { [part~="page"]:not(:disabled):hover { background-color: ${HOVER}; } }
   [part~="page"]:focus-visible { background-color: ${ink("12%")}; }
   [aria-current] { background-color: var(--cuttle-intent) !important; color: var(--cuttle-on-intent); }
@@ -51,19 +51,19 @@ export const pagination = `
 /** For the app bar. */
 export const appBar = `
   [part="base"] {
-    gap: 8px;
+    gap: ${space(8)};
     min-height: 56px;
-    padding: 0 16px;
+    padding: 0 ${space(16)};
     background-color: ${mix("white", "9%", "var(--cuttle-color-surface)")};
     box-shadow: var(--cuttle-shadow-2);
     ${text}
   }
-  @media (min-width: 600px) { [part="base"] { min-height: 64px; padding: 0 24px; } }
-  [part="title"] { margin-inline-end: 16px; font-size: 1.25rem; font-weight: 500; line-height: 1.6; letter-spacing: 0.0075em; }
-  [part="content"], [part="end"] { gap: 8px; }
+  @media (min-width: 600px) { [part="base"] { min-height: 64px; padding: 0 ${space(24)}; } }
+  [part="title"] { margin-inline-end: ${space(16)}; font-size: 1.25rem; font-weight: 500; line-height: 1.6; letter-spacing: 0.0075em; }
+  [part="content"], [part="end"] { gap: ${space(8)}; }
 `;
 /** For the navigation. */
-export const nav = `[part="base"] { padding: 8px 0; }`;
+export const nav = `[part="base"] { padding: ${space(8)} 0; }`;
 /** For a page in it. */
 export const navItem = `
   ${row}
@@ -71,23 +71,23 @@ export const navItem = `
 /** For pages that belong together. */
 export const navGroup = `
   div[part="label"] {
-    gap: 16px;
+    gap: ${space(16)};
     min-height: 48px;
-    padding: 0 16px;
+    padding: 0 ${space(16)};
     color: var(--cuttle-color-on-surface-muted);
     font-size: 0.875rem;
     font-weight: 500;
   }
-  button[part="label"] { gap: 16px; padding: 12px 16px; ${text} }
+  button[part="label"] { gap: ${space(16)}; padding: ${space(12)} ${space(16)}; ${text} }
   @media (hover: hover) { button[part="label"]:hover { background-color: ${HOVER}; } }
-  [data-collapsible] [part="items"] { padding-inline-start: 16px; }
+  [data-collapsible] [part="items"] { padding-inline-start: ${space(16)}; }
 `;
 /** For the table. It is in the page, so its rules have the name of the component. */
 export const table = `
   :where(cuttle-table table) { font-size: 0.875rem; line-height: 1.43; letter-spacing: 0.01071em; }
-  :where(cuttle-table :is(th, td)) { padding: 16px; border-bottom: 1px solid var(--cuttle-color-border); }
-  :where(cuttle-table[size="small"] :is(th, td)) { padding: 6px 16px; }
-  :where(cuttle-table[size="large"] :is(th, td)) { padding: 20px 16px; }
+  :where(cuttle-table :is(th, td)) { padding: ${space(16)}; border-bottom: 1px solid var(--cuttle-color-border); }
+  :where(cuttle-table[size="small"] :is(th, td)) { padding: ${space(6)} ${space(16)}; }
+  :where(cuttle-table[size="large"] :is(th, td)) { padding: ${space(20)} ${space(16)}; }
   :where(cuttle-table th) { font-weight: 500; line-height: 1.5rem; }
   :where(cuttle-table[striped] tbody tr:nth-of-type(odd)) { background-color: ${ink("4%")}; }
   @media (hover: hover) { :where(cuttle-table[hover] tbody tr:hover) { background-color: ${ink("6%")}; } }

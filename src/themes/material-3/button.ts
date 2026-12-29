@@ -1,5 +1,5 @@
 /** The buttons of Material 3, from the tokens of `filled-button` and the others. */
-import { ink, mix } from "../../internal/css.js";
+import { ink, mix, space } from "../../internal/css.js";
 import { pressedCss } from "../pressed.js";
 import { rippleCss } from "./ripple-css.js";
 
@@ -8,8 +8,8 @@ const layer = (part: string, over: string): string => mix("currentColor", part, 
 /** The CSS of the button. */
 export const button = `
   [part="base"] {
-    --_x: 23px;
-    gap: 8px;
+    --_x: ${space(23)};
+    gap: ${space(8)};
     height: 40px;
     padding: 0 var(--_x);
     border: var(--cuttle-border-width) solid transparent;
@@ -20,11 +20,11 @@ export const button = `
   }
   [part="effects"] { inset: calc(-1 * var(--cuttle-border-width)); }
   ::slotted(svg) { width: 18px; height: 18px; }
-  ::slotted([slot="start"]) { margin-inline-start: -8px; }
-  ::slotted([slot="end"]) { margin-inline-end: -8px; }
-  [data-size="small"] { --_x: 15px; height: 32px; }
-  [data-size="large"] { --_x: 31px; height: 48px; font-size: var(--cuttle-font-size-lg); }
-  [data-variant="text"] { --_x: 11px; }
+  ::slotted([slot="start"]) { margin-inline-start: ${space(-8)}; }
+  ::slotted([slot="end"]) { margin-inline-end: ${space(-8)}; }
+  [data-size="small"] { --_x: ${space(15)}; height: 32px; }
+  [data-size="large"] { --_x: ${space(31)}; height: 48px; font-size: var(--cuttle-font-size-lg); }
+  [data-variant="text"] { --_x: ${space(11)}; }
   [data-variant="text"] ::slotted([slot]) { margin-inline: 0; }
 
   [data-variant="solid"] { background-color: var(--cuttle-intent); color: var(--cuttle-on-intent); }

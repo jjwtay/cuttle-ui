@@ -129,6 +129,7 @@ In this order, each finished before the next:
 1. Done: a drawer that leaves the page usable, and the editor for color themes: preview, contrast check, downloads
 2. Done: uploading color themes, and keeping them in the dropdown. They are saved while the reader edits
 3. Done: the same for style themes. A style builds on one of ours and only has what is different. The form shows the variables that do something in that theme, and says which components follow them
+4. Done: spacing. The themes follow `--cuttle-space-1` to `--cuttle-space-6`, and look the same as before by default. Sizes of 1 to 3 px, the inside of a switch, and room for an icon stay as they are. `line-height` and `font-weight-normal` had no use, and are gone
 
 ### 2. Enterprise widgets
 
@@ -159,6 +160,5 @@ Loads components into one UI from a configuration file, with each `src` pointing
 
 ## Open questions
 
-- Eight style variables do nothing yet: `space-1` to `space-6`, `line-height` and `font-weight-normal`. Should the themes use them, or should they go? Others only reach a part of the components, because a theme has fixed values, such as the text sizes of Material.
 - Which shadcn/ui style should we match? The paper test used `new-york`.
 - Besides the data grid, which enterprise widgets come between the searchable select and the WYSIWYG editor?

@@ -80,16 +80,18 @@ There are deliberately **no** finished hover, pressed, focus or disabled colors,
 
 Shared by all components. A style theme sets every one.
 
-| Group     | Variables                                                                                                               |
-| --------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Shape     | `--cuttle-radius-control`, `--cuttle-radius-container`, `--cuttle-border-width`                                         |
-| Type      | `--cuttle-font-family`, `--cuttle-font-size-{sm,md,lg}`, `--cuttle-line-height`, `--cuttle-font-weight-{normal,strong}` |
-| Spacing   | `--cuttle-space-{1..6}`                                                                                                 |
-| Elevation | `--cuttle-shadow-{1..4}`, built from `--cuttle-color-shadow`                                                            |
-| Motion    | `--cuttle-duration-{fast,normal}`, `--cuttle-easing`                                                                    |
-| Focus     | `--cuttle-focus-width`, `--cuttle-focus-offset`                                                                         |
+| Group     | Variables                                                                              |
+| --------- | -------------------------------------------------------------------------------------- |
+| Shape     | `--cuttle-radius-control`, `--cuttle-radius-container`, `--cuttle-border-width`        |
+| Type      | `--cuttle-font-family`, `--cuttle-font-size-{sm,md,lg}`, `--cuttle-font-weight-strong` |
+| Spacing   | `--cuttle-space-{1..6}`                                                                |
+| Elevation | `--cuttle-shadow-{1..4}`, built from `--cuttle-color-shadow`                           |
+| Motion    | `--cuttle-duration-{fast,normal}`, `--cuttle-easing`                                   |
+| Focus     | `--cuttle-focus-width`, `--cuttle-focus-offset`                                        |
 
-Component-specific values, such as button padding, live in the style theme's component CSS. They become shared variables only when a second component needs them.
+The space between things follows the spacing. Our themes write it as `space(15)`, which is the size of the framework in pixels, made from these variables (`src/internal/css.ts`). What is smaller than 4px is a correction and stays as it is, and so do the sizes of the things themselves.
+
+Other component-specific values, such as the height of a button, live in the style theme's component CSS. They become shared variables only when a second component needs them.
 
 ## 4. How states derive from colors
 

@@ -1,4 +1,5 @@
 /** The slider: a number, or a range between two, chosen by moving a handle. */
+import { space } from "../css.js";
 import type { ControlSize } from "../form/field.js";
 import { FormControl } from "../form/form-control.js";
 import type { Problem } from "../form/form-control.js";
@@ -22,7 +23,7 @@ const base = `
     font-size: var(--cuttle-font-size-md);
     line-height: 1.5;
   }
-  [part="header"] { display: flex; gap: 8px; justify-content: space-between; }
+  [part="header"] { display: flex; gap: ${space(8)}; justify-content: space-between; }
   [part="header"][hidden], [part="help"]:empty { display: none; }
   [part="value"] { font-variant-numeric: tabular-nums; }
   [part="control"] {

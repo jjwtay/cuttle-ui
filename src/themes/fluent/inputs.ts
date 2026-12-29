@@ -1,5 +1,5 @@
 /** From the styles of its slider and its calendar. It has no file field. */
-import { ink } from "../../internal/css.js";
+import { ink, space } from "../../internal/css.js";
 import { field } from "./forms.js";
 import { surface } from "./popups.js";
 
@@ -12,7 +12,7 @@ export const slider = `
   [part="base"] { --_ring: 4px; line-height: 1.25rem; }
   [data-size="small"] { --_thumb: 16px; --_track: 2px; --_ring: 3px; }
   [data-size="large"] { --_thumb: 24px; --_track: 6px; --_ring: 5px; }
-  [part="header"] { padding: 2px 0 4px; }
+  [part="header"] { padding: 2px 0 ${space(4)}; }
   [part="track"] { background-color: var(--cuttle-border-control); }
   [part="thumb"] {
     border: 1px solid var(--cuttle-border-control);
@@ -29,13 +29,13 @@ export const fileField = `${field} [part="browse"] { font-weight: var(--cuttle-f
 const picker = `
   ${field}
   ${surface}
-  [part="toggle"] { margin-inline-end: -4px; }
+  [part="toggle"] { margin-inline-end: ${space(-4)}; }
   [part="toggle"] svg { width: 20px; height: 20px; }
 `;
 /** For the calendar. */
 export const calendar = `
-  [part="base"] { --_cell: 32px; padding: 8px; }
-  [part="title"] { padding: 4px 8px; border-radius: 4px; font-weight: var(--cuttle-font-weight-strong); }
+  [part="base"] { --_cell: 32px; padding: ${space(8)}; }
+  [part="title"] { padding: ${space(4)} ${space(8)}; border-radius: 4px; font-weight: var(--cuttle-font-weight-strong); }
   [part~="step"], [part="day"], [part="year"] { border-radius: 4px; }
   [part="weekday"] { color: var(--cuttle-color-on-surface); font-size: 0.875rem; }
   @media (hover: hover) { :is([part="title"], [part~="step"], [part="day"], [part="year"]):not(:disabled):hover { background-color: ${HOVER}; } }

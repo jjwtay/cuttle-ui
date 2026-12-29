@@ -1,12 +1,12 @@
 /** The popups of Material UI, from `Menu.js`, `MenuItem.js`, `Tooltip.js` and `Dialog.js`. */
-import { ink, mix, tint } from "../../internal/css.js";
+import { ink, mix, space, tint } from "../../internal/css.js";
 import { field } from "./forms.js";
 import { rippleCss } from "./ripple-css.js";
 
 /** The box of every popup. */
 export const paper = `
   [part="popup"] {
-    padding: 8px 0;
+    padding: ${space(8)} 0;
     border-radius: var(--cuttle-radius-container);
     box-shadow: var(--cuttle-shadow-3);
     transform-origin: top left;
@@ -20,9 +20,9 @@ export const paper = `
   @media (prefers-reduced-motion: reduce) { [part="popup"] { animation: none !important; } }
 `;
 const itemText = `
-    gap: 12px;
+    gap: ${space(12)};
     min-height: 36px;
-    padding: 6px 16px;
+    padding: ${space(6)} ${space(16)};
     font-size: 1rem;
     line-height: 1.5;
     letter-spacing: 0.00938em;`;
@@ -44,7 +44,7 @@ export const select = `
   [part="arrow"] {
     width: 1.5em;
     height: 1.5em;
-    margin-inline-end: -7px;
+    margin-inline-end: ${space(-7)};
     color: var(--cuttle-color-on-surface-muted);
     transition: rotate 225ms;
   }
@@ -75,20 +75,20 @@ export const menuItem = `
   ${item}
   [part="base"]:not([data-intent="neutral"]) { color: var(--cuttle-intent-text); }
   [data-expanded] { background-color: ${tint("var(--cuttle-color-on-surface)", 4)}; }
-  [part="arrow"] { margin-inline-end: -8px; color: var(--cuttle-color-on-surface-muted); }
+  [part="arrow"] { margin-inline-end: ${space(-8)}; color: var(--cuttle-color-on-surface-muted); }
 `;
 /** For a group in a menu: `ListSubheader.js`. */
 export const menuGroup = `
-  [part="label"] { padding: 0 16px; font-size: 0.875rem; font-weight: 500; line-height: 36px; }
+  [part="label"] { padding: 0 ${space(16)}; font-size: 0.875rem; font-weight: 500; line-height: 36px; }
 `;
 /** For a line in a menu. */
-export const menuDivider = `[part="base"] { margin: 8px 0; }`;
+export const menuDivider = `[part="base"] { margin: ${space(8)} 0; }`;
 
 /** For the tooltip. */
 export const tooltip = `
   [part="popup"] {
     --_gap: 14px;
-    padding: 4px 8px;
+    padding: ${space(4)} ${space(8)};
     border-radius: var(--cuttle-radius-control);
     background: ${mix("black", "62%", "white")};
     color: white;
@@ -105,7 +105,7 @@ export const tooltip = `
 
 /** For the dialog. The surface gets lighter with its height, which only shows in the dark. */
 export const dialog = `
-  [part="base"] { padding: 32px; }
+  [part="base"] { padding: ${space(32)}; }
   [part="panel"] {
     width: fit-content;
     min-width: min(280px, 100%);
@@ -118,17 +118,17 @@ export const dialog = `
     line-height: 1.5;
     letter-spacing: 0.00938em;
   }
-  [part="header"] { flex: none; padding: 16px 24px; }
+  [part="header"] { flex: none; padding: ${space(16)} ${space(24)}; }
   [part="title"] { font-size: 1.25rem; font-weight: 500; line-height: 1.6; letter-spacing: 0.0075em; }
   [data-closable] [part="title"] { padding-inline-end: 32px; }
-  [part="description"] { margin-top: 16px; color: var(--cuttle-color-on-surface-muted); }
-  [part="content"] { flex: 1 1 auto; padding: 0 24px 20px; overflow-y: auto; }
-  [part="base"]:not([data-has-title], [data-has-description], [data-closable]) [part="content"] { padding-top: 20px; }
-  [part="actions"] { flex: none; gap: 8px; padding: 8px; }
+  [part="description"] { margin-top: ${space(16)}; color: var(--cuttle-color-on-surface-muted); }
+  [part="content"] { flex: 1 1 auto; padding: 0 ${space(24)} ${space(20)}; overflow-y: auto; }
+  [part="base"]:not([data-has-title], [data-has-description], [data-closable]) [part="content"] { padding-top: ${space(20)}; }
+  [part="actions"] { flex: none; gap: ${space(8)}; padding: ${space(8)}; }
   [part="close"] {
     position: absolute;
-    top: 12px;
-    inset-inline-end: 12px;
+    top: ${space(12)};
+    inset-inline-end: ${space(12)};
     width: 40px;
     height: 40px;
     border-radius: 50%;

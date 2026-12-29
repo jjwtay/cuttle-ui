@@ -1,5 +1,5 @@
 /** The button of Fluent, from `useButtonStyles`. */
-import { ink, mix } from "../../internal/css.js";
+import { ink, mix, space } from "../../internal/css.js";
 import { pressedCss } from "../pressed.js";
 
 const TOWARD = "var(--cuttle-color-hover-toward)";
@@ -7,9 +7,9 @@ const TOWARD = "var(--cuttle-color-hover-toward)";
 /** The CSS of the button. */
 export const button = `
   [part="base"] {
-    gap: 6px;
+    gap: ${space(6)};
     min-width: 96px;
-    padding: 5px 11px;
+    padding: ${space(5)} ${space(11)};
     border: var(--cuttle-border-width) solid transparent;
     border-radius: var(--cuttle-radius-control);
     font: var(--cuttle-font-weight-strong) var(--cuttle-font-size-md) / 1.25rem var(--cuttle-font-family);
@@ -17,11 +17,11 @@ export const button = `
       border-color var(--cuttle-duration-fast) var(--cuttle-easing);
   }
   ::slotted(svg) { width: 20px; height: 20px; }
-  [data-size="small"] { min-width: 64px; padding: 3px 7px; font-size: var(--cuttle-font-size-sm); font-weight: 400; line-height: 1rem; }
-  [data-size="large"] { padding: 8px 15px; font-size: var(--cuttle-font-size-lg); line-height: 1.375rem; }
-  [data-icon-only] { min-width: 32px; padding: 5px; }
+  [data-size="small"] { min-width: 64px; padding: 3px ${space(7)}; font-size: var(--cuttle-font-size-sm); font-weight: 400; line-height: 1rem; }
+  [data-size="large"] { padding: ${space(8)} ${space(15)}; font-size: var(--cuttle-font-size-lg); line-height: 1.375rem; }
+  [data-icon-only] { min-width: 32px; padding: ${space(5)}; }
   [data-icon-only][data-size="small"] { min-width: 24px; padding: 1px; }
-  [data-icon-only][data-size="large"] { min-width: 40px; padding: 7px; }
+  [data-icon-only][data-size="large"] { min-width: 40px; padding: ${space(7)}; }
   [data-icon-only] [part="label"] { display: flex; }
   [data-icon-only][data-size="large"] ::slotted(svg) { width: 24px; height: 24px; }
 

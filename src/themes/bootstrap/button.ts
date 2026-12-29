@@ -1,5 +1,5 @@
 /** The button of Bootstrap. */
-import { mix } from "../../internal/css.js";
+import { mix, space } from "../../internal/css.js";
 import { pressedCss } from "../pressed.js";
 
 const SHIFT = "var(--cuttle-intent-shift)";
@@ -8,19 +8,19 @@ const SHIFT = "var(--cuttle-intent-shift)";
 export const button = `
   [part="base"] {
     gap: 0.5em;
-    padding: 6px 12px;
+    padding: ${space(6)} ${space(12)};
     border: var(--cuttle-border-width) solid transparent;
     border-radius: var(--cuttle-radius-control);
     font: 400 var(--cuttle-font-size-md) / 1.5 var(--cuttle-font-family);
     transition: color 150ms, background-color 150ms, border-color 150ms, box-shadow 150ms;
   }
   ::slotted(svg) { width: 1em; height: 1em; }
-  [data-size="small"] { padding: 4px 8px; border-radius: 4px; font-size: var(--cuttle-font-size-sm); }
-  [data-size="large"] { padding: 8px 16px; border-radius: 8px; font-size: var(--cuttle-font-size-lg); }
-  [data-icon-only] { padding: 6px; }
+  [data-size="small"] { padding: ${space(4)} ${space(8)}; border-radius: 4px; font-size: var(--cuttle-font-size-sm); }
+  [data-size="large"] { padding: ${space(8)} ${space(16)}; border-radius: 8px; font-size: var(--cuttle-font-size-lg); }
+  [data-icon-only] { padding: ${space(6)}; }
   [data-icon-only] [part="label"] { display: flex; }
-  [data-icon-only][data-size="small"] { padding: 4px; }
-  [data-icon-only][data-size="large"] { padding: 8px; }
+  [data-icon-only][data-size="small"] { padding: ${space(4)}; }
+  [data-icon-only][data-size="large"] { padding: ${space(8)}; }
   [data-icon-only] ::slotted(svg) { width: 1.5em; height: 1.5em; }
 
   [data-variant="solid"] {

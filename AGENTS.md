@@ -74,6 +74,7 @@ One package at the root of the repository. It is not a monorepo.
 ### Themes
 
 - **Every Theme Sets Every Variable.** A new variable needs a value that cancels its effect, written down in the contract, and a default in the library.
+- **Spacing Follows the Variables:** Write padding, gaps and margins from 4px up as `space(12)`, with the size of the framework, and what lines up with them too. Not the inside of a drawing, such as a switch.
 - **Derive Colors Inside the Component,** never on `:root`, or nested color themes break.
 - **Behaviors Only Decorate:** They never change values, focus or ARIA, and respect `prefers-reduced-motion`.
 - **Check Against the Original:** Take values from the published source of the framework, and write down its version. Never copy its code without checking its license.

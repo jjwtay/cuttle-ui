@@ -1,4 +1,5 @@
 /** The time picker: a time to type, or to choose from lists of hours and minutes. */
+import { space } from "../css.js";
 import { html } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
 import { PickerField, pickerBase, pickerForcedColors } from "../picker/picker-field.js";
@@ -23,7 +24,7 @@ const base = `
     gap: 2px;
     box-sizing: border-box;
     max-height: 232px;
-    padding: 4px;
+    padding: ${space(4)};
     overflow-y: auto;
     scrollbar-width: thin;
   }
@@ -32,7 +33,7 @@ const base = `
     box-sizing: border-box;
     flex: none;
     min-width: 48px;
-    padding: 6px 8px;
+    padding: ${space(6)} ${space(8)};
     outline: none;
     border-radius: var(--cuttle-radius-control);
     color: var(--cuttle-color-on-surface);

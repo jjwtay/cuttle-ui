@@ -1,5 +1,5 @@
 /** The popups of shadcn/ui, from `dropdown-menu.tsx`, `select.tsx`, `tooltip.tsx` and `dialog.tsx`. */
-import { ink, mix, tint } from "../../internal/css.js";
+import { ink, mix, space, tint } from "../../internal/css.js";
 import { field } from "./forms.js";
 
 const ACCENT = tint("var(--cuttle-color-on-surface)", 4);
@@ -20,7 +20,7 @@ export const surface = `
   [part="popup"] {
     --_gap: 4px;
     min-width: 128px;
-    padding: 4px;
+    padding: ${space(4)};
     border: 1px solid var(--cuttle-color-border);
     border-radius: var(--cuttle-radius-control);
     box-shadow: var(--cuttle-shadow-3);
@@ -28,8 +28,8 @@ export const surface = `
   ${motion}
 `;
 const itemText = `
-    gap: 8px;
-    padding: 6px 8px;
+    gap: ${space(8)};
+    padding: ${space(6)} ${space(8)};
     border-radius: 6px;
     font-size: var(--cuttle-font-size-md);
     line-height: 1.25rem;`;
@@ -70,7 +70,7 @@ export const menuItem = `
 /** For a group in a menu. */
 export const menuGroup = `
   [part="label"] {
-    padding: 6px 8px;
+    padding: ${space(6)} ${space(8)};
     color: var(--cuttle-color-on-surface);
     font-size: var(--cuttle-font-size-md);
     font-weight: var(--cuttle-font-weight-strong);
@@ -78,13 +78,13 @@ export const menuGroup = `
   }
 `;
 /** For a line in a menu. */
-export const menuDivider = `[part="base"] { margin: 4px -4px; }`;
+export const menuDivider = `[part="base"] { margin: ${space(4)} ${space(-4)}; }`;
 
 /** For the tooltip. */
 export const tooltip = `
   [part="popup"] {
     --_gap: 6px;
-    padding: 6px 12px;
+    padding: ${space(6)} ${space(12)};
     border-radius: var(--cuttle-radius-control);
     background: var(--cuttle-color-on-surface);
     color: var(--cuttle-color-surface);
@@ -100,8 +100,8 @@ export const tooltip = `
 export const dialog = `
   [part="panel"] {
     max-width: 512px;
-    gap: 16px;
-    padding: 23px;
+    gap: ${space(16)};
+    padding: ${space(23)};
     border: 1px solid var(--cuttle-color-border);
     border-radius: var(--cuttle-radius-container);
     background-color: var(--cuttle-color-surface);
@@ -109,14 +109,14 @@ export const dialog = `
     font-size: var(--cuttle-font-size-md);
     line-height: 1.25rem;
   }
-  [part="header"] { display: flex; flex-direction: column; gap: 8px; }
+  [part="header"] { display: flex; flex-direction: column; gap: ${space(8)}; }
   [part="title"] { padding-inline-end: 24px; font-size: 1.125rem; font-weight: 600; line-height: 1; }
   [part="description"] { color: var(--cuttle-color-on-surface-muted); }
-  [part="actions"] { gap: 8px; }
+  [part="actions"] { gap: ${space(8)}; }
   [part="close"] {
     position: absolute;
-    top: 11px;
-    inset-inline-end: 11px;
+    top: ${space(11)};
+    inset-inline-end: ${space(11)};
     border-radius: 2px;
     color: ${ink("70%")};
     font-size: 0.8rem;

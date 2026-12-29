@@ -131,7 +131,12 @@ afterAll(async () => {
 
 const show = async (
   html: string,
-  { theme, color = "light", forced = false }: { theme: string; color?: string; forced?: boolean },
+  {
+    theme,
+    color = "light",
+    forced = false,
+    spacing = 1,
+  }: { theme: string; color?: string; forced?: boolean; spacing?: number },
 ): Promise<Page> => {
   const page = await browser.newPage({ viewport: { width: 800, height: 1600 } });
   await page.emulateMedia({
@@ -148,7 +153,10 @@ const show = async (
       ${MODULES.split(" ")
         .map((module) => `import "cuttle-ui/${module}.js";`)
         .join("\n")}
-      setStyleTheme(${name});
+      const spaces = [4, 8, 12, 16, 24, 32]
+        .map((size, index) => \`--cuttle-space-\${index + 1}: \${size * ${spacing}}px;\`)
+        .join("");
+      setStyleTheme({ ...${name}, variables: ${name}.variables + spaces });
       await Promise.all([...document.querySelectorAll("main *")].map((one) => one.updateComplete));
       requestAnimationFrame(() => requestAnimationFrame(() => (window.done = true)));
     </script><main>${html}</main>`;
@@ -481,5 +489,40 @@ describe.concurrent.each(Object.keys(THEMES))("high contrast mode in %s", (theme
     });
     check(missing).toEqual([]);
     await page.close();
+  });
+});
+
+/** Text that is cut off, although there is no "..." for it. */
+const cutOff = (page: Page): Promise<readonly string[]> =>
+  page.evaluate(() => {
+    const found: string[] = [];
+    const look = (root: Document | ShadowRoot): void => {
+      for (const element of root.querySelectorAll<HTMLElement>("*")) {
+        if (element.shadowRoot) look(element.shadowRoot);
+        const { overflowX, textOverflow, visibility } = getComputedStyle(element);
+        const canHide = overflowX === "hidden" || overflowX === "clip";
+        if (!canHide || textOverflow === "ellipsis" || visibility === "hidden") continue;
+        if (element.clientWidth > 1 && element.scrollWidth > element.clientWidth + 1)
+          found.push(`${(root as ShadowRoot).host?.localName} ${element.getAttribute("part")}`);
+      }
+    };
+    look(document);
+    return found;
+  });
+
+describe("the spacing of a theme", () => {
+  const cases = Object.keys(THEMES).flatMap((theme) =>
+    [0.75, 1.5].map((spacing) => [theme, spacing] as const),
+  );
+  it.concurrent.for(cases)("in %s can be %f times as large", async ([theme, spacing], context) => {
+    for (const html of [EVERYTHING, CONTENT + CONTROLS, DRAWER, DIALOG, MENU]) {
+      const usual = await show(html, { theme });
+      const before = await cutOff(usual);
+      await usual.close();
+      const page = await show(html, { theme, spacing });
+      context.expect(await problems(page)).toEqual([]);
+      context.expect(await cutOff(page)).toEqual(before);
+      await page.close();
+    }
   });
 });
