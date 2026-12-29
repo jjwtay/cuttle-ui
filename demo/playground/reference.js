@@ -1086,7 +1086,7 @@ export const REFERENCE = {
       ],
       collation: [
         "object or false",
-        "How texts are sorted, as in MongoDB. Default: as in the language",
+        "How texts are sorted: locale, strength, caseLevel, numericOrdering and more. Default: as in the language",
       ],
     },
     events: {
@@ -1114,8 +1114,9 @@ export const REFERENCE = {
     parts: {
       ...parts("base"),
       toolbar:
-        "The toolbar. What is in it is toolbar-count, toolbar-columns, toolbar-export, filter-chip and filter-clear-all",
-      pages: "The bar with the pages. What is in it is page-size, page-range and pagination",
+        "The toolbar. What is in it is toolbar-content, for how the room is divided, toolbar-count, toolbar-columns, toolbar-export, filter-chips, filter-chip and filter-clear-all",
+      pages:
+        "The bar with the pages. What is in it is pages-content, page-size, page-range and pagination",
       grid: "The headers and the rows, which scroll",
       "header-row": "The row with the headers",
       header:

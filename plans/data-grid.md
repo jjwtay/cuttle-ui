@@ -400,7 +400,7 @@ The chips of the filters are on a second line, and only when there are any. On a
 
 **The menu with the columns:**
 
-- The field to search in shows when there are more than about ten columns. It looks in the titles.
+- The field to search in looks in the titles.
 - "All columns" works on what was found, and is half checked when only some are on. At least one column stays on.
 - `visible` in `state` has only the columns that the reader has turned on or off. It wins over `hide` in `uiSchema`, which the grid never changes. The grid tells the app, which can save it.
 - "Back to default" takes the hidden columns, the order and the widths out of `state`, so that those of the app show again. It leaves the filters and the sorting alone.
@@ -515,6 +515,11 @@ In Chromium, Firefox and WebKit, in small trials without themes:
 - **The header is a component of its own,** `<cuttle-grid-header>`, with the slots `start`, the title and `end`. The grid uses it for its own headers, and a header component of an app can have it. It then sorts and filters as before.
 - **`default-header` and `default-cell`** are the tags of components for every column that names none. A slot cannot do this, because it shows an element in one place only.
 - The arrow is always before the title, and the filter after it, also over numbers. A title over numbers moves aside while the button of its filter shows. Without an order, the arrow shows in the room beside the title, so that a title is above the texts of its cells.
+
+- The edge of a header can be taken 8 pixels on both sides of its line, and shows that under the mouse.
+- The menu with the columns always has its field to search in.
+- The toolbar and the pages divide their room between what is in them. `toolbar-content` and `pages-content` are parts, so CSS can change it.
+- The guide says what a filter looks like, and not which database it comes from: that does not matter to a reader of it.
 
 ## Keyboard
 

@@ -15,8 +15,6 @@ import type { ShownColumn } from "./shown-columns.js";
 import type { GridTools } from "./tools.js";
 import { isArranged, withoutArrangement, withVisible } from "./visible.js";
 
-/** From here on there is a field to search in. */
-const MANY = 11;
 const ICON = "M4 5h16v14H4zM9.3 5v14M14.7 5v14";
 
 /** See the top of the file. */
@@ -58,19 +56,15 @@ export class GridColumns extends GridPart {
         <span slot="start" class="icon">${svg(ICON)}</span>${labels.columns}
       </cuttle-button>
       <div class="menu">
-        ${
-          usable.length >= MANY
-            ? html`<cuttle-text-field
-                part="search"
-                size="small"
-                type="search"
-                autofocus
-                .label=${labels.search}
-                .value=${this.search}
-                @input=${this.#searched}
-              ></cuttle-text-field>`
-            : nothing
-        }
+        <cuttle-text-field
+          part="search"
+          size="small"
+          type="search"
+          autofocus
+          .label=${labels.search}
+          .value=${this.search}
+          @input=${this.#searched}
+        ></cuttle-text-field>
         <div class="list" role="group" aria-label=${labels.columns}>
           <cuttle-checkbox
             part="all"

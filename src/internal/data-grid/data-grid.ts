@@ -798,7 +798,7 @@ export class CuttleDataGrid extends CuttleElement {
     const changed = (): void => this.requestUpdate();
     return html`<cuttle-grid-toolbar
       part="toolbar"
-      exportparts="count: toolbar-count, columns: toolbar-columns, export: toolbar-export, chip: filter-chip, clear-all: filter-clear-all"
+      exportparts="content: toolbar-content, count: toolbar-count, chips: filter-chips, columns: toolbar-columns, export: toolbar-export, chip: filter-chip, clear-all: filter-clear-all"
       ?hidden=${!tools}
       .tools=${tools}
     >
@@ -883,7 +883,7 @@ export class CuttleDataGrid extends CuttleElement {
     };
     return html`<cuttle-grid-pages
       part="pages"
-      exportparts="size: page-size, range: page-range, pagination"
+      exportparts="content: pages-content, size: page-size, range: page-range, pagination"
       .paging=${paging}
     ></cuttle-grid-pages>`;
   }

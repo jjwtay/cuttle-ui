@@ -181,10 +181,10 @@ export const dataGrid = {
     },
     {
       title: "Toolbar and export",
-      text: "toolbar is a list of names, with components of your own between ours. A page puts its own things in the slots toolbar-start and toolbar-end.",
+      text: "toolbar is a list of names, with components of your own between ours, such as the switch. A page puts its own things in the slots toolbar-start and toolbar-end: here a title, and a button that adds a person.",
       code: `<cuttle-data-grid label="People" choose="several" style="height: 360px">
   <strong slot="toolbar-start">People</strong>
-  <cuttle-button slot="toolbar-end" size="small">Add</cuttle-button>
+  <cuttle-button slot="toolbar-end" size="small">Add person</cuttle-button>
 </cuttle-data-grid>
 
 <script type="module">
@@ -211,6 +211,13 @@ export const dataGrid = {
     hours: (index * 37) % 50,
     seen: 1798564362000 - index * 4e7,
   }));
+
+  document.querySelector("cuttle-button").addEventListener("click", () => {
+    const id = grid.rows.length + 1;
+    const person = { id, name: "New person " + id, team: "Design", hours: 40, seen: Date.now() };
+    // Another list, so that the grid sees it.
+    grid.rows = [person, ...grid.rows];
+  });
 </script>`,
     },
     {
@@ -230,7 +237,7 @@ export const dataGrid = {
     },
     {
       title: "Filters",
-      text: "Each header has a button for its filter, and Alt with the arrow down opens it. A filter is a query of MongoDB, so a server can use it too.",
+      text: "Each header has a button for its filter, and Alt with the arrow down opens it. What the reader has chosen is in state, as JSON.",
       code: `${GRID(' time-zone="Europe/Oslo"')}
 <pre id="saved"></pre>
 
@@ -264,8 +271,8 @@ export const dataGrid = {
 </script>`,
     },
     {
-      title: "Rows from a server",
-      text: "With server, the grid asks for the rows in view with cuttle-load. Scroll far, sort, or go offline. Your server gets the filters in the same request, as queries of MongoDB.",
+      title: "Loading rows as you scroll",
+      text: "For more rows than a page can load at once. The grid only asks for the rows in view, with cuttle-load, and your server sorts and filters. Here a part of the script stands in for that server. Scroll far to see rows arrive, sort, or go offline to see an error.",
       code: `<cuttle-data-grid server label="Orders" style="height: 320px">
   <cuttle-switch slot="toolbar-end" id="offline" size="small">Offline</cuttle-switch>
 </cuttle-data-grid>

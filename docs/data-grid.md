@@ -86,9 +86,9 @@ grid.addEventListener("cuttle-state", ({ detail }) => {
 
 The chosen rows are in `values`, with `change` for another choice.
 
-## Rows from a server
+## Loading rows as you scroll
 
-With `server`, the grid does not sort or filter. It asks for the rows that come into view, and your server does the rest:
+A page normally gives the grid all its rows. That stops working when there are too many to load at once, such as all orders of ten years. With `server`, the grid only asks for the rows that come into view, and shows gray shapes until they are there. Your server then has to sort and filter, because the grid does not have all rows:
 
 ```html
 <cuttle-data-grid server label="Orders" style="height: 480px"></cuttle-data-grid>
@@ -118,25 +118,19 @@ grid.addEventListener("cuttle-load", async ({ detail }) => {
 - **`error` shows a text and a button** that asks again.
 - **`grid.reload()`** asks for everything again, such as after a change.
 
-The filters are a query of MongoDB, and so is the order. A server with MongoDB can use both almost as they are:
+`sort` has a `1` for up and a `-1` for down, by key, with the most important one first: `{ team: 1, seen: -1 }`. `filters` says for each key what the reader has chosen:
 
-```js
-app.post("/orders/search", async (request, response) => {
-  const { first, last, sort, filters } = request.body;
-  // A reader can send anything. Only let through what you expect.
-  const query = allowed(filters);
-  const rows = await orders
-    .find(query)
-    .sort({ ...allowedSort(sort), _id: 1 })
-    .collation({ locale: "en", numericOrdering: true })
-    .skip(first)
-    .limit(Math.min(last - first + 1, 200))
-    .toArray();
-  response.json({ rows, total: await orders.countDocuments(query) });
-});
-```
+| Filter                                     | What it means                                   |
+| ------------------------------------------ | ----------------------------------------------- |
+| `{ $eq: 5 }`, `{ $ne: 5 }`                 | Is, or is not                                   |
+| `{ $gt: 5 }`, `{ $gte: 5 }`                | More than, or at least                          |
+| `{ $lt: 5 }`, `{ $lte: 5 }`                | Less than, or at most                           |
+| `{ $in: ["a", "b"] }`, `{ $nin: ["a"] }`   | One of these, or none of these                  |
+| `{ $all: ["a", "b"] }`                     | A list that has all of these                    |
+| `{ $regex: "^ada", $options: "i" }`        | A text that matches, in upper or lower case     |
+| `{ $not: { … } }`, `{ $elemMatch: { … } }` | Not this, or a list with something that matches |
 
-- **Check the filters on the server.** They come from a browser, and MongoDB has operators that run code, such as `$where`. Only let through the keys and the operators that you know.
+- **Check what you get on the server.** It comes from a browser, so anyone can send something else. Only let through the keys and the filters that you know.
 - **Sort by a unique key last,** such as `_id`. Otherwise a row can come twice, or not at all.
 - **Give the choices of a column in `schema`,** because the grid does not have all rows to find them in.
 - **For an export, stop `cuttle-export`** and make the file on the server. The grid does not have all rows, and never saves only a part of them.
@@ -149,7 +143,16 @@ grid.pageSizes = [25, 50, 100];
 grid.toolbar = ["count", "columns", "export", "filters"];
 ```
 
-A page can put its own things at both ends of the toolbar, with the slots `toolbar-start` and `toolbar-end`.
+A page can put its own things at both ends of the toolbar, with the slots `toolbar-start` and `toolbar-end`. The free room is between what is in it. CSS changes that, also for the bar with the pages:
+
+```css
+cuttle-data-grid::part(toolbar-content) {
+  justify-content: flex-start;
+}
+cuttle-data-grid::part(pages-content) {
+  justify-content: center;
+}
+```
 
 ## Another language
 

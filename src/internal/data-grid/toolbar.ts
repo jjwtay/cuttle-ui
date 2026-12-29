@@ -20,9 +20,9 @@ class GridToolbar extends GridPart {
   protected override readonly css = `
     :host { display: flex; flex-direction: column; gap: ${space(8)}; }
     :host([hidden]) { display: none; }
-    .bar, .chips { display: flex; flex-wrap: wrap; align-items: center; gap: ${space(8)}; }
-    .bar:not([data-filled]) { display: none; }
-    slot[name="end"] { display: flex; flex: 1 0 auto; justify-content: flex-end; gap: ${space(8)}; }
+    [part="content"] { justify-content: space-between; }
+    [part="content"], [part="chips"] { display: flex; flex-wrap: wrap; align-items: center; gap: ${space(8)}; }
+    [part="content"]:not([data-filled]) { display: none; }
     [part="count"] { padding-inline: ${space(4)}; color: var(--cuttle-color-on-surface-muted); }
     cuttle-chip { max-width: 100%; }
   `;
@@ -32,7 +32,7 @@ class GridToolbar extends GridPart {
     if (!tools) return nothing;
     const labels = { ...DEFAULT_LABELS, ...tools.labels };
     const isFilled = tools.items.some((name) => name !== "filters") || this.#hasSlotted;
-    return html`<div class="bar" ?data-filled=${isFilled}>
+    return html`<div part="content" ?data-filled=${isFilled}>
         <slot name="start"></slot>
         ${tools.items.map((name) => this.#item(name, tools, labels))}
         <slot name="end"></slot>
@@ -85,7 +85,7 @@ class GridToolbar extends GridPart {
       filterBy(Object.fromEntries(Object.keys(state.filters ?? {}).map((key) => [key, undefined])));
       void this.#focusNext();
     };
-    return html`<div class="chips" role="group" aria-label=${labels.filters}>
+    return html`<div part="chips" role="group" aria-label=${labels.filters}>
       ${chips}
       ${
         chips.length > 1

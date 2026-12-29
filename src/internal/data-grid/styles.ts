@@ -48,7 +48,9 @@ export const dataGridBase = `
   }
   [part="header-row"] { height: var(--_head); background-color: var(--cuttle-color-surface); }
   [part="row"] { --_tint: transparent; position: absolute; height: var(--_row); background-color: var(--_tint); }
-  [part="header"] { position: relative; }
+  /* Its edge is partly outside it. What is in it can use the room beside it, and no more. */
+  [part="header"].cell { position: relative; overflow: visible; }
+  [part="header"] > :not([part="resizer"]), [part="header"] ::slotted(*) { clip-path: inset(0 calc(-1 * var(--_pad))); }
   [part="header"] ::slotted(*) { flex: 1 1 auto; }
   [part="header"][data-numeric] { text-align: end; }
   [part="header"]:is(:hover, :focus-within) { --_active: 1; }
@@ -58,20 +60,26 @@ export const dataGridBase = `
     z-index: 1;
     background: linear-gradient(var(--_tint, transparent) 0 0) var(--cuttle-color-surface);
   }
+  [data-pinning] [part="header"][data-pinned] { z-index: 2; }
   [data-pinning] [data-pinned="start"][data-last] { border-inline-end: var(--_line); }
   [data-pinning] [data-pinned="end"][data-last] { border-inline-start: var(--_line); }
+  /* It is on both sides of the line between two headers, and above the next one. */
   [part="resizer"] {
     position: absolute;
+    z-index: 1;
     inset-block: 0;
-    inset-inline-end: 0;
+    inset-inline-end: -8px;
+    box-sizing: border-box;
     display: flex;
     align-items: center;
-    justify-content: flex-end;
-    width: 10px;
+    width: 16px;
+    padding-inline-start: 7px;
     cursor: col-resize;
     touch-action: none;
     user-select: none;
   }
+  /* Outside the last one there is nothing, and it would make the grid wider. */
+  [part="header"]:last-child > [part="resizer"] { inset-inline-end: 0; justify-content: flex-end; }
   [part="resizer"]::after {
     width: 2px;
     height: 50%;
@@ -79,9 +87,9 @@ export const dataGridBase = `
     content: "";
     opacity: 0;
   }
-  [data-resizing] > [part="resizer"]::after { height: 100%; background-color: var(--cuttle-color-primary-text); opacity: 1; }
   @media (hover: hover) { [part="header"]:hover > [part="resizer"]::after { opacity: 1; } }
-  @media (hover: none) { [part="resizer"] { width: 24px; } [part="resizer"]::after { opacity: 1; } }
+  @media (hover: none) { [part="resizer"] { inset-inline-end: -16px; width: 24px; } [part="resizer"]::after { opacity: 1; } }
+  [data-resizing] > [part="resizer"]::after, [part="resizer"]:hover::after { height: 100%; background-color: var(--cuttle-color-primary-text); opacity: 1; }
   ${popupBase}
   [part="popup"] { width: 280px; max-width: calc(100vw - 16px); }
   .cell {

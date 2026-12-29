@@ -1247,6 +1247,32 @@ const boxes = (menu: Element): Record<string, boolean> =>
     ]),
   );
 
+describe("the room in the toolbar", () => {
+  it("is between what is in it, and the page can change that", async () => {
+    const element = await grid(
+      { rows: PEOPLE, toolbar: ["count", "columns"] },
+      `<cuttle-data-grid style="width: 700px; height: 300px"><button slot="toolbar-end">Add</button></cuttle-data-grid>`,
+    );
+    const bar = toolbarOf(element);
+    await later(() => bar, "cuttle-grid-columns");
+    const around = bar.getBoundingClientRect();
+    const [count, add] = [inside(bar, '[part="count"]'), element.querySelector("button")!];
+    expect(count.getBoundingClientRect().left - around.left).toBeLessThan(20);
+    expect(around.right - add.getBoundingClientRect().right).toBeLessThan(20);
+    const style = document.createElement("style");
+    style.textContent = "cuttle-data-grid::part(toolbar-content) { justify-content: flex-start; }";
+    document.body.append(style);
+    expect(around.right - add.getBoundingClientRect().right).toBeGreaterThan(200);
+  });
+  it("has nothing for a slot that is empty", async () => {
+    const element = await grid({ rows: PEOPLE, toolbar: ["count", "columns"] });
+    element.style.width = "700px";
+    const menu = await later(() => toolbarOf(element), "cuttle-grid-columns");
+    const around = toolbarOf(element).getBoundingClientRect();
+    expect(around.right - menu.getBoundingClientRect().right).toBeLessThan(20);
+  });
+});
+
 describe("the menu with the columns", () => {
   it.each(["cuttle-grid-columns", "cuttle-grid-export"])("has an icon in %s", async (tag) => {
     const element = await grid({ rows: PEOPLE, toolbar: ["columns", "export"] });
@@ -1289,6 +1315,10 @@ describe("the menu with the columns", () => {
     clickText(menu, "cuttle-checkbox", "All columns");
     await settle(element);
     expect(element.state).toEqual({});
+  });
+  it("has a field to search in, also with few columns", async () => {
+    const element = await grid({ rows: PEOPLE, toolbar: ["columns"] });
+    expect(inside(await openColumns(element), "cuttle-text-field")).not.toBeNull();
   });
   it("can be searched when there are many", async () => {
     const row = Object.fromEntries(Array.from({ length: 12 }, (_, at) => [`key${at}`, at]));
@@ -1404,6 +1434,31 @@ describe("pages", () => {
     expect(element.view).toHaveLength(60);
     expect(element.state).toEqual({});
   });
+  it("are spread over the whole width, and in the middle when there is no room", async () => {
+    const element = await grid({ rows, pageSizes: [25, 50] });
+    element.style.width = "760px";
+    const bar = await barOf(element);
+    await settle(element);
+    const edges = (selector: string): DOMRect => inside(bar, selector).getBoundingClientRect();
+    const around = inside(element, '[part="pages"]').getBoundingClientRect();
+    expect(edges(".size").left - around.left).toBeLessThan(20);
+    expect(around.right - edges("cuttle-pagination").right).toBeLessThan(20);
+    element.style.width = "300px";
+    await settle(element);
+    const { left, right } = inside(element, '[part="pages"]').getBoundingClientRect();
+    // What is on one line is in the middle together.
+    const lines = new Map<number, DOMRect[]>();
+    for (const one of [".size", '[part="range"]', "cuttle-pagination"].map(edges)) {
+      const middle = Math.round((one.top + one.bottom) / 2 / 8);
+      lines.set(middle, [...(lines.get(middle) ?? []), one]);
+    }
+    expect(lines.size).toBeGreaterThan(1);
+    for (const line of lines.values()) {
+      const from = Math.min(...line.map((one) => one.left));
+      const to = Math.max(...line.map((one) => one.right));
+      expect(Math.abs((from + to) / 2 - (left + right) / 2)).toBeLessThan(3);
+    }
+  });
   it("are on one line when there is room", async () => {
     const element = await grid({ rows, pageSizes: [25, 50] });
     element.style.width = "760px";
@@ -1451,6 +1506,34 @@ describe("pages", () => {
     expect(place(element)).toBe("51 4");
     await userEvent.keyboard("{Control>}a{/Control}");
     expect(element.values).toHaveLength(60);
+  });
+});
+
+/** The column whose edge is there, so far beside the line. */
+const edgeAt = (element: Element, index: number, beside: number): string | null | undefined => {
+  const { right, top, height } = headerAt(element, index).getBoundingClientRect();
+  const found = element.shadowRoot?.elementFromPoint(right + beside, top + height / 2);
+  return found?.matches('[part="resizer"]')
+    ? found.parentElement?.getAttribute("aria-colindex")
+    : null;
+};
+
+describe("the edge of a column", () => {
+  it("can be taken on both sides of its line, also beside a column that stays", async () => {
+    const element = await grid({
+      rows: PEOPLE,
+      uiSchema: { id: { pinned: "start" }, home: { hide: true } },
+    });
+    for (const beside of [-6, -2, 2, 6]) {
+      expect(edgeAt(element, 0, beside)).toBe("1");
+      expect(edgeAt(element, 1, beside)).toBe("2");
+    }
+    expect(edgeAt(element, 1, 12)).toBeNull();
+  });
+  it("does not make the last column wider than the grid", async () => {
+    const element = await grid({ rows: PEOPLE });
+    expect(scroller(element).scrollWidth).toBe(scroller(element).clientWidth);
+    expect(edgeAt(element, 2, -4)).toBe("3");
   });
 });
 
