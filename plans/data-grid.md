@@ -480,7 +480,7 @@ In Chromium, Firefox and WebKit, in small trials without themes:
 - With every field empty, Apply takes the filter away.
 - The page translates the conditions by giving its own `filterTypes`, with other labels.
 - A query that mingo refuses is left out, and the console says so.
-- The files of the grid are now 34 KB zipped as we publish them, over the limit of 25 KB. About 10 KB of that is comments: without them it is 23.6 KB. Bundled and minified by an app it is 17 KB. The menu is 3 KB more, and loads later. All are without mingo.
+- The files of the grid are 30 KB zipped as we publish them, each file by itself and without comments, so over the limit of 25 KB. Bundled and minified by an app it is 17 KB. The menu is 3 KB more, and loads later. All are without mingo.
 - `setFilters` in a menu changes several columns at once, and `setFilter` only its own. A header widget gets `filter`, `setFilter` and `openFilter`.
 
 ## Keyboard

@@ -20,11 +20,16 @@ export function problemsOf(text: string, allowed: readonly string[] = []): reado
   ];
 }
 
+/** Whether there are comments left, apart from licenses. Those in the text of a CSS rule stay. */
+export const hasComments = (text: string): boolean =>
+  /^[ \t]*(?:\/\/(?!# source)|\/\*\*(?!\s*\*?\s*@license))/m.test(text);
+
 if (process.argv[1] === import.meta.filename) {
   const problems: string[] = [];
   for (const file of globSync("dist/**/*.{js,d.ts}")) {
     const text = readFileSync(file, "utf8");
     problems.push(...problemsOf(text, ALLOWED[file]).map((problem) => `${file} ${problem}`));
+    if (file.endsWith(".js") && hasComments(text)) problems.push(`${file} has comments`);
     for (const [, path] of text.matchAll(/\bfrom\s*["'](\.[^"']+)["']/g))
       if (path && !existsSync(resolve(dirname(file), path)))
         problems.push(`${file} imports ${path}, which does not exist`);
