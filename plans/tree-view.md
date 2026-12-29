@@ -1,6 +1,6 @@
 # Plan: tree view
 
-Status: **all steps are built**. It waits for a review of its look, and for a try with a real screen reader.
+Status: **all steps are built**. The maintainer has approved its look. Somebody still has to try it with a real screen reader.
 
 Rows inside rows that open and close, such as folders, departments or categories. The reader chooses one, or several. The pages of an app still go in `<cuttle-nav>`, which stays as it is: the W3C [advises against a tree](https://www.w3.org/WAI/ARIA/apg/patterns/treeview/examples/treeview-navigation/) for the usual navigation of a site.
 
