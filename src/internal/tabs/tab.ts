@@ -51,19 +51,18 @@ export class CuttleTab extends CuttleElement {
       [part="effects"] { display: none; }
     `,
   };
-  readonly #internals: ElementInternals = this.attachInternals();
 
   constructor() {
     super();
     this.value = "";
     this.disabled = false;
     this.selected = false;
-    this.#internals.role = "tab";
+    this.internals.role = "tab";
   }
 
   protected override render(): unknown {
-    this.#internals.ariaSelected = String(this.selected);
-    this.#internals.ariaDisabled = String(this.disabled);
+    this.internals.ariaSelected = String(this.selected);
+    this.internals.ariaDisabled = String(this.disabled);
     return html`<span part="base" ?data-selected=${this.selected} ?data-disabled=${this.disabled}>
       <span part="effects" aria-hidden="true"></span>
       <slot name="start"></slot>
@@ -96,17 +95,16 @@ export class CuttleTabPanel extends CuttleElement {
     `,
     forcedColors: "",
   };
-  readonly #internals: ElementInternals = this.attachInternals();
 
   constructor() {
     super();
     this.value = "";
     this.label = "";
-    this.#internals.role = "tabpanel";
+    this.internals.role = "tabpanel";
   }
 
   protected override render(): unknown {
-    this.#internals.ariaLabel = this.label;
+    this.internals.ariaLabel = this.label;
     return html`<div part="base"><slot></slot></div>`;
   }
 }

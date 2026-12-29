@@ -29,7 +29,7 @@ export interface FileRejectDetail {
 /**
  * A file field.
  *
- * Slots: `start` for an icon. Events: `input` and `change`, and
+ * Slots: those of the text field, and `browse`. Events: `input` and `change`, and
  * `cuttle-reject` for files that it does not take, with `detail.files`.
  * Parts: those of the text field, and `browse` and `names`.
  */
@@ -86,7 +86,7 @@ export class CuttleFileField extends Field {
         id="input"
         type="button"
         aria-label=${this.hiddenLabel}
-        aria-labelledby="${this.label ? "label" : "input"} browse names"
+        aria-labelledby="${this.labelText ? "label" : "input"} browse names"
         aria-describedby="help"
         ?data-empty=${names === ""}
         ?disabled=${this.isDisabled}
@@ -95,7 +95,7 @@ export class CuttleFileField extends Field {
         @dragleave=${this.#dragged}
         @drop=${this.#dropped}
       >
-        <span part="browse" id="browse">${this.browseLabel}</span>
+        <span part="browse" id="browse"><slot name="browse">${this.browseLabel}</slot></span>
         <span part="names" id="names" title=${names || nothing}>${names || this.placeholder}</span>
       </button>
       <input

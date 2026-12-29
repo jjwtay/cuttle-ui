@@ -1,4 +1,5 @@
 /** The base of the date picker and the time picker: a value to type, or to choose from a popup. */
+import { icon } from "../icon.js";
 import { Field } from "../form/field.js";
 import type { Problem } from "../form/form-control.js";
 import { fieldBase, fieldForcedColors } from "../form/styles.js";
@@ -31,7 +32,6 @@ export const pickerBase = `
     outline: var(--cuttle-focus-width) solid var(--cuttle-focus);
     outline-offset: 0;
   }
-  [part="toggle"] svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 2; }
 `;
 /** Windows high contrast mode, after the theme. */
 export const pickerForcedColors: string = fieldForcedColors + popupForcedColors;
@@ -174,7 +174,7 @@ export abstract class PickerField extends Field {
         ?disabled=${this.isDisabled}
         @click=${this.#toggle}
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d=${this.icon} /></svg>
+        ${icon("toggle-icon", this.icon)}
       </button>
       <div
         part="popup"

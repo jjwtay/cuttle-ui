@@ -60,8 +60,6 @@ export abstract class Row extends CuttleElement {
   /** Whether it cannot be used. */
   declare disabled: boolean;
 
-  protected readonly internals: ElementInternals = this.attachInternals();
-
   constructor() {
     super();
     this.href = "";

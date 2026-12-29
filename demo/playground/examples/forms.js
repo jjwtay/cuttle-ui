@@ -72,6 +72,18 @@ export const textField = {
     },
     inForm(`<cuttle-text-field name="name" label="Name" required></cuttle-text-field>
   <cuttle-text-field name="email" label="Email" type="email" required></cuttle-text-field>`),
+    {
+      title: "Changing the look",
+      text: "The label and the help text can have a link in them, and CSS can use the state of the field.",
+      code: `${COLUMN}<style>
+  cuttle-text-field:state(focused)::part(label) { font-weight: bold; }
+</style>
+
+<cuttle-text-field type="email">
+  <span slot="label">Email</span>
+  <span slot="help">We follow our <a href="#privacy">privacy rules</a></span>
+</cuttle-text-field>`,
+    },
   ],
 };
 
@@ -146,6 +158,21 @@ export const select = {
     ${FRUIT}
   </cuttle-select>`),
       height: 320,
+    },
+    {
+      title: "Changing the look",
+      text: "Every icon has a slot with the name of its part, so any set of icons fits.",
+      height: 240,
+      code: `${COLUMN}<style>
+  cuttle-select::part(arrow) { color: rebeccapurple; }
+  cuttle-select:state(open)::part(control) { outline: 2px dashed rebeccapurple; }
+</style>
+
+<cuttle-select label="Country">
+  ${icon("plus", "arrow")}
+  <cuttle-option value="no">Norway</cuttle-option>
+  <cuttle-option value="se">Sweden</cuttle-option>
+</cuttle-select>`,
     },
   ],
 };
@@ -391,6 +418,17 @@ export const datePicker = {
 ></cuttle-date-picker>
 <cuttle-date-picker label="Datum" locale="de" value="2026-12-24"></cuttle-date-picker>
 <cuttle-date-picker label="Disabled" value="2026-12-24" disabled></cuttle-date-picker>`,
+    },
+    {
+      title: "Changing the look",
+      text: "The parts of the calendar are here too, with calendar- before their names.",
+      height: 420,
+      code: `${COLUMN}<style>
+  cuttle-date-picker::part(calendar-day-selected) { background: rebeccapurple; color: white; }
+  cuttle-date-picker::part(calendar-weekday) { font-style: italic; }
+</style>
+
+<cuttle-date-picker label="Departure" value="2026-12-24"></cuttle-date-picker>`,
     },
   ],
 };

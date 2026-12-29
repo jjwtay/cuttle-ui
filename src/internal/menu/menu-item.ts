@@ -1,4 +1,5 @@
 /** One item of a menu. The menu does everything but drawing it. */
+import { icon } from "../icon.js";
 import { CuttleElement } from "../element.js";
 import { intentStylesFor } from "../intents.js";
 import { html, nothing } from "../lit.js";
@@ -13,6 +14,7 @@ export type MenuItemType = "normal" | "checkbox";
  * One item of a `<cuttle-menu>`.
  *
  * Slots: the label, `start` for an icon, `end` for a shortcut, and `submenu` for a `<cuttle-menu>`.
+ * `mark` and `arrow` are for other icons.
  * Event: `cuttle-select`. Calling `preventDefault()` on it keeps the menu open.
  * Parts: `base`, `mark`, `label`, `arrow` and `effects`.
  */
@@ -47,7 +49,6 @@ export class CuttleMenuItem extends CuttleElement {
       [part="mark"] { visibility: hidden; } [data-checked] [part="mark"] { visibility: visible; }`,
     forcedColors: itemForcedColors,
   };
-  readonly #internals: ElementInternals = this.attachInternals();
 
   constructor() {
     super();
@@ -71,7 +72,7 @@ export class CuttleMenuItem extends CuttleElement {
 
   protected override render(): unknown {
     const checkbox = this.type === "checkbox";
-    const internals = this.#internals;
+    const internals = this.internals;
     internals.role = checkbox ? "menuitemcheckbox" : "menuitem";
     internals.ariaChecked = checkbox ? String(this.checked) : null;
     internals.ariaDisabled = String(this.disabled);
@@ -87,23 +88,11 @@ export class CuttleMenuItem extends CuttleElement {
         ?data-expanded=${this.expanded}
       >
         <span part="effects" aria-hidden="true"></span>
-        ${
-          checkbox
-            ? html`<svg part="mark" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M5 12.5l4.5 4.5L19 7.5" />
-              </svg>`
-            : nothing
-        }
+        ${checkbox ? icon("mark", "M5 12.5l4.5 4.5L19 7.5") : nothing}
         <slot name="start"></slot>
         <span part="label"><slot @slotchange=${this.#textChanged}></slot></span>
         <slot name="end"></slot>
-        ${
-          this.hasSubmenu
-            ? html`<svg part="arrow" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M9 6l6 6-6 6" />
-              </svg>`
-            : nothing
-        }
+        ${this.hasSubmenu ? icon("arrow", "M9 6l6 6-6 6") : nothing}
       </div>
       <slot name="submenu" @slotchange=${this.#submenuChanged}></slot>`;
   }

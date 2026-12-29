@@ -1,4 +1,5 @@
 /** The checkbox. */
+import { iconSlot } from "../icon.js";
 import { Toggle } from "../form/toggle.js";
 import { toggleBase, toggleForcedColors } from "../form/toggle-styles.js";
 import { intentStylesFor } from "../intents.js";
@@ -17,9 +18,9 @@ const base = `
     height: 1.125em;
     border: 1px solid var(--cuttle-border-control);
   }
-  [part="mark"] { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 3; }
-  [part="mark"] path { display: none; }
-  [data-checked]:not([data-indeterminate]) .check, [data-indeterminate] .dash { display: inline; }
+  [part="mark"] { width: 100%; height: 100%; stroke-width: 3; }
+  [part="mark"] > span { display: none; width: 100%; height: 100%; }
+  [data-checked]:not([data-indeterminate]) .check, [data-indeterminate] .dash { display: block; }
   input:focus-visible ~ [part="box"] {
     outline: var(--cuttle-focus-width) solid var(--cuttle-focus);
     outline-offset: var(--cuttle-focus-offset);
@@ -33,7 +34,7 @@ const forcedColors = `
 /**
  * A checkbox.
  *
- * Slot: the label. Event: `change`.
+ * Slots: the label, `help`, and `mark` and `dash` for other icons. Event: `change`.
  * Parts: `base`, `control`, `box`, `mark`, `label`, `help` and `effects`.
  */
 export class CuttleCheckbox extends Toggle {
@@ -76,15 +77,15 @@ export class CuttleCheckbox extends Toggle {
           />
           <span part="effects" aria-hidden="true"></span>
           <span part="box" aria-hidden="true">
-            <svg part="mark" viewBox="0 0 24 24">
-              <path class="check" d="M5 12.5l4.5 4.5L19 7.5" />
-              <path class="dash" d="M6 12h12" />
-            </svg>
+            <span part="mark" class="icon">
+              <span class="check">${iconSlot("mark", "M5 12.5l4.5 4.5L19 7.5")}</span>
+              <span class="dash">${iconSlot("dash", "M6 12h12")}</span>
+            </span>
           </span>
         </span>
         <span part="label"><slot></slot></span>
       </label>
-      <div part="help" id="help" aria-live="polite">${error || this.help}</div>`;
+      ${this.helpArea()}`;
   }
 
   readonly #changed = (event: Event): void => {

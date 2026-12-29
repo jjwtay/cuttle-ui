@@ -1,4 +1,6 @@
 /** The navigation: the pages of an app under each other, often in a drawer. */
+import { SlotText } from "../slot-text.js";
+import { icon } from "../icon.js";
 import { CuttleElement } from "../element.js";
 import { Row, rowBase, rowForcedColors } from "../list/row.js";
 import { html, nothing } from "../lit.js";
@@ -32,8 +34,8 @@ export class CuttleNav extends CuttleElement {
 /**
  * One page in a navigation. Without `href` it is a button.
  *
- * Slots: the text, `start` for an icon and `end` for a badge.
- * Parts: `base`, `action`, `text` and `effects`.
+ * Slots: the text, `description`, `start` for an icon and `end` for a badge.
+ * Parts: `base`, `action`, `text`, `description` and `effects`.
  */
 export class CuttleNavItem extends Row {
   static override properties: Readonly<Record<string, PropertyOptions>> = {
@@ -78,12 +80,6 @@ const groupBase = `
   }
   .text { flex: 1 1 auto; min-width: 0; }
   [part="arrow"] {
-    flex: none;
-    width: 1.25em;
-    height: 1.25em;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
     transition: rotate var(--cuttle-duration-fast) var(--cuttle-easing);
   }
   [data-open] [part="arrow"] { rotate: 180deg; }
@@ -95,8 +91,9 @@ const groupBase = `
 /**
  * Pages in a navigation that belong together.
  *
- * Slots: the items, and `start` for an icon. Events: `cuttle-open` and `cuttle-close`, when the
- * reader opens or closes it. Parts: `base`, `label`, `arrow` and `items`.
+ * Slots: the items, `label` for one with markup, `start` for an icon, and `arrow` for another one.
+ * Events: `cuttle-open` and `cuttle-close`, when the reader opens or closes it.
+ * Parts: `base`, `label`, `arrow` and `items`.
  */
 export class CuttleNavGroup extends CuttleElement {
   static override properties: Readonly<Record<string, PropertyOptions>> = {
@@ -118,17 +115,22 @@ export class CuttleNavGroup extends CuttleElement {
     forcedColors: `button[part="label"] { color: LinkText; }`,
   };
 
+  readonly #slotText = new SlotText(this, ["label"]);
+
   constructor() {
     super();
     this.label = "";
     this.collapsible = false;
     this.open = false;
-    this.attachInternals().role = "listitem";
+    this.internals.role = "listitem";
   }
 
   protected override render(): unknown {
     const { collapsible, label, open } = this;
-    const content = html`<slot name="start"></slot><span class="text">${label}</span>`;
+    const content = html`<slot name="start"></slot
+      ><span class="text"
+        ><slot name="label" @slotchange=${this.#slotText.changed}>${label}</slot></span
+      >`;
     return html`<div part="base" ?data-collapsible=${collapsible} ?data-open=${collapsible && open}>
       ${
         collapsible
@@ -139,14 +141,17 @@ export class CuttleNavGroup extends CuttleElement {
               aria-controls="items"
               @click=${this.#toggle}
             >
-              ${content}
-              <svg part="arrow" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M6 9l6 6 6-6" />
-              </svg>
+              ${content} ${icon("arrow", "M6 9l6 6 6-6")}
             </button>`
           : html`<div part="label">${content}</div>`
       }
-      <div part="items" id="items" role="list" aria-label=${label} ?hidden=${collapsible && !open}>
+      <div
+        part="items"
+        id="items"
+        role="list"
+        aria-label=${this.#slotText.read("label", label)}
+        ?hidden=${collapsible && !open}
+      >
         <slot></slot>
       </div>
     </div>`;

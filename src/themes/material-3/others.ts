@@ -1,5 +1,5 @@
 /** What shows information in Material 3, from its tokens. It has no alert, so that is ours. */
-import { ink, mix, space } from "../../internal/css.js";
+import { ink, mix, space, strong } from "../../internal/css.js";
 import { rippleCss } from "./ripple-css.js";
 
 const SURFACE = "var(--cuttle-color-surface)";
@@ -88,7 +88,8 @@ export const tab = `
   [part="base"] { gap: ${space(8)}; min-height: 48px; padding: 0 ${space(16)}; font-weight: 500; ${body} }
   @media (hover: hover) { [part="base"]:not([data-disabled]):hover { background-color: ${ink("8%")}; } }
   [data-selected] { color: var(--cuttle-intent-text); }
-  [data-disabled] { color: ${ink("38%")}; background: none !important; }
+  [data-disabled] { color: ${ink("38%")}; }
+  ${strong("[data-disabled]")} { background: none; }
   ${rippleCss}
 `;
 /** For what a tab shows. */

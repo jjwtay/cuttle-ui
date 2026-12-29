@@ -56,7 +56,6 @@ export class CuttleRadio extends CuttleElement {
 
   protected override readonly component = "radio";
   protected override readonly componentStyles = { base, forcedColors };
-  readonly #internals: ElementInternals = this.attachInternals();
 
   constructor() {
     super();
@@ -65,7 +64,7 @@ export class CuttleRadio extends CuttleElement {
     this.checked = false;
     this.disabledByGroup = false;
     this.size = "medium";
-    this.#internals.role = "radio";
+    this.internals.role = "radio";
   }
 
   /** Whether it can be chosen now. */
@@ -74,8 +73,8 @@ export class CuttleRadio extends CuttleElement {
   }
 
   protected override render(): unknown {
-    this.#internals.ariaChecked = String(this.checked);
-    this.#internals.ariaDisabled = String(!this.usable);
+    this.internals.ariaChecked = String(this.checked);
+    this.internals.ariaDisabled = String(!this.usable);
     return html`<span
       part="base"
       data-size=${this.size}

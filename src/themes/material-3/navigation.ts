@@ -1,5 +1,5 @@
 /** From the tokens of `list`, `navigation-drawer`, `top-app-bar` and others. The rest is made of those. */
-import { ink, mix, space } from "../../internal/css.js";
+import { ink, mix, space, strong } from "../../internal/css.js";
 import { rippleCss } from "./ripple-css.js";
 
 const LOW = mix("var(--cuttle-color-surface-raised)", "40%", "var(--cuttle-color-surface)");
@@ -44,7 +44,8 @@ export const pagination = `
   [data-size="large"] { --_size: 48px; font-size: 1rem; }
   [part~="page"], [part="gap"] { padding: 0 ${space(6)}; border-radius: 99px; }
   @media (hover: hover) { [part~="page"]:not(:disabled):hover { background-color: ${ink("8%")}; } }
-  [aria-current] { background-color: var(--cuttle-intent) !important; color: var(--cuttle-on-intent); }
+  [aria-current] { color: var(--cuttle-on-intent); }
+  ${strong("[aria-current]")} { background-color: var(--cuttle-intent); }
   [part~="page"]:disabled { opacity: 0.38; }
 `;
 /** For the app bar. */

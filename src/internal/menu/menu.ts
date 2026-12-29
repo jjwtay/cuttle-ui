@@ -1,4 +1,5 @@
 /** The menu: a list of things to do, with submenus of any depth. */
+import { icon } from "../icon.js";
 import { CuttleElement } from "../element.js";
 import { html, nothing } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
@@ -23,8 +24,7 @@ const base = `
     width: 100%;
     cursor: pointer;
   }
-  [part="back"] svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 2; }
-  [part="back"] svg:dir(rtl) { transform: scaleX(-1); }
+  [part="back-icon"]:dir(rtl) { transform: scaleX(-1); }
   [part="back"]:focus-visible {
     outline: var(--cuttle-focus-width) solid var(--cuttle-focus);
     outline-offset: calc(-1 * var(--cuttle-focus-width));
@@ -40,8 +40,8 @@ const NARROW = "(max-width: 600px)";
  * A menu, which opens from the element in the slot `trigger`. In the slot `submenu` of a
  * `<cuttle-menu-item>` it is a submenu.
  *
- * Slots: the items, and `trigger`. Events: `cuttle-select` from the item, `cuttle-open` and
- * `cuttle-close`. Parts: `popup` and `back`.
+ * Slots: the items, `trigger`, and `back-icon` for another icon. Events: `cuttle-select` from the item, `cuttle-open` and
+ * `cuttle-close`. Parts: `popup`, `back` and `back-icon`.
  */
 export class CuttleMenu extends CuttleElement {
   static override properties: Readonly<Record<string, PropertyOptions>> = {
@@ -174,8 +174,7 @@ export class CuttleMenu extends CuttleElement {
                 tabindex="-1"
                 @click=${this.#goBack}
               >
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
-                ${this.backLabel}
+                ${icon("back-icon", "M15 6l-6 6 6 6")} ${this.backLabel}
               </button>`
             : nothing
         }

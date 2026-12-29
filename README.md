@@ -28,7 +28,7 @@ npm run build:originals # Once, for "Show original"
 npm run playground
 ```
 
-Open <http://localhost:4173/>. Every example is a live component with code that you can edit, and every page ends with the attributes, events, slots and parts of its component. The dropdowns change the theme of everything.
+Open <http://localhost:4173/>. Every example is a live component with code that you can edit, and every page ends with the attributes, events, slots, parts and states of its component. The dropdowns change the theme of everything.
 
 ## Use it
 

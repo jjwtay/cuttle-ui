@@ -24,7 +24,7 @@ const base = `
     line-height: 1.5;
   }
   [part="header"] { display: flex; gap: ${space(8)}; justify-content: space-between; }
-  [part="header"][hidden], [part="help"]:empty { display: none; }
+  [part="header"][hidden], [part="help"][hidden] { display: none; }
   [part="value"] { font-variant-numeric: tabular-nums; }
   [part="control"] {
     position: relative;
@@ -52,7 +52,7 @@ const base = `
     background-color: var(--cuttle-intent-text);
   }
   [part="base"]:not([data-range]) [part="fill"] { inset-inline-start: calc(var(--_thumb) / -2); }
-  [part="thumb"] {
+  [part~="thumb"] {
     box-sizing: border-box;
     position: absolute;
     top: 50%;
@@ -64,8 +64,8 @@ const base = `
     background-color: var(--cuttle-intent-text);
     translate: 0 -50%;
   }
-  [part="thumb"]:has(input:focus) { z-index: 1; }
-  [part="thumb"]:has(input:focus-visible) {
+  [part~="thumb"]:has(input:focus) { z-index: 1; }
+  [part~="thumb"]:has(input:focus-visible) {
     outline: var(--cuttle-focus-width) solid var(--cuttle-focus);
     outline-offset: var(--cuttle-focus-offset);
   }
@@ -86,10 +86,10 @@ const base = `
 const forcedColors = `
   [part="track"] { border: 1px solid ButtonBorder; background: Canvas; }
   [part="fill"] { forced-color-adjust: none; background: Highlight; }
-  [part="thumb"] { forced-color-adjust: none; border: 2px solid ButtonText; background: ButtonFace; }
-  [part="thumb"]:has(input:focus-visible) { outline: 2px solid Highlight; outline-offset: 2px; }
+  [part~="thumb"] { forced-color-adjust: none; border: 2px solid ButtonText; background: ButtonFace; }
+  [part~="thumb"]:has(input:focus-visible) { outline: 2px solid Highlight; outline-offset: 2px; }
   [data-disabled] { color: GrayText; opacity: 1; }
-  [data-disabled] [part="thumb"] { border-color: GrayText; }
+  [data-disabled] [part~="thumb"] { border-color: GrayText; }
   [data-disabled] [part="fill"] { background: GrayText; }
   [part="effects"] { display: none; }
 `;
@@ -100,6 +100,7 @@ type Handle = "value" | "end";
  * A slider. With `end` it has two handles, and its form gets both numbers under the same name.
  *
  * Events: `input` while it moves, and `change` when it is let go.
+ * Slots: `label` and `help`, for texts with markup.
  * Parts: `base`, `header`, `label`, `value`, `control`, `track`, `fill`, `thumb`, `effects` and
  * `help`.
  */
@@ -209,7 +210,10 @@ export class CuttleSlider extends FormControl {
     const text = (value: number): string => `${value.toLocaleString(this.#language)}${this.unit}`;
     const at = (value: number): string => `${percentOf(value, this.#scale)}%`;
     const thumb = (handle: Handle, value: number, limits: Partial<Scale>, name: string): unknown =>
-      html`<span part="thumb" style="--_at: ${at(value)}" data-handle=${handle}
+      html`<span
+        part="thumb${handle === "end" ? " thumb-end" : ""}"
+        style="--_at: ${at(value)}"
+        data-handle=${handle}
         ><span part="effects"></span
         ><input
           type="range"
@@ -226,7 +230,7 @@ export class CuttleSlider extends FormControl {
           @input=${this.#keyed}
           @change=${this.#changed}
       /></span>`;
-    const name = this.getAttribute("aria-label") ?? label;
+    const name = this.getAttribute("aria-label") ?? this.slotText.read("label", label);
     return html`<div
       part="base"
       data-size=${this.size}
@@ -234,8 +238,10 @@ export class CuttleSlider extends FormControl {
       ?data-invalid=${error !== ""}
       ?data-disabled=${this.isDisabled}
     >
-      <div part="header" ?hidden=${label === "" && !this.showValue}>
-        <span part="label" aria-hidden="true">${label}</span>
+      <div part="header" ?hidden=${label === "" && !this.slotText.has("label") && !this.showValue}>
+        <span part="label" aria-hidden=${this.slotText.isInteractive("label") ? nothing : "true"}
+          >${this.labelSlot(label)}</span
+        >
         <span part="value" aria-hidden="true"
           >${this.showValue ? text(low) + (high === undefined ? "" : ` – ${text(high)}`) : nothing}</span
         >
@@ -259,7 +265,7 @@ export class CuttleSlider extends FormControl {
               ]
         }
       </div>
-      <div part="help" id="help" aria-live="polite">${error || this.help}</div>
+      ${this.helpArea()}
     </div>`;
   }
   get #language(): string | undefined {

@@ -21,13 +21,42 @@ Set the variables in the CSS of your page. Set the whole group of an intent, bec
 
 Shape and fonts work the same way: `--cuttle-radius-control: 0` or `--cuttle-font-family: "Inter"`. [THEME-CONTRACT.md](../THEME-CONTRACT.md) lists all variables in sections 2 and 3.
 
-For one place instead of the whole page, use the `part` names, which the playground lists for every component:
+For one place instead of the whole page, use parts, states and slots. The playground lists those of every component.
+
+**Parts** are the pieces of a component. What you set wins from the theme:
 
 ```css
 .toolbar cuttle-button::part(base) {
   border-radius: 0;
 }
+cuttle-date-picker::part(calendar-day-selected) {
+  background: rebeccapurple;
+}
 ```
+
+**States** say how a component is now, such as `open`, `checked`, `invalid` or `focused`:
+
+```css
+cuttle-text-field:state(focused)::part(label) {
+  font-weight: bold;
+}
+```
+
+**Slots** replace what a component shows. Every icon has a slot with the name of its part, and gets the size and the color of ours. A label and a help text can have markup:
+
+```html
+<cuttle-select label="Country">
+  <svg slot="arrow" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
+  <cuttle-option value="no">Norway</cuttle-option>
+</cuttle-select>
+
+<cuttle-text-field type="email">
+  <span slot="label">Email</span>
+  <span slot="help">We follow our <a href="/privacy">privacy rules</a></span>
+</cuttle-text-field>
+```
+
+Our icons are lines, so an icon that is filled needs `fill="currentColor" stroke="none"`.
 
 ## 2. A color theme of your own
 

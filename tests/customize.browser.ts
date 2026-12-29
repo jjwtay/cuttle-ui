@@ -1,0 +1,309 @@
+/// <reference types="vite/client" />
+/** Every part, slot and state is documented, and a page can change what it wants with them. */
+import { page } from "vitest/browser";
+import { beforeAll, describe, expect, it } from "vitest";
+
+import { COMPONENT_NAMES } from "../src/internal/theme-registry.js";
+import { setStyleTheme } from "../src/theme.js";
+import { inside, mount, rendered } from "./helpers.js";
+import { THEMES } from "./themes.js";
+
+await Promise.all(Object.values(import.meta.glob("../src/*.ts")).map((load) => load()));
+
+type Texts = Readonly<Record<string, string>>;
+interface Entry {
+  readonly attributes?: Readonly<Record<string, readonly [string, string]>>;
+  readonly slots?: Texts;
+  readonly parts: Texts;
+  readonly states?: Texts;
+}
+let reference: Readonly<Record<string, Entry>> = {};
+beforeAll(async () => {
+  const path: string = "/demo/playground/reference.js";
+  reference = (
+    (await import(/* @vite-ignore */ path)) as { REFERENCE: Readonly<Record<string, Entry>> }
+  ).REFERENCE;
+});
+
+/** Markup that shows what attributes alone do not. */
+const MORE: Readonly<Record<string, readonly string[]>> = {
+  avatar: [
+    `<cuttle-avatar src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" name="A"></cuttle-avatar>`,
+    `<cuttle-avatar name="Ada"></cuttle-avatar>`,
+  ],
+  "breadcrumb-item": [
+    `<cuttle-breadcrumb><cuttle-breadcrumb-item>A</cuttle-breadcrumb-item></cuttle-breadcrumb>`,
+  ],
+  calendar: [`<cuttle-calendar value="${new Date().toLocaleDateString("sv")}"></cuttle-calendar>`],
+  menu: [
+    `<cuttle-menu><cuttle-button slot="trigger">A</cuttle-button><cuttle-menu-item>B<cuttle-menu slot="submenu"><cuttle-menu-item>C</cuttle-menu-item></cuttle-menu></cuttle-menu-item></cuttle-menu>`,
+  ],
+  "menu-item": [
+    `<cuttle-menu-item type="checkbox" checked>A</cuttle-menu-item>`,
+    `<cuttle-menu open><cuttle-button slot="trigger">A</cuttle-button><cuttle-menu-item>B<cuttle-menu slot="submenu"><cuttle-menu-item>C</cuttle-menu-item></cuttle-menu></cuttle-menu-item></cuttle-menu>`,
+  ],
+  pagination: [`<cuttle-pagination page="10" pages="20"></cuttle-pagination>`],
+  progress: [`<cuttle-progress shape="circle" value="4"></cuttle-progress>`],
+  radio: [
+    `<cuttle-radio-group value="a"><cuttle-radio value="a">A</cuttle-radio></cuttle-radio-group>`,
+  ],
+  slider: [`<cuttle-slider value="1" end="4"></cuttle-slider>`],
+  tab: [`<cuttle-tabs><cuttle-tab value="a">A</cuttle-tab></cuttle-tabs>`],
+  toggle: [
+    `<cuttle-toggle-group value="a"><cuttle-toggle value="a">A</cuttle-toggle></cuttle-toggle-group>`,
+  ],
+  toast: [`<cuttle-toast intent="danger" duration="0">A</cuttle-toast>`],
+  "time-picker": [
+    `<cuttle-time-picker value="12:30" min="12:00" max="13:00"></cuttle-time-picker>`,
+  ],
+};
+const markupOf = (name: string): readonly string[] => {
+  const { attributes = {} } = reference[`cuttle-${name}`] ?? {};
+  const flags = Object.keys(attributes).filter((key) => attributes[key]?.[0] === "yes or no");
+  const given = ["value", "error"].filter((key) => key in attributes);
+  const withAttributes = (list: string): string => `<cuttle-${name} ${list}>A</cuttle-${name}>`;
+  return [
+    withAttributes(""),
+    withAttributes(flags.join(" ")),
+    // What is disabled cannot be opened.
+    withAttributes(flags.filter((flag) => flag !== "disabled").join(" ")),
+    withAttributes(given.map((key) => `${key}="1"`).join(" ")),
+    ...(MORE[name] ?? []),
+  ];
+};
+const collect = async (name: string): Promise<Record<"parts" | "slots" | "states", string[]>> => {
+  const [parts, slots, states] = [new Set<string>(), new Set<string>(), new Set<string>()];
+  const look = (element: HTMLElement): void => {
+    for (const one of element.shadowRoot?.querySelectorAll("[part]") ?? [])
+      for (const part of one.part) parts.add(part);
+    for (const slot of element.shadowRoot?.querySelectorAll("slot") ?? [])
+      slots.add(slot.name || "default");
+    for (const state of STATES) if (element.matches(`:state(${state})`)) states.add(state);
+  };
+  for (const html of markupOf(name)) {
+    const element = await mount(html, `cuttle-${name}`);
+    look(element);
+    element.focus();
+    await rendered(element);
+    look(element);
+    const press = async (part: string): Promise<void> => {
+      element.shadowRoot?.querySelector<HTMLElement>(`[part~="${part}"]:not(:disabled)`)?.click();
+      await rendered(element);
+      look(element);
+    };
+    if (name === "calendar") await press("title");
+    if (name.endsWith("picker")) await press("toggle");
+    if (name === "select") await press("input");
+    if (name.startsWith("menu") && element.querySelector("cuttle-menu-item")) {
+      const outer = document.querySelector<HTMLElement & { show: () => void }>("cuttle-menu");
+      outer?.show();
+      document.querySelector<HTMLElement>("cuttle-menu-item")?.click();
+      await rendered(element);
+      look(element);
+      const inner = document.querySelector<HTMLElement>("cuttle-menu cuttle-menu");
+      if (inner) {
+        await rendered(inner);
+        if (name === "menu") look(inner);
+      }
+      look(element);
+    }
+  }
+  return {
+    parts: [...parts].toSorted(),
+    slots: [...slots].toSorted(),
+    states: [...states].toSorted(),
+  };
+};
+const STATES =
+  "checked current disabled endless expanded filled focused indeterminate invalid open selected".split(
+    " ",
+  );
+
+describe("the reference in the playground", () => {
+  it.each(COMPONENT_NAMES)(
+    "describes every part, slot and state of the %s, and no others",
+    async (name) => {
+      const { parts, slots = {}, states = {} } = reference[`cuttle-${name}`] ?? { parts: {} };
+      expect(await collect(name)).toEqual({
+        parts: Object.keys(parts).toSorted(),
+        slots: Object.keys(slots).toSorted(),
+        states: Object.keys(states).toSorted(),
+      });
+      const texts = [parts, slots, states].flatMap((one) => Object.values(one));
+      for (const text of texts) expect(text).toBeTruthy();
+    },
+  );
+});
+
+const ICON = (slot: string): string =>
+  `<svg slot="${slot}" class="mine" viewBox="0 0 24 24"><title>Mine</title><path d="M4 4h16v16H4z" /></svg>`;
+
+describe("an icon of the page", () => {
+  it.each([
+    ["close-icon", `<cuttle-alert closable>Text${ICON("close-icon")}</cuttle-alert>`, "Close"],
+    [
+      "remove-icon",
+      `<cuttle-chip removable>Fruit${ICON("remove-icon")}</cuttle-chip>`,
+      "Remove Fruit",
+    ],
+    [
+      "toggle-icon",
+      `<cuttle-date-picker label="Day">${ICON("toggle-icon")}</cuttle-date-picker>`,
+      "Choose a date",
+    ],
+    [
+      "next-icon",
+      `<cuttle-pagination page="1" pages="3">${ICON("next-icon")}</cuttle-pagination>`,
+      "Next page",
+    ],
+    [
+      "arrow",
+      `<cuttle-accordion-item><span slot="title">More</span>${ICON("arrow")}</cuttle-accordion-item>`,
+      "More",
+    ],
+  ])(
+    "in the slot %s has the size of ours, and does not change the name",
+    async (slot, html, name) => {
+      const host = await mount(html);
+      const ours = inside(host, `[part="${slot}"]`).getBoundingClientRect();
+      const mine = document.querySelector(".mine")?.getBoundingClientRect();
+      expect([mine?.width, mine?.height]).toEqual([ours.width, ours.height]);
+      expect(mine?.width).toBeGreaterThan(8);
+      await expect.element(page.getByRole("button", { name, exact: true })).toBeVisible();
+    },
+  );
+
+  it("reaches the calendar in a date picker", async () => {
+    const picker = await mount(
+      `<cuttle-date-picker label="Day">${ICON("next-icon")}</cuttle-date-picker>`,
+    );
+    inside(picker, "[part=toggle]").click();
+    await rendered(picker);
+    await rendered(inside(picker, "cuttle-calendar"));
+    const mine = document.querySelector(".mine")?.getBoundingClientRect();
+    expect(mine?.width).toBeGreaterThan(8);
+    const theirs = inside(picker, 'slot[name="previous-icon"] svg').getBoundingClientRect();
+    expect([theirs.width, theirs.height]).toEqual([mine?.width, mine?.height]);
+  });
+});
+
+describe("a label and a help text with markup", () => {
+  const LABEL = `<span slot="label">Accept <a href="#terms">the terms</a></span>`;
+  const HELP = `<span slot="help">Read <a href="#more">more</a></span>`;
+  it.each([
+    ["text-field", "textbox"],
+    ["textarea", "textbox"],
+    ["select", "combobox"],
+    ["date-picker", "textbox"],
+    ["slider", "slider"],
+    ["radio-group", "radiogroup"],
+    ["toggle-group", "group"],
+  ])("name and explain a %s", async (name, role) => {
+    const host = await mount(`<cuttle-${name}>${LABEL}${HELP}</cuttle-${name}>`);
+    await rendered(host);
+    // The browser gives the name of a group to a screen reader, but these tests cannot see it.
+    if (role.endsWith("group"))
+      expect(Reflect.get(host, "internals")).toMatchObject({
+        ariaLabel: "Accept the terms",
+        ariaDescription: "Read more",
+      });
+    else
+      await expect
+        .element(page.getByRole(role as "textbox", { name: "Accept the terms", exact: true }))
+        .toBeInTheDocument();
+    for (const link of ["the terms", "more"])
+      await expect.element(page.getByRole("link", { name: link })).toBeVisible();
+    // An error is more important than an explanation.
+    host.setAttribute("error", "Wrong");
+    await rendered(host);
+    expect(inside(host, "[part=help]").textContent.trim()).toBe("Wrong");
+  });
+
+  it("let a link in the label work, and follow a text that changes", async () => {
+    const host = await mount(`<cuttle-text-field>${LABEL}</cuttle-text-field>`);
+    await page.getByRole("link", { name: "the terms" }).click();
+    expect(location.hash).toBe("#terms");
+    location.hash = "";
+    const link = host.querySelector("a") as HTMLElement;
+    link.textContent = "all";
+    await expect.poll(() => inside(host, "legend").textContent).toBe("Accept all");
+  });
+
+  it("is a heading for a menu group and a navigation group", async () => {
+    await mount(`<cuttle-nav-group>A<b slot="label">Settings</b></cuttle-nav-group>`);
+    await expect.element(page.getByRole("list", { name: "Settings" })).toBeInTheDocument();
+    const group = await mount(`<cuttle-menu-group>A<b slot="label">View</b></cuttle-menu-group>`);
+    await rendered(group);
+    expect(inside(group, "[part=label]").checkVisibility()).toBe(true);
+  });
+});
+
+/** Adds CSS as a page has it. */
+const withCss = async (css: string, html: string): Promise<HTMLElement> => {
+  const host = await mount(html);
+  document.body.append(Object.assign(document.createElement("style"), { textContent: css }));
+  return host;
+};
+const colorOf = (host: HTMLElement, selector: string): string =>
+  getComputedStyle(inside(host, selector)).color;
+
+describe("a page that changes the look", () => {
+  const RED = "rgb(255, 0, 0)";
+
+  it.each(THEMES)("wins from $name everywhere", async (theme) => {
+    setStyleTheme(theme);
+    const cases: readonly (readonly [html: string, part: string, property: string])[] = [
+      [
+        `<cuttle-toggle-group value="a"><cuttle-toggle value="a">A</cuttle-toggle></cuttle-toggle-group>`,
+        "cuttle-toggle/base",
+        "background-color",
+      ],
+      [
+        `<cuttle-pagination page="1" pages="2"></cuttle-pagination>`,
+        "cuttle-pagination/page-current",
+        "background-color",
+      ],
+      [`<cuttle-checkbox disabled>A</cuttle-checkbox>`, "cuttle-checkbox/box", "border-top-color"],
+      [
+        `<cuttle-text-field label="A" error="B"></cuttle-text-field>`,
+        "cuttle-text-field/outline",
+        "border-top-color",
+      ],
+      [
+        `<cuttle-calendar value="2026-12-24"></cuttle-calendar>`,
+        "cuttle-calendar/day-selected",
+        "background-color",
+      ],
+      [`<cuttle-option selected>A</cuttle-option>`, "cuttle-option/base", "background-color"],
+    ];
+    for (const [html, target, property] of cases) {
+      const [tag = "", part = ""] = target.split("/");
+      await withCss(`${tag}::part(${part}) { transition: none; ${property}: ${RED}; }`, html);
+      const host = document.querySelector(tag) as HTMLElement;
+      await rendered(host);
+      const shown = getComputedStyle(inside(host, `[part~="${part}"]`));
+      expect(shown.getPropertyValue(property), target).toBe(RED);
+    }
+  });
+
+  it("can use a state, and the days of a date picker", async () => {
+    const box = await withCss(
+      `cuttle-checkbox:state(checked)::part(label) { color: ${RED}; }`,
+      `<cuttle-checkbox>A</cuttle-checkbox>`,
+    );
+    expect(colorOf(box, "[part=label]")).not.toBe(RED);
+    box.click();
+    await rendered(box);
+    expect(colorOf(box, "[part=label]")).toBe(RED);
+
+    const picker = await withCss(
+      `cuttle-date-picker::part(calendar-day-selected) { color: ${RED}; }`,
+      `<cuttle-date-picker value="2026-12-24"></cuttle-date-picker>`,
+    );
+    inside(picker, "[part=toggle]").click();
+    await rendered(picker);
+    const calendar = inside(picker, "cuttle-calendar");
+    await rendered(calendar);
+    expect(colorOf(calendar, '[part~="day-selected"]')).toBe(RED);
+  });
+});

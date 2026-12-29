@@ -1,4 +1,6 @@
 /** The base of everything that has a value in a form. */
+import { SlotText } from "../slot-text.js";
+import { html, nothing } from "../lit.js";
 import { CuttleElement } from "../element.js";
 import type { PropertyOptions } from "../lit.js";
 
@@ -38,7 +40,8 @@ export abstract class FormControl extends CuttleElement {
   /** Whether a problem of the browser is shown: not before the reader has had a chance. */
   declare protected problemShown: boolean;
 
-  protected readonly internals: ElementInternals = this.attachInternals();
+  /** What a page puts in the slots `label` and `help`. */
+  protected readonly slotText: SlotText = new SlotText(this, ["label", "help"]);
   #disabledByForm = false;
   /** What the last render used. */
   #shownDisabledByForm = false;
@@ -71,6 +74,34 @@ export abstract class FormControl extends CuttleElement {
   /** The error to show now. */
   protected get shownError(): string {
     return this.error || (this.problemShown ? this.internals.validationMessage : "");
+  }
+
+  /** What the help text says now: the error, or the explanation. */
+  protected get helpText(): string {
+    return this.shownError || this.slotText.read("help", this.help);
+  }
+  /** The help text. An error replaces it. */
+  protected helpArea(): unknown {
+    const { help, shownError: error, slotText } = this;
+    const isEmpty = !error && !help && !slotText.has("help");
+    return html`<div part="help" id="help" aria-live="polite" ?hidden=${isEmpty}>
+      ${error || html`<slot name="help" @slotchange=${slotText.changed}>${help}</slot>`}
+    </div>`;
+  }
+  /** The visible name, which can have markup. `text` is what it says without the slot. */
+  protected labelSlot(text: string): unknown {
+    return html`<slot name="label" @slotchange=${this.slotText.changed}>${text}</slot>`;
+  }
+  /** The heading of a group, whose name a screen reader already gets from the group itself. */
+  protected groupLabel(text: string): unknown {
+    const { slotText } = this;
+    return html`<div
+      part="label"
+      aria-hidden=${slotText.isInteractive("label") ? nothing : "true"}
+      ?hidden=${!text && !slotText.has("label")}
+    >
+      ${this.labelSlot(text)}${this.required ? html`<span part="required">*</span>` : nothing}
+    </div>`;
   }
 
   /** The form that it belongs to. */

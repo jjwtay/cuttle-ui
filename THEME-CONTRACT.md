@@ -136,7 +136,9 @@ A custom property is resolved on the element that declares it, and descendants i
 
 ## 5. Component markup
 
-`part` names are public API. `data-*` attributes on the internal root are visible only to theme CSS inside the shadow root.
+`part` names are public API. `data-*` attributes on the internal root are visible only to theme CSS inside the shadow root. A page has the most important ones as states, such as `:state(checked)`.
+
+An icon is a `<span part="arrow" class="icon">` with a slot of the same name. A theme sets the size and the color of the part, and an icon of the page follows it. A theme does not use `!important`: `strong()` in `src/internal/css.ts` makes a rule win inside the component, and a page can still change it.
 
 ### Button
 

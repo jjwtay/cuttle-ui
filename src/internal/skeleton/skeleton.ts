@@ -43,7 +43,7 @@ export class CuttleSkeleton extends CuttleElement {
   constructor() {
     super();
     this.shape = "text";
-    this.attachInternals().ariaHidden = "true";
+    this.internals.ariaHidden = "true";
   }
   protected override render(): unknown {
     return html`<span part="base" data-shape=${this.shape}></span>`;

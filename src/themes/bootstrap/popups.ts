@@ -1,5 +1,5 @@
 /** The popups of Bootstrap: `dropdown-menu`, `tooltip` and `modal`. */
-import { ink, mix, space } from "../../internal/css.js";
+import { ink, mix, space, strong } from "../../internal/css.js";
 import { field } from "./forms.js";
 
 const LINE = "var(--cuttle-border-width) solid var(--cuttle-color-border)";
@@ -43,10 +43,8 @@ export const select = `
 /** For a choice in the select. */
 export const option = `
   ${item}
-  [data-selected]:not([data-multiple]) {
-    background-color: var(--cuttle-color-primary) !important;
-    color: var(--cuttle-color-on-primary);
-  }
+  ${strong("[data-selected]:not([data-multiple])")} { background-color: var(--cuttle-color-primary); }
+  [data-selected]:not([data-multiple]) { color: var(--cuttle-color-on-primary); }
   [data-selected]:not([data-multiple]) [part="mark"], [part="base"]:not([data-multiple]) [part="mark"] { display: none; }
 `;
 /** For the menu. */

@@ -1,4 +1,5 @@
 /** The chip: a small label that can be chosen, or taken away. */
+import { icon } from "../icon.js";
 import { CuttleElement } from "../element.js";
 import type { ControlSize } from "../form/field.js";
 import { intentStylesFor } from "../intents.js";
@@ -31,14 +32,6 @@ const base = `
   button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   button:disabled { cursor: default; }
   [part="label"] { overflow: hidden; text-overflow: ellipsis; }
-  [part="mark"], [part="remove"] svg {
-    flex: none;
-    width: 1.25em;
-    height: 1.25em;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-  }
   [part="remove"] {
     all: unset;
     box-sizing: border-box;
@@ -74,10 +67,10 @@ export type ChipVariant = "solid" | "soft" | "outline";
 /**
  * A chip.
  *
- * Slots: the label, and `start` for an icon or an avatar.
+ * Slots: the label, `start` for an icon or an avatar, and `mark` and `remove-icon` for other icons.
  * Events: `change` when it is chosen or not, and `cuttle-remove` when its cross is pressed. The
  * chip then hides, unless `preventDefault()` is called on the event.
- * Parts: `base`, `action`, `mark`, `label`, `remove` and `effects`.
+ * Parts: `base`, `action`, `mark`, `label`, `remove`, `remove-icon` and `effects`.
  */
 export class CuttleChip extends CuttleElement {
   static override properties: Readonly<Record<string, PropertyOptions>> = {
@@ -131,11 +124,7 @@ export class CuttleChip extends CuttleElement {
   protected override render(): unknown {
     const { disabled, selectable, selected } = this;
     const content = html`<slot name="start"></slot>${
-        selectable && selected
-          ? html`<svg part="mark" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M5 12.5l4.5 4.5L19 7.5" />
-            </svg>`
-          : nothing
+        selectable && selected ? icon("mark", "M5 12.5l4.5 4.5L19 7.5") : nothing
       }<span part="label" id="label"><slot></slot></span>`;
     return html`<span
       part="base"
@@ -169,7 +158,7 @@ export class CuttleChip extends CuttleElement {
               ?disabled=${disabled}
               @click=${this.#remove}
             >
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>
+              ${icon("remove-icon", "M7 7l10 10M17 7L7 17")}
             </button>`
           : nothing
       }</span

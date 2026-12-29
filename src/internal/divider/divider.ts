@@ -38,16 +38,15 @@ export class CuttleDivider extends CuttleElement {
     base,
     forcedColors: `[part="base"] { --_line: 1px solid CanvasText; }`,
   };
-  readonly #internals: ElementInternals = this.attachInternals();
 
   constructor() {
     super();
     this.orientation = "horizontal";
-    this.#internals.role = "separator";
+    this.internals.role = "separator";
   }
 
   protected override render(): unknown {
-    this.#internals.ariaOrientation = this.orientation;
+    this.internals.ariaOrientation = this.orientation;
     return html`<div part="base" data-orientation=${this.orientation}>
       <span part="label"><slot @slotchange=${this.#slotChanged}></slot></span>
     </div>`;
@@ -55,6 +54,6 @@ export class CuttleDivider extends CuttleElement {
   readonly #slotChanged = (event: Event): void => {
     flagSlot(event, this.shadowRoot?.querySelector('[part="base"]'));
     // The name of the separator is the word in it.
-    this.#internals.ariaLabel = this.textContent.trim() || null;
+    this.internals.ariaLabel = this.textContent.trim() || null;
   };
 }

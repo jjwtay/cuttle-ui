@@ -1,11 +1,13 @@
 /** From `form-range` and the file input. The calendar and the lists of times are made of its other parts. */
-import { ink, space } from "../../internal/css.js";
+import { ink, space, strong } from "../../internal/css.js";
 import { field } from "./forms.js";
 import { surface } from "./popups.js";
 
 const HOVER = ink("6%");
-const chosen =
-  "background-color: var(--cuttle-color-primary) !important; color: var(--cuttle-color-on-primary);";
+const chosen = (selector: string): string => `
+  ${strong(selector)} { background-color: var(--cuttle-color-primary); }
+  ${selector} { color: var(--cuttle-color-on-primary); }
+`;
 
 /** For the slider. Only a range shows what is between its handles. */
 export const slider = `
@@ -14,11 +16,11 @@ export const slider = `
   [data-size="large"] { --_thumb: 22px; --_track: 10px; font-size: 1.25rem; }
   [part="track"] { background-color: ${ink("10%", "var(--cuttle-color-surface)")}; }
   [part="base"]:not([data-range]) [part="fill"] { display: none; }
-  [part="thumb"] { background-color: var(--cuttle-intent); }
+  [part~="thumb"] { background-color: var(--cuttle-intent); }
   [part="fill"] { background-color: var(--cuttle-intent); }
   [part="effects"] { display: none; }
   [part="help"] { font-size: 0.875rem; }
-  [data-disabled] :is([part="thumb"], [part="fill"]) { background-color: ${ink("50%", "var(--cuttle-color-surface)")}; }
+  [data-disabled] :is([part~="thumb"], [part="fill"]) { background-color: ${ink("50%", "var(--cuttle-color-surface)")}; }
   [data-disabled] { color: ${ink("50%")}; }
 `;
 /** For the file field. */
@@ -39,11 +41,11 @@ const picker = `${field} ${surface}`;
 export const calendar = `
   [part="base"] { padding: ${space(4)} ${space(12)}; font-size: 0.9375rem; }
   [part="title"] { padding: ${space(4)} ${space(8)}; border-radius: 6px; font-weight: 500; }
-  [part~="step"], [part="day"], [part="year"] { border-radius: 6px; }
+  [part~="step"], [part~="day"], [part~="year"] { border-radius: 6px; }
   [part="weekday"] { font-weight: 500; }
-  @media (hover: hover) { :is([part="title"], [part~="step"], [part="day"], [part="year"]):not(:disabled):hover { background-color: ${HOVER}; } }
+  @media (hover: hover) { :is([part="title"], [part~="step"], [part~="day"], [part~="year"]):not(:disabled):hover { background-color: ${HOVER}; } }
   [data-today] { box-shadow: inset 0 0 0 1px var(--cuttle-color-primary-text); }
-  [data-selected] { ${chosen} }
+  ${chosen("[data-selected]")}
   button:disabled { opacity: 0.5; }
 `;
 /** For the date picker. */
@@ -52,6 +54,6 @@ export const datePicker = picker;
 export const timePicker = `
   ${picker}
   [part="popup"] { min-width: 0; padding: 0; }
-  @media (hover: hover) { [part="cell"]:not([aria-disabled="true"]):hover { background-color: ${HOVER}; } }
-  [part="cell"][aria-selected="true"] { ${chosen} }
+  @media (hover: hover) { [part~="cell"]:not([aria-disabled="true"]):hover { background-color: ${HOVER}; } }
+  ${chosen('[part~="cell"][aria-selected="true"]')}
 `;

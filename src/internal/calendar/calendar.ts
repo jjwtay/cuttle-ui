@@ -1,4 +1,5 @@
 /** The calendar: the days of a month, of which one can be chosen. */
+import { icon } from "../icon.js";
 import { space } from "../css.js";
 import { CuttleElement } from "../element.js";
 import { html, nothing } from "../lit.js";
@@ -45,15 +46,14 @@ const base = `
     outline: var(--cuttle-focus-width) solid var(--cuttle-focus);
     outline-offset: 0;
   }
-  svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 2; }
   [part="header"] { display: flex; align-items: center; }
   [part="title"] { gap: ${space(4)}; margin-inline-end: auto; }
   .month { display: inline-block; }
   .month::first-letter { text-transform: uppercase; }
-  [part="title"] svg { transition: rotate var(--cuttle-duration-fast); }
-  [part="title"][aria-expanded="true"] svg { rotate: 180deg; }
+  [part="arrow"] { transition: rotate var(--cuttle-duration-fast); }
+  [aria-expanded="true"] [part="arrow"] { rotate: 180deg; }
   [part~="step"] { width: var(--_cell); height: var(--_cell); }
-  [part~="step"] svg:dir(rtl) { transform: scaleX(-1); }
+  [part~="step"] .icon:dir(rtl) { transform: scaleX(-1); }
   table { border-collapse: collapse; }
   th, td { padding: 0; text-align: center; }
   [part="weekday"] {
@@ -63,7 +63,7 @@ const base = `
     font-size: 0.75rem;
     font-weight: 400;
   }
-  [part="day"] { width: var(--_cell); height: var(--_cell); border-radius: 50%; font-variant-numeric: tabular-nums; }
+  [part~="day"] { width: var(--_cell); height: var(--_cell); border-radius: 50%; font-variant-numeric: tabular-nums; }
   [part="years"] {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -72,7 +72,7 @@ const base = `
     height: calc(7 * var(--_cell));
     overflow-y: auto;
   }
-  [part="year"] { height: 32px; border-radius: 99px; font-variant-numeric: tabular-nums; }
+  [part~="year"] { height: 32px; border-radius: 99px; font-variant-numeric: tabular-nums; }
 `;
 const forcedColors = `
   [data-selected] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
@@ -81,10 +81,19 @@ const forcedColors = `
   button:focus-visible { outline: 2px solid Highlight; }
 `;
 
+/** The icons of the calendar, which the date picker passes on. */
+export const CALENDAR_ICONS = {
+  arrow: "M7 10l5 5 5-5",
+  "previous-icon": "M15 6l-6 6 6 6",
+  "next-icon": "M9 6l6 6-6 6",
+} as const;
+
 /**
  * A calendar. Event: `change`, when the reader chooses a day.
  *
- * Parts: `base`, `header`, `title`, `step` for the arrows, `weekday`, `day`, `years` and `year`.
+ * Slots: `arrow`, `previous-icon` and `next-icon`, for other icons, which are parts too.
+ * Parts: `base`, `header`, `title`, `step` for the arrows, `weekday`, `day`, `years` and `year`, also
+ * `day-selected`, `day-today` and `year-selected`.
  */
 export class CuttleCalendar extends CuttleElement {
   static override properties: Readonly<Record<string, PropertyOptions>> = {
@@ -170,7 +179,7 @@ export class CuttleCalendar extends CuttleElement {
         ?disabled=${outside}
         @click=${() => this.#show(addMonths(current, by))}
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d=${path} /></svg>
+        ${icon(`${part}-icon`, path)}
       </button>`;
     };
     return html`<div part="base" role="group" aria-label=${this.label || nothing}>
@@ -183,14 +192,14 @@ export class CuttleCalendar extends CuttleElement {
           @click=${this.#toggleYears}
         >
           <span class="month" aria-live="polite">${month}</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" /></svg>
+          ${icon("arrow", CALENDAR_ICONS.arrow)}
         </button>
         ${
           this.choosingYear
             ? nothing
             : [
-                step("previous", this.previousLabel, -1, "M15 6l-6 6 6 6"),
-                step("next", this.nextLabel, 1, "M9 6l6 6-6 6"),
+                step("previous", this.previousLabel, -1, CALENDAR_ICONS["previous-icon"]),
+                step("next", this.nextLabel, 1, CALENDAR_ICONS["next-icon"]),
               ]
         }
       </div>
@@ -228,7 +237,7 @@ export class CuttleCalendar extends CuttleElement {
                   ? html`<td></td>`
                   : html`<td role="gridcell" aria-selected=${String(day === this.value)}>
                       <button
-                        part="day"
+                        part="day${day === this.value ? " day-selected" : ""}${day === now ? " day-today" : ""}"
                         type="button"
                         tabindex=${day === current ? 0 : -1}
                         aria-label=${formatDay(day, spoken)}
@@ -261,7 +270,7 @@ export class CuttleCalendar extends CuttleElement {
       ${Array.from({ length: Math.max(1, to - from + 1) }, (_, index) => from + index).map(
         (year) =>
           html`<button
-            part="year"
+            part="year${year === shown ? " year-selected" : ""}"
             type="button"
             tabindex=${year === shown ? 0 : -1}
             aria-pressed=${String(year === shown)}
@@ -291,7 +300,7 @@ export class CuttleCalendar extends CuttleElement {
     this.choosingYear = !this.choosingYear;
     void this.updateComplete.then(() =>
       this.shadowRoot
-        ?.querySelector('[part="year"][data-selected]')
+        ?.querySelector('[part~="year"][data-selected]')
         ?.scrollIntoView({ block: "center" }),
     );
     if (this.choosingYear) this.focus();
@@ -320,7 +329,7 @@ export class CuttleCalendar extends CuttleElement {
     this.focus();
   };
   readonly #yearKey = (event: KeyboardEvent): void => {
-    const years = [...(this.shadowRoot?.querySelectorAll<HTMLElement>('[part="year"]') ?? [])];
+    const years = [...(this.shadowRoot?.querySelectorAll<HTMLElement>('[part~="year"]') ?? [])];
     const steps: Readonly<Record<string, number>> = {
       ArrowRight: 1,
       ArrowLeft: -1,

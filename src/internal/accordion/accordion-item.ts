@@ -1,4 +1,5 @@
 /** One section of an accordion, which also works by itself. */
+import { icon } from "../icon.js";
 import { CuttleElement } from "../element.js";
 import { html } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
@@ -23,12 +24,6 @@ const base = `
   }
   [part="title"] { flex: 1 1 auto; min-width: 0; }
   [part="arrow"] {
-    flex: none;
-    width: 1.25em;
-    height: 1.25em;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
     transition: rotate var(--cuttle-duration-normal) var(--cuttle-easing);
   }
   [data-open] [part="arrow"] { rotate: 180deg; }
@@ -49,7 +44,7 @@ const base = `
 /**
  * One section of an accordion.
  *
- * Slots: the content, `title`, and `start` for an icon before the title.
+ * Slots: the content, `title`, `start` for an icon before the title, and `arrow` for another one.
  * Events: `cuttle-open` and `cuttle-close`, when the reader opens or closes it.
  * Parts: `base`, `trigger`, `title`, `arrow`, `panel` and `content`.
  */
@@ -101,7 +96,7 @@ export class CuttleAccordionItem extends CuttleElement {
         >
           <slot name="start"></slot>
           <span part="title"><slot name="title"></slot></span>
-          <svg part="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+          ${icon("arrow", "M6 9l6 6 6-6")}
         </button>
       </div>
       <div part="panel" id="panel" role="region" aria-labelledby="trigger">

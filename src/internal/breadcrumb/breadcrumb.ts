@@ -3,7 +3,12 @@ import { CuttleElement } from "../element.js";
 import { html, nothing } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
 
-/** One step of a breadcrumb. Slots: the text, and `start` for an icon. Parts: `base` and `separator`. */
+/**
+ * One step of a breadcrumb.
+ *
+ * Slots: the text, `start` for an icon, and `separator` for another sign. Parts: `base` and
+ * `separator`.
+ */
 export class CuttleBreadcrumbItem extends CuttleElement {
   static override shadowRootOptions: ShadowRootInit = { mode: "open", delegatesFocus: true };
   static override properties: Readonly<Record<string, PropertyOptions>> = {
@@ -34,8 +39,10 @@ export class CuttleBreadcrumbItem extends CuttleElement {
       }
       [part="separator"] { display: inline-flex; flex: none; color: var(--cuttle-color-on-surface-muted); }
       [part="separator"] svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; }
-      [part="separator"] svg:dir(rtl) { transform: scaleX(-1); }
-      ::slotted(svg) { flex: none; width: 1.25em; height: 1.25em; }`,
+      .sign svg:dir(rtl) { transform: scaleX(-1); }
+      .sign { display: inline-flex; }
+      ::slotted(svg) { flex: none; width: 1.25em; height: 1.25em; }
+      [part="separator"] ::slotted(svg) { width: 1em; height: 1em; }`,
     forcedColors: `a[part="base"] { color: LinkText; }`,
   };
 
@@ -43,7 +50,7 @@ export class CuttleBreadcrumbItem extends CuttleElement {
     super();
     this.href = "";
     this.last = false;
-    this.attachInternals().role = "listitem";
+    this.internals.role = "listitem";
   }
 
   protected override render(): unknown {
@@ -67,7 +74,9 @@ export class CuttleBreadcrumbItem extends CuttleElement {
       this.last
         ? nothing
         : html`<span part="separator" aria-hidden="true"
-            ><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg
+            ><slot name="separator"
+              ><span class="sign"
+                ><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg></span></slot
           ></span>`
     }`;
   }

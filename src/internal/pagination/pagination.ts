@@ -1,4 +1,5 @@
 /** The pagination: goes through a long list one page at a time. */
+import { icon } from "../icon.js";
 import { CuttleElement } from "../element.js";
 import type { ControlSize } from "../form/field.js";
 import { intentStylesFor } from "../intents.js";
@@ -35,8 +36,7 @@ const base = `
     outline: var(--cuttle-focus-width) solid var(--cuttle-focus);
     outline-offset: var(--cuttle-focus-offset);
   }
-  svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 2; }
-  svg:dir(rtl) { transform: scaleX(-1); }
+  .icon:dir(rtl) { transform: scaleX(-1); }
 `;
 const forcedColors = `
   [part~="page"] { border: 1px solid ButtonBorder; }
@@ -47,7 +47,9 @@ const forcedColors = `
 /**
  * A pagination. Event: `change`, when the reader goes to another page.
  *
- * Parts: `base`, `page` for every button, also `previous` and `next` for those, and `gap`.
+ * Slots: `previous-icon` and `next-icon`, for other icons, which are parts too.
+ * Parts: `base`, `page` for every button, also `page-current`, `previous` and `next` for those, and
+ * `gap`.
  */
 export class CuttlePagination extends CuttleElement {
   static override properties: Readonly<Record<string, PropertyOptions>> = {
@@ -116,7 +118,7 @@ export class CuttlePagination extends CuttleElement {
         ?disabled=${disabled || to < 1 || to > pages}
         @click=${() => this.#goTo(to)}
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d=${path} /></svg>
+        ${icon(`${part}-icon`, path)}
       </button>`;
     return html`<nav part="base" aria-label=${this.label} data-size=${this.size}>
       ${step("previous", this.previousLabel, page - 1, "M15 6l-6 6 6 6")}
@@ -124,7 +126,7 @@ export class CuttlePagination extends CuttleElement {
         entry === "gap"
           ? html`<span part="gap" aria-hidden="true">…</span>`
           : html`<button
-              part="page"
+              part="page${entry === page ? " page-current" : ""}"
               type="button"
               aria-label="${this.pageLabel} ${entry}"
               aria-current=${entry === page ? "page" : nothing}

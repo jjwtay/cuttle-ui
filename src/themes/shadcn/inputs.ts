@@ -1,11 +1,13 @@
 /** From `slider.tsx`, `input.tsx` and `calendar.tsx`. */
-import { mix, space, tint } from "../../internal/css.js";
+import { mix, space, tint, strong } from "../../internal/css.js";
 import { field } from "./forms.js";
 import { surface } from "./popups.js";
 
 const ACCENT = tint("var(--cuttle-color-on-surface)", 4);
-const chosen =
-  "background-color: var(--cuttle-color-primary) !important; color: var(--cuttle-color-on-primary);";
+const chosen = (selector: string): string => `
+  ${strong(selector)} { background-color: var(--cuttle-color-primary); }
+  ${selector} { color: var(--cuttle-color-on-primary); }
+`;
 
 /** For the slider. */
 export const slider = `
@@ -16,10 +18,10 @@ export const slider = `
   [part="label"] { font-weight: var(--cuttle-font-weight-strong); }
   [part="value"] { color: var(--cuttle-color-on-surface-muted); }
   [part="track"] { background-color: ${mix("var(--cuttle-color-on-surface)", "10%", "var(--cuttle-color-surface)")}; }
-  [part="thumb"] { border: 1px solid var(--cuttle-intent-text); background-color: ${mix("white", "100%")}; box-shadow: var(--cuttle-shadow-2); }
+  [part~="thumb"] { border: 1px solid var(--cuttle-intent-text); background-color: ${mix("white", "100%")}; box-shadow: var(--cuttle-shadow-2); }
   [part="effects"] { display: none; }
   @media (hover: hover) {
-    [part="base"]:not([data-disabled]) [part="thumb"]:not(:has(input:focus-visible)):hover { outline: 4px solid ${mix("var(--cuttle-focus)", "50%")}; }
+    [part="base"]:not([data-disabled]) [part~="thumb"]:not(:has(input:focus-visible)):hover { outline: 4px solid ${mix("var(--cuttle-focus)", "50%")}; }
   }
   [part="help"] { margin-top: ${space(6)}; font-size: var(--cuttle-font-size-md); }
   [data-disabled] { opacity: 0.5; }
@@ -30,20 +32,20 @@ const picker = `
   ${field}
   ${surface}
   [part="toggle"] { margin-inline-end: ${space(-4)}; }
-  [part="toggle"] svg { width: 16px; height: 16px; }
+  [part="toggle-icon"] { width: 16px; height: 16px; }
 `;
 /** For the calendar. */
 export const calendar = `
   [part="base"] { --_cell: 32px; padding: ${space(8)}; ${"font-size: var(--cuttle-font-size-md);"} }
   [part="header"] { margin-bottom: ${space(4)}; }
   [part="title"] { padding: ${space(4)} ${space(8)}; border-radius: 8px; font-weight: var(--cuttle-font-weight-strong); }
-  svg { width: 16px; height: 16px; }
-  [part~="step"], [part="day"], [part="year"] { border-radius: 8px; }
+  .icon { width: 16px; height: 16px; }
+  [part~="step"], [part~="day"], [part~="year"] { border-radius: 8px; }
   [part="weekday"] { font-size: 0.8rem; }
   td { padding-top: ${space(8)}; }
-  @media (hover: hover) { :is([part="title"], [part~="step"], [part="day"], [part="year"]):not(:disabled):hover { background-color: ${ACCENT}; } }
+  @media (hover: hover) { :is([part="title"], [part~="step"], [part~="day"], [part~="year"]):not(:disabled):hover { background-color: ${ACCENT}; } }
   [data-today] { background-color: var(--cuttle-color-neutral); color: var(--cuttle-color-on-neutral); }
-  [data-selected] { ${chosen} }
+  ${chosen("[data-selected]")}
   button:disabled { opacity: 0.5; }
 `;
 /** For the date picker. */
@@ -52,7 +54,7 @@ export const datePicker = picker;
 export const timePicker = `
   ${picker}
   [part="popup"] { min-width: 0; padding: 0; }
-  [part="cell"] { border-radius: 6px; }
-  @media (hover: hover) { [part="cell"]:not([aria-disabled="true"]):hover { background-color: ${ACCENT}; } }
-  [part="cell"][aria-selected="true"] { ${chosen} }
+  [part~="cell"] { border-radius: 6px; }
+  @media (hover: hover) { [part~="cell"]:not([aria-disabled="true"]):hover { background-color: ${ACCENT}; } }
+  ${chosen('[part~="cell"][aria-selected="true"]')}
 `;

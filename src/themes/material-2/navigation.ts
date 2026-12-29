@@ -1,5 +1,5 @@
 /** From `ListItemButton.js`, `Breadcrumbs.js`, `PaginationItem.js`, `AppBar.js` and `TableCell.js`. */
-import { ink, mix, space, tint } from "../../internal/css.js";
+import { ink, mix, space, strong, tint } from "../../internal/css.js";
 import { rippleCss } from "./ripple-css.js";
 
 const PRIMARY = "var(--cuttle-color-primary-text)";
@@ -34,7 +34,7 @@ export const breadcrumbItem = `
   [data-current] { color: var(--cuttle-color-on-surface); }
   [part="separator"] { margin: 0 ${space(8)}; }
   [part="separator"] svg { display: none; }
-  [part="separator"]::before { content: "/"; }
+  .sign::before { content: "/"; }
 `;
 /** For the pagination. */
 export const pagination = `
@@ -45,7 +45,8 @@ export const pagination = `
   [data-size="small"] > * { margin: 0 1px; padding: 0 ${space(4)}; }
   @media (hover: hover) { [part~="page"]:not(:disabled):hover { background-color: ${HOVER}; } }
   [part~="page"]:focus-visible { background-color: ${ink("12%")}; }
-  [aria-current] { background-color: var(--cuttle-intent) !important; color: var(--cuttle-on-intent); }
+  [aria-current] { color: var(--cuttle-on-intent); }
+  ${strong("[aria-current]")} { background-color: var(--cuttle-intent); }
   [part~="page"]:disabled { opacity: 0.38; }
 `;
 /** For the app bar. */

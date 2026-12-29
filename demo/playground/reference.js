@@ -1,4 +1,4 @@
-/** What every tag has: shown under the examples. A test checks that no attribute is missing. */
+/** What every tag has: shown under the examples. Tests check that nothing is missing. */
 const YES = "yes or no";
 const INTENT = "neutral, primary, secondary, success, warning, danger, info";
 const SIZE = "small, medium, large";
@@ -59,7 +59,89 @@ const picker = (example, open, problem) => ({
 });
 const LABEL = { default: "The label" };
 const ICON = { start: "An icon" };
-const FIELD_PARTS = "base, label, required, control, input, outline, status-icon, help";
+const HELP = { help: "The explanation, when it has markup. An error replaces it" };
+/** Slots with the name of a part that is an icon. */
+const icons = (names) =>
+  Object.fromEntries(names.split(", ").map((name) => [name, `Another icon for the part ${name}`]));
+const FIELD_SLOTS = {
+  label: "The label, when it has markup, such as a link",
+  ...HELP,
+  start: "An icon or a unit",
+  end: "An icon or a unit",
+  ...icons("status-icon"),
+};
+
+/** What a part is, when its name means the same everywhere. */
+const PARTS = {
+  base: "The whole component, inside the element",
+  label: "The label",
+  required: "The sign that it has to be filled in",
+  control: "The box around what can be used",
+  input: "What is typed or shown in it",
+  outline: "The border in Material, with a gap for the label",
+  "status-icon": "The icon of a problem, in Bootstrap",
+  help: "The explanation, or the error",
+  effects: "What a theme draws over it when it is used, such as a ripple",
+  popup: "The surface that opens",
+  arrow: "The icon that shows that it opens",
+  mark: "The icon of what is chosen",
+  box: "The square or the circle",
+  track: "The line or the shape that something moves along",
+  thumb: "The handle that moves",
+  items: "Around the choices",
+  scrim: "What covers the page behind it",
+  panel: "The surface with the content",
+  header: "Around the title and what is beside it",
+  title: "The title",
+  description: "The text under the title",
+  close: "The button that closes it",
+  "close-icon": "The cross in that button",
+  content: "Around the content",
+  actions: "Around the buttons at the end",
+  icon: "The icon of its intent",
+  body: "Around the title and the message",
+  message: "The message",
+  toggle: "The button that opens the popup",
+  "toggle-icon": "The icon in that button",
+  action: "What can be pressed",
+  text: "Around the text",
+  previous: "Also on the button to the one before",
+  next: "Also on the button to the one after",
+  "previous-icon": "The icon in that button",
+  "next-icon": "The icon in that button",
+};
+const parts = (names, more = {}) => ({
+  ...Object.fromEntries(names.split(", ").map((name) => [name, PARTS[name]])),
+  ...more,
+});
+const FIELD_PARTS = parts("base, label, required, control, input, outline, status-icon, help");
+
+/** When a state is on. */
+const STATES = {
+  checked: "It is on",
+  current: "It is the page that is shown",
+  disabled: "It cannot be used, also because of a <fieldset> around it",
+  endless: "It has no value",
+  expanded: "Its submenu is open",
+  filled: "Something is filled in",
+  focused: "It has the focus, also with the mouse",
+  indeterminate: "It is neither on nor off",
+  invalid: "It shows an error",
+  open: "It is open",
+  selected: "It is chosen",
+};
+const states = (names) => Object.fromEntries(names.split(", ").map((name) => [name, STATES[name]]));
+const FIELD_STATES = "disabled, filled, focused, invalid";
+const CALENDAR_PARTS = {
+  weekday: "The name of a day of the week",
+  day: "Every day",
+  "day-selected": "Also on the chosen day",
+  "day-today": "Also on today",
+  years: "Around the years to choose from",
+  year: "Every year to choose from",
+  "year-selected": "Also on the year that is shown",
+};
+const CALENDAR_ICONS = icons("arrow, previous-icon, next-icon");
 const TYPING = { input: "On every change", change: "When a change is complete" };
 const CLOSING = { "cuttle-close": "When it closes. preventDefault() keeps it" };
 
@@ -76,7 +158,8 @@ export const REFERENCE = {
       value: ["text", "Sent with the form when this button sends it"],
     },
     slots: { ...LABEL, start: "An icon before the label", end: "An icon after the label" },
-    parts: "base, label, effects",
+    states: states("disabled"),
+    parts: parts("base, label, effects"),
   },
   "cuttle-text-field": {
     attributes: {
@@ -89,7 +172,8 @@ export const REFERENCE = {
       inputmode: ["text", "The keyboard on a phone, as on an <input>"],
     },
     events: TYPING,
-    slots: { start: "An icon or a unit", end: "An icon or a unit" },
+    slots: FIELD_SLOTS,
+    states: states(FIELD_STATES),
     parts: FIELD_PARTS,
   },
   "cuttle-textarea": {
@@ -99,6 +183,8 @@ export const REFERENCE = {
       resize: ["vertical, none, auto", "auto grows with the text. Default: vertical"],
     },
     events: TYPING,
+    slots: FIELD_SLOTS,
+    states: states(FIELD_STATES),
     parts: FIELD_PARTS,
   },
   "cuttle-select": {
@@ -112,8 +198,9 @@ export const REFERENCE = {
       "cuttle-open": "When its popup opens",
       "cuttle-close": "When its popup closes",
     },
-    slots: { default: "The options", ...ICON },
-    parts: `${FIELD_PARTS}, popup, arrow`,
+    slots: { default: "The options", ...FIELD_SLOTS, ...icons("arrow") },
+    states: states(`${FIELD_STATES}, open`),
+    parts: { ...FIELD_PARTS, ...parts("popup, arrow") },
   },
   "cuttle-option": {
     attributes: {
@@ -121,14 +208,21 @@ export const REFERENCE = {
       ...disabled,
       selected: [YES, "Chosen at the start"],
     },
-    slots: { ...LABEL, ...ICON },
-    parts: "base, label, mark, effects",
+    slots: { ...LABEL, ...ICON, ...icons("mark") },
+    states: states("disabled, selected"),
+    parts: parts("base, label, mark, effects"),
   },
   "cuttle-checkbox": {
     attributes: { ...toggle, indeterminate: [YES, "Neither on nor off, for a part of a list"] },
     events: { change: TYPING.change },
-    slots: LABEL,
-    parts: "base, control, box, mark, label, help, effects",
+    slots: {
+      ...LABEL,
+      ...HELP,
+      ...icons("mark"),
+      dash: "Another icon for when it is neither on nor off",
+    },
+    states: states("checked, disabled, indeterminate, invalid"),
+    parts: parts("base, control, box, mark, label, help, effects"),
   },
   "cuttle-radio-group": {
     attributes: {
@@ -140,19 +234,26 @@ export const REFERENCE = {
       orientation: ["vertical, horizontal", "Default: vertical"],
     },
     events: { change: TYPING.change },
-    slots: { default: "The <cuttle-radio> elements" },
-    parts: "base, label, required, items, help",
+    slots: {
+      default: "The <cuttle-radio> elements",
+      label: "The heading, when it has markup",
+      ...HELP,
+    },
+    states: states("disabled, invalid"),
+    parts: parts("base, required, items, help", { label: "The heading" }),
   },
   "cuttle-radio": {
     attributes: { value: ["text", "Its value"], ...disabled },
     slots: LABEL,
-    parts: "base, control, box, mark, label, effects",
+    states: states("checked, disabled"),
+    parts: parts("base, control, box, mark, label, effects"),
   },
   "cuttle-switch": {
     attributes: toggle,
     events: { change: TYPING.change },
-    slots: LABEL,
-    parts: "base, control, track, thumb, label, help, effects",
+    slots: { ...LABEL, ...HELP },
+    states: states("checked, disabled, invalid"),
+    parts: parts("base, control, track, thumb, label, help, effects"),
   },
   "cuttle-dialog": {
     attributes: {
@@ -171,8 +272,13 @@ export const REFERENCE = {
       title: "The title",
       description: "A short text under the title",
       actions: "The buttons at the end",
+      ...icons("close-icon"),
+      toasts: "For the messages of toast(), which puts them here itself",
     },
-    parts: "base, scrim, panel, header, title, description, close, content, actions",
+    states: states("open"),
+    parts: parts(
+      "base, scrim, panel, header, title, description, close, close-icon, content, actions",
+    ),
   },
   "cuttle-menu": {
     attributes: {
@@ -187,8 +293,12 @@ export const REFERENCE = {
       "cuttle-open": "When it opens",
       "cuttle-close": "When it closes",
     },
-    slots: { default: "The items", trigger: "The button that opens it" },
-    parts: "popup, back",
+    slots: { default: "The items", trigger: "The button that opens it", ...icons("back-icon") },
+    states: states("open"),
+    parts: parts("popup", {
+      back: "The first item of a submenu on a phone",
+      "back-icon": "The icon in it",
+    }),
   },
   "cuttle-menu-item": {
     attributes: {
@@ -203,15 +313,17 @@ export const REFERENCE = {
       ...ICON,
       end: "A shortcut or a note",
       submenu: "A <cuttle-menu> with more items",
+      ...icons("mark, arrow"),
     },
-    parts: "base, mark, label, arrow, effects",
+    states: states("checked, disabled, expanded"),
+    parts: parts("base, mark, label, arrow, effects"),
   },
   "cuttle-menu-group": {
     attributes: { label: ["text", "A heading"] },
-    slots: { default: "The items" },
-    parts: "base, label",
+    slots: { default: "The items", label: "The heading, when it has markup" },
+    parts: parts("base", { label: "The heading" }),
   },
-  "cuttle-menu-divider": { parts: "base" },
+  "cuttle-menu-divider": { parts: parts("base") },
   "cuttle-tooltip": {
     attributes: {
       content: ["text", "The text"],
@@ -219,7 +331,7 @@ export const REFERENCE = {
       delay: ["number", "Milliseconds before the mouse shows it"],
     },
     slots: { default: "What it is about", content: "The text, when it has markup" },
-    parts: "popup, arrow",
+    parts: parts("popup", { arrow: "The corner that points at what it is about" }),
   },
   "cuttle-alert": {
     attributes: { ...intent("info"), ...close },
@@ -229,8 +341,9 @@ export const REFERENCE = {
       title: "A title",
       start: "Another icon",
       end: "A button",
+      ...icons("close-icon"),
     },
-    parts: "base, icon, body, title, message, close",
+    parts: parts("base, icon, body, title, message, close, close-icon"),
   },
   "cuttle-toast": {
     attributes: {
@@ -239,8 +352,14 @@ export const REFERENCE = {
       ...close,
     },
     events: { "cuttle-close": "When it starts to leave" },
-    slots: { default: "The message", title: "A title", start: "Another icon", end: "A button" },
-    parts: "base, icon, body, title, message, close",
+    slots: {
+      default: "The message",
+      title: "A title",
+      start: "Another icon",
+      end: "A button",
+      ...icons("close-icon"),
+    },
+    parts: parts("base, icon, body, title, message, close, close-icon"),
   },
   "cuttle-toaster": {
     attributes: {
@@ -248,7 +367,7 @@ export const REFERENCE = {
       label: ["text", "Its name for a screen reader"],
     },
     slots: { default: "The toasts. The function toast() adds them" },
-    parts: "base",
+    parts: parts("base"),
   },
   "cuttle-badge": {
     attributes: {
@@ -257,7 +376,7 @@ export const REFERENCE = {
       ...size,
     },
     slots: { default: "The text", ...ICON },
-    parts: "base",
+    parts: parts("base"),
   },
   "cuttle-progress": {
     attributes: {
@@ -268,7 +387,11 @@ export const REFERENCE = {
       ...intent("primary"),
       ...size,
     },
-    parts: "base, track, indicator",
+    states: states("endless"),
+    parts: parts("base", {
+      track: "The line or the circle behind it",
+      indicator: "The part that is done",
+    }),
   },
   "cuttle-tabs": {
     attributes: {
@@ -277,18 +400,26 @@ export const REFERENCE = {
       ...intent("primary"),
     },
     events: { change: "When another tab is chosen" },
-    slots: { default: "The tabs, and a panel with the same value for each" },
-    parts: "base, list, indicator, panels",
+    slots: {
+      default: "The tabs, and a panel with the same value for each",
+      tab: "Where the tabs put themselves",
+    },
+    parts: parts("base", {
+      list: "Around the tabs",
+      indicator: "The line under the chosen tab",
+      panels: "Around the panels",
+    }),
   },
   "cuttle-tab": {
     attributes: { value: ["text", "Its value"], ...disabled },
     slots: { ...LABEL, ...ICON },
-    parts: "base, effects",
+    states: states("disabled, selected"),
+    parts: parts("base, effects"),
   },
   "cuttle-tab-panel": {
     attributes: { value: ["text", "The value of its tab"] },
     slots: { default: "The content" },
-    parts: "base",
+    parts: parts("base"),
   },
   "cuttle-card": {
     slots: {
@@ -299,12 +430,15 @@ export const REFERENCE = {
       end: "Something beside the title",
       actions: "The buttons at the end",
     },
-    parts: "base, media, header, heading, title, description, content, actions",
+    parts: parts("base, header, title, description, content, actions", {
+      media: "Around the picture",
+      heading: "Around the title and the description",
+    }),
   },
   "cuttle-button-group": {
     attributes: { label: ["text", "What the buttons are for, for a screen reader"] },
     slots: { default: "The buttons, and a <cuttle-menu> with a button in it" },
-    parts: "base",
+    parts: parts("base"),
   },
   "cuttle-toggle-group": {
     attributes: {
@@ -315,8 +449,13 @@ export const REFERENCE = {
       ...size,
     },
     events: { change: "When another one is chosen" },
-    slots: { default: "The <cuttle-toggle> elements" },
-    parts: "base, label, required, items, help",
+    slots: {
+      default: "The <cuttle-toggle> elements",
+      label: "The heading, when it has markup",
+      ...HELP,
+    },
+    states: states("disabled, invalid"),
+    parts: parts("base, required, items, help", { label: "The heading" }),
   },
   "cuttle-toggle": {
     attributes: {
@@ -325,7 +464,8 @@ export const REFERENCE = {
       selected: [YES, "Chosen at the start"],
     },
     slots: { default: "The label, or an icon with an aria-label" },
-    parts: "base, effects",
+    states: states("disabled, selected"),
+    parts: parts("base, effects"),
   },
   "cuttle-slider": {
     attributes: {
@@ -344,7 +484,13 @@ export const REFERENCE = {
       ...intent("primary"),
     },
     events: { input: "While it moves", change: "When it is let go" },
-    parts: "base, header, label, value, control, track, fill, thumb, effects, help",
+    slots: { label: "The label, when it has markup", ...HELP },
+    states: states("disabled, invalid"),
+    parts: parts("base, header, label, control, track, thumb, effects, help", {
+      "thumb-end": "Also on the higher handle",
+      value: "The number",
+      fill: "The part of the line that is chosen",
+    }),
   },
   "cuttle-file-field": {
     attributes: {
@@ -357,8 +503,13 @@ export const REFERENCE = {
       "cuttle-reject": "When files are of another type, or too many. detail.files has them",
       change: "When files are chosen or dropped. The property files has them",
     },
-    slots: ICON,
-    parts: `${FIELD_PARTS}, browse, names`,
+    slots: { ...FIELD_SLOTS, browse: "The text of its button, when it has markup" },
+    states: states(FIELD_STATES),
+    parts: {
+      ...FIELD_PARTS,
+      browse: "The text of the button",
+      names: "The names of the files, or the example",
+    },
   },
   "cuttle-calendar": {
     attributes: {
@@ -370,7 +521,15 @@ export const REFERENCE = {
       ...calendar,
     },
     events: { change: "When a day is chosen" },
-    parts: "base, header, title, step, previous, next, weekday, day, years, year",
+    slots: CALENDAR_ICONS,
+    parts: {
+      ...parts("base, previous, next, previous-icon, next-icon"),
+      header: "Around the month and the arrows",
+      title: "The button with the month",
+      arrow: "The icon in that button",
+      step: "Both buttons to another month",
+      ...CALENDAR_PARTS,
+    },
   },
   "cuttle-date-picker": {
     attributes: { ...picker("2026-12-31", "Choose a date", "Write a date like this"), ...calendar },
@@ -380,8 +539,14 @@ export const REFERENCE = {
       input: "As change",
       change: "When the date is complete",
     },
-    slots: ICON,
-    parts: `${FIELD_PARTS}, toggle, popup, calendar`,
+    slots: { ...FIELD_SLOTS, ...icons("toggle-icon"), ...CALENDAR_ICONS },
+    states: states(`${FIELD_STATES}, open`),
+    parts: {
+      ...FIELD_PARTS,
+      ...parts("toggle, toggle-icon, popup"),
+      calendar:
+        "The calendar. Its own parts are here too, such as calendar-day and calendar-day-selected",
+    },
   },
   "cuttle-time-picker": {
     attributes: {
@@ -397,8 +562,16 @@ export const REFERENCE = {
       input: "As change",
       change: "When the time is complete",
     },
-    slots: ICON,
-    parts: `${FIELD_PARTS}, toggle, popup, column, cell`,
+    slots: { ...FIELD_SLOTS, ...icons("toggle-icon") },
+    states: states(`${FIELD_STATES}, open`),
+    parts: {
+      ...FIELD_PARTS,
+      ...parts("toggle, toggle-icon, popup"),
+      column: "A list, such as that of the hours",
+      cell: "Every choice in a list",
+      "cell-selected": "Also on what is chosen",
+      "cell-disabled": "Also on what cannot be chosen",
+    },
   },
   "cuttle-app-bar": {
     attributes: {
@@ -411,12 +584,12 @@ export const REFERENCE = {
       title: "The name of the app or the page",
       end: "Actions",
     },
-    parts: "base, title, content, end",
+    parts: parts("base, title, content", { end: "Around the actions" }),
   },
   "cuttle-nav": {
     attributes: { label: ["text", "Its name for a screen reader"] },
     slots: { default: "The items and groups" },
-    parts: "base",
+    parts: parts("base"),
   },
   "cuttle-nav-item": {
     attributes: {
@@ -424,8 +597,14 @@ export const REFERENCE = {
       current: [YES, "Whether it is the page that is shown"],
       ...disabled,
     },
-    slots: { ...LABEL, ...ICON, end: "Something at the end, such as a badge" },
-    parts: "base, action, text, effects",
+    slots: {
+      ...LABEL,
+      ...ICON,
+      description: "A second line",
+      end: "Something at the end, such as a badge",
+    },
+    states: states("current, disabled"),
+    parts: parts("base, action, text, description, effects"),
   },
   "cuttle-nav-group": {
     attributes: {
@@ -434,18 +613,25 @@ export const REFERENCE = {
       open: [YES, "Whether a collapsible one is open"],
     },
     events: { "cuttle-open": "When it opens", "cuttle-close": "When it closes" },
-    slots: { default: "The items", ...ICON },
-    parts: "base, label, arrow, items",
+    slots: {
+      default: "The items",
+      ...ICON,
+      label: "The heading, when it has markup",
+      ...icons("arrow"),
+    },
+    states: states("open"),
+    parts: parts("base, arrow, items", { label: "The heading" }),
   },
   "cuttle-breadcrumb": {
     attributes: { label: ["text", "Its name for a screen reader. Default: Breadcrumb"] },
     slots: { default: "The <cuttle-breadcrumb-item> elements. The last one is this page" },
-    parts: "base",
+    parts: parts("base"),
   },
   "cuttle-breadcrumb-item": {
     attributes: { href: ["address", "Where it leads"] },
-    slots: { ...LABEL, ...ICON },
-    parts: "base, separator",
+    slots: { ...LABEL, ...ICON, separator: "Another sign between this step and the next" },
+    states: states("current"),
+    parts: parts("base", { separator: "The sign between this step and the next" }),
   },
   "cuttle-pagination": {
     attributes: {
@@ -460,7 +646,12 @@ export const REFERENCE = {
       ...steps("page"),
     },
     events: { change: "When the reader goes to another page" },
-    parts: "base, page, previous, next, gap",
+    slots: icons("previous-icon, next-icon"),
+    parts: parts("base, previous, next, previous-icon, next-icon", {
+      page: "Every button",
+      "page-current": "Also on the page that is shown",
+      gap: "The dots where pages are left out",
+    }),
   },
   "cuttle-drawer": {
     attributes: {
@@ -480,8 +671,13 @@ export const REFERENCE = {
       title: "The title",
       description: "A short text under the title",
       actions: "The buttons at the end",
+      ...icons("close-icon"),
+      toasts: "For the messages of toast(), which puts them here itself",
     },
-    parts: "base, scrim, panel, header, title, description, close, content, actions",
+    states: states("open"),
+    parts: parts(
+      "base, scrim, panel, header, title, description, close, close-icon, content, actions",
+    ),
   },
   "cuttle-popover": {
     attributes: {
@@ -492,16 +688,17 @@ export const REFERENCE = {
     },
     events: { "cuttle-open": "When it opens", "cuttle-close": "When it closes" },
     slots: { default: "The content", trigger: "The button that opens it", title: "The title" },
-    parts: "popup, title, content, arrow",
+    states: states("open"),
+    parts: parts("popup, title, content", { arrow: "The corner that points at the button" }),
   },
   "cuttle-skeleton": {
     attributes: { shape: ["text, circle, box", "Default: text. Set the size with CSS"] },
-    parts: "base",
+    parts: parts("base"),
   },
   "cuttle-accordion": {
     attributes: { single: [YES, "Opening one closes the others"] },
     slots: { default: "The <cuttle-accordion-item> elements" },
-    parts: "base",
+    parts: parts("base"),
   },
   "cuttle-accordion-item": {
     attributes: {
@@ -510,8 +707,12 @@ export const REFERENCE = {
       level: ["1 to 6", "The level of its heading on the page. Default: 3"],
     },
     events: { "cuttle-open": "When it opens", "cuttle-close": "When it closes" },
-    slots: { default: "The content", title: "The title", ...ICON },
-    parts: "base, trigger, title, arrow, panel, content",
+    slots: { default: "The content", title: "The title", ...ICON, ...icons("arrow") },
+    states: states("disabled, open"),
+    parts: parts("base, title, arrow, content", {
+      trigger: "The button that opens it",
+      panel: "What grows when it opens",
+    }),
   },
   "cuttle-avatar": {
     attributes: {
@@ -522,7 +723,11 @@ export const REFERENCE = {
       ...intent("neutral"),
     },
     slots: { default: "An icon or text to show instead" },
-    parts: "base, image, letters, icon",
+    parts: parts("base", {
+      image: "The picture",
+      letters: "The first letters of the name",
+      icon: "The person, when there is no name",
+    }),
   },
   "cuttle-chip": {
     attributes: {
@@ -539,18 +744,22 @@ export const REFERENCE = {
       change: "When it is chosen or not",
       "cuttle-remove": "When its cross is pressed. preventDefault() keeps it",
     },
-    slots: { ...LABEL, start: "An icon or an avatar" },
-    parts: "base, action, mark, label, remove, effects",
+    slots: { ...LABEL, start: "An icon or an avatar", ...icons("mark, remove-icon") },
+    states: states("disabled, selected"),
+    parts: parts("base, action, mark, label, effects", {
+      remove: "The button with a cross",
+      "remove-icon": "The cross in it",
+    }),
   },
   "cuttle-divider": {
     attributes: { orientation: ["horizontal, vertical", "Default: horizontal"] },
     slots: { default: "A word in the middle of the line" },
-    parts: "base, label",
+    parts: parts("base", { label: "The word in the line" }),
   },
   "cuttle-list": {
     attributes: { label: ["text", "Its name for a screen reader"] },
     slots: { default: "The <cuttle-list-item> elements" },
-    parts: "base",
+    parts: parts("base"),
   },
   "cuttle-list-item": {
     attributes: {
@@ -565,7 +774,8 @@ export const REFERENCE = {
       start: "An icon or an avatar",
       end: "Something at the end. It can be a button of its own",
     },
-    parts: "base, action, text, description, effects",
+    states: states("disabled, selected"),
+    parts: parts("base, action, text, description, effects"),
   },
   "cuttle-table": {
     attributes: {
@@ -578,6 +788,6 @@ export const REFERENCE = {
       default:
         'The <table>. data-numeric lines a cell up at the end, and aria-selected="true" marks a row',
     },
-    parts: "base",
+    parts: parts("base"),
   },
 };

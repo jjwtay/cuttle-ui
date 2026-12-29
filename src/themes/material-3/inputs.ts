@@ -30,10 +30,10 @@ export const calendar = `
   [part="base"] { --_cell: 40px; padding: ${space(8)} ${space(12)}; }
   [part="title"] { padding: ${space(8)} ${space(12)}; border-radius: 99px; color: var(--cuttle-color-on-surface-muted); font-size: 0.875rem; }
   [part="weekday"] { color: var(--cuttle-color-on-surface); }
-  [part="day"] { font-size: 0.875rem; letter-spacing: 0; }
+  [part~="day"] { font-size: 0.875rem; letter-spacing: 0; }
   [data-today] { box-shadow: inset 0 0 0 1px var(--cuttle-color-primary-text); }
   [data-today]:not([data-selected]) { color: var(--cuttle-color-primary-text); }
-  @media (hover: hover) { :is([part="title"], [part~="step"], [part="day"], [part="year"]):not(:disabled):hover { background-color: ${HOVER}; } }
+  @media (hover: hover) { :is([part="title"], [part~="step"], [part~="day"], [part~="year"]):not(:disabled):hover { background-color: ${HOVER}; } }
 `;
 /** For the date picker. */
 export const datePicker = `${picker} [part="popup"] { border-radius: 16px; }`;
@@ -41,7 +41,7 @@ export const datePicker = `${picker} [part="popup"] { border-radius: 16px; }`;
 export const timePicker = `
   ${picker}
   [part="popup"] { min-width: 0; padding: 0; border-radius: 12px; }
-  [part="cell"] { padding: ${space(8)} ${space(10)}; border-radius: 8px; }
-  @media (hover: hover) { [part="cell"]:not([aria-disabled="true"]):hover { background-color: ${HOVER}; } }
-  [part="cell"][aria-selected="true"] { background-color: var(--cuttle-color-primary); color: var(--cuttle-color-on-primary); }
+  [part~="cell"] { padding: ${space(8)} ${space(10)}; border-radius: 8px; }
+  @media (hover: hover) { [part~="cell"]:not([aria-disabled="true"]):hover { background-color: ${HOVER}; } }
+  [part~="cell"][aria-selected="true"] { background-color: var(--cuttle-color-primary); color: var(--cuttle-color-on-primary); }
 `;

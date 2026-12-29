@@ -26,7 +26,8 @@ const ALWAYS_FILLED: readonly string[] = ["date", "time", "datetime-local"];
 /**
  * A text field.
  *
- * Slots: `start` and `end`, for an icon or a unit.
+ * Slots: `start` and `end`, for an icon or a unit, `label` and `help` for texts with markup, and
+ * `status-icon` for another icon.
  * Events: `input` and `change`, as on an `<input>`.
  * Parts: `base`, `label`, `required`, `control`, `input`, `outline`, `status-icon` and `help`.
  */

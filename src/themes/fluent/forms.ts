@@ -1,5 +1,5 @@
 /** The form controls of Fluent, from `useInputStyles`, `useCheckboxStyles` and others. */
-import { ink, space } from "../../internal/css.js";
+import { ink, space, strong } from "../../internal/css.js";
 
 const DANGER = "var(--cuttle-color-danger-text)";
 const DISABLED = ink("30%");
@@ -56,7 +56,7 @@ const choice = `
   [part="box"] { width: var(--_box); height: var(--_box); }
   [data-invalid] [part="box"] { border-color: ${DANGER}; }
   [data-disabled] { color: ${DISABLED}; }
-  [data-disabled] [part="box"] { border-color: ${ink("20%")} !important; }
+  ${strong('[data-disabled] [part="box"]')} { border-color: ${ink("20%")}; }
   ${texts}
   [part="help"] { margin-top: 0; }
 `;
@@ -70,7 +70,7 @@ export const checkbox = `
     color: var(--cuttle-color-surface);
   }
   [data-indeterminate] [part="box"] { border-color: var(--cuttle-intent-text); color: var(--cuttle-intent-text); }
-  [data-disabled][data-checked] [part="box"] { background-color: transparent !important; color: ${DISABLED} !important; }
+  ${strong('[data-disabled][data-checked] [part="box"]')} { background-color: transparent; color: ${DISABLED}; }
 `;
 /** For a radio button. */
 export const radio = `

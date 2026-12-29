@@ -36,7 +36,7 @@ export type AvatarShape = "round" | "square";
 /**
  * An avatar. Without a picture it shows the first letters of the name, and without a name a sign.
  *
- * Slot: an icon or text to show instead. Parts: `base`, `image` and `icon`.
+ * Slot: an icon or text to show instead. Parts: `base`, `image`, `letters` and `icon`.
  */
 export class CuttleAvatar extends CuttleElement {
   static override properties: Readonly<Record<string, PropertyOptions>> = {
@@ -66,7 +66,6 @@ export class CuttleAvatar extends CuttleElement {
     base,
     forcedColors: `[part="base"] { border: 1px solid CanvasText; }`,
   };
-  readonly #internals: ElementInternals = this.attachInternals();
 
   constructor() {
     super();
@@ -79,8 +78,8 @@ export class CuttleAvatar extends CuttleElement {
   }
 
   protected override render(): unknown {
-    this.#internals.role = this.name ? "img" : null;
-    this.#internals.ariaLabel = this.name || null;
+    this.internals.role = this.name ? "img" : null;
+    this.internals.ariaLabel = this.name || null;
     const letters = initialsOf(this.name);
     const instead = letters
       ? html`<span part="letters" aria-hidden="true">${letters}</span>`

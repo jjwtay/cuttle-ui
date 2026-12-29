@@ -4,14 +4,14 @@ import type { ControlSize } from "../form/field.js";
 import { FormControl } from "../form/form-control.js";
 import type { Problem } from "../form/form-control.js";
 import { missing } from "../form/required.js";
-import { html, nothing } from "../lit.js";
+import { html } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
 import { CuttleToggle } from "./toggle.js";
 
 const base = `
   :host { display: inline-block; vertical-align: middle; }
   [part="base"] { color: var(--cuttle-color-on-surface); font-family: var(--cuttle-font-family); }
-  [part="label"][hidden], [part="help"]:empty { display: none; }
+  [part="label"][hidden], [part="help"][hidden] { display: none; }
   [part="label"] { margin-bottom: ${space(6)}; font-size: var(--cuttle-font-size-md); line-height: 1.4; }
   [part="help"] { margin-top: ${space(4)}; color: var(--cuttle-color-on-surface-muted); font-size: 0.75rem; line-height: 1.4; }
   [data-invalid] [part="help"] { color: var(--cuttle-color-danger-text); }
@@ -28,7 +28,7 @@ const STEPS: Readonly<Record<string, number>> = {
 /**
  * A group of `<cuttle-toggle>`, of which one or several can be chosen.
  *
- * Slot: the choices. Events: `input` and `change`.
+ * Slots: the choices, and `label` and `help` for texts with markup. Events: `input` and `change`.
  * Parts: `base`, `label`, `required`, `items` and `help`.
  */
 export class CuttleToggleGroup extends FormControl {
@@ -119,19 +119,17 @@ export class CuttleToggleGroup extends FormControl {
 
   protected override render(): unknown {
     const { internals, label, shownError: error } = this;
-    internals.ariaLabel = this.getAttribute("aria-label") ?? label;
-    internals.ariaDescription = error || this.help;
+    internals.ariaLabel = this.getAttribute("aria-label") ?? this.slotText.read("label", label);
+    internals.ariaDescription = this.helpText;
     return html`<div
       part="base"
       data-size=${this.size}
       ?data-invalid=${error !== ""}
       ?data-disabled=${this.isDisabled}
     >
-      <div part="label" aria-hidden="true" ?hidden=${label === ""}>
-        ${label}${this.required ? html`<span part="required">*</span>` : nothing}
-      </div>
+      ${this.groupLabel(label)}
       <div part="items"><slot @slotchange=${this.#togglesChanged}></slot></div>
-      <div part="help" aria-live="polite">${error || this.help}</div>
+      ${this.helpArea()}
     </div>`;
   }
   protected override updated(changed: ReadonlyMap<PropertyKey, unknown>): void {
