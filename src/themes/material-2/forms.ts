@@ -33,7 +33,7 @@ export const field = `
   [data-size="small"] { --_y: 8.5px; --_label: 9px; }
   [data-size="large"] { --_y: 20.5px; --_label: 20px; }
   [part="control"] { gap: ${space(8)}; padding: 0 ${space(14)}; border-radius: var(--cuttle-radius-control); }
-  [part="input"] {
+  [part~="input"] {
     box-sizing: content-box;
     height: 1.4375em; padding: var(--_y) 0; }
   ::slotted([slot]) { color: var(--cuttle-color-on-surface-muted); }
@@ -59,7 +59,7 @@ export const field = `
     max-width: calc(133% - 32px);
     transform: translateY(-9px) scale(0.75);
   }
-  [data-labeled]:not([data-filled], [data-focused], [data-has-start]) [part="input"]::placeholder { opacity: 0; }
+  [data-labeled]:not([data-filled], [data-focused], [data-has-start]) [part~="input"]::placeholder { opacity: 0; }
 
   [part="outline"] {
     position: absolute;
@@ -99,7 +99,7 @@ export const field = `
   [data-invalid] [part="label"], [part="required"] { color: ${DANGER}; }
   [part="base"]:not([data-invalid]) [part="required"] { color: inherit; }
   ${strong('[data-disabled] [part="outline"]')} { border-color: ${ink("30%")}; }
-  [data-disabled] :is([part="label"], [part="input"]) { color: ${DISABLED}; }
+  [data-disabled] :is([part="label"], [part~="input"]) { color: ${DISABLED}; }
   ${helpText}
   @media (prefers-reduced-motion: reduce) { [part="label"], legend { transition: none; } }
 `;
@@ -108,7 +108,7 @@ export const field = `
 export const textarea = `
   ${field}
   [part="control"] { padding: var(--_y) ${space(14)}; }
-  [part="input"] { height: auto; padding: 0; }
+  [part~="input"] { height: auto; padding: 0; }
 `;
 
 const choice = `

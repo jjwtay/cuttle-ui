@@ -56,6 +56,8 @@ export const COMPONENT_NAMES = [
   "file-field",
   "calendar",
   "date-picker",
+  "date-range-picker",
+  "date-shortcut",
   "time-picker",
 ] as const;
 

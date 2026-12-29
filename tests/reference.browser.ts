@@ -13,6 +13,7 @@ import "../src/card.js";
 import "../src/checkbox.js";
 import "../src/chip.js";
 import "../src/date-picker.js";
+import "../src/date-range-picker.js";
 import "../src/dialog.js";
 import "../src/divider.js";
 import "../src/drawer.js";

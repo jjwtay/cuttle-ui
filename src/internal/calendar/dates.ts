@@ -30,6 +30,9 @@ export const today = (now = new Date()): string =>
   `${pad(now.getFullYear(), 4)}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 
 export const addDays = (iso: string, days: number): string => fromUtc(toUtc(iso) + days * DAY_MS);
+/** How many days a period has, with its first and its last one. */
+export const lengthOf = (first: string, last: string): number =>
+  Math.round((toUtc(last) - toUtc(first)) / DAY_MS) + 1;
 const daysIn = (year: number, month: number): number =>
   new Date(Date.UTC(year, month, 0)).getUTCDate();
 /** The same day in another month, or the last one there: 31 January goes to 28 February. */

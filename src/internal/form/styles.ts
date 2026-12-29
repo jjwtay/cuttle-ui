@@ -23,7 +23,7 @@ export const fieldBase = `
     align-items: center;
     min-width: 0;
   }
-  [part="input"] {
+  [part~="input"] {
     all: unset;
     box-sizing: border-box;
     flex: 1 1 auto;
@@ -32,9 +32,9 @@ export const fieldBase = `
     text-align: start;
     cursor: text;
   }
-  [part="input"]::placeholder { color: var(--cuttle-color-on-surface-muted); opacity: 1; }
-  [part="input"]:disabled { cursor: default; }
-  [part="input"]:autofill { -webkit-text-fill-color: currentColor; }
+  [part~="input"]::placeholder { color: var(--cuttle-color-on-surface-muted); opacity: 1; }
+  [part~="input"]:disabled { cursor: default; }
+  [part~="input"]:autofill { -webkit-text-fill-color: currentColor; }
   [part="help"] { overflow-wrap: anywhere; }
   ::slotted(svg) { flex: none; width: 1.25em; height: 1.25em; }
 `;

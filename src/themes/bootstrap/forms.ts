@@ -26,7 +26,7 @@ export const field = `
   }
   [data-size="small"] [part="control"] { border-radius: 4px; font-size: var(--cuttle-font-size-sm); }
   [data-size="large"] [part="control"] { border-radius: 8px; font-size: var(--cuttle-font-size-lg); }
-  [part="input"] { padding: var(--_y) 0; }
+  [part~="input"] { padding: var(--_y) 0; }
   ::slotted([slot]) { color: var(--cuttle-color-on-surface-muted); }
   [data-focused] [part="control"] { ${RING} outline-color: ${mix("var(--cuttle-focus)", "100%")}; }
   [data-invalid] [part="control"] { border-color: ${DANGER}; }

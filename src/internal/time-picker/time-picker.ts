@@ -2,7 +2,8 @@
 import { space } from "../css.js";
 import { html } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
-import { PickerField, pickerBase, pickerForcedColors } from "../picker/picker-field.js";
+import { PickerField } from "../picker/picker-field.js";
+import { pickerBase, pickerForcedColors } from "../picker/popup-field.js";
 import { indexAfter } from "../popup/list-keys.js";
 import {
   halvesOf,

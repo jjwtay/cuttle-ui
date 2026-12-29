@@ -1,11 +1,12 @@
 /** The date picker: a day to type, or to choose from a calendar. */
-import { CALENDAR_ICONS } from "../calendar/calendar.js";
+import { CALENDAR_ICONS } from "../calendar/calendar-base.js";
 import type { CuttleCalendar } from "../calendar/calendar.js";
 import { svg } from "../icon.js";
 import { dayPattern, isDay, readDay, writeDay } from "../calendar/dates.js";
 import { html } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
-import { PickerField, pickerBase, pickerForcedColors } from "../picker/picker-field.js";
+import { PickerField } from "../picker/picker-field.js";
+import { pickerBase, pickerForcedColors } from "../picker/popup-field.js";
 
 /** The parts of the calendar, as `calendar-day` and so on. */
 const CALENDAR_PARTS = [

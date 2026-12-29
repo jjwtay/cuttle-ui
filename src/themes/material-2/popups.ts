@@ -49,9 +49,9 @@ export const select = `
     color: var(--cuttle-color-on-surface-muted);
     transition: rotate 225ms;
   }
-  [part="input"][aria-expanded="true"] ~ [part="arrow"] { rotate: 180deg; }
+  [part~="input"][aria-expanded="true"] ~ [part="arrow"] { rotate: 180deg; }
   [data-disabled] [part="arrow"] { color: ${ink("30%")}; }
-  [data-labeled]:not([data-filled], [data-focused], [data-has-start]) [part="input"] { color: transparent; }
+  [data-labeled]:not([data-filled], [data-focused], [data-has-start]) [part~="input"] { color: transparent; }
 `;
 
 /** For the combobox. */

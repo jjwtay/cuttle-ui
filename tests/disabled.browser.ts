@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it } from "vitest";
 import "../src/button.js";
 import "../src/checkbox.js";
 import "../src/date-picker.js";
+import "../src/date-range-picker.js";
 import "../src/file-field.js";
 import "../src/radio-group.js";
 import "../src/combobox.js";
@@ -26,6 +27,7 @@ const TAGS = [
   ["button", ""],
   ["checkbox", ""],
   ["date-picker", ""],
+  ["date-range-picker", ""],
   ["file-field", ""],
   ["radio-group", '<cuttle-radio value="a">A</cuttle-radio>'],
   ["select", ""],

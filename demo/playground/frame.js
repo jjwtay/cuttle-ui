@@ -7,6 +7,7 @@ import { THEMES } from "./themes.js";
 /** The tags that do not have a module of their own. */
 const MODULES = {
   "cuttle-option": "select",
+  "cuttle-date-shortcut": "date-range-picker",
   "cuttle-radio": "radio-group",
   "cuttle-tab": "tabs",
   "cuttle-tab-panel": "tabs",

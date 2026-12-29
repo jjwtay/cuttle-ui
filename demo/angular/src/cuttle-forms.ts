@@ -115,6 +115,30 @@ export class CuttleRange extends CuttleControl {
   }
 }
 
+/** For the date range picker: the first and the last day, or `null` while one is missing. */
+@Directive({
+  selector:
+    "cuttle-date-range-picker[ngModel],cuttle-date-range-picker[formControl],cuttle-date-range-picker[formControlName]",
+  host: { "(input)": "read()", "(change)": "read()", "(focusout)": "touched()" },
+  providers: [
+    { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => CuttlePeriod), multi: true },
+    { provide: NG_VALIDATORS, useExisting: forwardRef(() => CuttlePeriod), multi: true },
+  ],
+})
+export class CuttlePeriod extends CuttleControl {
+  private readonly picker = this.element as unknown as { value: string; end: string };
+
+  writeValue(value: unknown): void {
+    const [first = "", last = ""] = (value as readonly [string, string] | null) ?? [];
+    this.picker.value = first;
+    this.picker.end = last;
+  }
+  protected read(): void {
+    const { value, end } = this.picker;
+    this.changed(value && end ? [value, end] : null);
+  }
+}
+
 /** For the file field: a list of files. */
 @Directive({
   selector:
@@ -136,4 +160,10 @@ export class CuttleFiles extends CuttleControl {
   }
 }
 
-export const CUTTLE_FORMS = [CuttleValue, CuttleChecked, CuttleRange, CuttleFiles] as const;
+export const CUTTLE_FORMS = [
+  CuttleValue,
+  CuttleChecked,
+  CuttleRange,
+  CuttlePeriod,
+  CuttleFiles,
+] as const;

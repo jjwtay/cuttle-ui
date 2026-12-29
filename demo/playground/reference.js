@@ -608,6 +608,62 @@ export const REFERENCE = {
         "The calendar. Its own parts are here too, such as calendar-day and calendar-day-selected",
     },
   },
+  "cuttle-date-range-picker": {
+    attributes: {
+      ...picker("2026-12-24", "Choose a period", "Write a date like this"),
+      value: ["2026-12-24", "The first day, in this form in every language"],
+      end: ["2026-12-31", "The last day"],
+      "end-name": ["text", "The name of the last day in a form. Default: that of name"],
+      "min-days": ["number", "The least number of days, with the first and the last one"],
+      "max-days": ["number", "The greatest number of days"],
+      "start-label": ["text", "The name of the first text, for a screen reader. Default: From"],
+      "end-label": ["text", "The name of the last text, for a screen reader. Default: To"],
+      "choose-end-label": [
+        "text",
+        "What a screen reader hears after the first day. Default: Choose the last day",
+      ],
+      "shortcuts-label": ["text", "The name of the list of shortcuts. Default: Shortcuts"],
+      "order-error": ["text", "The problem when the last day is before the first"],
+      "length-error": [
+        "text",
+        "The problem when it is too short or too long. The lengths that are allowed follow it",
+      ],
+      ...calendar,
+    },
+    events: {
+      "cuttle-open": "When its popup opens",
+      "cuttle-close": "When its popup closes",
+      input: "As change",
+      change: "There is another period, with both days, or no longer one",
+    },
+    slots: {
+      default: "The shortcuts",
+      ...FIELD_SLOTS,
+      ...icons("toggle-icon"),
+      ...CALENDAR_ICONS,
+    },
+    states: states(`${FIELD_STATES}, open`),
+    parts: {
+      ...FIELD_PARTS,
+      input: "Both texts",
+      "input-start": "Also on the text of the first day",
+      "input-end": "Also on the text of the last day",
+      separator: "The dash between them",
+      ...parts("toggle, toggle-icon, popup"),
+      shortcuts: "Around the shortcuts",
+      calendar:
+        "The calendar. Its own parts are here too, such as calendar-day, calendar-day-start, calendar-day-end, calendar-day-between and calendar-month-name",
+    },
+  },
+  "cuttle-date-shortcut": {
+    attributes: {
+      value: ["-29 or 2026-12-24", "The first day, or a number of days from today"],
+      end: ["0 or 2026-12-31", "The last day, in the same way. 0 is today"],
+    },
+    slots: { default: "Its text" },
+    states: { selected: "Its period is the one that is chosen" },
+    parts: parts("base"),
+  },
   "cuttle-time-picker": {
     attributes: {
       ...picker("14:30", "Choose a time", "Write a time like this"),

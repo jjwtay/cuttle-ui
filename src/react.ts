@@ -18,6 +18,7 @@ import type { CuttleCheckbox } from "./checkbox.js";
 import type { CuttleChip } from "./chip.js";
 import type { ComboboxSearchDetail, CuttleCombobox } from "./combobox.js";
 import type { CuttleDatePicker } from "./date-picker.js";
+import type { CuttleDateRangePicker, CuttleDateShortcut } from "./date-range-picker.js";
 import type { CuttleDialog, DialogCloseReason } from "./dialog.js";
 import type { CuttleDivider } from "./divider.js";
 import type { CuttleDrawer } from "./drawer.js";
@@ -89,6 +90,17 @@ type ComboboxLabel =
   | "resultsLabel"
   | "addedLabel"
   | "removedLabel";
+type PeriodName =
+  | "end"
+  | "endName"
+  | "minDays"
+  | "maxDays"
+  | "startLabel"
+  | "endLabel"
+  | "chooseEndLabel"
+  | "shortcutsLabel"
+  | "orderError"
+  | "lengthError";
 type MonthName = "previousLabel" | "nextLabel" | "yearLabel";
 type PickerName = FieldName | "value" | "min" | "max" | "locale" | "openLabel" | "formatError";
 type ToggleName = FormName | "checked" | "value" | "size" | "intent";
@@ -136,6 +148,12 @@ declare module "react" {
         SearchEvents
       >;
       "cuttle-date-picker": Props<CuttleDatePicker, PickerName | MonthName, OpenEvents>;
+      "cuttle-date-range-picker": Props<
+        CuttleDateRangePicker,
+        PickerName | MonthName | PeriodName,
+        OpenEvents
+      >;
+      "cuttle-date-shortcut": Props<CuttleDateShortcut, "value" | "end">;
       "cuttle-divider": Props<CuttleDivider, "orientation">;
       "cuttle-drawer": Props<
         CuttleDrawer,

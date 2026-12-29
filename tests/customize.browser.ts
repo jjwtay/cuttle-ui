@@ -38,6 +38,9 @@ const MORE: Readonly<Record<string, readonly string[]>> = {
   combobox: [
     `<cuttle-combobox multiple clearable loading value="a" label="A"><cuttle-option value="a">A</cuttle-option></cuttle-combobox>`,
   ],
+  "date-range-picker": [
+    `<cuttle-date-range-picker value="2026-12-24" end="2026-12-26"><cuttle-date-shortcut value="0" end="0">A</cuttle-date-shortcut></cuttle-date-range-picker>`,
+  ],
   menu: [
     `<cuttle-menu><cuttle-button slot="trigger">A</cuttle-button><cuttle-menu-item>B<cuttle-menu slot="submenu"><cuttle-menu-item>C</cuttle-menu-item></cuttle-menu></cuttle-menu-item></cuttle-menu>`,
   ],
@@ -96,6 +99,12 @@ const collect = async (name: string): Promise<Record<"parts" | "slots" | "states
     };
     if (name === "calendar") await press("title");
     if (name.endsWith("picker")) await press("toggle");
+    if (name === "date-shortcut") {
+      // Only a date range picker does this.
+      Reflect.set(element, "selected", true);
+      await rendered(element);
+      look(element);
+    }
     if (name === "option") {
       // Only a combobox does this.
       Reflect.set(element, "current", true);
