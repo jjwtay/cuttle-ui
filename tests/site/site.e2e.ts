@@ -1,5 +1,5 @@
 import { chromium } from "playwright";
-import type { Browser, Page } from "playwright";
+import type { Browser, Page, Request } from "playwright";
 import { preview } from "vite";
 import type { PreviewServer } from "vite";
 import { afterAll, beforeAll, expect, it } from "vitest";
@@ -24,11 +24,32 @@ afterAll(async () => {
   await server.close();
 });
 
-/** A page, and everything that went wrong on it. */
-const open = async (path = ""): Promise<{ page: Page; problems: string[] }> => {
+interface Opened {
+  readonly page: Page;
+  /** Everything that went wrong on it. */
+  readonly problems: string[];
+  /** The files that have not arrived yet. Empty after half a second without any request. */
+  readonly pending: () => string;
+}
+const open = async (path = ""): Promise<Opened> => {
   const page = await browser.newPage();
   page.setDefaultTimeout(10_000);
   const problems: string[] = [];
+  const waiting = new Set<Request>();
+  let last = Date.now();
+  page.on("request", (request) => {
+    waiting.add(request);
+    last = Date.now();
+  });
+  const ended = (request: Request): void => {
+    waiting.delete(request);
+    last = Date.now();
+  };
+  page.on("requestfinished", ended);
+  page.on("requestfailed", ended);
+  // Not "networkidle": with many frames, the browser sometimes never reports it.
+  const pending = (): string =>
+    Date.now() - last < 500 ? "busy" : [...waiting].map((one) => one.url()).join("\n");
   page.on("pageerror", (error) => problems.push(error.message));
   page.on("requestfailed", (request) => problems.push(`failed: ${request.url()}`));
   page.on("response", (response) => {
@@ -39,7 +60,7 @@ const open = async (path = ""): Promise<{ page: Page; problems: string[] }> => {
       problems.push(`${response.status()} ${type}: ${response.url()}`);
   });
   await page.goto(site + path);
-  return { page, problems };
+  return { page, problems, pending };
 };
 
 it.each([
@@ -70,10 +91,10 @@ it("leads from the start page to the playground, and back", async () => {
   await page.close();
 });
 
-it.concurrent.each(["material-2", "material-3", "bootstrap", "shadcn", "fluent"])(
+it.concurrent.for(["material-2", "material-3", "bootstrap", "shadcn", "fluent"])(
   "has all files that the playground needs in %s, with the originals",
-  async (theme) => {
-    const { page, problems } = await open(`demo/playground/index.html?theme=${theme}`);
+  async (theme, context) => {
+    const { page, problems, pending } = await open(`demo/playground/index.html?theme=${theme}`);
     const box = page.locator(".box").first();
     await box
       .frameLocator(".result iframe:not(.loading)")
@@ -84,7 +105,7 @@ it.concurrent.each(["material-2", "material-3", "bootstrap", "shadcn", "fluent"]
     await page.getByRole("checkbox", { name: "Show original" }).click();
     const original = box.frameLocator('iframe[title^="Original"]');
     await original.locator("button, md-filled-button").first().waitFor();
-    await page.waitForLoadState("networkidle");
+    await context.expect.poll(pending, { timeout: 10_000 }).toBe("");
     expect(problems.join("\n")).toBe("");
     await page.close();
   },
