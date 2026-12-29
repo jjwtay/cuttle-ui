@@ -1,5 +1,6 @@
 /** From `item.tsx`, `breadcrumb.tsx`, `pagination.tsx`, `sidebar.tsx` and `table.tsx`. */
 import { ink, space, tint } from "../../internal/css.js";
+import { surface } from "./popups.js";
 
 const ACCENT = tint("var(--cuttle-color-on-surface)", 4);
 const text = "font-size: var(--cuttle-font-size-md); line-height: 1.25rem;";
@@ -83,6 +84,9 @@ export const table = `
 
 /** For the data grid, from the border around its data table, and `table.tsx`. */
 export const dataGrid = `
+  ${surface}
+  [part="popup"] { padding: ${space(16)}; }
+  @media (hover: hover) { [part="filter"]:hover { background-color: ${ACCENT}; } }
   [part="base"] { --_box: 16px; --_box-radius: 4px; --_row: 37px; --_head: 40px; --_pad: ${space(8)}; border: 1px solid var(--cuttle-color-border); border-radius: 8px; ${text} }
   [data-size="small"] { --_row: 32px; --_head: 32px; }
   [data-size="large"] { --_row: 45px; --_head: 48px; }

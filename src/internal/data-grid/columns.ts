@@ -11,6 +11,13 @@ export interface Column {
   readonly description: string | undefined;
   readonly type: string;
   readonly options: readonly ColumnOption[] | undefined;
+  /** What a list can have in it, and what that is. */
+  readonly itemOptions: readonly ColumnOption[] | undefined;
+  readonly itemType: string | undefined;
+  /** Whether the JSON Schema says that a value can be missing. */
+  readonly canBeEmpty: boolean;
+  /** What the JSON Schema says about it. */
+  readonly schema: Readonly<Record<string, unknown>> | undefined;
   readonly format: string | undefined;
   readonly unit: "milliseconds" | "seconds";
   readonly derived: boolean;
@@ -71,6 +78,10 @@ export const columnsOf = (sources: ColumnSources): readonly Column[] => {
       description: described?.description,
       type,
       options: described?.options,
+      itemOptions: described?.itemOptions,
+      itemType: described?.itemType,
+      canBeEmpty: described?.canBeEmpty ?? false,
+      schema: described?.schema,
       format: settings.format ?? (key === rowKey && type !== "timestamp" ? "text" : undefined),
       unit: settings.unit ?? "milliseconds",
       derived,

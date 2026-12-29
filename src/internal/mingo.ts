@@ -25,3 +25,11 @@ export const sortWithMingo = <Row extends object>(
   const found = new Query({}, { scriptEnabled: false }).find<Row>([...rows]).sort({ ...sort });
   return (collation ? found.collation(collation) : found).all();
 };
+
+/** Whether a row matches a query. It is prepared once, and an error in it shows at once. */
+export const matcherWithMingo = (
+  query: Readonly<Record<string, unknown>>,
+): ((row: object) => boolean) => {
+  const prepared = new Query<object>({ ...query }, { scriptEnabled: false });
+  return (row) => prepared.test(row);
+};

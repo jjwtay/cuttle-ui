@@ -1,5 +1,6 @@
 /** From the styles of its list, breadcrumb, nav and table. The pagination and the app bar are ours. */
 import { ink, space, strong } from "../../internal/css.js";
+import { surface } from "./popups.js";
 
 const HOVER = "var(--cuttle-color-neutral-hover)";
 const STRONG = "font-weight: var(--cuttle-font-weight-strong);";
@@ -88,6 +89,9 @@ export const table = `
 
 /** For the data grid, which has the look of its table. */
 export const dataGrid = `
+  ${surface}
+  [part="popup"] { padding: ${space(16)}; }
+  @media (hover: hover) { [part="filter"]:hover { background-color: ${HOVER}; } }
   [part="base"] { --_box: 16px; --_row: 44px; --_head: 33px; --_pad: ${space(8)}; ${text} }
   [data-size="small"] { --_row: 34px; }
   [data-size="large"] { --_row: 56px; --_head: 44px; }

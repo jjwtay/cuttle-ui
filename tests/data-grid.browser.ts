@@ -4,6 +4,7 @@ import { userEvent } from "vitest/browser";
 import type {
   CellInfo,
   CuttleDataGrid,
+  FilterInfo,
   GridSortDetail,
   GridState,
   GridStateDetail,
@@ -724,6 +725,387 @@ const sides = (element: Element, index: number): [number, number] => {
   const { clientWidth } = scroller(element);
   return [Math.round(box.left - around.left), Math.round(around.left + clientWidth - box.right)];
 };
+
+const COLORS = [
+  { id: 1, name: "C++", team: "a", age: 36, seen: Date.parse("2026-01-08T12:00Z"), on: true },
+  { id: 2, name: "Ada", team: "b", age: 41, seen: Date.parse("2026-01-09T12:00Z"), on: false },
+  { id: 3, name: "ada", team: "a", age: null, seen: Date.parse("2026-01-10T12:00Z"), on: true },
+];
+const COLORS_SCHEMA = {
+  properties: {
+    team: {
+      oneOf: [
+        { const: "a", title: "Design" },
+        { const: "b", title: "Sales" },
+      ],
+    },
+    age: { type: "integer", minimum: 18 },
+    seen: { type: "integer", format: "timestamp" },
+    on: { type: "boolean" },
+  },
+};
+const COLUMNS_OF_COLORS = ["id", "name", "team", "age", "seen", "on"];
+const colors = (more: Partial<CuttleDataGrid> = {}): Promise<CuttleDataGrid> =>
+  grid(
+    {
+      rows: COLORS,
+      schema: COLORS_SCHEMA,
+      uiSchema: { seen: { type: "timestamp" } },
+      timeZone: "UTC",
+      ...more,
+    },
+    `<button id="before">A</button><cuttle-data-grid lang="en" style="height: 300px"></cuttle-data-grid><button id="after">B</button>`,
+  );
+const ids = (element: CuttleDataGrid): unknown[] =>
+  element.view.map((row) => (row as { id: number }).id);
+const buttonOf = (element: Element, key: string): HTMLButtonElement | null =>
+  headerAt(element, COLUMNS_OF_COLORS.indexOf(key)).querySelector('[part="filter"]');
+const popupOf = (element: Element): HTMLElement => inside(element, '[part="popup"]');
+const isOpen = (element: Element): boolean => popupOf(element).matches('[data-state="open"]');
+/** Opens the filter of a column, and gives the form in it. */
+const openFilter = async (element: CuttleDataGrid, key: string): Promise<HTMLElement> => {
+  buttonOf(element, key)?.click();
+  await vi.waitFor(() => expect(isOpen(element)).toBe(true));
+  await settle(element);
+  return inside(element, "cuttle-grid-filter");
+};
+const conditionOf = (form: Element): HTMLElement & { value: string } =>
+  inside(form, '[part="condition"]');
+const fieldsOf = (form: Element): (HTMLElement & { value: string; checked: boolean })[] =>
+  all(form, '[part="field"]') as (HTMLElement & { value: string; checked: boolean })[];
+const choose = async (form: Element, operator: string): Promise<void> => {
+  conditionOf(form).value = operator;
+  conditionOf(form).dispatchEvent(new Event("change", { bubbles: true }));
+  await settle(form);
+};
+const fill = async (form: Element, ...values: string[]): Promise<void> => {
+  for (const [index, value] of values.entries()) {
+    const field = fieldsOf(form)[index];
+    if (!field) throw new Error("There is no field");
+    field.value = value;
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  await settle(form);
+};
+const press = async (element: CuttleDataGrid, form: Element, part: string): Promise<void> => {
+  inside(form, `[part="${part}"]`).click();
+  await settle(element);
+};
+
+class PlainHeader extends HTMLElement {
+  declare header: HeaderInfo;
+}
+customElements.define("test-plain-header", PlainHeader);
+
+describe("filters", () => {
+  it("show the rows that match, also after sorting, and say how many there are", async () => {
+    const element = await colors({ state: { filters: { name: { $regex: "A", $options: "i" } } } });
+    expect(ids(element)).toEqual([2, 3]);
+    expect(scroller(element).getAttribute("aria-rowcount")).toBe("3");
+    element.state = { ...element.state, sort: { id: -1 } };
+    await settle(element);
+    expect(ids(element)).toEqual([3, 2]);
+    element.state = {};
+    await settle(element);
+    expect(ids(element)).toEqual([1, 2, 3]);
+  });
+  it("keep what is chosen, and choosing all is about the rows that show", async () => {
+    const filters = { team: { $eq: "a" } };
+    const element = await colors({ choose: "several", values: [2], state: { filters } });
+    all(element, '[role="checkbox"]')[0]?.click();
+    expect(element.values).toEqual([2, 1, 3]);
+  });
+  it("say that no row matches, which is not the same as no rows", async () => {
+    const element = await colors({ state: { filters: { id: { $eq: 9 } } } });
+    expect(inside(element, '[part="empty"]').textContent.trim()).toBe("No rows match the filters");
+    element.rows = [];
+    await settle(element);
+    expect(inside(element, '[part="empty"]').textContent.trim()).toBe("No rows");
+  });
+  it("mark the header", async () => {
+    const element = await colors({ state: { filters: { name: { $eq: "Ada" } } } });
+    const header = headerAt(element, 1);
+    expect(header.ariaDescription).toBe("filtered");
+    expect(header.matches("[data-filtered]")).toBe(true);
+    const id = header.getAttribute("aria-labelledby");
+    expect(element.shadowRoot?.getElementById(id ?? "")?.textContent).toBe("Name");
+    expect(headerAt(element, 2).ariaDescription).toBeNull();
+  });
+  it("have a button for each column that can have one", async () => {
+    const element = await grid({
+      rows: [{ a: 1, b: 2, c: { d: 1 } }],
+      uiSchema: {
+        b: { filter: false },
+        "c.d": {},
+        sum: { derived: true },
+        text: { derived: true, filter: "string" },
+      },
+    });
+    const has = all(element, '[role="columnheader"]').map((header) => [
+      header.querySelector(".text")?.textContent,
+      header.querySelector('[part="filter"]') !== null,
+    ]);
+    expect(Object.fromEntries(has)).toEqual({
+      A: true,
+      B: false,
+      D: true,
+      Sum: false,
+      Text: true,
+    });
+  });
+  it("can be decided by the app", async () => {
+    const element = await colors({
+      createFilter: (filters, usual) => {
+        const matches = usual(filters);
+        return (row: { id: number }) => row.id === 2 || matches(row);
+      },
+      state: { filters: { team: { $eq: "a" }, age: { $ne: null } } },
+    });
+    expect(ids(element)).toEqual([1, 2]);
+  });
+});
+
+const operators = (form: Element): string[] =>
+  [...conditionOf(form).children].map((one) => Reflect.get(one, "value") as string);
+
+describe("the menu of a filter", () => {
+  it("opens with the mouse, and filters with Enter", async () => {
+    const element = await colors();
+    const told: unknown[] = [];
+    for (const type of ["cuttle-filter", "cuttle-state", "cuttle-sort"])
+      element.addEventListener(type, (event) => told.push((event as CustomEvent<unknown>).detail));
+    const form = await openFilter(element, "name");
+    expect(popupOf(element).role).toBe("dialog");
+    expect(popupOf(element).ariaLabel).toBe("Filter: Name");
+    expect(buttonOf(element, "name")?.ariaExpanded).toBe("true");
+    expect(conditionOf(form).value).toBe("contains");
+    await userEvent.keyboard("c++{Enter}");
+    await vi.waitFor(() => expect(isOpen(element)).toBe(false));
+    await settle(element);
+    const filters = { name: { $regex: "c\\+\\+", $options: "i" } };
+    expect(told).toEqual([{ filters }, { state: { filters } }]);
+    expect(ids(element)).toEqual([1]);
+    expect(inside(element, ".status").textContent.trim()).toBe("1 of 3 rows");
+    expect(place(element)).toBe("1 2");
+  });
+  it("opens with the keyboard, and Escape changes nothing", async () => {
+    const element = await colors();
+    element.focus();
+    await userEvent.keyboard("{ArrowRight}{Alt>}{ArrowDown}{/Alt}");
+    await vi.waitFor(() => expect(isOpen(element)).toBe(true));
+    await settle(element);
+    await userEvent.keyboard("ada{Escape}");
+    await settle(element);
+    expect(isOpen(element)).toBe(false);
+    expect(element.state).toEqual({});
+    expect(place(element)).toBe("1 2");
+    await userEvent.keyboard("{ArrowRight}");
+    expect(place(element)).toBe("1 3");
+  });
+  it("closes with its button, with a press outside, and when the focus leaves", async () => {
+    const element = await colors();
+    const header = headerAt(element, 1);
+    await userEvent.hover(header);
+    const button = buttonOf(element, "name") as HTMLElement;
+    await userEvent.click(button);
+    await vi.waitFor(() => expect(isOpen(element)).toBe(true));
+    await userEvent.click(button);
+    await settle(element);
+    expect(isOpen(element)).toBe(false);
+    await openFilter(element, "name");
+    await userEvent.click(document.querySelector("#before") as Element);
+    expect(isOpen(element)).toBe(false);
+    await openFilter(element, "name");
+    document.querySelector<HTMLElement>("#after")?.focus();
+    await settle(element);
+    expect(isOpen(element)).toBe(false);
+    expect(document.activeElement?.id).toBe("after");
+    expect(element.state).toEqual({});
+  });
+  it("shows a filter again, and takes it away", async () => {
+    const filters = { name: { $regex: "^a", $options: "i" }, team: { $eq: "b" } } as const;
+    const element = await colors({ state: { filters } });
+    let form = await openFilter(element, "name");
+    expect(conditionOf(form).value).toBe("startsWith");
+    expect(fieldsOf(form)[0]?.value).toBe("a");
+    await press(element, form, "clear");
+    expect(element.state).toEqual({ filters: { team: { $eq: "b" } } });
+    form = await openFilter(element, "team");
+    expect(fieldsOf(form).map(({ checked }) => checked)).toEqual([false, true]);
+    fieldsOf(form)[1]?.click();
+    await settle(form);
+    await press(element, form, "apply");
+    expect(element.state).toEqual({});
+    expect(isOpen(element)).toBe(false);
+  });
+  it("chooses from the values of the schema", async () => {
+    const element = await colors();
+    const form = await openFilter(element, "team");
+    expect(fieldsOf(form).map(({ textContent }) => textContent.trim())).toEqual([
+      "Design",
+      "Sales",
+    ]);
+    fieldsOf(form)[0]?.click();
+    await settle(form);
+    await press(element, form, "apply");
+    expect(element.state.filters).toEqual({ team: { $in: ["a"] } });
+    expect(ids(element)).toEqual([1, 3]);
+  });
+  it("compares numbers, with the limits of the schema, and needs both ends", async () => {
+    const element = await colors();
+    const form = await openFilter(element, "age");
+    await choose(form, "between");
+    expect(fieldsOf(form).map((field) => Reflect.get(field, "min") as unknown)).toEqual([
+      "18",
+      "18",
+    ]);
+    await fill(form, "40");
+    await press(element, form, "apply");
+    expect(isOpen(element)).toBe(true);
+    expect(Reflect.get(fieldsOf(form)[1] ?? {}, "error")).toBeTruthy();
+    await fill(form, "50", "40");
+    await press(element, form, "apply");
+    expect(element.state.filters).toEqual({ age: { $gte: 40, $lte: 50 } });
+    expect(ids(element)).toEqual([2]);
+  });
+  it("counts days in the time zone of the grid", async () => {
+    const element = await colors({ timeZone: "Europe/Oslo" });
+    const form = await openFilter(element, "seen");
+    expect(fieldsOf(form)[0]?.localName).toBe("cuttle-date-picker");
+    await fill(form, "2026-01-09");
+    await press(element, form, "apply");
+    expect(element.state.filters).toEqual({
+      seen: { $gte: Date.parse("2026-01-08T23:00Z"), $lt: Date.parse("2026-01-09T23:00Z") },
+    });
+    expect(ids(element)).toEqual([2]);
+  });
+  it("asks yes or no", async () => {
+    const element = await colors();
+    const form = await openFilter(element, "on");
+    all(form, "cuttle-radio")[1]?.click();
+    await settle(form);
+    await press(element, form, "apply");
+    expect(element.state.filters).toEqual({ on: { $eq: false } });
+  });
+  it("only asks for what is empty where something is", async () => {
+    const element = await colors();
+    expect(operators(await openFilter(element, "on"))).toEqual(["is"]);
+    const form = await openFilter(element, "age");
+    expect(operators(form)).toContain("empty");
+    await choose(form, "empty");
+    expect(fieldsOf(form)).toEqual([]);
+    await press(element, form, "apply");
+    expect(ids(element)).toEqual([3]);
+  });
+  it("keeps a query that it did not make", async () => {
+    const filters = { name: { $regex: "^a|c" } };
+    const element = await colors({ state: { filters } });
+    const form = await openFilter(element, "name");
+    expect(conditionOf(form).textContent).toContain("Custom filter");
+    expect(fieldsOf(form)).toEqual([]);
+    await press(element, form, "apply");
+    expect(element.state).toEqual({ filters });
+  });
+  it("can be stopped by the page", async () => {
+    const element = await colors();
+    element.addEventListener("cuttle-filter", (event) => event.preventDefault());
+    const form = await openFilter(element, "name");
+    await fill(form, "a");
+    await press(element, form, "apply");
+    expect(element.state).toEqual({});
+    expect(ids(element)).toEqual([1, 2, 3]);
+  });
+  it("has the conditions of the app", async () => {
+    const element = await colors({
+      filterTypes: {
+        code: {
+          operators: {
+            code: { label: "Has the code", query: ([text]) => ({ $eq: `C${String(text)}` }) },
+          },
+        },
+      },
+      uiSchema: { name: { filter: "code" } },
+    });
+    const form = await openFilter(element, "name");
+    expect(conditionOf(form).textContent.trim()).toBe("Has the code");
+    await fill(form, "++");
+    await press(element, form, "apply");
+    expect(ids(element)).toEqual([1]);
+  });
+});
+
+describe("a menu of the app", () => {
+  class NearbyMenu extends HTMLElement {
+    filter: FilterInfo | undefined;
+    connectedCallback(): void {
+      this.innerHTML = `<button>Near</button>`;
+      this.firstElementChild?.addEventListener("click", () => {
+        this.filter?.setFilters({ lat: { $gte: 1 }, lng: { $lt: 5 } });
+        this.filter?.close();
+      });
+    }
+  }
+  if (!customElements.get("test-nearby")) customElements.define("test-nearby", NearbyMenu);
+  const places = [
+    { id: 1, lat: 0, lng: 0 },
+    { id: 2, lat: 2, lng: 2 },
+    { id: 3, lat: 2, lng: 9 },
+  ];
+
+  it("filters by other columns, also from a derived one", async () => {
+    const element = await grid({
+      rows: places,
+      filterMenus: { nearby: "test-nearby" },
+      uiSchema: {
+        position: { derived: true, filterMenu: "nearby" },
+        lat: { hide: true },
+        lng: { hide: true },
+      },
+    });
+    element.focus();
+    await userEvent.keyboard("{End}{Alt>}{ArrowDown}{/Alt}");
+    await vi.waitFor(() => expect(isOpen(element)).toBe(true));
+    const menu = element.querySelector<NearbyMenu>("test-nearby");
+    expect(menu?.filter).toMatchObject({ key: "position", title: "Position", query: undefined });
+    await settle(element);
+    expect(document.activeElement).toBe(menu?.querySelector("button"));
+    await userEvent.keyboard("{Enter}");
+    await settle(element);
+    expect(element.state).toEqual({ filters: { lat: { $gte: 1 }, lng: { $lt: 5 } } });
+    expect(ids(element)).toEqual([2]);
+    expect(place(element)).toBe("1 2");
+    await vi.waitFor(() => expect(element.querySelector("test-nearby")).toBeNull());
+  });
+  it("can filter while it stays open, and keeps the focus", async () => {
+    const element = await grid({ rows: places, filterMenus: { number: "test-nearby" } });
+    element.focus();
+    await userEvent.keyboard("{ArrowRight}{Alt>}{ArrowDown}{/Alt}");
+    await vi.waitFor(() => expect(isOpen(element)).toBe(true));
+    await settle(element);
+    const menu = element.querySelector<NearbyMenu>("test-nearby");
+    menu?.filter?.setFilter({ $gte: 1 });
+    await settle(element);
+    expect(ids(element)).toEqual([2, 3]);
+    expect(menu?.filter?.query).toEqual({ $gte: 1 });
+    expect(document.activeElement).toBe(menu?.querySelector("button"));
+    menu?.filter?.clear();
+    expect(element.state).toEqual({});
+  });
+  it("can also be opened by a widget in a header", async () => {
+    const element = await grid({
+      rows: PEOPLE,
+      headerWidgets: { mine: "test-plain-header" },
+      uiSchema: { name: { header: "mine" } },
+      state: { filters: { name: { $eq: "Ada" } } },
+    });
+    const widget = element.querySelector<PlainHeader>("test-plain-header");
+    expect(widget?.header.filter).toEqual({ $eq: "Ada" });
+    widget?.header.openFilter();
+    await vi.waitFor(() => expect(isOpen(element)).toBe(true));
+    widget?.header.setFilter(undefined);
+    expect(element.state).toEqual({});
+  });
+});
 
 describe("the width of a column", () => {
   const rows = PEOPLE;

@@ -1,5 +1,6 @@
 /** The styles of a data grid that are the same in every theme. */
 import { space } from "../css.js";
+import { popupBase, popupForcedColors } from "../popup/styles.js";
 
 /**
  * A theme sets `--_row` and `--_head`, the heights, `--_pad`, the room beside a text, and `--_line`
@@ -71,6 +72,34 @@ export const dataGridBase = `
   [data-resizing] > [part="resizer"]::after { height: 100%; background-color: var(--cuttle-color-primary-text); opacity: 1; }
   @media (hover: hover) { [part="header"]:hover > [part="resizer"]::after { opacity: 1; } }
   @media (hover: none) { [part="resizer"] { width: 24px; } [part="resizer"]::after { opacity: 1; } }
+  [part="filter"] {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--cuttle-radius-control);
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  [part="filter"]:focus-visible { outline: var(--cuttle-focus-width) solid var(--cuttle-focus); outline-offset: calc(-1 * var(--cuttle-focus-width)); }
+  [part="filter-icon"] { width: 16px; height: 16px; }
+  [data-filtered] > [part="filter"] { color: var(--cuttle-color-primary-text); }
+  [data-filtered] [part="filter-icon"] { fill: currentColor; }
+  /* It takes no room until it is needed. A touch screen always shows it. */
+  @media (hover: hover) {
+    [part="header"]:not(:hover, :focus-within, [data-filtered], [data-filtering]) > [part="filter"] { width: 0; overflow: hidden; opacity: 0; }
+  }
+  [data-numeric] > [part="filter"] { order: -2; }
+  ${popupBase}
+  [part="popup"] { width: 280px; max-width: calc(100vw - 16px); }
   .cell {
     box-sizing: border-box;
     display: flex;
@@ -147,6 +176,9 @@ export const dataGridBase = `
 
 /** Windows high contrast mode, after the theme. */
 export const dataGridForcedColors = `
+  ${popupForcedColors}
+  [part="filter"] { color: ButtonText; }
+  [data-filtered] > [part="filter"] { color: Highlight; }
   [part="base"] { --_line: 1px solid CanvasText; }
   .cell:focus-visible, [part="checkbox"]:focus-visible { outline-color: Highlight; }
   [part="row"][aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }

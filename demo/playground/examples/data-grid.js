@@ -12,7 +12,7 @@ export const dataGrid = {
   name: "data-grid",
   title: "Data grid",
   category: "Content",
-  text: "A table for many rows. It is being built: filters, a toolbar and rows from a server come next.",
+  text: "A table for many rows. It is being built: a toolbar, pages and rows from a server come next.",
   examples: [
     {
       title: "Basic",
@@ -168,6 +168,92 @@ export const dataGrid = {
   grid.addEventListener("cuttle-state", ({ detail }) => {
     saved.textContent = JSON.stringify(detail.state);
   });
+</script>`,
+    },
+    {
+      title: "Filters",
+      text: "Each header has a button for its filter, and Alt with the arrow down opens it. A filter is a query of MongoDB, so a server can use it too.",
+      code: `${GRID(' time-zone="Europe/Oslo"')}
+<pre id="saved"></pre>
+
+<script type="module">
+  const grid = document.querySelector("cuttle-data-grid");
+  grid.schema = {
+    properties: {
+      id: { type: "integer", minimum: 1 },
+      team: { oneOf: [{ const: "d", title: "Design" }, { const: "s", title: "Sales" }] },
+      skills: { type: "array", items: { type: "string" } },
+      hours: { type: ["number", "null"] },
+    },
+  };
+  grid.uiSchema = { id: { width: 80 }, seen: { type: "timestamp", format: "date" } };
+  grid.state = { filters: { team: { $in: ["d"] } } };
+  grid.rows = Array.from({ length: 60 }, (_, index) => ({
+    id: index + 1,
+    name: ["Ada", "Bo", "Cleo", "Dan"][index % 4] + " " + (index + 1),
+    team: index % 3 ? "d" : "s",
+    skills: ["Drawing", "Writing", "Selling"].filter((_, at) => (index >> at) % 2),
+    hours: index % 7 ? (index * 37) % 50 : null,
+    active: index % 2 === 0,
+    seen: 1798564362000 - index * 4e7,
+  }));
+
+  const show = () => {
+    document.querySelector("#saved").textContent = JSON.stringify(grid.state.filters ?? {});
+  };
+  grid.addEventListener("cuttle-state", show);
+  show();
+</script>`,
+    },
+    {
+      title: "Conditions and menus of your own",
+      text: "filterTypes says what can be asked, and filterMenus how the menu looks. This menu for a position filters two other columns.",
+      code: `${GRID()}
+
+<script type="module">
+  import { escapePattern, filterTypes } from "cuttle-ui/data-grid.js";
+
+  customElements.define("north-menu", class extends HTMLElement {
+    connectedCallback() {
+      this.innerHTML = "<cuttle-button size='small'>North</cuttle-button> <cuttle-button size='small'>All</cuttle-button>";
+      const [north, all] = this.children;
+      north.addEventListener("click", () => this.set({ $gte: 58 }));
+      all.addEventListener("click", () => this.set(undefined));
+    }
+    set(lat) {
+      this.filter.setFilters({ lat });
+      this.filter.close();
+    }
+  });
+
+  const grid = document.querySelector("cuttle-data-grid");
+  grid.filterMenus = { north: "north-menu" };
+  grid.filterTypes = {
+    email: {
+      operators: {
+        domain: {
+          label: "Has the domain",
+          query: ([text]) => ({ $regex: "@" + escapePattern(text) + "$" }),
+        },
+        ...filterTypes.string.operators,
+      },
+    },
+  };
+  grid.formatters = {
+    position: (value, { lat, lng }) => lat.toFixed(1) + "° N, " + lng.toFixed(1) + "° E",
+  };
+  grid.uiSchema = {
+    id: { hide: true },
+    email: { filter: "email" },
+    lat: { hide: true },
+    lng: { hide: true },
+    position: { derived: true, format: "position", filterMenu: "north" },
+  };
+  grid.rows = [
+    { id: 1, name: "Ada", email: "ada@example.com", lat: 59.91, lng: 10.75 },
+    { id: 2, name: "Bo", email: "bo@example.org", lat: 55.68, lng: 12.57 },
+    { id: 3, name: "Cleo", email: "cleo@example.com", lat: 60.39, lng: 5.32 },
+  ];
 </script>`,
     },
     {

@@ -1,10 +1,13 @@
 /** What the reader has changed: plain JSON, to save and to pass in the next time. */
+import type { Filters } from "./filtering.js";
 import type { Sort } from "./sorting.js";
 
 /** What the reader has changed in a data grid. It only has what is different. */
 export interface GridState {
   /** The order of the rows. */
   readonly sort?: Sort;
+  /** A query of MongoDB for each key that has a filter. */
+  readonly filters?: Filters;
   /** The columns that were hidden or shown. */
   readonly visible?: Readonly<Record<string, boolean>>;
   /** The columns that come first. */
@@ -23,6 +26,12 @@ export interface GridStateDetail {
 export interface GridSortDetail {
   /** The new order. Empty when the rows are not sorted any longer. */
   readonly sort: Sort;
+}
+
+/** What `cuttle-filter` of a data grid says. */
+export interface GridFilterDetail {
+  /** All filters, with the new one. Empty when there are none any longer. */
+  readonly filters: Filters;
 }
 
 /** What `cuttle-resize` of a data grid says. */

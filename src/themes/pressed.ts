@@ -53,7 +53,7 @@ const PRESSED: Readonly<Partial<Record<ComponentName, string>>> = {
   "tree-item":
     '[part="base"]:not([data-disabled]) > [part="row"]:active, [part="arrow"]:active, [part="retry"]:active',
   "data-grid":
-    '[data-sortable]:active, [data-choosable]:active, [data-pinning] [data-choosable]:active > [data-pinned], [data-choose]:active [part="checkbox"]',
+    '[data-sortable]:active:not(:has([part="filter"]:active)), [part="filter"]:active, [data-choosable]:active, [data-pinning] [data-choosable]:active > [data-pinned], [data-choose]:active [part="checkbox"]',
   chip: '[part="remove"]:active, [part="base"]:has([part="action"]:active) [part="effects"]',
   alert: '[part="close"]:active',
   toast: '[part="close"]:active',

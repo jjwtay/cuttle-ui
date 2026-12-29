@@ -1,5 +1,6 @@
 /** From `list-group`, `breadcrumb`, `pagination`, `navbar`, `nav-pills` and `table`. */
 import { ink, mix, space, strong } from "../../internal/css.js";
+import { surface } from "./popups.js";
 
 const LINE = "var(--cuttle-border-width) solid var(--cuttle-color-border)";
 const LINK = "var(--cuttle-color-primary-text)";
@@ -92,6 +93,9 @@ export const table = `
 
 /** For the data grid. Bootstrap has none, so it is made of its table. */
 export const dataGrid = `
+  ${surface}
+  [part="popup"] { padding: ${space(16)}; }
+  @media (hover: hover) { [part="filter"]:hover { background-color: ${HOVER}; } }
   [part="base"] { --_box: 16px; --_box-radius: 0.25em; --_row: 41px; --_head: 41px; --_pad: ${space(8)}; --_line: ${LINE}; ${text} }
   [data-size="small"] { --_row: 33px; --_head: 33px; --_pad: ${space(4)}; }
   [data-size="large"] { --_row: 49px; --_head: 49px; --_pad: ${space(12)}; }

@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 /** Every part, slot and state is documented, and a page can change what it wants with them. */
 import { page } from "vitest/browser";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { COMPONENT_NAMES } from "../src/internal/theme-registry.js";
 import { setStyleTheme } from "../src/theme.js";
@@ -104,6 +104,9 @@ const collect = async (name: string): Promise<Record<"parts" | "slots" | "states
         state: { sort: { id: 1, a: 1 } },
       });
       await rendered(element);
+      look(element);
+      element.shadowRoot?.querySelector<HTMLElement>('[part="filter"]')?.click();
+      await vi.waitFor(() => inside(element, "cuttle-grid-filter"));
       look(element);
     }
     element.focus();

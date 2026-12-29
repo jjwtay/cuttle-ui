@@ -68,8 +68,15 @@ const CHOICE = `<cuttle-data-grid label="Tasks" choose="several" style="height: 
     Object.assign(document.querySelector("cuttle-data-grid[choose]"), {
       rows: [{ id: 1, name: "Ada", age: 36 }, { id: 2, name: "Bo", age: 41 }, { name: "Cy", age: 2 }],
       values: [1],
-      state: { sort: { name: 1, age: -1 } },
+      state: { sort: { name: 1, age: -1 }, filters: { id: { $ne: 99 } } },
       uiSchema: { id: { pinned: "start", width: 80 } },
+    });
+  </script>`;
+const FILTER = `<cuttle-data-grid label="Tasks" style="height: 200px"></cuttle-data-grid>
+  <script>
+    Object.assign(document.querySelector("cuttle-data-grid"), {
+      rows: [{ name: "Ada", age: 36 }, { name: "Bo", age: null }],
+      state: { filters: { age: { $gte: 1, $lte: 40 } } },
     });
   </script>`;
 /** The components that show and order things. */
@@ -250,11 +257,17 @@ describe.concurrent.each(
     ["open times", TIMES],
     ["an open period", PERIOD],
     ["an open combobox", COMBOBOX],
+    ["an open filter", FILTER],
   ])("finds nothing wrong with %s", async (_, html) => {
     const page = await show(html, { theme, color });
     if (html === COMBOBOX) {
       await page.locator("#input").click();
       await page.keyboard.press("ArrowDown");
+    }
+    if (html === FILTER) {
+      await page.locator("[data-filtered] > [part=filter]").click();
+      await page.locator("cuttle-grid-filter cuttle-text-field").nth(1).waitFor();
+      await page.waitForTimeout(400);
     }
     if (html === DATES || html === TIMES || html === PERIOD)
       await page.locator("[part=toggle]").click();
@@ -393,6 +406,7 @@ it.concurrent.each(Object.keys(THEMES))(
       "cuttle-alert [part=close]",
       "cuttle-data-grid [data-sortable] >> nth=0",
       "cuttle-data-grid [part=checkbox] >> nth=1",
+      "cuttle-data-grid [data-filtered] > [part=filter]",
     ]) {
       const part = page.locator(selector);
       const shadow = (): Promise<string> =>

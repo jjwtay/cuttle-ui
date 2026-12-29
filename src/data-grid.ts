@@ -5,6 +5,22 @@ import { register } from "./internal/register.js";
 export { CuttleDataGrid };
 export type { RowKey } from "./internal/data-grid/choice.js";
 export type { GridChoose, SortRows } from "./internal/data-grid/data-grid.js";
+export { escapePattern, filterTypes } from "./internal/data-grid/filter-types.js";
+export type {
+  FilterContext,
+  FilterField,
+  FilterOperator,
+  FilterQuery,
+  FilterType,
+  FilterTypes,
+} from "./internal/data-grid/filter-types.js";
+export type { FilterInfo } from "./internal/data-grid/filter-info.js";
+export type {
+  CreateFilter,
+  FilterChanges,
+  Filters,
+  RowTest,
+} from "./internal/data-grid/filtering.js";
 export type { FormatColumn, Formatter, Formatters } from "./internal/data-grid/formatters.js";
 export type {
   ColumnOption,
@@ -14,6 +30,7 @@ export type {
 } from "./internal/data-grid/settings.js";
 export type { Comparator, Sort, SortTypes } from "./internal/data-grid/sorting.js";
 export type {
+  GridFilterDetail,
   GridResizeDetail,
   GridSortDetail,
   GridState,

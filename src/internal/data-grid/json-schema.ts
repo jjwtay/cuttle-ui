@@ -10,6 +10,13 @@ export interface Described {
   readonly title: string | undefined;
   readonly description: string | undefined;
   readonly options: readonly ColumnOption[] | undefined;
+  /** What a list can have in it, and what that is. */
+  readonly itemOptions: readonly ColumnOption[] | undefined;
+  readonly itemType: DataType | undefined;
+  /** Whether it says that `null` is allowed. */
+  readonly canBeEmpty: boolean;
+  /** All of it, with its references followed. */
+  readonly schema: Schema;
 }
 
 const NONE: Schema = {};
@@ -75,13 +82,25 @@ const optionsOf = (schema: Schema): readonly ColumnOption[] | undefined => {
     }));
 };
 
-const describe = (schema: Schema): Described => {
+const allTypes = ({ type }: Schema): readonly unknown[] =>
+  Array.isArray(type) ? (type as readonly unknown[]) : [type];
+/** With several types, the data has to say it. */
+const typeOf = (schema: Schema): DataType | undefined => {
+  const types = allTypes(schema).filter(isType);
+  return types.length === 1 ? types[0] : undefined;
+};
+
+const describe = (schema: Schema, root: Schema): Described => {
   const options = optionsOf(schema);
-  const { type } = schema;
-  const types = (Array.isArray(type) ? (type as readonly unknown[]) : [type]).filter(isType);
+  const items = whole(schema["items"], root);
+  const { enum: values } = schema;
   return {
-    // With several types, the data has to say it.
-    type: options ? "enum" : types.length === 1 ? types[0] : undefined,
+    type: options ? "enum" : typeOf(schema),
+    itemOptions: optionsOf(items),
+    itemType: typeOf(items),
+    canBeEmpty:
+      allTypes(schema).includes("null") || (Array.isArray(values) && values.includes(null)),
+    schema,
     title: asText(schema["title"]),
     description: asText(schema["description"]),
     options,
@@ -103,5 +122,5 @@ export const describedBy = (schema: object | undefined, key: string): Described 
     if (!Object.hasOwn(properties, part)) return undefined;
     here = whole(properties[part], root);
   }
-  return describe(here);
+  return describe(here, root);
 };

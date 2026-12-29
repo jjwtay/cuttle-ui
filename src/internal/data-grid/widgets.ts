@@ -1,4 +1,6 @@
 /** The web components of the app in the grid. They get the CSS of the page, so they are outside. */
+import type { FilterInfo } from "./filter-info.js";
+import type { FilterQuery } from "./filter-types.js";
 import type { PropertySchema } from "./settings.js";
 
 /** What a cell widget gets in its property `cell`. */
@@ -30,6 +32,12 @@ export interface HeaderInfo {
   readonly direction: 1 | -1 | undefined;
   /** Sorts by this column, and by the others too when it is one more. */
   readonly setSort: (direction: 1 | -1 | undefined, isMore?: boolean) => void;
+  /** The filter of this column, if any. */
+  readonly filter: FilterQuery | undefined;
+  /** Sets the filter of this column. `undefined` takes it away. */
+  readonly setFilter: (query: FilterQuery | undefined) => void;
+  /** Opens the menu of the filter under the header. */
+  readonly openFilter: () => void;
 }
 
 /** Tag names by the name that the settings use. */
@@ -72,7 +80,11 @@ export class WidgetHost {
   }
 
   /** Puts a widget in a slot, or gives the one that is there something else to show. */
-  show(slot: string, tag: string, info: { cell: CellInfo } | { header: HeaderInfo }): void {
+  show(
+    slot: string,
+    tag: string,
+    info: { cell: CellInfo } | { header: HeaderInfo } | { filter: FilterInfo },
+  ): void {
     let widget = this.#shown.get(slot);
     if (widget?.localName !== tag || widget.parentElement !== this.#host) {
       widget?.remove();

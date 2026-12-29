@@ -1,6 +1,6 @@
 # Plan: data grid
 
-Status: **decided**, and steps 1 to 3 are built. The decisions are at the end.
+Status: **decided**, and steps 1 to 4 are built. The decisions are at the end.
 
 Many rows of data in columns, to sort, filter, choose from and go through with the keyboard. The rows are data, and not elements. A short table that is only read still goes in `<cuttle-table>`, which stays as it is.
 
@@ -468,6 +468,20 @@ In Chromium, Firefox and WebKit, in small trials without themes:
 - A theme gives a row its background with `--_tint`. A page that changes the background of `::part(row)` does not change the columns that stay in view, which are opaque.
 - The files of the grid are 25.8 KB zipped as we publish them, with their comments, so just over the limit of 25 KB. Bundled and minified by an app, they are 12.9 KB. Both are without mingo.
 - The reader hides columns in the menu of the toolbar, in step 5. Until then an app does it with `visible` in `state`.
+
+### What step 4 showed
+
+- The menu loads when a reader opens the first filter, and the date field only for a column with times.
+- mingo does not find an empty list with `$in: [null, []]`, and MongoDB does. So "Is empty" of an array asks for a list without any item, which both understand.
+- A condition can say with `field` what the reader fills in, and with `fields: 2` that it needs two of them. `forEmpty` is for conditions that only show where a value can be missing. That comes from the JSON Schema or the data.
+- "Contains", "starts with" and "ends with" ignore upper and lower case. "Equals" does not, because a server can use an index for it.
+- "Is not" and "is none of" also find rows without a value, as in MongoDB.
+- An `enum` without a list in the JSON Schema gets its choices from the data.
+- With every field empty, Apply takes the filter away.
+- The page translates the conditions by giving its own `filterTypes`, with other labels.
+- A query that mingo refuses is left out, and the console says so.
+- The files of the grid are now 34 KB zipped as we publish them, over the limit of 25 KB. About 10 KB of that is comments: without them it is 23.6 KB. Bundled and minified by an app it is 17 KB. The menu is 3 KB more, and loads later. All are without mingo.
+- `setFilters` in a menu changes several columns at once, and `setFilter` only its own. A header widget gets `filter`, `setFilter` and `openFilter`.
 
 ## Keyboard
 

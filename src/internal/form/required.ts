@@ -2,7 +2,7 @@
 import type { Problem } from "./form-control.js";
 
 /** What is wrong when a value is required and there is none. */
-export const missing = (type: "checkbox" | "radio" | "select" | "file"): Problem => {
+export const missing = (type: "checkbox" | "radio" | "select" | "file" | "text"): Problem => {
   const element = document.createElement(type === "select" ? "select" : "input");
   if (element instanceof HTMLInputElement) element.type = type;
   if (type === "radio") element.name = "radio";

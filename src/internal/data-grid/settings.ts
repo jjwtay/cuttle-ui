@@ -30,6 +30,10 @@ export interface PropertySchema {
   readonly header?: string;
   /** `false`, or a name in `sortTypes`. Default: from the type. */
   readonly sort?: string | false;
+  /** `false`, or a name in `filterTypes`. Default: from the type. */
+  readonly filter?: string | false;
+  /** The name of a menu in `filterMenus`. Default: from the type. */
+  readonly filterMenu?: string;
   /** Whether the column is not a key of the data. */
   readonly derived?: boolean;
   /** Whether the column does not show. */

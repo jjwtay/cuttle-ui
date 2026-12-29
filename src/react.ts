@@ -19,6 +19,7 @@ import type { CuttleChip } from "./chip.js";
 import type { ComboboxSearchDetail, CuttleCombobox } from "./combobox.js";
 import type {
   CuttleDataGrid,
+  GridFilterDetail,
   GridResizeDetail,
   GridSortDetail,
   GridStateDetail,
@@ -81,6 +82,7 @@ interface TreeEvents extends Closing<TreeToggleDetail> {
   "oncuttle-load": (event: CustomEvent<TreeLoadDetail>) => void;
 }
 interface GridEvents {
+  "oncuttle-filter": (event: CustomEvent<GridFilterDetail>) => void;
   "oncuttle-resize": (event: CustomEvent<GridResizeDetail>) => void;
   "oncuttle-sort": (event: CustomEvent<GridSortDetail>) => void;
   "oncuttle-state": (event: CustomEvent<GridStateDetail>) => void;
@@ -242,6 +244,21 @@ declare module "react" {
         | "descendingLabel"
         | "unsortedLabel"
         | "sortTypes"
+        | "noMatchesLabel"
+        | "countLabel"
+        | "filterLabel"
+        | "filteredLabel"
+        | "conditionLabel"
+        | "valueLabel"
+        | "fromLabel"
+        | "toLabel"
+        | "severalLabel"
+        | "customLabel"
+        | "clearLabel"
+        | "applyLabel"
+        | "filterTypes"
+        | "filterMenus"
+        | "createFilter"
         | "sortRows"
         | "collation"
         | "state"

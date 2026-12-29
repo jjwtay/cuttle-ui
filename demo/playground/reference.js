@@ -981,6 +981,27 @@ export const REFERENCE = {
       "no-label": ["text", "The text for false. Default: No"],
       "choose-label": ["text", "The name of a checkbox, before that of its row. Default: Choose"],
       "choose-all-label": ["text", "The name of the one in the header. Default: Choose all rows"],
+      "no-matches-label": [
+        "text",
+        "The text when no row matches. Default: No rows match the filters",
+      ],
+      "count-label": [
+        "text",
+        "What a screen reader hears after filtering. Default: {shown} of {all} rows",
+      ],
+      "filter-label": ["text", "The name of a filter, before the title. Default: Filter"],
+      "filtered-label": [
+        "text",
+        "What a screen reader hears about a header with a filter. Default: filtered",
+      ],
+      "condition-label": ["text", "In the menu of a filter. Default: Condition"],
+      "value-label": ["text", "Over the field. Default: Value"],
+      "from-label": ["text", "Over the first of two fields. Default: From"],
+      "to-label": ["text", "Over the second one. Default: To"],
+      "several-label": ["text", "How to write several. Default: With commas between them"],
+      "custom-label": ["text", "A filter that the menu cannot show. Default: Custom filter"],
+      "clear-label": ["text", "Default: Clear"],
+      "apply-label": ["text", "Default: Apply"],
       "ascending-label": ["text", "What a screen reader hears. Default: ascending"],
       "descending-label": ["text", "Default: descending"],
       "unsorted-label": ["text", "Default: not sorted"],
@@ -992,7 +1013,7 @@ export const REFERENCE = {
       ],
       uiSchema: [
         "object",
-        "For each key, or path such as address.city: title, humanize, type, unit, format, cell, header, sort, derived, hide, width, pinned and rowHeader",
+        "For each key, or path such as address.city: title, humanize, type, unit, format, cell, header, sort, filter, filterMenu, derived, hide, width, pinned and rowHeader",
       ],
       schema: ["JSON Schema", "What the data of one row is. uiSchema wins over it"],
       columnOrder: ["list of keys", "The columns that come first"],
@@ -1004,10 +1025,22 @@ export const REFERENCE = {
       ],
       state: [
         "object",
-        "What the reader has changed, as JSON: sort, visible, columnOrder and widths. To read, to set and to save",
+        "What the reader has changed, as JSON: sort, filters, visible, columnOrder and widths. To read, to set and to save",
       ],
       values: ["list of keys", "The chosen rows"],
-      view: ["list of objects", "The rows in the order of the reader. Only to read"],
+      view: ["list of objects", "The rows that match, in the order of the reader. Only to read"],
+      filterTypes: [
+        "conditions by name",
+        "For a type of data, or for the name in filter. Each has operators with a label, query and read. Ours are filterTypes in cuttle-ui/data-grid.js",
+      ],
+      filterMenus: [
+        "tag names by name",
+        "Web components for the menu of a filter, for a type or for the name in filterMenu. They get the property filter",
+      ],
+      createFilter: [
+        "function",
+        "Decides which rows match. It gets the filters and what is usual, and gives a function for a row",
+      ],
       sortTypes: [
         "functions by name",
         "Compare two values, for a type of data or for the name in sort",
@@ -1023,6 +1056,7 @@ export const REFERENCE = {
     },
     events: {
       "input, change": "The reader has chosen other rows. values has them",
+      "cuttle-filter": "The reader filters. detail.filters has all filters. Can be stopped",
       "cuttle-resize":
         "The reader changes a width. detail has the key and the width. Can be stopped",
       "cuttle-sort": "The reader sorts. detail.sort is the new order. Can be stopped",
@@ -1036,6 +1070,10 @@ export const REFERENCE = {
       header: "One header",
       "sort-icon": "The arrow of the order",
       "sort-number": "Its place, when there are several",
+      filter: "The button that opens the menu of a filter",
+      "filter-icon": "The icon in it",
+      popup:
+        "The box around that menu. What is in ours is filter-condition, filter-field, filter-clear and filter-apply",
       resizer: "The edge that changes the width",
       row: "One row",
       cell: "One cell",

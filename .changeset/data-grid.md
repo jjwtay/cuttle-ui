@@ -7,3 +7,5 @@ New: `<cuttle-data-grid>`, a table for many rows, of which only those in view ar
 A reader can sort it by one column or by several, and choose one row or several. It sorts with mingo, as MongoDB does, or with functions of the app. `state` has what the reader has changed, to save and to pass in the next time.
 
 A reader can change the width of a column with the mouse, by touch and with the keyboard. Columns can stay in view at either side.
+
+A reader can filter each column, with conditions that fit its data. The filters are queries of MongoDB. An app can change the conditions, the menus, or how the whole grid decides which rows match.
