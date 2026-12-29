@@ -92,6 +92,10 @@ const TOOLBAR = (
     });
     document.documentElement.dataset.tool = "${tool}";
   </script>`;
+const SERVER = `<cuttle-data-grid server error="No connection" label="Tasks" choose="several" style="height: 300px"></cuttle-data-grid>
+  <script>
+    Object.assign(document.querySelector("cuttle-data-grid"), { rows: [{ id: 1, name: "Ada" }], total: 9 });
+  </script>`;
 const [COLUMNS, EXPORT] = [TOOLBAR("columns"), TOOLBAR("export")];
 /** The components that show and order things. */
 const CONTENT = `
@@ -272,6 +276,8 @@ describe.concurrent.each(
     ["an open period", PERIOD],
     ["an open combobox", COMBOBOX],
     ["an open filter", FILTER],
+    ["a grid whose server failed", SERVER],
+    ["a grid that is loading", SERVER.replace('error="No connection"', "")],
     ["the columns of a grid", COLUMNS],
     ["the export of a grid", EXPORT],
   ])("finds nothing wrong with %s", async (_, html) => {
@@ -414,7 +420,8 @@ it.concurrent.each(Object.keys(THEMES))(
       <cuttle-calendar value="2026-12-24"></cuttle-calendar>
       <cuttle-chip removable>Chip</cuttle-chip>
       <cuttle-tree><cuttle-tree-item lazy open error="No">Row</cuttle-tree-item></cuttle-tree>
-      <cuttle-alert closable>Text</cuttle-alert>${CHOICE}`,
+      <cuttle-alert closable>Text</cuttle-alert>${CHOICE}
+      <cuttle-data-grid id="failed" server error="No" style="height: 90px"></cuttle-data-grid>`,
       { theme, color: "light" },
     );
     for (const selector of [
@@ -429,6 +436,7 @@ it.concurrent.each(Object.keys(THEMES))(
       "cuttle-data-grid [data-sortable] >> nth=0",
       "cuttle-data-grid [part=checkbox] >> nth=1",
       "cuttle-data-grid [data-filtered] > [part=filter]",
+      "#failed [part=retry]",
     ]) {
       const part = page.locator(selector);
       const shadow = (): Promise<string> =>

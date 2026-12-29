@@ -148,7 +148,7 @@ Each widget is its own feature, starting from a written plan and reference image
 
 1. Searchable select, for one or several choices, with several shown as removable chips. It goes first, because later widgets such as the data grid can use it. It is built, as `<cuttle-combobox>`. See [its plan](plans/searchable-select.md)
 2. Date range picker, because it can use our calendar. It is built. See [its plan](plans/date-range-picker.md). Then the tree view, as `<cuttle-tree>`: it is built. See [its plan](plans/tree-view.md)
-3. Further widgets, in increasing difficulty (TBD), starting with the data grid, `<cuttle-data-grid>`: our own, without an engine. It is being built: it shows data, sorts, lets a reader choose rows and change widths, keeps columns in view, filters, and has a toolbar, an export and pages. Rows from a server are next. See [its plan](plans/data-grid.md)
+3. Further widgets, in increasing difficulty (TBD), starting with the data grid, `<cuttle-data-grid>`: our own, without an engine. The first version is built: it shows data, sorts, lets a reader choose rows and change widths, keeps columns in view, filters, and has a toolbar, an export and pages. It takes rows from a server too. Moving columns and editing cells come later. See [its plan](plans/data-grid.md)
 4. WYSIWYG editor, last
 
 ### 3. Widget platform (separate library)

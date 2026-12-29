@@ -12,7 +12,7 @@ export const dataGrid = {
   name: "data-grid",
   title: "Data grid",
   category: "Content",
-  text: "A table for many rows. It is being built: rows from a server come next.",
+  text: "A table for many rows, that sorts, filters, saves and more.",
   examples: [
     {
       title: "Basic",
@@ -252,6 +252,89 @@ export const dataGrid = {
   };
   grid.addEventListener("cuttle-state", show);
   show();
+</script>`,
+    },
+    {
+      title: "Rows from a server",
+      text: "With server, the grid asks for the rows in view with cuttle-load. Scroll far, sort, or go offline. Your server gets the filters in the same request, as queries of MongoDB.",
+      code: `<cuttle-data-grid server label="Orders" style="height: 320px">
+  <cuttle-switch slot="toolbar-end" id="offline" size="small">Offline</cuttle-switch>
+</cuttle-data-grid>
+
+<script type="module">
+  // This stands in for your server.
+  const orders = Array.from({ length: 5000 }, (_, index) => ({
+    id: index + 1,
+    customer: ["Ada", "Bo", "Cleo", "Dan"][(index * 7) % 4] + " " + ((index * 37) % 900),
+    amount: (index * 7919) % 2000,
+  }));
+  const getOrders = async ({ first, last, sort, signal }) => {
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    signal.throwIfAborted();
+    if (document.querySelector("#offline").checked) throw new Error("No connection");
+    const rows = orders.toSorted((a, b) => {
+      for (const [key, direction] of Object.entries(sort))
+        if (a[key] !== b[key]) return a[key] < b[key] ? -direction : direction;
+      return a.id - b.id;
+    });
+    return { rows: rows.slice(first, last + 1), total: rows.length };
+  };
+
+  const grid = document.querySelector("cuttle-data-grid");
+  grid.toolbar = ["count"];
+  grid.uiSchema = { id: { filter: false }, customer: { filter: false }, amount: { filter: false } };
+  grid.addEventListener("cuttle-load", async ({ detail }) => {
+    try {
+      const { rows, total } = await getOrders(detail);
+      detail.show(rows, total);
+    } catch (error) {
+      // The grid stops what it no longer needs. That is not an error.
+      if (!detail.signal.aborted) grid.error = error.message;
+    }
+  });
+</script>`,
+    },
+    {
+      title: "A position in several ways",
+      text: "One column shows lat and lng. The control in the toolbar changes how it is written, and it sorts from south to north. Turn on Lat in the menu to filter by it.",
+      code: `${GRID()}
+
+<script type="module">
+  customElements.define("position-format", class extends HTMLElement {
+    connectedCallback() {
+      this.innerHTML = "<cuttle-toggle-group size='small' label='Position' value='degrees'><cuttle-toggle value='degrees'>Degrees</cuttle-toggle><cuttle-toggle value='minutes'>Minutes</cuttle-toggle></cuttle-toggle-group>";
+      this.firstChild.addEventListener("change", ({ target }) => {
+        const { uiSchema } = this.grid;
+        const position = { ...uiSchema.position, format: target.value };
+        this.grid.uiSchema = { ...uiSchema, position };
+      });
+    }
+  });
+
+  const minutes = (value, [plus, minus]) => {
+    const size = Math.abs(value);
+    return Math.floor(size) + "° " + ((size % 1) * 60).toFixed(1) + "′ " + (value < 0 ? minus : plus);
+  };
+  const grid = document.querySelector("cuttle-data-grid");
+  grid.toolbar = ["position", "columns"];
+  grid.toolbarWidgets = { position: "position-format" };
+  grid.formatters = {
+    degrees: (value, { lat, lng }) => lat.toFixed(4) + ", " + lng.toFixed(4),
+    minutes: (value, { lat, lng }) => minutes(lat, "NS") + ", " + minutes(lng, "EW"),
+  };
+  grid.sortTypes = { position: (a, b, rowA, rowB) => rowA.lat - rowB.lat };
+  grid.uiSchema = {
+    id: { hide: true },
+    lat: { hide: true },
+    lng: { hide: true },
+    position: { derived: true, format: "degrees", sort: "position", width: 260 },
+  };
+  grid.rows = [
+    { id: 1, city: "Oslo", lat: 59.9139, lng: 10.7522 },
+    { id: 2, city: "Lima", lat: -12.0464, lng: -77.0428 },
+    { id: 3, city: "Nairobi", lat: -1.2921, lng: 36.8219 },
+    { id: 4, city: "Osaka", lat: 34.6937, lng: 135.5023 },
+  ];
 </script>`,
     },
     {

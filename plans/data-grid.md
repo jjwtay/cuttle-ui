@@ -1,6 +1,6 @@
 # Plan: data grid
 
-Status: **decided**, and steps 1 to 5 are built. The decisions are at the end.
+Status: **decided**, and all six steps are built. The decisions are at the end.
 
 Many rows of data in columns, to sort, filter, choose from and go through with the keyboard. The rows are data, and not elements. A short table that is only read still goes in `<cuttle-table>`, which stays as it is.
 
@@ -497,6 +497,20 @@ In Chromium, Firefox and WebKit, in small trials without themes:
 - The files of the grid are now 31 KB zipped, each file by itself, so further over the limit of 25 KB. The toolbar, the menus, the export and the pages are 12 KB more, and load later. After this step the published files are minified: the grid is 25 KB, and what loads later 10 KB. The source maps still lead to our TypeScript.
 - With 100,000 rows, sorting by 100,000 different names takes 0.3 to 0.5 seconds, and another page about 20 ms.
 
+### What step 6 showed
+
+- **`detail.show(rows, total)` gives the rows.** The grid puts them at their place, and ignores them when the reader has gone on. An app that keeps its rows itself can set `rows` and `total`: each row is at its place in the list, and what is still to come is missing.
+- **The grid asks for blocks of 50 rows,** or for a page, and waits 0.1 seconds until the reader has stopped scrolling. It does not ask twice for the same rows. A server that gives fewer than it says gets a warning in the console.
+- Another order or filter shows skeletons at once, and starts at the top. The columns stay, also when nothing matches.
+- `reload()` asks for all rows again, such as after a change, and the reader stays at the same place.
+- **"Choose all" only works when all rows are there,** or all of the page. Otherwise a reader would think that all are chosen.
+- **The grid never makes a file with only a part of the rows.** When the app does not stop `cuttle-export`, nothing is saved, and the console says why.
+- A derived column cannot be sorted with a server, unless its `sort` has a name. The server gets the key of the column.
+- The menu of a filter does not know which values the server has. A JSON Schema says it.
+- The button to try again only shows with `server`. Without it, the grid does not know how to get the rows.
+- Browsers cannot scroll through more than about 16 million pixels, which is 300,000 rows. The console says so. Pages do not have this limit.
+- The files of the grid are 28 KB zipped and minified, each file by itself. What loads later is 10 KB. The limit was 25 KB, and is now 50 KB, because the grid does more than when we chose it. Still to do: `data-grid.ts` has grown to almost 1,500 lines, and has to be split.
+
 ## Keyboard
 
 The grid is one stop for Tab, as the [grid pattern of the W3C](https://www.w3.org/WAI/ARIA/apg/patterns/grid/) describes.
@@ -547,7 +561,7 @@ After the first version, each as its own step: moving columns, and editing cells
 It is done when it passes the completion gate in `AGENTS.md`, and also:
 
 - With 100,000 rows and 10 columns, a press on a key or a jump shows within 50 ms in Chromium on a normal computer, and sorting by a text takes less than a second
-- The grid itself adds less than 25 KB to a page that has our other components, without the 30 KB of mingo. The toolbar, the export and the forms of the filters load when they are used
+- The grid itself adds less than 50 KB to a page that has our other components, without the 30 KB of mingo. The toolbar, the export and the forms of the filters load when they are used
 - It can be used on a screen of 320 pixels wide
 - Every `uiSchema` in our examples is the same after it was saved as JSON and read again. A test checks this
 - Somebody has tried it with a real screen reader

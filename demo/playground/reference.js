@@ -998,6 +998,20 @@ export const REFERENCE = {
         "auto, never",
         "Whether a chip shows by itself for a filter on a hidden column. Default: auto",
       ],
+      server: [
+        YES,
+        "The page sorts and filters, and the rows come in parts. The grid asks with cuttle-load",
+      ],
+      total: ["number", "With server: how many rows match"],
+      loading: [YES, "Rows are on their way. With server the grid sets it"],
+      error: ["text", "What went wrong. With server there is a button to try again"],
+      "loading-label": ["text", "For rows that are still to come. Default: Loading rows"],
+      "retry-label": ["text", "The button after an error. Default: Try again"],
+      "rows-label": ["text", "With server: how many rows there are. Default: {all} rows"],
+      "choose-page-label": [
+        "text",
+        "With server and pages: the name of the checkbox in the header. Default: Choose the rows of this page",
+      ],
       page: ["number", "The page that shows, from 1. Needs pageSizes"],
       "ascending-label": ["text", "What a screen reader hears. Default: ascending"],
       "descending-label": ["text", "Default: descending"],
@@ -1072,6 +1086,8 @@ export const REFERENCE = {
       "cuttle-export":
         "The reader exports. detail has the format, headers, rows, columns and values. Stop it to make the file yourself",
       "cuttle-filter": "The reader filters. detail.filters has all filters. Can be stopped",
+      "cuttle-load":
+        "With server: rows are needed. detail has the first and the last, from 0, the sort, the filters, a signal for fetch, and show(rows, total) to give them. The method reload() asks for all again",
       "cuttle-page": "The reader goes to another page. detail has the page and the pageSize",
       "cuttle-resize":
         "The reader changes a width. detail has the key and the width. Can be stopped",
@@ -1080,9 +1096,13 @@ export const REFERENCE = {
     },
     slots: {
       empty: "What shows without rows",
+      loading: "What shows when they are on their way",
+      error: "Another text for the error",
+      retry: "Another text for its button",
       "toolbar-start": "At the start of the toolbar, such as a title",
       "toolbar-end": "At its end, such as a button",
     },
+    states: { loading: "Rows are on their way" },
     parts: {
       ...parts("base"),
       toolbar:
@@ -1102,6 +1122,10 @@ export const REFERENCE = {
       cell: "One cell",
       checkbox: "A checkbox to choose rows",
       mark: "The mark in it",
+      skeleton: "The gray shape in a cell that is still to come",
+      error: "The line with an error",
+      "error-text": "The text in it",
+      retry: "Its button",
       empty: "The text without rows",
     },
   },

@@ -47,6 +47,7 @@ export default defineConfig({
     sidebar: [
       { text: "Getting started", link: "/getting-started" },
       { text: "Using it in your app", link: "/frameworks" },
+      { text: "The data grid", link: "/data-grid" },
       { text: "Making a theme", link: "/custom-theme" },
       { text: "Reviewing the themes", link: "/review" },
       { text: "Playground", ...PLAYGROUND },

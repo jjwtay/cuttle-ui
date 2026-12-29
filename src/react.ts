@@ -21,6 +21,7 @@ import type {
   CuttleDataGrid,
   GridExportDetail,
   GridFilterDetail,
+  GridLoadDetail,
   GridPageDetail,
   GridResizeDetail,
   GridSortDetail,
@@ -86,6 +87,7 @@ interface TreeEvents extends Closing<TreeToggleDetail> {
 interface GridEvents {
   "oncuttle-export": (event: CustomEvent<GridExportDetail>) => void;
   "oncuttle-filter": (event: CustomEvent<GridFilterDetail>) => void;
+  "oncuttle-load": (event: CustomEvent<GridLoadDetail>) => void;
   "oncuttle-page": (event: CustomEvent<GridPageDetail>) => void;
   "oncuttle-resize": (event: CustomEvent<GridResizeDetail>) => void;
   "oncuttle-sort": (event: CustomEvent<GridSortDetail>) => void;
@@ -254,6 +256,14 @@ declare module "react" {
         | "filteredLabel"
         | "filterTypes"
         | "filterChips"
+        | "server"
+        | "total"
+        | "loading"
+        | "error"
+        | "loadingLabel"
+        | "retryLabel"
+        | "rowsLabel"
+        | "choosePageLabel"
         | "labels"
         | "toolbar"
         | "toolbarWidgets"

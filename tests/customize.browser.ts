@@ -107,6 +107,18 @@ const collect = async (name: string): Promise<Record<"parts" | "slots" | "states
       });
       await rendered(element);
       look(element);
+      // A server gives an error, and rows that are still to come.
+      Object.assign(element, { server: true, total: 2, pageSizes: [2], error: "No" });
+      await rendered(element);
+      look(element);
+      Object.assign(element, { error: "" });
+      await rendered(element);
+      look(element);
+      Object.assign(element, { rows: [], uiSchema: { id: { hide: true }, a: { hide: true } } });
+      await rendered(element);
+      look(element);
+      Object.assign(element, { rows: [{ id: 1, a: 2 }], uiSchema: {}, server: false });
+      await rendered(element);
       element.shadowRoot?.querySelector<HTMLElement>('[part="filter"]')?.click();
       await vi.waitFor(() => inside(element, "cuttle-grid-filter"));
       look(element);

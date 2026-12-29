@@ -17,8 +17,10 @@ export interface GridTools {
   /** The name of the grid. */
   readonly label: string;
   readonly labels: Partial<GridLabels>;
-  /** Such as `{shown} of {all} rows`. */
-  readonly countLabel: string;
+  /** How many rows there are, as text. */
+  readonly count: string;
+  /** With rows from a server: how many match, and how many there are without filters. */
+  readonly amounts: { readonly shown?: number; readonly all?: number } | undefined;
   readonly language: string;
   /** All columns, and those that show. */
   readonly columns: readonly ShownColumn[];

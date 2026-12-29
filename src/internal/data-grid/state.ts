@@ -44,6 +44,21 @@ export interface GridResizeDetail {
   readonly width: number;
 }
 
+/** What `cuttle-load` of a data grid says. */
+export interface GridLoadDetail {
+  /** The first row that is needed, counted from 0, and the last one. */
+  readonly first: number;
+  readonly last: number;
+  /** The order of the rows. */
+  readonly sort: Sort;
+  /** A query of MongoDB for each key that has a filter. All together they are one query. */
+  readonly filters: Filters;
+  /** Says when the rows are no longer needed. Give it to `fetch`. */
+  readonly signal: AbortSignal;
+  /** Shows the rows from the first one on, and how many there are in all. Does nothing when they are no longer needed. */
+  readonly show: (rows: readonly object[], total: number) => void;
+}
+
 /** What `cuttle-page` of a data grid says. */
 export interface GridPageDetail {
   /** The number of the page, from 1. */

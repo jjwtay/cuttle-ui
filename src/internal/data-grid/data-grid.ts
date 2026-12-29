@@ -1,10 +1,13 @@
 /** The data grid: a table for many rows, of which only those in view are drawn. */
+import "../../skeleton.js";
 import { CuttleElement } from "../element.js";
 import type { ControlSize } from "../form/field.js";
 import { html, nothing, render } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
 import { languageOf } from "../picker/language.js";
 import type { Collation } from "../mingo.js";
+import { BLOCK, isWhole, present, sized, withRows } from "./blocks.js";
+import type { SparseRows } from "./blocks.js";
 import { chosenIn, isRowKey, withAll, withRange } from "./choice.js";
 import type { RowKey } from "./choice.js";
 import { filterInfoOf } from "./filter-info.js";
@@ -28,6 +31,7 @@ import type { GridTools } from "./tools.js";
 import { inPlace, pinsOf, pinStyle, placePins } from "./pins.js";
 import type { Covered, Pin } from "./pins.js";
 import { Resizer, usableWidth } from "./resizer.js";
+import { RowLoader } from "./row-loader.js";
 import { RowPool } from "./row-pool.js";
 import type { UiSchema } from "./settings.js";
 import { shownColumnsOf, widthsOf } from "./shown-columns.js";
@@ -37,6 +41,7 @@ import type { Sort, SortTypes } from "./sorting.js";
 import { withSort, withWidth } from "./state.js";
 import type {
   GridFilterDetail,
+  GridLoadDetail,
   GridPageDetail,
   GridResizeDetail,
   GridSortDetail,
@@ -58,6 +63,10 @@ const MORE = 4;
 const MOST = 200;
 /** How often a text such as "5 minutes ago" is written again. */
 const REFRESH = 30_000;
+/** How long the reader has to stop scrolling before the grid asks for rows. */
+const PAUSE = 100;
+/** Firefox does not make anything much higher, in pixels. */
+const HIGHEST = 16_000_000;
 /** How many rows a reader can choose. */
 export type GridChoose = "none" | "one" | "several";
 
@@ -87,10 +96,11 @@ const FOR_COLUMNS = [
   "headerWidgets",
   "filterTypes",
   "filterMenus",
+  "server",
 ];
 /** How far an arrow key changes a width. */
 const STEP = 10;
-const FOR_ORDER = ["sortTypes", "sortRows", "collation"];
+const FOR_ORDER = ["sortTypes", "sortRows", "collation", "total"];
 
 /** Whether a column has a filter: with conditions, or with a menu of the app. */
 const canFilter = ({ filterType, menuTag }: ShownColumn): boolean => Boolean(filterType ?? menuTag);
@@ -107,11 +117,12 @@ const isIn = (event: Event, element: Element | null | undefined): boolean =>
  * A table for many rows. `rows` has the data, and `uiSchema` says how each key becomes a column.
  * Give it a height with CSS.
  *
- * Slots: `empty`, for when there are no rows, and `toolbar-start` and `toolbar-end`.
+ * Slots: `empty`, for when there are no rows, `loading` for when they are on their way, `error`,
+ * `retry`, `toolbar-start` and `toolbar-end`.
  * Parts: `base`, `grid`, `header-row`, `header`, `sort-icon`, `sort-number`, `filter`, `filter-icon`, `popup`, `toolbar`, `pages`, `resizer`, `row`, `cell`,
- * `checkbox`, `mark` and `empty`.
+ * `checkbox`, `mark`, `skeleton`, `error`, `error-text`, `retry` and `empty`.
  * Events: `input` and `change` when the reader chooses other rows, `cuttle-sort` when the reader
- * sorts, `cuttle-filter` when the reader filters and `cuttle-resize` when the reader changes a width, which can all be stopped. `cuttle-export` comes before the grid makes a file, and can be stopped too. `cuttle-page` when the reader goes to another page, and `cuttle-state` when the reader has changed something in `state`.
+ * sorts, `cuttle-filter` when the reader filters and `cuttle-resize` when the reader changes a width, which can all be stopped. `cuttle-export` comes before the grid makes a file, and can be stopped too. `cuttle-load` when `server` is set and rows are needed. `cuttle-page` when the reader goes to another page, and `cuttle-state` when the reader has changed something in `state`.
  */
 export class CuttleDataGrid extends CuttleElement {
   static override properties: Readonly<Record<string, PropertyOptions>> = {
@@ -137,6 +148,14 @@ export class CuttleDataGrid extends CuttleElement {
     formatters: { attribute: false },
     cellWidgets: { attribute: false },
     headerWidgets: { attribute: false },
+    server: { type: Boolean, reflect: true },
+    total: { type: Number },
+    loading: { type: Boolean, reflect: true },
+    error: {},
+    loadingLabel: { attribute: "loading-label" },
+    retryLabel: { attribute: "retry-label" },
+    rowsLabel: { attribute: "rows-label" },
+    choosePageLabel: { attribute: "choose-page-label" },
     noMatchesLabel: { attribute: "no-matches-label" },
     countLabel: { attribute: "count-label" },
     filterLabel: { attribute: "filter-label" },
@@ -187,6 +206,22 @@ export class CuttleDataGrid extends CuttleElement {
   declare descendingLabel: string;
   /** Default: `not sorted`. */
   declare unsortedLabel: string;
+  /** Whether the page sorts and filters, and the rows come in parts. The grid asks with `cuttle-load`. */
+  declare server: boolean;
+  /** With `server`: how many rows match the filters. */
+  declare total: number | undefined;
+  /** Whether rows are on their way. With `server` the grid sets it. */
+  declare loading: boolean;
+  /** What went wrong while getting rows. With `server` there is a button to try again. */
+  declare error: string;
+  /** What a reader hears of a row that is still to come. Default: `Loading rows`. */
+  declare loadingLabel: string;
+  /** The button after an error. Default: `Try again`. */
+  declare retryLabel: string;
+  /** With `server`: how many rows there are. Default: `{all} rows`. */
+  declare rowsLabel: string;
+  /** With `server` and pages: what the checkbox in the header does. Default: `Choose the rows of this page`. */
+  declare choosePageLabel: string;
   /** The text when no row matches the filters. Default: `No rows match the filters`. */
   declare noMatchesLabel: string;
   /** What a screen reader hears after filtering. Default: `{shown} of {all} rows`. */
@@ -213,7 +248,7 @@ export class CuttleDataGrid extends CuttleElement {
   declare filterMenus: Widgets;
   /** Decides which rows match, instead of what the grid does. */
   declare createFilter: CreateFilter | undefined;
-  /** The data. The grid never changes it, and shows a change only in another list. */
+  /** The data. The grid never changes it, and shows a change only in another list. With `server`, each row is at its place, and what is still to come is missing. */
   declare rows: readonly object[];
   /** A JSON Schema of one row, that says what the data is. */
   declare schema: object | undefined;
@@ -248,12 +283,21 @@ export class CuttleDataGrid extends CuttleElement {
   #known: readonly ShownColumn[] = [];
   /** Those that show. */
   #columns: readonly ShownColumn[] = [];
+  /** The rows that say which columns there are, and what is in them. */
+  #sample: readonly object[] = [];
+  /** Whether `rows` is for the order and the filters from before, so that all have to come again. */
+  #isOld = false;
+  /** The rows that came with `show`. */
+  #given: readonly object[] | undefined;
+  /** Whether the grid was busy with its server. */
+  #wasBusy = false;
+  #pause: ReturnType<typeof setTimeout> | undefined;
   /** The rows that match, in the order of the data. */
   #matching: readonly object[] = [];
   /** The same rows in the order of the reader. */
-  #all: readonly object[] = [];
+  #all: SparseRows = [];
   /** Those of them that are on this page. */
-  #rows: readonly object[] = [];
+  #rows: SparseRows = [];
   #page: GridPage = { page: 1, pages: 1, start: 0, end: 0 };
   #pageSize: number | undefined;
   /** The parts of the toolbar that have been asked for. */
@@ -305,6 +349,23 @@ export class CuttleDataGrid extends CuttleElement {
     fill: (element, index) => this.#fill(element, index),
     release: (element) => this.#widgets.clear(this.#slotOf(element)),
   });
+  readonly #loader = new RowLoader({
+    warn: this.#warn,
+    ask: ({ first, last }, signal) => {
+      const show = (rows: readonly object[], total: number): void => {
+        if (signal.aborted) return;
+        this.#loader.answer(signal, rows.length, total);
+        // What is missing in it is still to come. The type says what a page may count on.
+        this.rows = withRows(this.#isOld ? [] : this.rows, first, rows) as readonly object[];
+        this.#given = this.rows;
+        this.#isOld = false;
+        this.total = total;
+      };
+      const [sort, filters] = [this.#sort, this.#filters];
+      const detail: GridLoadDetail = { first, last, sort, filters, signal, show };
+      this.dispatchEvent(new CustomEvent("cuttle-load", { detail }));
+    },
+  });
   readonly #sizes = new ResizeObserver(() =>
     requestAnimationFrame(() => {
       this.#layout();
@@ -355,6 +416,14 @@ export class CuttleDataGrid extends CuttleElement {
     this.headerWidgets = {};
     this.noMatchesLabel = "No rows match the filters";
     this.countLabel = "{shown} of {all} rows";
+    this.server = false;
+    this.total = undefined;
+    this.loading = false;
+    this.error = "";
+    this.loadingLabel = "Loading rows";
+    this.retryLabel = "Try again";
+    this.rowsLabel = "{all} rows";
+    this.choosePageLabel = "Choose the rows of this page";
     this.filterLabel = "Filter";
     this.filteredLabel = "filtered";
     this.filterChips = "auto";
@@ -375,16 +444,34 @@ export class CuttleDataGrid extends CuttleElement {
 
   /** The rows as the reader has them: those that match, in the order of the reader. Only to read. */
   get view(): readonly object[] {
-    return this.#all;
+    return this.#present;
+  }
+
+  /** The rows of the reader that the grid has. */
+  get #present(): readonly object[] {
+    return present(this.#all);
+  }
+  /** With `server`: asks for all rows again, such as after a change. The reader stays at the same place. */
+  reload(): void {
+    this.#forget();
+    this.requestUpdate();
+  }
+  /** The rows are not those that the reader wants now. */
+  #forget(): void {
+    this.#loader.stop();
+    this.#isOld = this.server;
   }
 
   override connectedCallback(): void {
     super.connectedCallback();
     if (this.hasUpdated) this.#watch();
+    if (this.hasUpdated && this.server) this.requestUpdate();
   }
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     this.#sizes.disconnect();
+    this.#loader.stop();
+    clearTimeout(this.#pause);
     this.#resizer.stop();
     this.#filterPopup.close({ focus: false });
     this.#preview = undefined;
@@ -411,6 +498,13 @@ export class CuttleDataGrid extends CuttleElement {
     const has = (names: readonly string[]): boolean => names.some((name) => changed.has(name));
     const language = languageOf(this, this.locale);
     const arranged = JSON.stringify([this.state.visible, this.state.columnOrder]);
+    if (changed.has("rows") && this.rows !== this.#given) this.#isOld = false;
+    if (!this.server) this.#sample = this.rows;
+    else if (has(["rows", "server"])) {
+      const rows = present(this.rows);
+      // Without a row that matches, the columns stay.
+      if (rows.length > 0) this.#sample = rows;
+    }
     const isOther = has(FOR_COLUMNS) || language !== this.#language || arranged !== this.#arranged;
     this.#arranged = arranged;
     this.#language = language;
@@ -423,7 +517,7 @@ export class CuttleDataGrid extends CuttleElement {
     this.#hadLead = this.#lead;
     const filtered = JSON.stringify(this.#filters);
     const isFiltered = isOther || changed.has("createFilter") || filtered !== this.#filtered;
-    if (isFiltered) this.#filter();
+    if (isFiltered && !this.server) this.#filter();
     const wasFiltered = this.#filtered;
     this.#filtered = filtered;
     const sorted = JSON.stringify(this.#sort);
@@ -433,13 +527,20 @@ export class CuttleDataGrid extends CuttleElement {
     const isNew = wasFiltered !== filtered || sorted !== this.#sorted;
     // Another filter or order starts at the first page, unless the app says which one.
     if (this.hasUpdated && isNew && !changed.has("page")) this.page = 1;
-    if (isFiltered || has(FOR_ORDER) || sorted !== this.#sorted) this.#order();
+    const isAnswered = changed.has("rows") && this.rows !== this.#given;
+    const isAsked = this.server && this.hasUpdated && isNew && !isAnswered;
+    if (isAsked) this.#forget();
+    if (this.server) this.#place();
+    else if (isFiltered || has(FOR_ORDER) || sorted !== this.#sorted) this.#order();
     else if (isTurned) this.#turn();
-    if (isTurned && this.#active.row > 0) this.#active = { ...this.#active, row: 1 };
-    this.#isTurned ||= isTurned;
+    const isAtTop = isTurned || isAsked;
+    if (isAtTop && this.#active.row > 0) this.#active = { ...this.#active, row: 1 };
+    this.#isTurned ||= isAtTop;
     this.#sorted = sorted;
-    if (this.#isCounting) this.#status = this.#countText();
-    this.#isCounting = false;
+    if (this.#isCounting && !this.#isOld) {
+      this.#status = this.#countText();
+      this.#isCounting = false;
+    }
     if (changed.has("values")) this.#chosen = new Set(this.values);
     this.#active = {
       row: Math.min(this.#active.row, this.#rows.length),
@@ -448,8 +549,8 @@ export class CuttleDataGrid extends CuttleElement {
   }
   /** Reads the columns from the data and the settings. */
   #readColumns(): void {
-    this.#known = shownColumnsOf({
-      rows: this.rows,
+    const known = shownColumnsOf({
+      rows: this.#sample,
       schema: this.schema,
       uiSchema: this.uiSchema,
       columnOrder: [...(this.state.columnOrder ?? []), ...this.columnOrder],
@@ -467,6 +568,12 @@ export class CuttleDataGrid extends CuttleElement {
       widgets: this.#widgets,
       warn: this.#warn,
     });
+    // A server does not know what the page calculates, unless its order has a name.
+    this.#known = this.server
+      ? known.map((one) =>
+          one.derived && one.sort === undefined ? { ...one, sort: false as const } : one,
+        )
+      : known;
     this.#columns = inPlace(this.#known.filter(({ isShown }) => isShown));
   }
   get #sort(): Sort {
@@ -488,10 +595,59 @@ export class CuttleDataGrid extends CuttleElement {
   }
   #countText(): string {
     const format = new Intl.NumberFormat(this.#language);
+    if (this.server)
+      return this.total === undefined
+        ? ""
+        : this.rowsLabel.replace("{all}", format.format(this.total));
     return this.countLabel
       .replace("{shown}", format.format(this.#all.length))
       .replace("{all}", format.format(this.rows.length));
   }
+  /** Puts the rows of a server at their place, with room for those that are still to come. */
+  #place(): void {
+    const rows = this.#isOld ? [] : this.rows;
+    // Until the server has said it, there is room for what the grid asks first.
+    const least = (this.#pageSize ?? BLOCK) * Math.max(1, this.#pageSize ? this.page : 1);
+    this.#all = sized(rows, Math.max(0, this.total ?? (rows.length || least)));
+    this.#turn();
+  }
+  /** Whether the server still has to say how many rows there are. */
+  get #isWaiting(): boolean {
+    return (
+      this.server && !this.error && (this.#isOld || (this.total ?? this.rows[0]) === undefined)
+    );
+  }
+  /** Asks the server for the rows in view that are missing. */
+  readonly #need = (): void => {
+    clearTimeout(this.#pause);
+    this.#pause = undefined;
+    if (!this.server || !this.isConnected) return;
+    const { start, end } = this.#page;
+    const size = this.#pageSize;
+    const { first, last } =
+      size === undefined ? rowsInView(this.#view(), MORE) : { first: start, last: end - 1 };
+    if (this.error) this.#loader.stop();
+    else if (this.#rowHeight > 0)
+      this.#loader.need({
+        first,
+        last: Math.min(last, first + Math.max(MOST, size ?? 0)),
+        count: this.#all.length,
+        size: size ?? BLOCK,
+        has: (index) => this.#all[index] !== undefined,
+      });
+    const { isBusy } = this.#loader;
+    if (isBusy === this.#wasBusy) return;
+    this.#wasBusy = isBusy;
+    this.loading = isBusy;
+    // Without columns the reader sees that it is loading, and hears that already. The same for an error.
+    if (isBusy) this.#status = this.#columns.length > 0 ? this.loadingLabel : "";
+    else if (!this.error) this.#status = this.#countText();
+  };
+  /** Tries again. The button goes away, and would take the focus with it. */
+  readonly #retry = (): void => {
+    this.error = "";
+    this.focus();
+  };
   /** Puts the rows in order. The focus stays on its row. */
   #order(): void {
     const before = this.#active.row - 1;
@@ -557,6 +713,7 @@ export class CuttleDataGrid extends CuttleElement {
           tabindex=${this.#columns.length > 0 ? -1 : 0}
           aria-label=${label}
           aria-rowcount=${this.#all.length + 1}
+          aria-busy=${this.loading ? "true" : nothing}
           aria-colcount=${this.#columns.length + this.#lead}
           aria-multiselectable=${this.choose === "several" ? "true" : nothing}
           @scroll=${this.#scrolled}
@@ -582,21 +739,43 @@ export class CuttleDataGrid extends CuttleElement {
           </div>
           <div class="body" role="rowgroup"></div>
         </div>
-        <div role="status">
-          ${
-            this.#rows.length === 0
-              ? html`<div part="empty">
-                  ${this.rows.length > 0 ? this.noMatchesLabel : html`<slot name="empty">${this.emptyLabel}</slot>`}
-                </div>`
-              : nothing
-          }
-        </div>
+        <div role="status">${this.#nothing()}</div>
       </div>
       <div class="status" role="status">${this.#status}</div>
       <span class="edge" tabindex="-1"></span>
-      ${this.#pages()}
+      ${this.#problem()} ${this.#pages()}
       <div class="probe"></div>
       ${this.#menuPopup()}
+    </div>`;
+  }
+  /** What the reader sees without rows. */
+  #nothing(): unknown {
+    // Without columns there are no skeletons to show.
+    const isBlank = this.#rows.length === 0 || (this.server && this.#columns.length === 0);
+    if (!isBlank || this.error) return nothing;
+    const isFiltered = this.server ? Object.keys(this.#filters).length > 0 : this.rows.length > 0;
+    const text = isFiltered
+      ? this.noMatchesLabel
+      : html`<slot name="empty">${this.emptyLabel}</slot>`;
+    return html`<div part="empty">
+      ${
+        this.loading || this.#isWaiting
+          ? html`<slot name="loading">${this.loadingLabel}</slot>`
+          : text
+      }
+    </div>`;
+  }
+  #problem(): unknown {
+    if (!this.error) return nothing;
+    return html`<div part="error">
+      <span part="error-text" role="alert"><slot name="error">${this.error}</slot></span>
+      ${
+        this.server
+          ? html`<button part="retry" type="button" @click=${this.#retry}>
+              <slot name="retry">${this.retryLabel}</slot>
+            </button>`
+          : nothing
+      }
     </div>`;
   }
   /** The place of the toolbar. What is in it loads when there is something. */
@@ -634,12 +813,20 @@ export class CuttleDataGrid extends CuttleElement {
       showsChips,
       label: this.label,
       labels: this.labels,
-      countLabel: this.countLabel,
+      count: this.#countText(),
+      amounts: this.server
+        ? {
+            ...(this.total === undefined ? {} : { shown: this.total }),
+            ...(this.total === undefined || Object.keys(this.#filters).length > 0
+              ? {}
+              : { all: this.total }),
+          }
+        : undefined,
       language: this.#language,
       columns: this.#known,
       shown: this.#columns,
-      rows: this.rows,
-      view: this.#all,
+      rows: this.server ? this.#present : this.rows,
+      view: this.#present,
       values: this.values,
       isChosen: (row) => {
         const key = this.#keyOf(row);
@@ -651,9 +838,22 @@ export class CuttleDataGrid extends CuttleElement {
       change: (update) => this.#change(update(this.state)),
       filterBy: (changes) => this.#filterBy(changes),
       exports: (detail: GridExportDetail) =>
-        this.dispatchEvent(new CustomEvent("cuttle-export", { detail, cancelable: true })),
+        this.dispatchEvent(new CustomEvent("cuttle-export", { detail, cancelable: true })) &&
+        this.#hasAll(detail),
       focusGrid: () => this.focus(),
     };
+  }
+  /** Whether the grid has all rows for a file. It never makes one with only a part of them. */
+  #hasAll({ rows }: GridExportDetail): boolean {
+    if (!this.server) return true;
+    const keys = new Set(this.#present.map((row) => this.#keyOf(row)));
+    const isThere =
+      rows === "chosen"
+        ? this.values.every((value) => keys.has(value))
+        : isWhole(this.#all) && (rows === "shown" || Object.keys(this.#filters).length === 0);
+    if (!isThere)
+      this.#warn("It does not have all rows. Stop cuttle-export, and make the file on the server.");
+    return isThere;
   }
   /** The bar with the pages, when the app has set how many rows they can have. */
   #pages(): unknown {
@@ -739,11 +939,20 @@ export class CuttleDataGrid extends CuttleElement {
     </div>`;
   }
   #chooseAll(): unknown {
-    const keys = this.#all.map((row) => this.#keyOf(row));
+    const keys = this.#choices.map((row) => this.#keyOf(row));
     const checked = ({ all: true, some: "mixed", none: false } as const)[
       chosenIn(this.#chosen, keys)
     ];
-    return checkboxCell("header", { checked, label: this.chooseAllLabel, pin: this.#pins[0] });
+    return checkboxCell("header", {
+      checked,
+      label: this.server && this.#pageSize ? this.choosePageLabel : this.chooseAllLabel,
+      isDisabled: !isWhole(this.#choices),
+      pin: this.#pins[0],
+    });
+  }
+  /** What the checkbox in the header is about. A server only gives a page at a time. */
+  get #choices(): SparseRows {
+    return this.server ? this.#rows : this.#all;
   }
 
   protected override updated(changed: ReadonlyMap<PropertyKey, unknown>): void {
@@ -818,7 +1027,7 @@ export class CuttleDataGrid extends CuttleElement {
   #infoOf(column: ShownColumn): FilterInfo {
     return filterInfoOf({
       column,
-      rows: this.rows,
+      rows: this.#sample,
       filters: this.#filters,
       filterTypes: this.filterTypes,
       setFilters: (changes) => this.#filterBy(changes),
@@ -869,17 +1078,27 @@ export class CuttleDataGrid extends CuttleElement {
     const height = this.shadowRoot?.querySelector(".probe")?.getBoundingClientRect().height ?? 0;
     const refill = isNew || height !== this.#rowHeight;
     this.#rowHeight = height;
-    body.style.height = `${this.#rows.length * height}px`;
+    // Without columns a row has nothing in it.
+    const hasRows = !this.server || this.#columns.length > 0;
+    const full = hasRows ? this.#rows.length * height : 0;
+    body.style.height = `${full}px`;
+    if (full > HIGHEST)
+      this.#warn("It has more rows than a browser can scroll through. Set pageSizes.");
     const { first, last } = rowsInView(this.#view(), MORE);
     const end = Math.min(last, first + MOST - 1);
     if (end < last) this.#warn("It draws too many rows at once. Give it a height.");
-    const indexes = Array.from({ length: Math.max(0, end - first + 1) }, (_, at) => first + at);
+    const length = hasRows ? Math.max(0, end - first + 1) : 0;
+    const indexes = Array.from({ length }, (_, at) => first + at);
     const active = this.#active.row - 1;
     if (height > 0 && active >= 0 && active < first) indexes.unshift(active);
     if (height > 0 && active > end) indexes.push(active);
     const kept = this.#hasFocus ? this.#pool.get(active) : undefined;
     this.#pool.show(body, indexes, { kept, refill });
     this.#markStop();
+    // What a fast scroll goes past is not needed.
+    clearTimeout(this.#pause);
+    if (isNew) this.#need();
+    else if (this.server) this.#pause = setTimeout(this.#need, PAUSE);
   }
   readonly #scrolled = (): void => this.#draw();
 
@@ -895,12 +1114,16 @@ export class CuttleDataGrid extends CuttleElement {
   }
   #fill(element: HTMLElement, index: number): void {
     const row = this.#rows[index];
-    if (!row) return;
+    if (!row && !this.server) return;
     element.part.value = "row";
     element.role = "row";
     element.ariaRowIndex = String(this.#page.start + index + 2);
     element.toggleAttribute("data-odd", index % 2 === 0);
     element.style.top = `${index * this.#rowHeight}px`;
+    if (!row) {
+      this.#fillLater(element);
+      return;
+    }
     const rowKey = this.#keyOf(row);
     const canChoose = isRowKey(rowKey);
     const isChosen = canChoose && this.#chosen.has(rowKey);
@@ -943,6 +1166,34 @@ export class CuttleDataGrid extends CuttleElement {
     const box = { checked: isChosen, label, isDisabled: !canChoose, pin: this.#pins[0] };
     render(this.#lead ? [checkboxCell("cell", box), ...cells] : cells, element);
     this.#widgets.clear(start, slots);
+  }
+
+  /** A row that is still to come. */
+  #fillLater(element: HTMLElement): void {
+    element.removeAttribute("aria-selected");
+    element.toggleAttribute("data-choosable", false);
+    const cells = Array.from({ length: this.#columns.length + this.#lead }, (_, at) => {
+      const { isNumeric = false } = this.#columns[at - this.#lead] ?? {};
+      const pin = this.#pins[at];
+      // After an error nothing is on its way.
+      const isComing = !this.error && at >= this.#lead;
+      return html`<div
+        part="cell"
+        class="cell"
+        role="gridcell"
+        tabindex="-1"
+        aria-colindex=${at + 1}
+        aria-label=${this.error ? nothing : this.loadingLabel}
+        ?data-numeric=${isNumeric}
+        data-pinned=${pin?.side ?? nothing}
+        ?data-last=${pin?.isLast}
+        .style=${pinStyle(pin, at)}
+      >
+        ${isComing ? html`<cuttle-skeleton part="skeleton"></cuttle-skeleton>` : nothing}
+      </div>`;
+    });
+    render(cells, element);
+    this.#widgets.clear(this.#slotOf(element));
   }
 
   /** What the checkbox of a row says: its name, or its key. */
@@ -1113,7 +1364,10 @@ export class CuttleDataGrid extends CuttleElement {
       this.#act(place, event);
     } else if (event.key === "a" && (event.ctrlKey || event.metaKey) && this.#lead) {
       event.preventDefault();
-      this.#toggleRange(0, this.#all.length - 1, true);
+      const { start, end } = this.#page;
+      const isPage = this.server && this.#pageSize !== undefined;
+      if (isWhole(this.#choices))
+        this.#toggleRange(isPage ? start : 0, (isPage ? end : this.#all.length) - 1, true);
     } else if (this.#moved(event, place)) event.preventDefault();
   };
   readonly #clicked = (event: MouseEvent): void => {
@@ -1136,14 +1390,10 @@ export class CuttleDataGrid extends CuttleElement {
   #act({ row, column }: Place, { shiftKey }: { shiftKey: boolean }): void {
     if (row === 0) {
       const { key, sort, headerTag } = this.#columns[column - this.#lead] ?? {};
-      if (this.#lead && column === 0)
-        this.#setChosen(
-          withAll(
-            this.values,
-            this.#all.map((one) => this.#keyOf(one)),
-          ),
-        );
-      else if (key && sort !== false && !headerTag)
+      if (this.#lead && column === 0) {
+        const keys = this.#choices.map((one) => this.#keyOf(one));
+        if (isWhole(this.#choices)) this.#setChosen(withAll(this.values, keys));
+      } else if (key && sort !== false && !headerTag)
         this.#sortBy(key, nextSort(this.#sort, key, shiftKey));
       return;
     }
@@ -1155,7 +1405,10 @@ export class CuttleDataGrid extends CuttleElement {
       return;
     }
     const last = this.#all.findIndex((one) => this.#keyOf(one) === this.#from);
-    if (shiftKey && this.#from !== undefined && last !== -1) this.#toggleRange(last, index, true);
+    // Not over rows that are still to come: the reader would think that they are chosen.
+    const between = this.#all.slice(Math.min(last, index), Math.max(last, index) + 1);
+    const isRange = shiftKey && this.#from !== undefined && last !== -1;
+    if (isRange && isWhole(between)) this.#toggleRange(last, index, true);
     else this.#toggleRange(index, index, !this.#chosen.has(rowKey));
     this.#from = rowKey;
   }

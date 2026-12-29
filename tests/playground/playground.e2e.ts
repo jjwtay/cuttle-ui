@@ -453,6 +453,19 @@ describe.concurrent.each(BROWSERS)("the playground in %s", (_, type) => {
 });
 
 // It keeps a browser busy, so it runs after the others: they would run out of time beside it.
+/** For each grid on a page: what is lost when its settings are saved as JSON, or nothing. */
+const codeIn = (): string[] =>
+  [...document.querySelectorAll("cuttle-data-grid")].map((grid) => {
+    const lost: string[] = [];
+    JSON.stringify(Reflect.get(grid, "uiSchema"), (key, value: unknown) => {
+      const isPlain = value !== undefined && ["string", "number", "boolean"].includes(typeof value);
+      const isObject = value !== null && Object.getPrototypeOf(value) === Object.prototype;
+      if (!isPlain && !isObject && !Array.isArray(value)) lost.push(key);
+      return value;
+    });
+    return lost.join();
+  });
+
 describe("every example of every component", () => {
   it.concurrent.for(BROWSERS)(
     "shows without an error in the playground in %s",
@@ -472,6 +485,11 @@ describe("every example of every component", () => {
             .poll(() => article.locator("iframe.loading").count(), { timeout: 5000 })
             .toBe(0);
           expect(await article.locator(".error:not([hidden])").allTextContents()).toEqual([]);
+          if ((await links.nth(index).textContent())?.trim() !== "Data grid") continue;
+          // The settings of the columns can be saved, so there is no code in them.
+          const settings = await Promise.all(page.frames().map((frame) => frame.evaluate(codeIn)));
+          expect(settings.flat().filter((one) => one === "")).not.toEqual([]);
+          expect(settings.flat().filter(Boolean)).toEqual([]);
         }
       } finally {
         await browser.close();

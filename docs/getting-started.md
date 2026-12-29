@@ -47,4 +47,5 @@ Each has the color themes `light`, `dark` and `vibrant`. Put `data-cuttle-color=
 ## Next
 
 - [Using Cuttle in your app](./frameworks.md), with React, Angular, Vue or Svelte
+- [The data grid](./data-grid.md)
 - [Making a theme](./custom-theme.md)

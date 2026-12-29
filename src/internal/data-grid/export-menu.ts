@@ -71,16 +71,20 @@ export class GridExport extends GridPart {
     const labels = { ...DEFAULT_LABELS, ...tools.labels };
     const detail = this.#detail;
     const format = new Intl.NumberFormat(tools.language);
-    const counted = (label: string, list: readonly unknown[]): string =>
-      `${label} (${format.format(list.length)})`;
+    const counted = (label: string, amount: number | undefined): string =>
+      amount === undefined ? label : `${label} (${format.format(amount)})`;
+    const amountOf = (choice: GridExportDetail["rows"]): number | undefined => {
+      if (!tools.amounts) return rowsFor(choice, tools).length;
+      return choice === "chosen" ? tools.values.length : tools.amounts[choice];
+    };
     const rows = (choice: GridExportDetail["rows"], label: string): readonly [string, string] => [
       choice,
-      counted(label, rowsFor(choice, tools)),
+      counted(label, amountOf(choice)),
     ];
     const columns = (
       choice: GridExportDetail["columns"],
       label: string,
-    ): readonly [string, string] => [choice, counted(label, columnsFor(choice, tools))];
+    ): readonly [string, string] => [choice, counted(label, columnsFor(choice, tools).length)];
     return html`<cuttle-popover .label=${labels.export}>
       <cuttle-button slot="trigger" part="button" size="small" variant="text">
         <span slot="start" class="icon">${svg(ICON)}</span>${labels.export}

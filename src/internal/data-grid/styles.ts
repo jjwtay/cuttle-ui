@@ -176,6 +176,35 @@ export const dataGridBase = `
     pointer-events: none;
   }
   [part="empty"] ::slotted(*) { pointer-events: auto; }
+  [part="skeleton"] { width: 60%; }
+  [part="error"] {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: ${space(12)};
+    padding: ${space(8)} var(--_pad);
+    border-top: var(--_line);
+    color: var(--cuttle-color-danger-text);
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  [part="error-text"] { min-width: 0; overflow-wrap: anywhere; }
+  [part="retry"] {
+    min-height: 24px;
+    margin: 0;
+    padding: 0 ${space(4)};
+    border: 0;
+    border-radius: var(--cuttle-radius-control);
+    background: none;
+    color: var(--cuttle-color-primary-text);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  [part="retry"]:focus-visible { outline: var(--cuttle-focus-width) solid var(--cuttle-focus); outline-offset: calc(-1 * var(--cuttle-focus-width)); }
+  @media (hover: hover) { [part="retry"]:hover { text-decoration-thickness: 2px; } }
   .probe { position: absolute; width: 0; height: var(--_row); visibility: hidden; }
   .edge { position: absolute; outline: none; }
   @media (prefers-reduced-motion: reduce) { [part="sort-icon"] { transition: none; } }
@@ -184,7 +213,7 @@ export const dataGridBase = `
 /** Windows high contrast mode, after the theme. */
 export const dataGridForcedColors = `
   ${popupForcedColors}
-  [part="filter"] { color: ButtonText; }
+  [part="filter"], [part="retry"] { color: ButtonText; }
   [data-filtered] > [part="filter"] { color: Highlight; }
   [part="base"] { --_line: 1px solid CanvasText; }
   .cell:focus-visible, [part="checkbox"]:focus-visible { outline-color: Highlight; }

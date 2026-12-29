@@ -51,10 +51,11 @@ class GridToolbar extends GridPart {
     if (name === "export")
       return html`<cuttle-grid-export part="export" .tools=${tools}></cuttle-grid-export>`;
     if (name !== "count") return nothing;
-    const { view, rows, values, language, countLabel } = tools;
-    const count = fillIn(countLabel, { shown: view.length, all: rows.length }, language);
+    const { count, values, language } = tools;
     const chosen = fillIn(labels.chosenCount, { chosen: values.length }, language);
-    return html`<span part="count">${values.length > 0 ? `${count}, ${chosen}` : count}</span>`;
+    return html`<span part="count"
+      >${[count, values.length > 0 ? chosen : ""].filter(Boolean).join(", ")}</span
+    >`;
   }
 
   #chips({ columns, state, filterTypes, filterBy }: GridTools, labels: GridLabels): unknown {
