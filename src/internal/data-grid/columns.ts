@@ -23,6 +23,8 @@ export interface Column {
   readonly derived: boolean;
   /** Whether the reader sees it. A column that is hidden can still be sorted. */
   readonly isShown: boolean;
+  /** Whether there is something to show: not for an object without a format. */
+  readonly canShow: boolean;
   /** What the app has set for it. */
   readonly settings: PropertySchema;
 }
@@ -86,6 +88,7 @@ export const columnsOf = (sources: ColumnSources): readonly Column[] => {
       unit: settings.unit ?? "milliseconds",
       derived,
       isShown: isReadable && isWanted,
+      canShow: isReadable,
       settings,
     };
   };

@@ -4,36 +4,20 @@ import "../../select.js";
 import "../../text-field.js";
 import { space } from "../css.js";
 import { missing } from "../form/required.js";
-import { html, LitElement } from "../lit.js";
+import { html } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
 import { register } from "../register.js";
-import { sheetOf } from "../theme-registry.js";
+import { GridPart } from "./grid-part.js";
+import { DEFAULT_LABELS } from "./labels.js";
+import type { GridLabels } from "./labels.js";
 import type { FilterInfo } from "./filter-info.js";
 import { asQuery } from "./filter-types.js";
 import type { FilterField, FilterOperator } from "./filter-types.js";
 
-/** The texts in the menu. */
-export interface FilterLabels {
-  readonly condition: string;
-  readonly value: string;
-  readonly from: string;
-  readonly to: string;
-  readonly several: string;
-  readonly custom: string;
-  readonly clear: string;
-  readonly apply: string;
-  readonly yes: string;
-  readonly no: string;
-}
+/** The texts in the menu, with those for `true` and `false`. */
+export type FilterLabels = Partial<GridLabels> & { readonly yes: string; readonly no: string };
 
 const CUSTOM = "\u0000custom";
-const css = `
-  :host { display: block; }
-  form { display: flex; flex-direction: column; gap: ${space(12)}; margin: 0; }
-  cuttle-select, cuttle-text-field, cuttle-date-picker { width: 100%; }
-  .choices { display: flex; flex-direction: column; gap: ${space(8)}; max-height: 240px; margin: 0; padding: ${space(4)}; overflow: auto; }
-  .actions { display: flex; justify-content: flex-end; gap: ${space(8)}; }
-`;
 
 /** What only some fields need. */
 const LOADERS: Partial<Record<FilterField, () => Promise<unknown>>> = {
@@ -61,7 +45,7 @@ const limitOf = (value: unknown): string | undefined =>
 type Input = HTMLElement & { readonly value: string };
 
 /** See the top of the file. It is a part of the grid, and not a component of its own. */
-class GridFilter extends LitElement {
+class GridFilter extends GridPart {
   static override properties: Readonly<Record<string, PropertyOptions>> = {
     filter: { attribute: false },
     labels: { attribute: false },
@@ -81,6 +65,13 @@ class GridFilter extends LitElement {
   declare chosen: readonly unknown[];
   /** Whether the reader wanted to go on with a field empty. */
   declare isIncomplete: boolean;
+  protected override readonly css = `
+  :host { display: block; }
+  form { display: flex; flex-direction: column; gap: ${space(12)}; margin: 0; }
+  cuttle-select, cuttle-text-field, cuttle-date-picker { width: 100%; }
+  .choices { display: flex; flex-direction: column; gap: ${space(8)}; max-height: 240px; margin: 0; padding: ${space(4)}; overflow: auto; }
+  .actions { display: flex; justify-content: flex-end; gap: ${space(8)}; }
+`;
 
   protected override willUpdate(changed: ReadonlyMap<PropertyKey, unknown>): void {
     if (changed.has("filter")) this.#start();
@@ -120,15 +111,13 @@ class GridFilter extends LitElement {
   get #field(): FilterField {
     return fieldOf(this.#operator, this.filter);
   }
+  get #texts(): GridLabels & FilterLabels {
+    return { ...DEFAULT_LABELS, ...this.labels };
+  }
   get #count(): number {
     return this.#operator?.fields ?? 1;
   }
 
-  protected override createRenderRoot(): HTMLElement | DocumentFragment {
-    const root = this.attachShadow({ mode: "open" });
-    root.adoptedStyleSheets = [sheetOf(css)];
-    return root;
-  }
   /** Goes to what the reader fills in, or else to the condition. */
   override focus(options?: FocusOptions): void {
     const find = (part: string): HTMLElement | null | undefined =>
@@ -137,7 +126,7 @@ class GridFilter extends LitElement {
   }
 
   protected override render(): unknown {
-    const { labels } = this;
+    const labels = this.#texts;
     return html`<form @submit=${this.#submitted}>
       <cuttle-select
         part="condition"
@@ -165,7 +154,7 @@ class GridFilter extends LitElement {
     if (field === "none") return "";
     if (field === "options") return this.#choices();
     if (field === "boolean") return this.#yesOrNo();
-    const { labels } = this;
+    const labels = this.#texts;
     const names = this.#count === 2 ? [labels.from, labels.to] : [labels.value];
     return names.map((label, index) => this.#input(field, label, index));
   }
@@ -200,14 +189,14 @@ class GridFilter extends LitElement {
       .min=${isNumber ? limitOf(schema["minimum"]) : undefined}
       .max=${isNumber ? limitOf(schema["maximum"]) : undefined}
       .label=${label}
-      .help=${field === "texts" ? this.labels.several : ""}
+      .help=${field === "texts" ? this.#texts.several : ""}
       .value=${text}
       .error=${error}
       @input=${changed}
     ></cuttle-text-field>`;
   }
   #choices(): unknown {
-    return html`<div class="choices" role="group" aria-label=${this.labels.value}>
+    return html`<div class="choices" role="group" aria-label=${this.#texts.value}>
       ${this.filter.options.map(({ value, title }) => {
         const toggle = (): void => {
           const others = this.chosen.filter((one) => one !== value);
@@ -231,12 +220,12 @@ class GridFilter extends LitElement {
     return html`<cuttle-radio-group
       part="field"
       size="small"
-      .label=${this.labels.value}
+      .label=${this.#texts.value}
       .value=${now === true ? "yes" : now === false ? "no" : ""}
       @change=${changed}
     >
-      <cuttle-radio value="yes">${this.labels.yes}</cuttle-radio>
-      <cuttle-radio value="no">${this.labels.no}</cuttle-radio>
+      <cuttle-radio value="yes">${this.#texts.yes}</cuttle-radio>
+      <cuttle-radio value="no">${this.#texts.no}</cuttle-radio>
     </cuttle-radio-group>`;
   }
 

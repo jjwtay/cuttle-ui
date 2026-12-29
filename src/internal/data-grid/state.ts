@@ -14,6 +14,8 @@ export interface GridState {
   readonly columnOrder?: readonly string[];
   /** The widths of columns in pixels. */
   readonly widths?: Readonly<Record<string, number>>;
+  /** How many rows a page has. */
+  readonly pageSize?: number;
 }
 
 /** What `cuttle-state` of a data grid says. */
@@ -40,6 +42,14 @@ export interface GridResizeDetail {
   readonly key: string;
   /** Its new width in pixels. */
   readonly width: number;
+}
+
+/** What `cuttle-page` of a data grid says. */
+export interface GridPageDetail {
+  /** The number of the page, from 1. */
+  readonly page: number;
+  /** How many rows a page has. */
+  readonly pageSize: number;
 }
 
 /** The state with another width for a column. */

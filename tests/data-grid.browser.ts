@@ -5,6 +5,7 @@ import type {
   CellInfo,
   CuttleDataGrid,
   FilterInfo,
+  GridExportDetail,
   GridSortDetail,
   GridState,
   GridStateDetail,
@@ -1104,6 +1105,345 @@ describe("a menu of the app", () => {
     await vi.waitFor(() => expect(isOpen(element)).toBe(true));
     widget?.header.setFilter(undefined);
     expect(element.state).toEqual({});
+  });
+});
+
+const toolbarOf = (element: Element): HTMLElement => inside(element, "cuttle-grid-toolbar");
+/** Waits until a part that loads later is there. */
+const later = async (host: () => Element, selector: string): Promise<HTMLElement> => {
+  const found = await vi.waitFor(() => {
+    const one = inside(host(), selector);
+    expect(one.matches(":defined")).toBe(true);
+    expect(one.shadowRoot?.childElementCount ?? 1).toBeGreaterThan(0);
+    return one;
+  });
+  await frame();
+  return found;
+};
+const clickText = (host: Element, selector: string, text: string): void => {
+  const found = all(host, selector).find((one) => one.textContent.trim().startsWith(text));
+  if (!found) throw new Error(`There is no ${text}`);
+  found.click();
+};
+const chipsOf = (element: Element): string[] => texts(toolbarOf(element), "cuttle-chip");
+
+describe("the toolbar", () => {
+  class UnitTool extends HTMLElement {
+    declare grid: CuttleDataGrid;
+  }
+  customElements.define("test-unit-tool", UnitTool);
+
+  it("is not there when nobody asks for it", async () => {
+    const element = await colors();
+    expect(toolbarOf(element).hidden).toBe(true);
+    expect(toolbarOf(element).getBoundingClientRect().height).toBe(0);
+  });
+  it("shows what the app asks for, in that order", async () => {
+    const element = await colors({
+      choose: "several",
+      values: [2],
+      toolbar: ["count", "units", "columns"],
+      toolbarWidgets: { units: "test-unit-tool" },
+      state: { filters: { team: { $in: ["a"] } } },
+    });
+    const count = await later(() => toolbarOf(element), '[part="count"]');
+    expect(count.textContent.trim()).toBe("2 of 3 rows, 1 chosen");
+    const widget = element.querySelector<UnitTool>("test-unit-tool");
+    expect(widget?.grid).toBe(element);
+    expect(widget?.assignedSlot).not.toBeNull();
+    const columns = await later(() => toolbarOf(element), "cuttle-grid-columns");
+    const [a, b] = [count, columns].map((one) => one.getBoundingClientRect().left);
+    expect(a).toBeLessThan(b ?? 0);
+  });
+  it("has room for something of the page", async () => {
+    const element = await grid(
+      { rows: PEOPLE },
+      `<cuttle-data-grid style="height: 300px"><h2 slot="toolbar-start">People</h2></cuttle-data-grid>`,
+    );
+    const title = element.querySelector("h2") as HTMLElement;
+    expect(toolbarOf(element).hidden).toBe(false);
+    expect(title.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      headerAt(element, 0).getBoundingClientRect().top,
+    );
+    title.remove();
+    await settle(element);
+    expect(toolbarOf(element).hidden).toBe(true);
+  });
+  it("leaves the keyboard of the grid alone", async () => {
+    const element = await colors({ toolbar: ["columns"] });
+    await later(() => toolbarOf(element), "cuttle-grid-columns");
+    document.querySelector<HTMLElement>("#before")?.focus();
+    await userEvent.keyboard("{Tab}");
+    expect(element.shadowRoot?.activeElement?.localName).toBe("cuttle-grid-toolbar");
+    await userEvent.keyboard("{Tab}");
+    expect(place(element)).toBe("1 1");
+    element.state = { sort: { id: -1 } };
+    await settle(element);
+    expect(place(element)).toBe("1 1");
+  });
+});
+
+describe("the chips of the filters", () => {
+  const filters = { name: { $regex: "a", $options: "i" }, age: { $gte: 1, $lte: 90 } } as const;
+  it("say what each does, and take it away", async () => {
+    const element = await colors({ toolbar: ["filters"], state: { filters } });
+    await later(() => toolbarOf(element), "cuttle-chip");
+    expect(chipsOf(element)).toEqual(["Name: Contains a", "Age: Between 1 – 90"]);
+    inside(all(toolbarOf(element), "cuttle-chip")[0] as Element, '[part="remove"]').click();
+    await settle(element);
+    expect(element.state).toEqual({ filters: { age: filters.age } });
+    expect(chipsOf(element)).toEqual(["Age: Between 1 – 90"]);
+    expect(toolbarOf(element).shadowRoot?.activeElement?.localName).toBe("cuttle-chip");
+    inside(all(toolbarOf(element), "cuttle-chip")[0] as Element, '[part="remove"]').click();
+    await settle(element);
+    expect(element.state).toEqual({});
+    expect(place(element)).toBe("1 1");
+  });
+  it("can all go at once", async () => {
+    const element = await colors({ toolbar: ["filters"], state: { filters } });
+    (await later(() => toolbarOf(element), '[part="clear-all"]')).click();
+    expect(element.state).toEqual({});
+  });
+  it("come back when the page stops the change", async () => {
+    const element = await colors({ toolbar: ["filters"], state: { filters } });
+    element.addEventListener("cuttle-filter", (event) => event.preventDefault());
+    const chip = await later(() => toolbarOf(element), "cuttle-chip");
+    inside(chip, '[part="remove"]').click();
+    await settle(element);
+    expect(chip.hidden).toBe(false);
+    expect(chipsOf(element)).toHaveLength(2);
+  });
+  it("show by themselves when a hidden column has a filter", async () => {
+    const element = await colors({ state: { filters } });
+    expect(toolbarOf(element).hidden).toBe(true);
+    element.state = { filters, visible: { age: false } };
+    await later(() => toolbarOf(element), "cuttle-chip");
+    expect(chipsOf(element)).toHaveLength(2);
+    element.filterChips = "never";
+    await settle(element);
+    expect(toolbarOf(element).hidden).toBe(true);
+  });
+});
+
+const openColumns = async (element: CuttleDataGrid): Promise<HTMLElement> => {
+  const menu = await later(() => toolbarOf(element), "cuttle-grid-columns");
+  inside(menu, "cuttle-button").click();
+  await settle(menu);
+  return menu;
+};
+
+const boxes = (menu: Element): Record<string, boolean> =>
+  Object.fromEntries(
+    (all(menu, "cuttle-checkbox") as (HTMLElement & { checked: boolean })[]).map((box) => [
+      box.textContent.trim(),
+      box.checked,
+    ]),
+  );
+
+describe("the menu with the columns", () => {
+  it.each(["cuttle-grid-columns", "cuttle-grid-export"])("has an icon in %s", async (tag) => {
+    const element = await grid({ rows: PEOPLE, toolbar: ["columns", "export"] });
+    const menu = await later(() => toolbarOf(element), tag);
+    const icon = inside(menu, "svg");
+    expect(icon.getBoundingClientRect().width).toBeGreaterThan(10);
+    expect(getComputedStyle(icon).stroke).not.toBe("none");
+  });
+  it("shows and hides, and leaves the settings of the app alone", async () => {
+    const uiSchema = { team: { hide: true } };
+    const element = await colors({ toolbar: ["columns"], uiSchema });
+    const told: unknown[] = [];
+    element.addEventListener("cuttle-state", (event) =>
+      told.push((event as CustomEvent<unknown>).detail),
+    );
+    const menu = await openColumns(element);
+    expect(boxes(menu)).toMatchObject({ "All columns": false, Name: true, Team: false });
+    clickText(menu, "cuttle-checkbox", "Team");
+    clickText(menu, "cuttle-checkbox", "Name");
+    await settle(element);
+    expect(titles(element)).not.toContain("Name");
+    expect(titles(element)).toContain("Team");
+    expect(told).toEqual([
+      { state: { visible: { team: true } } },
+      { state: { visible: { team: true, name: false } } },
+    ]);
+    expect(uiSchema).toEqual({ team: { hide: true } });
+    clickText(menu, "cuttle-button", "Back to default");
+    await settle(element);
+    expect(element.state).toEqual({});
+  });
+  it("turns all on or off, and keeps one", async () => {
+    const element = await grid({ rows: PEOPLE, toolbar: ["columns"] });
+    const menu = await openColumns(element);
+    clickText(menu, "cuttle-checkbox", "All columns");
+    await settle(element);
+    expect(titles(element)).toEqual(["Id"]);
+    const last = all(menu, "cuttle-checkbox")[1] as HTMLElement & { disabled: boolean };
+    expect(last.disabled).toBe(true);
+    clickText(menu, "cuttle-checkbox", "All columns");
+    await settle(element);
+    expect(element.state).toEqual({});
+  });
+  it("can be searched when there are many", async () => {
+    const row = Object.fromEntries(Array.from({ length: 12 }, (_, at) => [`key${at}`, at]));
+    const element = await grid({ rows: [row], toolbar: ["columns"] });
+    const menu = await openColumns(element);
+    const search = inside<HTMLInputElement>(menu, "cuttle-text-field");
+    search.value = "KEY1";
+    search.dispatchEvent(new Event("input", { bubbles: true }));
+    await settle(menu);
+    expect(Object.keys(boxes(menu))).toEqual(["All columns", "Key1", "Key10", "Key11"]);
+    clickText(menu, "cuttle-checkbox", "All columns");
+    expect(element.state).toEqual({ visible: { key1: false, key10: false, key11: false } });
+  });
+  it("says that a hidden column still filters", async () => {
+    const state = { visible: { team: false }, filters: { team: { $in: ["a"] } } } as const;
+    const element = await colors({ toolbar: ["columns"], state });
+    const menu = await openColumns(element);
+    expect(inside(menu, '[part="still"]').textContent).toContain(
+      "still filtering: Is one of Design",
+    );
+    inside(menu, '[part="still"] cuttle-button').click();
+    expect(element.state).toEqual({ visible: { team: false } });
+  });
+});
+
+const openExport = async (element: CuttleDataGrid): Promise<HTMLElement> => {
+  const menu = await later(() => toolbarOf(element), "cuttle-grid-export");
+  inside(menu, "cuttle-button").click();
+  await settle(menu);
+  return menu;
+};
+
+describe("the export of the toolbar", () => {
+  it("asks four things, tells the page, and makes a file", async () => {
+    const element = await colors({ toolbar: ["export"], state: { filters: { id: { $lt: 3 } } } });
+    const told: GridExportDetail[] = [];
+    element.addEventListener("cuttle-export", (event) =>
+      told.push((event as CustomEvent<GridExportDetail>).detail),
+    );
+    const files: [string, Promise<string>][] = [];
+    const blobs = vi.spyOn(URL, "createObjectURL");
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function click(
+      this: HTMLAnchorElement,
+    ) {
+      files.push([this.download, new Response(blobs.mock.lastCall?.[0] as Blob).text()]);
+    });
+    const menu = await openExport(element);
+    expect(texts(menu, "cuttle-radio")).toEqual(
+      expect.arrayContaining(["CSV with headers", "Shown (2)", "All (3)", "As shown"]),
+    );
+    expect(texts(menu, "cuttle-radio").some((text) => text.startsWith("Chosen"))).toBe(false);
+    clickText(menu, "cuttle-radio", "JSON");
+    await settle(menu);
+    clickText(menu, '[part="save"]', "Export");
+    await settle(menu);
+    const detail = {
+      format: "json",
+      headers: true,
+      rows: "shown",
+      columns: "shown",
+      values: "raw",
+    };
+    expect(told).toEqual([detail]);
+    expect(files[0]?.[0]).toBe("data.json");
+    expect(JSON.parse((await files[0]?.[1]) ?? "")).toEqual([COLORS[0], COLORS[1]]);
+  });
+  it("can be done by the page", async () => {
+    const element = await colors({ toolbar: ["export"], choose: "several", values: [1] });
+    element.addEventListener("cuttle-export", (event) => event.preventDefault());
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click");
+    const menu = await openExport(element);
+    expect(texts(menu, "cuttle-radio")).toContain("Chosen (1)");
+    clickText(menu, '[part="save"]', "Export");
+    expect(click).not.toHaveBeenCalled();
+  });
+});
+
+const barOf = (element: CuttleDataGrid): Promise<HTMLElement> =>
+  later(() => element, "cuttle-grid-pages");
+
+const firstId = (element: Element): string | undefined => texts(element, '[role="gridcell"]')[0];
+
+const goTo = async (element: CuttleDataGrid, page: number): Promise<void> => {
+  const pagination = inside<HTMLElement & { page: number }>(
+    await barOf(element),
+    "cuttle-pagination",
+  );
+  pagination.page = page;
+  pagination.dispatchEvent(new Event("change", { bubbles: true }));
+  await settle(element);
+};
+
+describe("pages", () => {
+  const rows = many(60);
+
+  it("show some rows at once, and the count is about all", async () => {
+    const element = await grid({ rows, pageSizes: [25, 50] });
+    const told: unknown[] = [];
+    element.addEventListener("cuttle-page", (event) =>
+      told.push((event as CustomEvent<unknown>).detail),
+    );
+    expect(scroller(element).getAttribute("aria-rowcount")).toBe("61");
+    expect(texts(await barOf(element), '[part="range"]')).toEqual(["1–25 of 60"]);
+    await goTo(element, 3);
+    expect(element.page).toBe(3);
+    expect(told).toEqual([{ page: 3, pageSize: 25 }]);
+    expect(firstId(element)).toBe("50");
+    expect(inside(element, ".body").offsetHeight).toBe(
+      10 * (all(element, '[part="row"]')[0]?.offsetHeight ?? 0),
+    );
+    expect(all(element, '[part="row"]')[0]?.ariaRowIndex).toBe("52");
+    expect(texts(await barOf(element), '[part="range"]')).toEqual(["51–60 of 60"]);
+    expect(element.view).toHaveLength(60);
+    expect(element.state).toEqual({});
+  });
+  it("are on one line when there is room", async () => {
+    const element = await grid({ rows, pageSizes: [25, 50] });
+    element.style.width = "760px";
+    const bar = await barOf(element);
+    await settle(element);
+    const middle = (selector: string): number => {
+      const { top, height } = inside(bar, selector).getBoundingClientRect();
+      return top + height / 2;
+    };
+    expect(Math.abs(middle('[part="range"]') - middle("cuttle-pagination"))).toBeLessThan(2);
+    expect(Math.abs(middle('[part="range"]') - middle("cuttle-select"))).toBeLessThan(2);
+  });
+  it("start again after another filter or order, but not when the page sets it", async () => {
+    const element = await grid({ rows, pageSizes: [25], page: 2, state: { sort: { id: -1 } } });
+    expect(element.page).toBe(2);
+    expect(firstId(element)).toBe("34");
+    element.state = { sort: { id: 1 } };
+    await settle(element);
+    expect(element.page).toBe(1);
+    element.page = 9;
+    await settle(element);
+    expect(element.page).toBe(3);
+  });
+  it("change their size, and keep the first row in view", async () => {
+    const element = await grid({ rows, pageSizes: [10, 20], page: 4 });
+    const select = inside<HTMLElement & { value: string }>(await barOf(element), "cuttle-select");
+    select.value = "20";
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+    await settle(element);
+    expect(element.state).toEqual({ pageSize: 20 });
+    expect(element.page).toBe(2);
+    expect(firstId(element)).toBe("20");
+    element.state = { pageSize: 7 };
+    await settle(element);
+    expect(texts(await barOf(element), '[part="range"]')).toEqual(["11–20 of 60"]);
+  });
+  it("work with the keyboard and with choosing", async () => {
+    const element = await grid({ rows, pageSizes: [25], page: 2, choose: "several" });
+    element.focus();
+    await userEvent.keyboard("{ArrowDown} ");
+    expect(element.values).toEqual([25]);
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}{Shift>} {/Shift}");
+    expect(element.values).toEqual([25, 26, 27]);
+    await userEvent.keyboard("{Control>}{End}{/Control}");
+    expect(place(element)).toBe("51 4");
+    await userEvent.keyboard("{Control>}a{/Control}");
+    expect(element.values).toHaveLength(60);
   });
 });
 

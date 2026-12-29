@@ -1,6 +1,6 @@
 # Plan: data grid
 
-Status: **decided**, and steps 1 to 4 are built. The decisions are at the end.
+Status: **decided**, and steps 1 to 5 are built. The decisions are at the end.
 
 Many rows of data in columns, to sort, filter, choose from and go through with the keyboard. The rows are data, and not elements. A short table that is only read still goes in `<cuttle-table>`, which stays as it is.
 
@@ -361,6 +361,7 @@ grid.sortRows = (rows, sort, usual) => {
 | `cuttle-resize`                | The reader has changed the width of a column. New, and can be canceled                                                                                    |
 | `cuttle-state`                 | The reader has changed something in `state`. `detail.state` has all of it. New                                                                            |
 | `cuttle-export`                | The reader exports. `detail` has the choices. New, and can be canceled                                                                                    |
+| `cuttle-page`                  | The reader goes to another page. `detail` has the page and how many rows it has. New                                                                      |
 | `cuttle-load`                  | Rows are needed. `detail` has the first, the last, the order, the filters, and a signal that says when they are no longer needed. The name exists already |
 
 ### The toolbar
@@ -480,8 +481,21 @@ In Chromium, Firefox and WebKit, in small trials without themes:
 - With every field empty, Apply takes the filter away.
 - The page translates the conditions by giving its own `filterTypes`, with other labels.
 - A query that mingo refuses is left out, and the console says so.
-- The files of the grid are 30 KB zipped as we publish them, each file by itself and without comments, so over the limit of 25 KB. Bundled and minified by an app it is 17 KB. The menu is 3 KB more, and loads later. All are without mingo.
+- The files of the grid are 29 KB zipped as we publish them, each file by itself and without comments, so over the limit of 25 KB. Bundled and minified by an app it is 17 KB. The menu is 3 KB more, and loads later. All are without mingo.
 - `setFilters` in a menu changes several columns at once, and `setFilter` only its own. A header widget gets `filter`, `setFilter` and `openFilter`.
+
+### What step 5 showed
+
+- **The texts of the menus, the toolbar, the export and the pages are in `labels`,** plain JSON, and not in an attribute each. There are about forty, and their defaults only load when they are used. What the grid itself says keeps its attributes.
+- **`cuttle-page` is new.** It says that the reader goes to another page, because `state` does not have the page. An app can put it in the address.
+- A chip says the condition with what was filled in, such as "Team: Is one of Design". So it is right in every language that has labels.
+- `filter-chips="never"` turns off the chips that show by themselves for a hidden column.
+- `visible` only keeps what is different from the settings of the app.
+- The toolbar is a row of normal tab stops before the grid, and not one stop, because a page can put fields in it.
+- CSV for a spreadsheet starts with a mark that Excel needs for letters such as "ø". Raw CSV does not have it. The values have a comma between them, also in a language where Excel expects a semicolon.
+- A text in a CSV that a spreadsheet would run as a formula gets a `'` before it. A plain number such as -5 does not.
+- The files of the grid are now 31 KB zipped, each file by itself, so further over the limit of 25 KB. The toolbar, the menus, the export and the pages are 12 KB more, and load later. If we also minified what we publish, the grid would be 24 KB, and what loads later 10 KB. That is not decided.
+- With 100,000 rows, sorting by 100,000 different names takes 0.3 to 0.5 seconds, and another page about 20 ms.
 
 ## Keyboard
 
@@ -571,6 +585,5 @@ It is done when it passes the completion gate in `AGENTS.md`, and also:
 
 ## Left for when it is built
 
-- What a filter chip says for each operator
 - How a header shows the explanation of the JSON Schema on a touch screen
 - Whether an app can stop the choice of a row, as it can stop sorting. `change` cannot be stopped

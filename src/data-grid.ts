@@ -21,6 +21,8 @@ export type {
   Filters,
   RowTest,
 } from "./internal/data-grid/filtering.js";
+export type { GridExportDetail } from "./internal/data-grid/export.js";
+export type { GridLabels } from "./internal/data-grid/labels.js";
 export type { FormatColumn, Formatter, Formatters } from "./internal/data-grid/formatters.js";
 export type {
   ColumnOption,
@@ -31,6 +33,7 @@ export type {
 export type { Comparator, Sort, SortTypes } from "./internal/data-grid/sorting.js";
 export type {
   GridFilterDetail,
+  GridPageDetail,
   GridResizeDetail,
   GridSortDetail,
   GridState,

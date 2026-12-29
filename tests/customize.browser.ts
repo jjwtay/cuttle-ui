@@ -101,6 +101,8 @@ const collect = async (name: string): Promise<Record<"parts" | "slots" | "states
       Object.assign(element, {
         rows: [{ id: 1, a: 2 }],
         choose: "several",
+        toolbar: ["count", "columns", "export", "filters"],
+        pageSizes: [1, 2],
         state: { sort: { id: 1, a: 1 } },
       });
       await rendered(element);

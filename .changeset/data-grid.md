@@ -9,3 +9,5 @@ A reader can sort it by one column or by several, and choose one row or several.
 A reader can change the width of a column with the mouse, by touch and with the keyboard. Columns can stay in view at either side.
 
 A reader can filter each column, with conditions that fit its data. The filters are queries of MongoDB. An app can change the conditions, the menus, or how the whole grid decides which rows match.
+
+A toolbar can have a menu to show and hide columns, an export as CSV or JSON, the number of rows, the filters, and components of the app. The rows can be on pages.

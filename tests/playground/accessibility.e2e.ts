@@ -79,6 +79,20 @@ const FILTER = `<cuttle-data-grid label="Tasks" style="height: 200px"></cuttle-d
       state: { filters: { age: { $gte: 1, $lte: 40 } } },
     });
   </script>`;
+const TOOLBAR = (
+  tool: string,
+): string => `<cuttle-data-grid label="Tasks" choose="several" style="height: 300px"></cuttle-data-grid>
+  <script>
+    Object.assign(document.querySelector("cuttle-data-grid"), {
+      rows: [{ id: 1, name: "Ada", age: 36 }, { id: 2, name: "Bo", age: 7 }, { id: 3, name: "Cy", age: 9 }],
+      toolbar: ["count", "columns", "export", "filters"],
+      pageSizes: [2, 10],
+      values: [1],
+      state: { visible: { age: false }, filters: { age: { $gte: 1 }, id: { $lt: 9 } } },
+    });
+    document.documentElement.dataset.tool = "${tool}";
+  </script>`;
+const [COLUMNS, EXPORT] = [TOOLBAR("columns"), TOOLBAR("export")];
 /** The components that show and order things. */
 const CONTENT = `
   ${INTENTS.map(
@@ -258,11 +272,19 @@ describe.concurrent.each(
     ["an open period", PERIOD],
     ["an open combobox", COMBOBOX],
     ["an open filter", FILTER],
+    ["the columns of a grid", COLUMNS],
+    ["the export of a grid", EXPORT],
   ])("finds nothing wrong with %s", async (_, html) => {
     const page = await show(html, { theme, color });
     if (html === COMBOBOX) {
       await page.locator("#input").click();
       await page.keyboard.press("ArrowDown");
+    }
+    if (html === COLUMNS || html === EXPORT) {
+      await page.locator("cuttle-grid-pages cuttle-pagination").waitFor();
+      const tool = html === COLUMNS ? "cuttle-grid-columns" : "cuttle-grid-export";
+      await page.locator(`${tool} cuttle-button[slot=trigger]`).click();
+      await page.waitForTimeout(400);
     }
     if (html === FILTER) {
       await page.locator("[data-filtered] > [part=filter]").click();

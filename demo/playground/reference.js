@@ -994,14 +994,11 @@ export const REFERENCE = {
         "text",
         "What a screen reader hears about a header with a filter. Default: filtered",
       ],
-      "condition-label": ["text", "In the menu of a filter. Default: Condition"],
-      "value-label": ["text", "Over the field. Default: Value"],
-      "from-label": ["text", "Over the first of two fields. Default: From"],
-      "to-label": ["text", "Over the second one. Default: To"],
-      "several-label": ["text", "How to write several. Default: With commas between them"],
-      "custom-label": ["text", "A filter that the menu cannot show. Default: Custom filter"],
-      "clear-label": ["text", "Default: Clear"],
-      "apply-label": ["text", "Default: Apply"],
+      "filter-chips": [
+        "auto, never",
+        "Whether a chip shows by itself for a filter on a hidden column. Default: auto",
+      ],
+      page: ["number", "The page that shows, from 1. Needs pageSizes"],
       "ascending-label": ["text", "What a screen reader hears. Default: ascending"],
       "descending-label": ["text", "Default: descending"],
       "unsorted-label": ["text", "Default: not sorted"],
@@ -1025,10 +1022,26 @@ export const REFERENCE = {
       ],
       state: [
         "object",
-        "What the reader has changed, as JSON: sort, filters, visible, columnOrder and widths. To read, to set and to save",
+        "What the reader has changed, as JSON: sort, filters, visible, columnOrder, widths and pageSize. To read, to set and to save",
       ],
       values: ["list of keys", "The chosen rows"],
       view: ["list of objects", "The rows that match, in the order of the reader. Only to read"],
+      toolbar: [
+        "list of names",
+        "What is in the toolbar: columns, export, count, filters, and names in toolbarWidgets",
+      ],
+      toolbarWidgets: [
+        "tag names by name",
+        "Web components for the toolbar. They get the grid in their property grid",
+      ],
+      pageSizes: [
+        "list of numbers",
+        "How many rows a page can have. Without it, all rows scroll. The first one is the default",
+      ],
+      labels: [
+        "object",
+        'The texts of the menus, the toolbar, the export and the pages, such as { columns: "Kolonner" }',
+      ],
       filterTypes: [
         "conditions by name",
         "For a type of data, or for the name in filter. Each has operators with a label, query and read. Ours are filterTypes in cuttle-ui/data-grid.js",
@@ -1056,15 +1069,25 @@ export const REFERENCE = {
     },
     events: {
       "input, change": "The reader has chosen other rows. values has them",
+      "cuttle-export":
+        "The reader exports. detail has the format, headers, rows, columns and values. Stop it to make the file yourself",
       "cuttle-filter": "The reader filters. detail.filters has all filters. Can be stopped",
+      "cuttle-page": "The reader goes to another page. detail has the page and the pageSize",
       "cuttle-resize":
         "The reader changes a width. detail has the key and the width. Can be stopped",
       "cuttle-sort": "The reader sorts. detail.sort is the new order. Can be stopped",
       "cuttle-state": "The reader has changed something. detail.state has all of it",
     },
-    slots: { empty: "What shows without rows" },
+    slots: {
+      empty: "What shows without rows",
+      "toolbar-start": "At the start of the toolbar, such as a title",
+      "toolbar-end": "At its end, such as a button",
+    },
     parts: {
       ...parts("base"),
+      toolbar:
+        "The toolbar. What is in it is toolbar-count, toolbar-columns, toolbar-export, filter-chip and filter-clear-all",
+      pages: "The bar with the pages. What is in it is page-size, page-range and pagination",
       grid: "The headers and the rows, which scroll",
       "header-row": "The row with the headers",
       header: "One header",

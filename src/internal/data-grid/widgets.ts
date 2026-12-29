@@ -83,7 +83,11 @@ export class WidgetHost {
   show(
     slot: string,
     tag: string,
-    info: { cell: CellInfo } | { header: HeaderInfo } | { filter: FilterInfo },
+    info:
+      | { cell: CellInfo }
+      | { header: HeaderInfo }
+      | { filter: FilterInfo }
+      | { grid: HTMLElement },
   ): void {
     let widget = this.#shown.get(slot);
     if (widget?.localName !== tag || widget.parentElement !== this.#host) {

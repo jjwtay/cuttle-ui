@@ -28,6 +28,13 @@ export const dataGridBase = `
     color: var(--cuttle-color-on-surface);
     font-family: var(--cuttle-font-family);
   }
+  .view { position: relative; display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
+  /* Until they have loaded, they only keep their place. */
+  [part="toolbar"]:not(:defined), [part="pages"]:not(:defined) { display: block; }
+  [part="toolbar"], [part="pages"] { flex: none; box-sizing: border-box; min-height: 48px; padding: ${space(8)} var(--_pad); }
+  [part="toolbar"] { border-bottom: var(--_line); }
+  [part="toolbar"][hidden] { display: none; }
+  [part="pages"] { border-top: var(--_line); font-size: 0.875rem; }
   [part="grid"] { flex: 1 1 auto; min-height: 0; overflow: auto; outline: none; }
   .body { position: relative; }
   .head { position: sticky; z-index: 2; top: 0; }

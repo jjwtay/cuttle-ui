@@ -12,7 +12,7 @@ export const dataGrid = {
   name: "data-grid",
   title: "Data grid",
   category: "Content",
-  text: "A table for many rows. It is being built: a toolbar, pages and rows from a server come next.",
+  text: "A table for many rows. It is being built: rows from a server come next.",
   examples: [
     {
       title: "Basic",
@@ -168,6 +168,55 @@ export const dataGrid = {
   grid.addEventListener("cuttle-state", ({ detail }) => {
     saved.textContent = JSON.stringify(detail.state);
   });
+</script>`,
+    },
+    {
+      title: "Toolbar and export",
+      text: "toolbar is a list of names, with components of your own between ours. A page puts its own things in the slots toolbar-start and toolbar-end.",
+      code: `<cuttle-data-grid label="People" choose="several" style="height: 360px">
+  <strong slot="toolbar-start">People</strong>
+  <cuttle-button slot="toolbar-end" size="small">Add</cuttle-button>
+</cuttle-data-grid>
+
+<script type="module">
+  customElements.define("hours-switch", class extends HTMLElement {
+    connectedCallback() {
+      this.innerHTML = "<cuttle-switch size='small'>Hours as days</cuttle-switch>";
+      this.firstChild.addEventListener("change", ({ target }) => {
+        const format = target.checked ? "days" : "number";
+        this.grid.uiSchema = { ...this.grid.uiSchema, hours: { format } };
+      });
+    }
+  });
+
+  const grid = document.querySelector("cuttle-data-grid");
+  grid.toolbar = ["count", "columns", "days", "export", "filters"];
+  grid.toolbarWidgets = { days: "hours-switch" };
+  grid.formatters = { days: (value) => (value / 8).toFixed(1) + " days" };
+  grid.uiSchema = { seen: { type: "timestamp", format: "date" } };
+  grid.state = { filters: { hours: { $gte: 10 } } };
+  grid.rows = Array.from({ length: 200 }, (_, index) => ({
+    id: index + 1,
+    name: "Person " + (index + 1),
+    team: ["Design", "Sales"][index % 2],
+    hours: (index * 37) % 50,
+    seen: 1798564362000 - index * 4e7,
+  }));
+</script>`,
+    },
+    {
+      title: "Pages",
+      text: "With pageSizes the rows are on pages. Choosing all, the count and the export are about all pages.",
+      code: `${GRID(' choose="several"')}
+
+<script type="module">
+  const grid = document.querySelector("cuttle-data-grid");
+  grid.pageSizes = [10, 25, 50];
+  grid.rows = Array.from({ length: 240 }, (_, index) => ({
+    id: index + 1,
+    name: "Person " + (index + 1),
+    team: ["Design", "Sales"][index % 2],
+  }));
 </script>`,
     },
     {

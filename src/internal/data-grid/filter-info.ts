@@ -58,6 +58,9 @@ const FIELDS: Readonly<Record<string, FilterField>> = {
   array: "options",
 };
 
+/** What the reader fills in for a type of data. */
+export const fieldOfType = (type: string): FilterField => FIELDS[type] ?? "text";
+
 /** The conditions with a name: those of the app, or ours. */
 export const conditionsOf = (name: string, types: FilterTypes): FilterType | undefined =>
   [types, ours as FilterTypes].find((map) => Object.hasOwn(map, name))?.[name];
@@ -101,7 +104,7 @@ export const filterInfoOf = (sources: FilterInfoSources): FilterInfo => {
     query: Object.hasOwn(filters, key) ? filters[key] : undefined,
     filters,
     conditions,
-    field: conditions.field ?? FIELDS[type] ?? "text",
+    field: conditions.field ?? fieldOfType(type),
     options: options ?? itemOptions ?? (type === "enum" ? valuesIn(rows, key) : []),
     itemType: column.itemType ?? itemTypeOf(rows, key),
     canBeEmpty: !derived && (column.canBeEmpty || rows.some(isMissing)),
