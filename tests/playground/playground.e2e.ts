@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 
@@ -148,7 +149,7 @@ describe.concurrent.each([chromium, firefox, webkit].map((type) => [type.name(),
       const { page } = await open();
       await page.setViewportSize({ width: 500, height: 800 });
       const components = page.locator("#components");
-      expect(await components.isVisible()).toBe(false);
+      await components.waitFor({ state: "hidden" });
       await page.getByRole("button", { name: "Components" }).click();
       await components.getByRole("link", { name: "Button", exact: true }).waitFor();
       await page.keyboard.press("Escape");
@@ -198,6 +199,114 @@ describe.concurrent.each([chromium, firefox, webkit].map((type) => [type.name(),
         });
         await page.close();
       }
+    });
+
+    it("makes a color theme, shows it everywhere, and downloads it", async ({ expect }) => {
+      const { page, result, errors } = await open();
+      const solid = result.locator('cuttle-button[intent="primary"] button').first();
+      const fill = (): Promise<string> =>
+        solid.evaluate((element) => getComputedStyle(element).backgroundColor);
+      const code = (name: string): ReturnType<Page["locator"]> =>
+        page.getByRole("textbox", { name, exact: true });
+      await page.getByRole("button", { name: "Customize" }).click();
+
+      await code("Primary").fill("#0f766e");
+      await code("Primary").press("Tab");
+      await expect.poll(fill).toBe("rgb(15, 118, 110)");
+      expect(await valueOf(page, "#color")).toBe("my-colors");
+      await page.getByLabel("Pick: Primary", { exact: true }).fill("#9d174d");
+      await expect.poll(fill).toBe("rgb(157, 23, 77)");
+      expect(await code("Name").inputValue()).toBe("my-colors");
+
+      // Another style theme keeps the colors, and an example that is new has them too.
+      await choose(page, "Theme", "Bootstrap");
+      await expect.poll(fill).toBe("rgb(157, 23, 77)");
+      await write(
+        page,
+        page.locator(".box").first(),
+        "<cuttle-button intent=primary>New</cuttle-button>",
+      );
+      await result.getByText("New").waitFor();
+      await expect.poll(fill).toBe("rgb(157, 23, 77)");
+
+      await code("Name").fill("Deep Rose");
+      await code("Name").press("Tab");
+      const [file] = await Promise.all([
+        page.waitForEvent("download"),
+        page.getByRole("button", { name: "Download JSON" }).click(),
+      ]);
+      expect(file.suggestedFilename()).toBe("deep-rose.json");
+      const made = JSON.parse(await readFile(await file.path(), "utf8")) as {
+        readonly colors: Readonly<Record<string, string>>;
+      };
+      expect(made.colors["primary"]).toBe("#9d174d");
+
+      await page.locator("#editor").getByRole("button", { name: "Reset", exact: true }).click();
+      await expect.poll(fill).not.toBe("rgb(157, 23, 77)");
+      expect(await valueOf(page, "#color")).toBe("light");
+      expect(errors).toEqual([]);
+      await page.close();
+    });
+
+    it("has an editor without accessibility problems, beside the page", async ({ expect }) => {
+      const { page } = await open("?theme=material-2");
+      await page.setViewportSize({ width: 1400, height: 800 });
+      await page.getByRole("button", { name: "Customize" }).click();
+      const text = page.getByRole("textbox", { name: "Text", exact: true });
+      await text.fill("#aaaaaa");
+      await text.press("Tab");
+      await page.getByText("All other colors").click();
+      await page.addScriptTag({ path: "node_modules/axe-core/axe.min.js" });
+      for (const theme of [
+        "Material 2",
+        "Material 3",
+        "Bootstrap",
+        "Tailwind (shadcn/ui)",
+        "Fluent",
+      ]) {
+        await choose(page, "Theme", theme);
+        const found = await page.evaluate(async () => {
+          const { axe } = window as unknown as {
+            axe: {
+              run: (
+                where: string,
+              ) => Promise<{ violations: { id: string; nodes: { html: string }[] }[] }>;
+            };
+          };
+          await Promise.all(document.getAnimations().map((animation) => animation.finished));
+          const { violations } = await axe.run("#editor");
+          return violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html}`);
+        });
+        expect(found, theme).toEqual([]);
+        const panel = await page.locator("#editor dialog > [part=panel]").boundingBox();
+        const main = await page.locator("#pages").boundingBox();
+        expect((main?.x ?? 0) + (main?.width ?? 0), theme).toBeLessThanOrEqual(panel?.x ?? 0);
+      }
+      await page.close();
+    });
+
+    it("says which colors are hard to read, and corrects them", async ({ expect }) => {
+      const { page } = await open("?theme=shadcn&color=dark");
+      await page.getByRole("button", { name: "Customize" }).click();
+      const check = page.locator("#editor .check");
+      await expect.poll(() => check.textContent()).toContain("enough contrast");
+      const text = page.getByRole("textbox", { name: "Text", exact: true });
+      await text.fill("not a color");
+      await text.press("Tab");
+      await page.getByText("Not a color, such as").waitFor();
+      await text.fill("#444");
+      await text.press("Tab");
+      await expect.poll(() => check.textContent()).toContain("Text, on background");
+      // The editor itself keeps its own colors.
+      const own = await page
+        .locator("#editor")
+        .evaluate((element) =>
+          getComputedStyle(element).getPropertyValue("--cuttle-color-on-surface"),
+        );
+      expect(own.trim()).not.toBe("#444444");
+      await page.getByRole("button", { name: "Use readable colors" }).click();
+      await expect.poll(() => check.textContent()).toContain("enough contrast");
+      await page.close();
     });
 
     it("shows an error in the box, and keeps the code away from the page", async ({ expect }) => {

@@ -32,10 +32,12 @@ const load = () => {
     .map((tag) => MODULES[tag] ?? tag.slice("cuttle-".length));
   return Promise.all([...new Set(names)].map((name) => import(`cuttle-ui/${name}.js`)));
 };
-const apply = async ({ theme, color }) => {
+/** `custom` has the declarations of a color theme that the reader made. */
+const apply = async ({ theme, color, custom }) => {
   const entry = THEMES.find(({ name }) => name === theme) ?? THEMES[0];
   const module = await import(entry.module);
-  setStyleTheme(module[entry.export]);
+  const style = module[entry.export];
+  setStyleTheme(custom ? { ...style, colors: { ...style.colors, [color]: custom } } : style);
   document.documentElement.dataset.cuttleColor = color;
 };
 addEventListener("message", (event) => {

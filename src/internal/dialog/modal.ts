@@ -136,7 +136,7 @@ export abstract class Modal extends CuttleElement {
     >
       <div part="scrim"></div>
       <div part="panel">
-        <header part="header">
+        <div part="header">
           <h2 part="title" id="title">
             <slot name="title" @slotchange=${this.#slotChanged}></slot>
           </h2>
@@ -144,11 +144,11 @@ export abstract class Modal extends CuttleElement {
             <slot name="description" @slotchange=${this.#slotChanged}></slot>
           </div>
           ${this.closable ? closeButton(this.closeLabel, () => this.#request("button")) : nothing}
-        </header>
+        </div>
         <div part="content"><slot @slotchange=${this.#slotChanged}></slot></div>
-        <footer part="actions">
+        <div part="actions">
           <slot name="actions" @slotchange=${this.#slotChanged}></slot>
-        </footer>
+        </div>
       </div>
       <slot name="toasts"></slot>
     </dialog>`;
