@@ -250,6 +250,13 @@ ${TABLE}
 </cuttle-table>`,
     },
     {
+      title: "Borders",
+      text: "all puts a line around every cell, and none takes all lines away. Without it, there are lines between the rows.",
+      code: `<cuttle-table borders="all">
+${TABLE}
+</cuttle-table>`,
+    },
+    {
       title: "Striped, small, and a chosen row",
       code: `<cuttle-table striped hover size="small">
 ${TABLE.replace("<tbody>\n      <tr>", '<tbody>\n      <tr aria-selected="true">')}

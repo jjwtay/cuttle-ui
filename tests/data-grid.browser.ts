@@ -1848,7 +1848,7 @@ describe("columns that stay in view", () => {
   );
   it("have one line, beside those that scroll", async () => {
     const uiSchema = fixed({ d: { ...PINNED.d, width: 60 }, b: { ...PINNED.d, width: 60 } });
-    const element = await grid({ rows: wideRows, uiSchema }, NARROW);
+    const element = await grid({ rows: wideRows, uiSchema, borders: "rows" }, NARROW);
     const lines = Array.from(
       inside(element, '[part~="row"]').children,
       (one) => getComputedStyle(one).borderInlineEndWidth,

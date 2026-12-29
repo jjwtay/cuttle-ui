@@ -72,7 +72,7 @@ export const pinsOf = (
  */
 export const pinStyle = (pin: Pin | undefined, at: number): string =>
   pin
-    ? `inset-inline-${pin.side}: var(--_pin-${at}, auto); --_edge: var(--_edge-${at}); --_level: var(--_level-${at})`
+    ? `inset-inline-${pin.side}: var(--_pin-${at}, auto); --_edge: var(--_edge-${at}); --_lap: var(--_lap-${at}); --_level: var(--_level-${at})`
     : "";
 
 /**
@@ -115,6 +115,8 @@ export const placePins = (
     const isOn = stays.has(at);
     set("pin", at, isOn ? `${covered[side]}px` : null);
     set("edge", at, isOn && last[side] === at ? "var(--_line)" : null);
+    // Over the line of the column before it, so that there are not two.
+    set("lap", at, isOn && side === "end" && last.end === at ? "-1px" : null);
     set("level", at, isOn ? "2" : null);
     if (isOn) covered[side] += widths[at] ?? 0;
   };

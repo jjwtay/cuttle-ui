@@ -11,3 +11,5 @@ CSS can change even and odd rows, chosen rows and single columns, with parts suc
 `cuttle-click` and `cuttle-dblclick` say which cell, row or header the reader presses.
 
 The reader pins a column with a button in the menu with the columns. It is `pinned` in `state`, and `pinnable: false` turns it off for a column.
+
+The data grid and the table have `borders`: `all`, `rows` or `none`. The data grid now has all lines by default, and the table those between its rows, as before.

@@ -234,6 +234,7 @@ declare module "react" {
         CuttleDataGrid,
         | "label"
         | "size"
+        | "borders"
         | "striped"
         | "locale"
         | "rowKey"
@@ -284,7 +285,7 @@ declare module "react" {
         | "values",
         GridEvents
       >;
-      "cuttle-table": Props<CuttleTable, "size" | "striped" | "hover" | "label">;
+      "cuttle-table": Props<CuttleTable, "size" | "borders" | "striped" | "hover" | "label">;
       "cuttle-time-picker": Props<
         CuttleTimePicker,
         PickerName | "minuteStep" | "hourLabel" | "minuteLabel" | "halfLabel",

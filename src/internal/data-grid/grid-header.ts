@@ -13,28 +13,27 @@ const UP = "M12 19V5M6 11l6-6 6 6";
 const base = `
   :host { display: block; flex: 1 1 auto; min-width: 0; }
   :host([hidden]) { display: none; }
-  [part="base"] { --_filter: var(--_active, 0); position: relative; display: flex; align-items: center; min-width: 0; }
+  [part="base"] { --_filter: var(--_active, 0); display: flex; align-items: center; min-width: 0; }
   [data-numeric] { justify-content: flex-end; }
   [part="title"] { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   ::slotted([slot="start"]) { flex: none; margin-inline-end: ${space(4)}; }
   ::slotted([slot="end"]) { flex: none; margin-inline-start: ${space(4)}; }
   /* At the end of the header, so that a press in the middle of it sorts. */
   :not([data-numeric]) > [part="title"] { margin-inline-end: auto; }
-  /* Without an order it is in the room beside the header, so that the title does not move. */
+  /* Its room is always there, so that a title does not move when the rows are sorted. */
   [part="sort-icon"] {
-    position: absolute;
-    /* In the middle of that room. What does not fit is empty. */
-    inset-inline-start: calc(-0.5 * var(--cuttle-grid-cell-padding, var(--_pad, 0px)) - 7px);
-    width: 14px;
-    height: 14px;
+    flex: none;
+    width: 18px;
+    height: 18px;
+    /* The edge of the drawing is empty, so it is above the text of the cells. */
+    margin-inline: -3px calc(${space(4)} + 3px);
     opacity: calc(0.6 * var(--_active, 0));
     transition: rotate var(--cuttle-duration-fast) var(--cuttle-easing);
   }
-  /* A title over numbers is at the end, so there is room before it. */
-  [data-numeric] [part="sort-icon"] { position: static; margin-inline-end: 2px; }
-  [data-sorted] [part="sort-icon"] { position: static; width: 18px; height: 18px; margin-inline-end: ${space(4)}; opacity: 1; }
+  [data-sorted] [part="sort-icon"] { opacity: 1; }
   [data-sorted="down"] [part="sort-icon"] { rotate: 180deg; }
-  [part="sort-number"] { flex: none; margin-inline-end: ${space(4)}; font-size: 0.75em; }
+  /* It is in the room between the arrow and the title, and takes none itself. */
+  [part="sort-number"] { flex: none; width: 8px; margin-inline: -10px 2px; font-size: 0.75em; text-align: center; }
   [part="filter"] {
     box-sizing: border-box;
     display: inline-flex;

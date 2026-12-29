@@ -132,7 +132,7 @@ export const widthsOf = (
   columns: readonly ShownColumn[],
   hasChoice: boolean,
   chosen: Readonly<Record<string, number>>,
-): { columns: string; atLeast: string; hasRest: boolean } => {
+): { columns: string; atLeast: string; sum: number; hasRest: boolean } => {
   const widths = columns.map(({ key, settings }) =>
     Object.hasOwn(chosen, key) ? chosen[key] : settings.width,
   );
@@ -144,6 +144,7 @@ export const widthsOf = (
   return {
     columns: [...(hasChoice ? [`${CHOOSE}px`] : []), ...sizes].join(" "),
     atLeast: `${sum}px`,
+    sum,
     hasRest: widths.every(Boolean),
   };
 };

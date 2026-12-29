@@ -8,6 +8,7 @@ import { languageOf } from "../picker/language.js";
 import type { Collation } from "../mingo.js";
 import { BLOCK, isWhole, present, sized, withRows } from "./blocks.js";
 import type { SparseRows } from "./blocks.js";
+import type { TableBorders } from "../table/borders.js";
 import { chosenIn, isRowKey, withAll, withRange } from "./choice.js";
 import type { RowKey } from "./choice.js";
 import { filterInfoOf } from "./filter-info.js";
@@ -136,6 +137,7 @@ export class CuttleDataGrid extends CuttleElement {
   static override properties: Readonly<Record<string, PropertyOptions>> = {
     label: {},
     size: { reflect: true, useDefault: true },
+    borders: { reflect: true, useDefault: true },
     striped: { type: Boolean, reflect: true },
     choose: { reflect: true, useDefault: true },
     locale: {},
@@ -192,6 +194,8 @@ export class CuttleDataGrid extends CuttleElement {
   declare size: ControlSize;
   /** Whether every other row has a background. */
   declare striped: boolean;
+  /** Which lines it has. Default: `all`, so that each cell looks like one. */
+  declare borders: TableBorders;
   /** How many rows the reader can choose. Several have checkboxes. Default: `none`. */
   declare choose: GridChoose;
   /** The language of numbers and dates. Default: that of the page, or of the browser. */
@@ -409,6 +413,7 @@ export class CuttleDataGrid extends CuttleElement {
     this.label = "";
     this.size = "medium";
     this.striped = false;
+    this.borders = "all";
     this.locale = "";
     this.rowKey = "id";
     this.timeZone = "";
@@ -726,7 +731,12 @@ export class CuttleDataGrid extends CuttleElement {
   }
   protected override render(): unknown {
     const label = this.getAttribute("aria-label") ?? (this.label || nothing);
-    return html`<div part="base" data-size=${this.size} ?data-striped=${this.striped}>
+    return html`<div
+      part="base"
+      data-size=${this.size}
+      data-borders=${this.borders}
+      ?data-striped=${this.striped}
+    >
       ${this.#toolbar()}
       <span class="edge" tabindex="-1"></span>
       <div class="view">
@@ -1045,10 +1055,12 @@ export class CuttleDataGrid extends CuttleElement {
     if (!base || !grid || !head) return;
     const preview = this.#preview && { [this.#preview.key]: this.#preview.width };
     const chosen = { ...this.state.widths, ...preview };
-    const { columns, atLeast, hasRest } = widthsOf(this.#columns, this.#lead > 0, chosen);
+    const { columns, atLeast, sum, hasRest } = widthsOf(this.#columns, this.#lead > 0, chosen);
     base.style.setProperty("--_columns", columns);
     base.style.setProperty("--_width", atLeast);
     base.style.setProperty("--_rest", hasRest ? "block" : "none");
+    // Without room beside it, the last column is at the line around the grid.
+    base.toggleAttribute("data-rest", hasRest && sum < grid.clientWidth);
     const widths = this.#pins.some(Boolean)
       ? Array.from(head.children, (one) => one.getBoundingClientRect().width)
       : [];

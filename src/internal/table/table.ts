@@ -5,6 +5,7 @@ import type { ControlSize } from "../form/field.js";
 import { html, nothing } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
 import { getStyleTheme } from "../theme-registry.js";
+import type { TableBorders } from "./borders.js";
 import { stylePage } from "./page-styles.js";
 
 /** For the page, before the theme. `:where` lets any rule of the page win. */
@@ -26,9 +27,14 @@ const pageBase = `
     caption-side: bottom;
   }
 `;
+/** After the theme, which draws the lines between the rows. */
+const pageBorders = `
+  :where(cuttle-table[borders="all"] :is(th, td)) { border: 1px solid var(--cuttle-color-border); }
+  :where(cuttle-table[borders="none"] :is(tr, th, td)) { border: 0; }
+`;
 const pageForcedColors = `
   @media (forced-colors: active) {
-    cuttle-table :is(th, td) { border-bottom: 1px solid CanvasText; }
+    cuttle-table:not([borders="none"]) :is(th, td) { border-bottom: 1px solid CanvasText; }
     cuttle-table tr[aria-selected="true"] > * { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   }
 `;
@@ -42,6 +48,7 @@ const pageForcedColors = `
 export class CuttleTable extends CuttleElement {
   static override properties: Readonly<Record<string, PropertyOptions>> = {
     size: { reflect: true, useDefault: true },
+    borders: { reflect: true, useDefault: true },
     striped: { type: Boolean, reflect: true },
     hover: { type: Boolean, reflect: true },
     label: {},
@@ -50,6 +57,8 @@ export class CuttleTable extends CuttleElement {
 
   /** Default: `medium`. */
   declare size: ControlSize;
+  /** Which lines it has. Default: `rows`. */
+  declare borders: TableBorders;
   /** Whether every other row has a background. */
   declare striped: boolean;
   /** Whether the row under the mouse stands out. */
@@ -74,6 +83,7 @@ export class CuttleTable extends CuttleElement {
   constructor() {
     super();
     this.size = "medium";
+    this.borders = "rows";
     this.striped = false;
     this.hover = false;
     this.label = "";
@@ -83,7 +93,7 @@ export class CuttleTable extends CuttleElement {
   override themeChanged(): void {
     super.themeChanged();
     const theme = getStyleTheme();
-    const css = [pageBase, theme?.components.table ?? "", pageForcedColors].join("");
+    const css = [pageBase, theme?.components.table ?? "", pageBorders, pageForcedColors].join("");
     stylePage(this.getRootNode(), css);
   }
   override disconnectedCallback(): void {

@@ -67,6 +67,10 @@ export const dataGridBase = `
   .cell[data-pinned] { position: sticky; z-index: var(--_level, 1); background-color: inherit; }
   [data-pinned="start"] { border-inline-end: var(--_edge, 0); }
   [data-pinned="end"] { border-inline-start: var(--_edge, 0); }
+  [part="base"][data-borders="all"] { border: var(--_line); }
+  [part="base"][data-borders="none"] { --_line: 0 solid transparent; }
+  [data-borders="all"] .cell:not(:last-child), [data-borders="all"][data-rest] .cell { border-inline-end: var(--_line); }
+  [data-borders="all"] .cell[data-pinned="end"] { margin-inline-start: var(--_lap, 0); }
   /* It is on both sides of the line between two headers, and above the next one. */
   [part="resizer"] {
     position: absolute;

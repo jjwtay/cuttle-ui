@@ -94,16 +94,18 @@ describe("our own header", () => {
       );
     }
   });
-  it("lines its title up with the cells under it, or leaves only the room of its filter", async () => {
+  it("lines its title up with the cells under it, or leaves only the room of its arrow and its filter", async () => {
     const element = await grid();
     const first = inside(element, '[part~="row"]').children;
     const title = box(inside(own(element, 1), '[part="title"]'));
-    expect(title.left).toBeCloseTo(box(first[1]!.querySelector(".text")!).left, 0);
+    const start = box(first[1]!.querySelector(".text")!).left;
+    expect(title.left - start).toBeCloseTo(18 + 4, 0);
     const number = box(inside(own(element, 2), '[part="title"]'));
     const end = box(first[2]!.querySelector(".text")!).right;
     expect(end - number.right).toBeCloseTo(24 + 4, 0);
-    element.uiSchema = { age: { filter: false } };
+    element.uiSchema = { name: { sort: false }, age: { filter: false } };
     await settle(element);
+    expect(box(inside(own(element, 1), '[part="title"]')).left).toBeCloseTo(start, 0);
     expect(box(inside(own(element, 2), '[part="title"]')).right).toBeCloseTo(end, 0);
   });
   it("shows the arrow of an order, and faintly under the mouse beside the title", async () => {
@@ -122,11 +124,11 @@ describe("our own header", () => {
       await userEvent.hover(cellAt(element, at));
       expect(Number(getComputedStyle(arrow(at)).opacity)).toBeCloseTo(0.6);
       const gap = box(inside(own(element, at), '[part="title"]')).left - box(arrow(at)).right;
-      expect(Math.abs(gap)).toBeLessThan(6);
+      expect(Math.abs(gap)).toBeLessThan(8);
     }
   });
   it.each(THEMES.map((theme) => [theme.name, theme] as const))(
-    "does not move or shorten its title under the mouse, with the focus or with a filter, in %s",
+    "does not move or shorten its title under the mouse, with the focus, a filter or an order, in %s",
     async (_, theme) => {
       setStyleTheme(theme);
       const rows = [{ name: "Ada", age: 36, nameThatIsMuchTooLong: "Bo", amountThatIsTooLong: 7 }];
@@ -153,6 +155,33 @@ describe("our own header", () => {
       element.state = { sort: { age: 1 }, filters: { name: { $ne: "x" }, age: { $gt: 1 } } };
       await settle(element);
       expect(places()).toEqual(before);
+      const orders = [
+        {},
+        { name: 1 },
+        { name: -1, age: 1 },
+        { age: 1, name: 1, nameThatIsMuchTooLong: 1, amountThatIsTooLong: -1 },
+      ] as const;
+      for (const sort of orders) {
+        element.state = { sort };
+        await settle(element);
+        expect(places()).toEqual(before);
+      }
+    },
+  );
+  it.each(THEMES.map((theme) => [theme.name, theme] as const))(
+    "keeps the faint arrow between the line of the column and the title in %s",
+    async (_, theme) => {
+      setStyleTheme(theme);
+      const element = await grid();
+      await userEvent.hover(cellAt(element, 1));
+      await settle(element);
+      const arrow = box(inside(own(element, 1), '[part="sort-icon"]'));
+      // The drawing has an empty edge of more than a pixel.
+      expect(arrow.left).toBeGreaterThanOrEqual(box(cellAt(element, 1)).left - 1.1);
+      expect(arrow.width).toBeCloseTo(18, 0);
+      expect(arrow.right).toBeLessThanOrEqual(
+        box(inside(own(element, 1), '[part="title"]')).left + 1.1,
+      );
     },
   );
   it("has its filter at the end, so that a press in the middle sorts", async () => {

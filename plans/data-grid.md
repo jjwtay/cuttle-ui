@@ -515,7 +515,7 @@ In Chromium, Firefox and WebKit, in small trials without themes:
 
 - **The header is a component of its own,** `<cuttle-grid-header>`, with the slots `start`, the title and `end`. The grid uses it for its own headers, and a header component of an app can have it. It then sorts and filters as before.
 - **`default-header` and `default-cell`** are the tags of components for every column that names none. A slot cannot do this, because it shows an element in one place only.
-- The arrow is always before the title, and the filter after it, also over numbers. The button of the filter only shows under the mouse, with the focus or with a filter, but its room is always there. So a title never moves when it shows. A title over numbers is therefore not exactly above them. Without an order, the arrow shows in the room beside the title, so that a title is above the texts of its cells.
+- The arrow is always before the title, and the filter after it, also over numbers. The arrow of a column without an order and the button of the filter only show under the mouse or with the focus, but their room is always there. So a title never moves: not when they show, not when the rows are sorted, and not with the number of an order, which is in the room between the arrow and the title. A title is therefore not exactly above its cells, except in a column that cannot be sorted, or over numbers that cannot be filtered.
 
 - The edge of a header can be taken 8 pixels on both sides of its line, and shows that under the mouse.
 - The menu with the columns always has its field to search in.
@@ -526,6 +526,7 @@ In Chromium, Firefox and WebKit, in small trials without themes:
 - **A page sets the height of the rows and the headers, and the room in a cell, with variables:** `--cuttle-grid-row-height`, `--cuttle-grid-header-height` and `--cuttle-grid-cell-padding`. All rows keep the same height. Rows that grow with their text would make a long grid slower.
 - **`cuttle-click` and `cuttle-dblclick`** say what the reader presses: a cell or a header, with its row, key and value. One event is for cells and rows, because both would always come together. `cuttle-click` comes before the grid sorts or chooses, and can stop that. Enter in a cell sends it too. What is in a cell and can have the focus keeps its own events.
 - **The reader pins a column in the menu with the columns.** A button beside each goes from nowhere to the start, to the end, and back. A third control in the header would be too much there. `pinned` in `state` only has what is different from the settings of the app, with `none` for a column that the reader has let go.
+- **A data grid has lines around it and between all cells,** so that a cell looks like one. `borders` is `all`, `rows` or `none`. This is on purpose not as in every original: the data grid of Material has no lines between its columns. `<cuttle-table>` has the same attribute, with `rows` as the default, as in all five frameworks.
 
 ## Keyboard
 

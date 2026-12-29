@@ -90,7 +90,7 @@ export const gridHeader = `
 export const dataGrid = `
   ${surface}
   [part="popup"] { padding: ${space(16)}; }
-  [part="base"] { --_box: 16px; --_box-radius: 4px; --_row: 37px; --_head: 40px; --_pad: ${space(8)}; border: 1px solid var(--cuttle-color-border); border-radius: 8px; ${text} }
+  [part="base"] { --_box: 16px; --_box-radius: 4px; --_row: 37px; --_head: 40px; --_pad: ${space(8)}; border-radius: 8px; ${text} }
   [data-size="small"] { --_row: 32px; --_head: 32px; }
   [data-size="large"] { --_row: 45px; --_head: 48px; }
   [part~="header"] { font-weight: var(--cuttle-font-weight-strong); }

@@ -75,6 +75,8 @@ customElements.define("star-header", StarHeader);
 
 ## The look of one table
 
+A data grid has lines around it and between all cells. `borders="rows"` only leaves those between the rows, and `borders="none"` takes all away.
+
 Every piece of the grid is a `part`, so the CSS of a page can change it, on top of any theme. Give the table an `id` or a class to change only that one:
 
 ```css

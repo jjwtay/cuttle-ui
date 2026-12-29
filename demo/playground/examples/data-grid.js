@@ -134,6 +134,15 @@ export const dataGrid = {
 </script>`,
     },
     {
+      title: "Borders",
+      text: "A data grid has lines around it and between all cells. With rows there are only lines between the rows, and with none there are none.",
+      code: `${GRID(' borders="rows"')}
+
+<script type="module">
+  document.querySelector("cuttle-data-grid").rows = ${PEOPLE};
+</script>`,
+    },
+    {
       title: "The look of one table",
       text: "Every piece is a part, so CSS can change one table and leave the others alone. Even and odd rows, chosen rows and each column have names of their own, such as cell-even and column-hours. Variables set the height of its rows and the room in its cells. Its colors are light, so it has the light color theme, also on a dark page.",
       code: `<style>

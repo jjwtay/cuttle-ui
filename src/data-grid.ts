@@ -42,6 +42,7 @@ export type {
   GridState,
   GridStateDetail,
 } from "./internal/data-grid/state.js";
+export type { TableBorders } from "./internal/table/borders.js";
 export type { Collation } from "./internal/mingo.js";
 export type { CellInfo, HeaderInfo, Widgets } from "./internal/data-grid/widgets.js";
 

@@ -968,6 +968,10 @@ export const REFERENCE = {
     attributes: {
       label: ["text", "Its name for a screen reader"],
       size: [SIZE, "The height of the rows. Default: medium"],
+      borders: [
+        "all (default), rows, none",
+        "Lines around it and between all cells, only between the rows, or none",
+      ],
       striped: [YES, "Every other row has a background"],
       choose: [
         "none, one, several",
@@ -1173,6 +1177,10 @@ export const REFERENCE = {
   "cuttle-table": {
     attributes: {
       ...size,
+      borders: [
+        "rows (default), all, none",
+        "Lines only between the rows, around all cells, or none",
+      ],
       striped: [YES, "Every other row has a background"],
       hover: [YES, "The row under the mouse stands out"],
       label: ["text", "Its name for a screen reader when it scrolls. Default: its caption"],
