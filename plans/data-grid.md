@@ -523,6 +523,7 @@ In Chromium, Firefox and WebKit, in small trials without themes:
 - **A page can style even and odd rows, chosen rows and single columns,** because rows, cells and headers have more than one part name: `cell-even`, `row-selected`, `column-price`. The names of the columns come from their keys.
 - The color of a hovered or chosen row is a layer in each cell, over its background and behind its text. So it also shows over the colors of a page. What stays in view inherits the background of its row.
 - **A page sets the height of the rows and the headers, and the room in a cell, with variables:** `--cuttle-grid-row-height`, `--cuttle-grid-header-height` and `--cuttle-grid-cell-padding`. All rows keep the same height. Rows that grow with their text would make a long grid slower.
+- **`cuttle-click` and `cuttle-dblclick`** say what the reader presses: a cell or a header, with its row, key and value. One event is for cells and rows, because both would always come together. `cuttle-click` comes before the grid sorts or chooses, and can stop that. Enter in a cell sends it too. What is in a cell and can have the focus keeps its own events.
 
 ## Keyboard
 
@@ -539,6 +540,7 @@ The grid is one stop for Tab, as the [grid pattern of the W3C](https://www.w3.or
 | Alt + arrow down on a header          | Opens the filter                                                 |
 | Alt + arrow left or right on a header | Changes the width                                                |
 | Enter or F2 on a cell                 | Goes to what is in it, such as a link. Escape goes back          |
+| Enter on a cell with only text        | Counts as a press: `cuttle-click`                                |
 
 ## Accessibility
 

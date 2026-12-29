@@ -133,6 +133,24 @@ grid.addEventListener("cuttle-state", ({ detail }) => {
 
 The chosen rows are in `values`, with `change` for another choice.
 
+## When the reader presses something
+
+`cuttle-click` says which cell or header it was, and `cuttle-dblclick` the same for a double click:
+
+```js
+grid.addEventListener("cuttle-click", ({ detail }) => {
+  if (detail.area === "header") return;
+  openOrder(detail.row);
+});
+```
+
+- **One event is for cells and for rows.** `detail.row` is the entire row. `detail.key`, `detail.value` and `detail.text` are about the cell in it.
+- **Without a `key`** it was on a checkbox, or beside the last column.
+- **Enter in a cell counts as a press,** so what you do works with a keyboard. In a cell with a link or a button, Enter goes to that instead. Space chooses the row.
+- **`preventDefault()` stops what the grid does:** sorting, or choosing a row.
+- **A button or a link in a cell** does its own thing, and the grid says nothing.
+- **`detail.event`** is the event of the browser, such as for `ctrlKey`.
+
 ## Loading rows as you scroll
 
 A page normally gives the grid all its rows. That stops working when there are too many to load at once, such as all orders of ten years. With `server`, the grid only asks for the rows that come into view, and shows gray shapes until they are there. Your server then has to sort and filter, because the grid does not have all rows:

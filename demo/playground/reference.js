@@ -1091,6 +1091,9 @@ export const REFERENCE = {
     },
     events: {
       "input, change": "The reader has chosen other rows. values has them",
+      "cuttle-click":
+        "The reader presses a cell or a header, also with Enter. detail has the area, which is cell or header, the row, the key, the value, the text, and the event of the browser. Stop it, and nothing is sorted or chosen",
+      "cuttle-dblclick": "The same for a double click, after two of cuttle-click",
       "cuttle-export":
         "The reader exports. detail has the format, headers, rows, columns and values. Stop it to make the file yourself",
       "cuttle-filter": "The reader filters. detail.filters has all filters. Can be stopped",

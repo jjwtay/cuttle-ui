@@ -172,6 +172,25 @@ export const dataGrid = {
 </script>`,
     },
     {
+      title: "Pressing cells, rows and headers",
+      text: "cuttle-click says which cell or header it was, with the entire row, and cuttle-dblclick the same for a double click. Enter in a cell counts too. Here a press on the header of the hours does not sort, because the page stops it.",
+      code: `<cuttle-data-grid label="People" style="height: 280px"></cuttle-data-grid>
+<p id="told" role="status">Press something</p>
+
+<script type="module">
+  const grid = document.querySelector("cuttle-data-grid");
+  grid.rows = ${PEOPLE};
+  const tell = (event) => {
+    const { area, row, key, text } = event.detail;
+    if (area === "header" && key === "hours") event.preventDefault();
+    document.querySelector("#told").textContent =
+      event.type + ": " + area + " " + key + (row ? ", " + text + ", in the row of " + row.name : "");
+  };
+  grid.addEventListener("cuttle-click", tell);
+  grid.addEventListener("cuttle-dblclick", tell);
+</script>`,
+    },
+    {
       title: "Sorting, and saving it",
       text: "Press a header, or Enter on it. With shift, it sorts by one more column. What the reader changes is in state, as JSON.",
       code: `${GRID()}

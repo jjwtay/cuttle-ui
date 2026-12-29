@@ -7,3 +7,5 @@ The data grid has its header as a component, `<cuttle-grid-header>`, with slots 
 The edge of a header is easier to take, the menu with the columns can always be searched, and the toolbar and the pages use their whole width.
 
 CSS can change even and odd rows, chosen rows and single columns, with parts such as `cell-even`, `row-selected` and `column-price`. The variables `--cuttle-grid-row-height`, `--cuttle-grid-header-height` and `--cuttle-grid-cell-padding` set its sizes.
+
+`cuttle-click` and `cuttle-dblclick` say which cell, row or header the reader presses.

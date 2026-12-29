@@ -41,6 +41,7 @@ import { nextSort, sortedRows, withDirection } from "./sorting.js";
 import type { Sort, SortTypes } from "./sorting.js";
 import { withSort, withWidth } from "./state.js";
 import type {
+  GridClickDetail,
   GridFilterDetail,
   GridLoadDetail,
   GridPageDetail,
@@ -115,6 +116,10 @@ const OUTSIDE = '[slot="filter-menu"], [slot^="tool-"], [slot^="toolbar-"]';
 const isIn = (event: Event, element: Element | null | undefined): boolean =>
   element ? event.composedPath().includes(element) : false;
 
+/** Whether it is on the edge that changes a width. */
+const isOnEdge = (event: Event): boolean =>
+  event.composedPath().some((one) => one instanceof Element && one.matches('[part="resizer"]'));
+
 /**
  * A table for many rows. `rows` has the data, and `uiSchema` says how each key becomes a column.
  * Give it a height with CSS.
@@ -123,7 +128,8 @@ const isIn = (event: Event, element: Element | null | undefined): boolean =>
  * `retry`, `toolbar-start` and `toolbar-end`.
  * Parts: `base`, `grid`, `header-row`, `header`, `popup`, `toolbar`, `pages`, `resizer`, `row`, `cell`,
  * `checkbox`, `mark`, `skeleton`, `error`, `error-text`, `retry` and `empty`.
- * Events: `input` and `change` when the reader chooses other rows, `cuttle-sort` when the reader
+ * Events: `cuttle-click` when the reader presses a cell or a header, which can be stopped, and
+ * `cuttle-dblclick` for a double click. `input` and `change` when the reader chooses other rows, `cuttle-sort` when the reader
  * sorts, `cuttle-filter` when the reader filters and `cuttle-resize` when the reader changes a width, which can all be stopped. `cuttle-export` comes before the grid makes a file, and can be stopped too. `cuttle-load` when `server` is set and rows are needed. `cuttle-page` when the reader goes to another page, and `cuttle-state` when the reader has changed something in `state`.
  */
 export class CuttleDataGrid extends CuttleElement {
@@ -734,6 +740,7 @@ export class CuttleDataGrid extends CuttleElement {
           @focusout=${this.#left}
           @keydown=${this.#keyPressed}
           @click=${this.#clicked}
+          @dblclick=${this.#clicked}
           @grid-header=${this.#headerReady}
         >
           <div class="head" role="rowgroup">
@@ -1309,10 +1316,7 @@ export class CuttleDataGrid extends CuttleElement {
     const isOnFilter = isForFilter(event);
     for (const cell of this.#head?.children ?? [])
       cell.toggleAttribute("data-on-filter", isOnFilter);
-    const isEdge = event
-      .composedPath()
-      .some((one) => one instanceof Element && one.matches('[part="resizer"]'));
-    const place = isEdge ? this.#placeOf(event) : undefined;
+    const place = isOnEdge(event) ? this.#placeOf(event) : undefined;
     const { key } = this.#columns[(place?.column ?? -1) - this.#lead] ?? {};
     if (!place || !key || event.button !== 0) return;
     // No text gets selected.
@@ -1386,8 +1390,9 @@ export class CuttleDataGrid extends CuttleElement {
       // Our own header sorts, also in a component of the page. F2 still goes to what is in it.
       const isOurs = place.row === 0 && gridHeaderIn(widget) !== undefined;
       if (first && !(isOurs && event.key === "Enter")) first.focus();
-      else if (event.key === "F2" || place.row > 0) return;
-      else this.#act(place, event);
+      else if (place.row === 0 && event.key === "Enter") this.#press(place, event);
+      else if (event.key === "F2" || event.repeat || this.#isBox(place)) return;
+      else this.#tell(place, event);
       event.preventDefault();
     } else if (event.altKey && place.row === 0 && /^Arrow(?:Left|Right)$/.test(event.key)) {
       event.preventDefault();
@@ -1403,7 +1408,9 @@ export class CuttleDataGrid extends CuttleElement {
       void this.#filterPopup.open(key);
     } else if (event.key === " ") {
       event.preventDefault();
-      this.#act(place, event);
+      // In another cell it chooses, which a click there does not always do.
+      if (place.row === 0 || this.#isBox(place)) this.#press(place, event);
+      else this.#act(place, event);
     } else if (event.key === "a" && (event.ctrlKey || event.metaKey) && this.#lead) {
       event.preventDefault();
       const { start, end } = this.#page;
@@ -1413,16 +1420,55 @@ export class CuttleDataGrid extends CuttleElement {
     } else if (this.#moved(event, place)) event.preventDefault();
   };
   readonly #clicked = (event: MouseEvent): void => {
-    const place = this.#placeOf(event);
-    if (!place) return;
-    const isBox = this.#lead === 1 && place.column === 0;
-    if (place.row > 0 && !isBox && this.choose !== "one") return;
+    const place = this.#placeOf(event) ?? this.#besideOf(event);
+    if (!place || isOnEdge(event)) return;
+    const isBox = this.#isBox(place);
     // Up to the cell: what is around it can have the focus too.
     const path = event.composedPath();
-    const inside = path.slice(0, path.indexOf(this.#cellAt(place) as EventTarget));
+    const cell = this.#cellAt(place);
+    const inside = cell ? path.slice(0, path.indexOf(cell)) : [];
     const isOther = inside.some((one) => one instanceof Element && isFocusable(one));
-    if (isBox || !isOther) this.#act(place, event);
+    if (isOther && !isBox) return;
+    if (event.type === "dblclick") this.#tell(place, event);
+    else this.#press(place, event);
   };
+  /** Whether it is the place of a checkbox. */
+  #isBox({ column }: Place): boolean {
+    return this.#lead === 1 && column === 0;
+  }
+  /** The row of a press beside the last column, when all columns have a width. */
+  #besideOf(event: Event): Place | undefined {
+    const row = event.composedPath()[0];
+    if (!(row instanceof HTMLElement) || !row.matches('[part~="row"]')) return undefined;
+    return { row: Number(row.ariaRowIndex) - 1 - this.#page.start, column: -1 };
+  }
+  /** Tells the page about a press, and does what it is for, unless the page stops it. */
+  #press(place: Place, event: MouseEvent | KeyboardEvent): void {
+    if (!this.#tell(place, event)) return;
+    if (place.row === 0 || this.#isBox(place) || this.choose === "one") this.#act(place, event);
+  }
+  /** Whether the page lets it go on. */
+  #tell(place: Place, event: MouseEvent | KeyboardEvent): boolean {
+    const column = this.#columns[place.column - this.#lead];
+    const at = column ? { key: column.key } : {};
+    const row = this.#all[this.#page.start + place.row - 1];
+    if (place.row > 0 && !row) return true;
+    const detail: GridClickDetail =
+      place.row === 0 || !row
+        ? { area: "header", ...at, event }
+        : {
+            area: "cell",
+            row,
+            ...at,
+            ...(column && this.#write(column, row, Date.now())),
+            event,
+          };
+    const isDouble = event.type === "dblclick";
+    const options = { detail, cancelable: !isDouble };
+    return this.dispatchEvent(
+      new CustomEvent(isDouble ? "cuttle-dblclick" : "cuttle-click", options),
+    );
+  }
   /** What a press, Enter on a header or space does: sorts, or chooses. */
   #act({ row, column }: Place, { shiftKey }: { shiftKey: boolean }): void {
     if (row === 0) {

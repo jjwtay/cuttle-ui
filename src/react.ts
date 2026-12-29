@@ -20,6 +20,7 @@ import type { ComboboxSearchDetail, CuttleCombobox } from "./combobox.js";
 import type {
   CuttleDataGrid,
   CuttleGridHeader,
+  GridClickDetail,
   GridExportDetail,
   GridFilterDetail,
   GridLoadDetail,
@@ -86,6 +87,8 @@ interface TreeEvents extends Closing<TreeToggleDetail> {
   "oncuttle-load": (event: CustomEvent<TreeLoadDetail>) => void;
 }
 interface GridEvents {
+  "oncuttle-click": (event: CustomEvent<GridClickDetail>) => void;
+  "oncuttle-dblclick": (event: CustomEvent<GridClickDetail>) => void;
   "oncuttle-export": (event: CustomEvent<GridExportDetail>) => void;
   "oncuttle-filter": (event: CustomEvent<GridFilterDetail>) => void;
   "oncuttle-load": (event: CustomEvent<GridLoadDetail>) => void;

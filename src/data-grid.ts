@@ -33,6 +33,7 @@ export type {
 } from "./internal/data-grid/settings.js";
 export type { Comparator, Sort, SortTypes } from "./internal/data-grid/sorting.js";
 export type {
+  GridClickDetail,
   GridFilterDetail,
   GridLoadDetail,
   GridPageDetail,
