@@ -1,5 +1,6 @@
 /** The popups of Material UI, from `Menu.js`, `MenuItem.js`, `Tooltip.js` and `Dialog.js`. */
 import { ink, mix, space, strong, tint } from "../../internal/css.js";
+import { comboboxCss } from "../combobox.js";
 import { field } from "./forms.js";
 import { rippleCss } from "./ripple-css.js";
 
@@ -53,9 +54,22 @@ export const select = `
   [data-labeled]:not([data-filled], [data-focused], [data-has-start]) [part="input"] { color: transparent; }
 `;
 
+/** For the combobox. */
+export const combobox = comboboxCss({
+  select: `${select} [part="chips"][data-open] ~ [part="arrow"] { rotate: 180deg; }`,
+  around: {
+    small: "calc(var(--_y) - 0.5px)",
+    medium: "calc(var(--_y) - 0.5px)",
+    large: "calc(var(--_y) - 4.5px)",
+  },
+  radius: "50%",
+  text: `${space(6)} ${space(16)}`,
+});
 /** For a choice in the select. */
 export const option = `
   ${item}
+  [part="base"][data-current] { background-color: ${ink("12%")}; }
+  [data-current][data-selected] { background-color: ${mix("var(--cuttle-color-primary-text)", "20%")}; }
   [data-selected] { background-color: ${mix("var(--cuttle-color-primary-text)", "8%")}; }
   @media (hover: hover) {
     ${strong("[data-selected]:hover")} { background-color: ${mix("var(--cuttle-color-primary-text)", "12%")}; }

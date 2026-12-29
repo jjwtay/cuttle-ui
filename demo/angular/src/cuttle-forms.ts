@@ -47,6 +47,7 @@ abstract class CuttleControl implements ControlValueAccessor, Validator {
     "cuttle-text-field[ngModel],cuttle-text-field[formControl],cuttle-text-field[formControlName]," +
     "cuttle-textarea[ngModel],cuttle-textarea[formControl],cuttle-textarea[formControlName]," +
     "cuttle-select[ngModel],cuttle-select[formControl],cuttle-select[formControlName]," +
+    "cuttle-combobox[ngModel],cuttle-combobox[formControl],cuttle-combobox[formControlName]," +
     "cuttle-radio-group[ngModel],cuttle-radio-group[formControl],cuttle-radio-group[formControlName]," +
     "cuttle-toggle-group[ngModel],cuttle-toggle-group[formControl],cuttle-toggle-group[formControlName]," +
     "cuttle-date-picker[ngModel],cuttle-date-picker[formControl],cuttle-date-picker[formControlName]," +

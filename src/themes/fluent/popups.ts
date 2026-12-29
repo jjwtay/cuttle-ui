@@ -1,5 +1,6 @@
 /** The popups of Fluent, from the styles of its menu, listbox, tooltip and dialog. */
 import { ink, space } from "../../internal/css.js";
+import { comboboxCss } from "../combobox.js";
 import { field } from "./forms.js";
 
 const HOVER = "var(--cuttle-color-neutral-hover)";
@@ -35,8 +36,19 @@ const item = `
 
 /** For the select. */
 export const select = `${field} ${surface} [part="arrow"] { width: 20px; height: 20px; color: var(--cuttle-color-on-surface-muted); }`;
+/** For the combobox. */
+export const combobox = comboboxCss({
+  select,
+  around: { small: "0px", medium: "3px", large: "3px" },
+  radius: "var(--cuttle-radius-control)",
+  text: `${space(6)}`,
+});
 /** For a choice in the select. The mark is before the text. */
-export const option = `${item} [part="mark"] { order: -1; }`;
+export const option = `
+  ${item}
+  [part="base"][data-current] { background-color: ${HOVER}; }
+  [part="mark"] { order: -1; }
+`;
 /** For the menu. */
 export const menu = `${surface} [part="back"] { ${itemText} color: var(--cuttle-color-on-surface-muted); }`;
 /** For an item of a menu. */

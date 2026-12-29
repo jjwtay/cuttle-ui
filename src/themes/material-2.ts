@@ -16,6 +16,7 @@ import {
   toaster,
 } from "./material-2/others.js";
 import {
+  combobox,
   dialog,
   menu,
   menuDivider,
@@ -67,6 +68,7 @@ export const material2: StyleTheme = {
     textarea,
     select,
     option,
+    combobox,
     checkbox,
     "radio-group": radioGroup,
     radio,

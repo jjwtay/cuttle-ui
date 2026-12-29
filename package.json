@@ -27,6 +27,7 @@
     "./dist/card.js",
     "./dist/checkbox.js",
     "./dist/chip.js",
+    "./dist/combobox.js",
     "./dist/date-picker.js",
     "./dist/dialog.js",
     "./dist/divider.js",
@@ -63,6 +64,7 @@
     "./src/card.ts",
     "./src/checkbox.ts",
     "./src/chip.ts",
+    "./src/combobox.ts",
     "./src/date-picker.ts",
     "./src/dialog.ts",
     "./src/divider.ts",
@@ -136,6 +138,10 @@
     "./chip.js": {
       "types": "./dist/chip.d.ts",
       "import": "./dist/chip.js"
+    },
+    "./combobox.js": {
+      "types": "./dist/combobox.d.ts",
+      "import": "./dist/combobox.js"
     },
     "./date-picker.js": {
       "types": "./dist/date-picker.d.ts",

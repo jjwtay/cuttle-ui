@@ -1,5 +1,6 @@
 /** The popups of shadcn/ui, from `dropdown-menu.tsx`, `select.tsx`, `tooltip.tsx` and `dialog.tsx`. */
 import { ink, mix, space, tint } from "../../internal/css.js";
+import { comboboxCss } from "../combobox.js";
 import { field } from "./forms.js";
 
 const ACCENT = tint("var(--cuttle-color-on-surface)", 4);
@@ -50,8 +51,18 @@ export const select = `
   ${surface}
   [part="arrow"] { width: 16px; height: 16px; opacity: 0.5; }
 `;
+/** For the combobox. */
+export const combobox = comboboxCss({
+  select,
+  around: { small: "2px", medium: "4px", large: "3px" },
+  radius: "6px",
+  text: `${space(6)} ${space(8)}`,
+});
 /** For a choice in the select. */
-export const option = item;
+export const option = `
+  ${item}
+  [part="base"][data-current] { background-color: ${ACCENT}; outline-width: 2px; outline-offset: -2px; }
+`;
 
 /** For the menu. */
 export const menu = `

@@ -44,6 +44,7 @@ export const threeD = {
     "text-field": `${shadcn.components["text-field"]} [part="control"] { box-shadow: ${SUNKEN}; }`,
     textarea: `${shadcn.components.textarea} [part="control"] { box-shadow: ${SUNKEN}; }`,
     select: `${shadcn.components.select} [part="control"] { box-shadow: ${SUNKEN}; }`,
+    combobox: `${shadcn.components.combobox} [part="control"] { box-shadow: ${SUNKEN}; }`,
     switch: `
       ${shadcn.components.switch}
       [part="track"] { box-shadow: ${SUNKEN}; }

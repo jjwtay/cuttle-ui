@@ -6,7 +6,7 @@ import type { PropertyOptions } from "../lit.js";
 import { itemBase, itemForcedColors } from "../popup/styles.js";
 
 /**
- * One choice in a `<cuttle-select>`.
+ * One choice in a `<cuttle-select>` or a `<cuttle-combobox>`.
  *
  * Slots: the label, `start` for an icon, and `mark` for another one.
  * Parts: `base`, `label`, `mark` and `effects`.
@@ -17,6 +17,7 @@ export class CuttleOption extends CuttleElement {
     disabled: { type: Boolean, reflect: true },
     selected: { type: Boolean },
     multiple: { state: true },
+    current: { state: true },
   };
 
   /** What the select gets when it is chosen. */
@@ -27,10 +28,14 @@ export class CuttleOption extends CuttleElement {
   declare selected: boolean;
   /** Set by the select. */
   declare multiple: boolean;
+  /** Set by the combobox: whether the keyboard is on it, while the focus stays in the text. */
+  declare current: boolean;
 
   protected override readonly component = "option";
   protected override readonly componentStyles = {
-    base: `${itemBase} [part="mark"] { visibility: hidden; } [data-selected] [part="mark"] { visibility: visible; }`,
+    base: `${itemBase}
+      :host([data-filtered]) { display: none; }
+      [part="mark"] { visibility: hidden; } [data-selected] [part="mark"] { visibility: visible; }`,
     forcedColors: itemForcedColors,
   };
 
@@ -40,6 +45,7 @@ export class CuttleOption extends CuttleElement {
     this.disabled = false;
     this.selected = false;
     this.multiple = false;
+    this.current = false;
     this.internals.role = "option";
   }
 
@@ -55,6 +61,7 @@ export class CuttleOption extends CuttleElement {
       part="base"
       ?data-selected=${this.selected}
       ?data-disabled=${this.disabled}
+      ?data-current=${this.current}
       ?data-multiple=${this.multiple}
     >
       <span part="effects" aria-hidden="true"></span>

@@ -21,7 +21,7 @@ const THEMES = {
 };
 const COLORS = ["light", "dark", "vibrant"];
 const MODULES =
-  "accordion alert app-bar avatar badge breadcrumb button button-group calendar card checkbox chip date-picker dialog divider drawer file-field list menu nav pagination popover progress radio-group select skeleton slider switch table tabs text-field textarea time-picker toast toggle-group tooltip";
+  "accordion alert app-bar avatar badge breadcrumb button button-group calendar card checkbox chip combobox date-picker dialog divider drawer file-field list menu nav pagination popover progress radio-group select skeleton slider switch table tabs text-field textarea time-picker toast toggle-group tooltip";
 const INTENTS = ["neutral", "primary", "secondary", "success", "warning", "danger", "info"];
 const AXE = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 
@@ -95,6 +95,9 @@ const CONTROLS = `
     <cuttle-button variant="outline">B</cuttle-button></cuttle-button-group>
   <cuttle-toggle-group label="Dates" value="a" help="Help"><cuttle-toggle value="a">Day</cuttle-toggle>
     <cuttle-toggle value="b">Week</cuttle-toggle></cuttle-toggle-group>
+  <cuttle-combobox label="Fruit" value="a" clearable><cuttle-option value="a">Apple</cuttle-option></cuttle-combobox>
+  <cuttle-combobox label="Fruits" multiple><cuttle-option value="a" selected>Apple</cuttle-option>
+    <cuttle-option value="b" selected>Banana</cuttle-option></cuttle-combobox>
   <cuttle-slider label="Distance" value="40" unit="kilometer" show-value help="Help"></cuttle-slider>
   <cuttle-slider label="Price" value="20" end="60" error="Too much"></cuttle-slider>
   <cuttle-file-field label="Picture" help="Help"></cuttle-file-field>
@@ -110,6 +113,9 @@ const DRAWER = `<cuttle-drawer open closable><span slot="title">Title</span>
   </cuttle-nav><cuttle-button slot="actions" intent="primary">Save</cuttle-button></cuttle-drawer>`;
 const DATES = `<cuttle-date-picker label="Day" value="2026-12-24" min="2026-12-05"></cuttle-date-picker>`;
 const TIMES = `<cuttle-time-picker label="Time" value="14:30" locale="en-US"></cuttle-time-picker>`;
+const COMBOBOX = `<cuttle-combobox label="Fruit" multiple clearable>
+  <cuttle-option value="a" selected>Apple</cuttle-option><cuttle-option value="b">Banana</cuttle-option>
+  <cuttle-option value="c">Cherry</cuttle-option></cuttle-combobox>`;
 const MENU = `<cuttle-menu open><cuttle-button slot="trigger">Edit</cuttle-button>
   <cuttle-menu-group label="Group"><cuttle-menu-item type="checkbox" checked>Grid</cuttle-menu-item></cuttle-menu-group>
   <cuttle-menu-divider></cuttle-menu-divider>
@@ -202,8 +208,13 @@ describe.concurrent.each(
     ["an open drawer", DRAWER],
     ["open days", DATES],
     ["open times", TIMES],
+    ["an open combobox", COMBOBOX],
   ])("finds nothing wrong with %s", async (_, html) => {
     const page = await show(html, { theme, color });
+    if (html === COMBOBOX) {
+      await page.locator("#input").click();
+      await page.keyboard.press("ArrowDown");
+    }
     if (html === DATES || html === TIMES) await page.locator("[part=toggle]").click();
     const found = await problems(page);
     await page.close();
@@ -400,6 +411,36 @@ describe("what a screen reader gets", () => {
   });
 });
 
+it("tells a screen reader which choice of a combobox is current", async () => {
+  const page = await show(COMBOBOX, { theme: "shadcn", color: "light" });
+  await page.locator("#input").click();
+  await page.keyboard.type("ban");
+  await page.waitForTimeout(100);
+  const session = await page.context().newCDPSession(page);
+  const { nodes } = (await session.send("Accessibility.getFullAXTree")) as unknown as {
+    nodes: readonly {
+      readonly role?: { readonly value: string };
+      readonly name?: { readonly value: string };
+      readonly description?: { readonly value: string };
+      readonly backendDOMNodeId?: number;
+      readonly properties?: readonly {
+        readonly name: string;
+        readonly value: {
+          readonly relatedNodes?: readonly { readonly backendDOMNodeId: number }[];
+        };
+      }[];
+    }[];
+  };
+  const box = nodes.find(({ role }) => role?.value === "combobox");
+  expect(box?.name?.value).toBe("Fruit");
+  expect(box?.description?.value).toBe("Apple");
+  const [current] =
+    box?.properties?.find(({ name }) => name === "activedescendant")?.value.relatedNodes ?? [];
+  const option = nodes.find(({ backendDOMNodeId: id }) => id === current?.backendDOMNodeId);
+  expect([option?.role?.value, option?.name?.value]).toEqual(["option", "Banana"]);
+  await page.close();
+});
+
 /** Pairs that have to look different, whatever the colors. */
 const PAIRS = {
   "a checkbox": [
@@ -501,7 +542,7 @@ describe.concurrent.each(Object.keys(THEMES))("high contrast mode in %s", (theme
     const page = await show(EVERYTHING + CONTROLS + CONTENT, { theme, forced: true });
     const missing = await page.evaluate(async () => {
       const names =
-        "button checkbox switch text-field textarea select tab toggle slider file-field date-picker time-picker calendar pagination breadcrumb-item nav-item accordion-item chip[selectable] list-item[href]".split(
+        "button checkbox switch text-field textarea select combobox tab toggle slider file-field date-picker time-picker calendar pagination breadcrumb-item nav-item accordion-item chip[selectable] list-item[href]".split(
           " ",
         );
       const without: string[] = [];

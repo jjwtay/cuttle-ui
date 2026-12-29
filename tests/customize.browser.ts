@@ -35,6 +35,9 @@ const MORE: Readonly<Record<string, readonly string[]>> = {
     `<cuttle-breadcrumb><cuttle-breadcrumb-item>A</cuttle-breadcrumb-item></cuttle-breadcrumb>`,
   ],
   calendar: [`<cuttle-calendar value="${new Date().toLocaleDateString("sv")}"></cuttle-calendar>`],
+  combobox: [
+    `<cuttle-combobox multiple clearable loading value="a" label="A"><cuttle-option value="a">A</cuttle-option></cuttle-combobox>`,
+  ],
   menu: [
     `<cuttle-menu><cuttle-button slot="trigger">A</cuttle-button><cuttle-menu-item>B<cuttle-menu slot="submenu"><cuttle-menu-item>C</cuttle-menu-item></cuttle-menu></cuttle-menu-item></cuttle-menu>`,
   ],
@@ -93,7 +96,13 @@ const collect = async (name: string): Promise<Record<"parts" | "slots" | "states
     };
     if (name === "calendar") await press("title");
     if (name.endsWith("picker")) await press("toggle");
-    if (name === "select") await press("input");
+    if (name === "option") {
+      // Only a combobox does this.
+      Reflect.set(element, "current", true);
+      await rendered(element);
+      look(element);
+    }
+    if (name === "select" || name === "combobox") await press("input");
     if (name.startsWith("menu") && element.querySelector("cuttle-menu-item")) {
       const outer = document.querySelector<HTMLElement & { show: () => void }>("cuttle-menu");
       outer?.show();
@@ -115,7 +124,7 @@ const collect = async (name: string): Promise<Record<"parts" | "slots" | "states
   };
 };
 const STATES =
-  "active checked current disabled endless expanded filled focused indeterminate invalid open selected".split(
+  "active checked current disabled endless expanded filled focused indeterminate invalid loading open selected".split(
     " ",
   );
 
@@ -194,6 +203,7 @@ describe("a label and a help text with markup", () => {
     ["text-field", "textbox"],
     ["textarea", "textbox"],
     ["select", "combobox"],
+    ["combobox", "combobox"],
     ["date-picker", "textbox"],
     ["slider", "slider"],
     ["radio-group", "radiogroup"],

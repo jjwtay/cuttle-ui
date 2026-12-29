@@ -16,6 +16,7 @@ import {
   toaster,
 } from "./shadcn/others.js";
 import {
+  combobox,
   dialog,
   menu,
   menuDivider,
@@ -66,6 +67,7 @@ export const shadcn: StyleTheme = {
     textarea,
     select,
     option,
+    combobox,
     checkbox,
     "radio-group": radioGroup,
     radio,

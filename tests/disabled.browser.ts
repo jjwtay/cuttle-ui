@@ -5,6 +5,7 @@ import "../src/checkbox.js";
 import "../src/date-picker.js";
 import "../src/file-field.js";
 import "../src/radio-group.js";
+import "../src/combobox.js";
 import "../src/select.js";
 import "../src/slider.js";
 import "../src/switch.js";
@@ -28,6 +29,7 @@ const TAGS = [
   ["file-field", ""],
   ["radio-group", '<cuttle-radio value="a">A</cuttle-radio>'],
   ["select", ""],
+  ["combobox", ""],
   ["slider", ""],
   ["switch", ""],
   ["text-field", ""],

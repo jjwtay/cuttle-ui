@@ -41,10 +41,8 @@ export const itemBase = `
   }
   [data-disabled] { cursor: default; }
   [part="label"] { flex: 1 1 auto; min-width: 0; }
-  [part="mark"], [part="arrow"] {
-  }
   [part="arrow"]:dir(rtl) { transform: scaleX(-1); }
-  :host(:focus-visible) [part="base"] {
+  :host(:focus-visible) [part="base"], [part="base"][data-current] {
     outline: var(--cuttle-focus-width) solid var(--cuttle-focus);
     outline-offset: calc(-1 * var(--cuttle-focus-width));
   }
@@ -54,7 +52,7 @@ export const itemBase = `
 
 /** Windows high contrast mode, for an item. */
 export const itemForcedColors = `
-  :host(:focus) [part="base"], [part="base"]:not([data-disabled]):hover {
+  :host(:focus) [part="base"], [part="base"][data-current], [part="base"]:not([data-disabled]):hover {
     forced-color-adjust: none;
     background: Highlight;
     color: HighlightText;

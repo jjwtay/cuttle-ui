@@ -146,7 +146,7 @@ Web Awesome showed how much a page can do with parts and slots. We follow the pr
 
 Each widget is its own feature, starting from a written plan and reference images. References may be in any theme; the finished widget must fit all of them.
 
-1. Searchable select, for one or several choices, with several shown as removable chips. It goes first, because later widgets such as the data grid can use it. See [its plan](plans/searchable-select.md)
+1. Searchable select, for one or several choices, with several shown as removable chips. It goes first, because later widgets such as the data grid can use it. It is built, as `<cuttle-combobox>`. See [its plan](plans/searchable-select.md)
 2. Date range picker and tree view
 3. Further widgets, in increasing difficulty (TBD), including a data grid, which may wrap an existing engine
 4. WYSIWYG editor, last

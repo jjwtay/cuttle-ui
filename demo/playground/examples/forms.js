@@ -177,6 +177,103 @@ export const select = {
   ],
 };
 
+/** A page that searches itself. The list stands for a server. */
+const SERVER = `${COLUMN}<cuttle-combobox label="City" filter="none" placeholder="Type a name">
+  <span slot="help">Try "os", and wait a moment</span>
+</cuttle-combobox>
+
+<script type="module">
+  const CITIES = ["Oslo", "Osaka", "Bergen", "Berlin", "Boston", "Lagos", "Lima", "Paris"];
+  // Your page would ask its server here.
+  const search = async (text) => {
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    return CITIES.filter((city) => city.toLowerCase().includes(text.toLowerCase()));
+  };
+
+  const box = document.querySelector("cuttle-combobox");
+  let last = 0;
+  box.addEventListener("cuttle-search", async (event) => {
+    const { text } = event.detail;
+    const now = ++last;
+    box.loading = text !== "";
+    const cities = text ? await search(text) : [];
+    // An older answer can come later.
+    if (now !== last) return;
+    box.querySelectorAll("cuttle-option").forEach((option) => option.remove());
+    for (const city of cities) {
+      const option = document.createElement("cuttle-option");
+      option.value = city;
+      option.textContent = city;
+      box.append(option);
+    }
+    box.loading = false;
+  });
+</script>`;
+
+export const combobox = {
+  name: "combobox",
+  tags: ["cuttle-option"],
+  title: "Combobox",
+  category: "Forms",
+  examples: [
+    {
+      title: "Basic",
+      text: "Type a part of a name. Capitals and accents do not matter.",
+      height: 320,
+      code: `${COLUMN}<cuttle-combobox label="Fruit" placeholder="Type a name" clearable>
+  ${FRUIT}
+</cuttle-combobox>`,
+    },
+    {
+      title: "Several",
+      text: "Each one is a chip. Backspace in an empty text goes to the last chip, and removes it.",
+      height: 360,
+      code: `${COLUMN}<cuttle-combobox label="Fruit" multiple clearable>
+  ${FRUIT.replace('value="apple"', 'value="apple" selected').replace('value="mango"', 'value="mango" selected')}
+</cuttle-combobox>`,
+    },
+    {
+      title: "Options from a server",
+      text: "With filter none, your page listens to cuttle-search and puts other options in it. What is chosen stays chosen.",
+      height: 320,
+      code: SERVER,
+    },
+    {
+      title: "States and sizes",
+      height: 560,
+      code: `${COLUMN}<cuttle-combobox label="Error" error="Choose something.">
+  ${FRUIT}
+</cuttle-combobox>
+<cuttle-combobox label="Disabled" value="mango" disabled>
+  ${FRUIT}
+</cuttle-combobox>
+<cuttle-combobox label="Small" size="small" multiple value="mango">
+  ${FRUIT}
+</cuttle-combobox>
+<cuttle-combobox label="Large" size="large" multiple value="mango">
+  ${FRUIT}
+</cuttle-combobox>`,
+    },
+    inForm(`<cuttle-combobox name="fruit" label="Fruit" multiple required>
+    ${FRUIT}
+  </cuttle-combobox>`),
+    {
+      title: "Changing the look",
+      text: "The parts of the chips are here too, with chip- before their names.",
+      height: 320,
+      code: `${COLUMN}<style>
+  cuttle-combobox::part(chip-base) { background: rebeccapurple; color: white; }
+  cuttle-combobox::part(empty) { font-style: italic; }
+</style>
+
+<cuttle-combobox label="Fruit" multiple value="mango">
+  <span slot="empty">We do not sell that. <a href="#ask">Ask for it</a></span>
+  ${FRUIT}
+</cuttle-combobox>`,
+    },
+  ],
+};
+
 export const checkbox = {
   name: "checkbox",
   title: "Checkbox",
