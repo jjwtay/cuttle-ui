@@ -14,6 +14,9 @@ export const dataGridBase = `
     --_head: 44px;
     --_pad: ${space(12)};
     --_line: 1px solid var(--cuttle-color-border);
+    --_box: 18px;
+    --_box-line: 1px;
+    --_box-radius: 2px;
     box-sizing: border-box;
     position: relative;
     display: flex;
@@ -50,6 +53,48 @@ export const dataGridBase = `
     outline-offset: calc(-1 * var(--cuttle-focus-width));
   }
   [data-numeric] { justify-content: flex-end; font-variant-numeric: tabular-nums; }
+  [part="header"] { gap: ${space(4)}; }
+  [data-sortable] { cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+  [data-choosable] { cursor: pointer; }
+  [part="sort-icon"] { width: 18px; height: 18px; opacity: 0; transition: rotate var(--cuttle-duration-fast) var(--cuttle-easing); }
+  [aria-sort="ascending"] > [part="sort-icon"], [aria-sort="descending"] > [part="sort-icon"] { opacity: 1; }
+  [aria-sort="descending"] > [part="sort-icon"] { rotate: 180deg; }
+  @media (hover: hover) { [data-sortable][aria-sort="none"]:hover > [part="sort-icon"] { opacity: 0.6; } }
+  [data-numeric] > [part="sort-icon"] { order: -1; }
+  [part="sort-number"] { font-size: 0.75em; }
+  [data-choose] { justify-content: center; padding-inline: 0; cursor: pointer; }
+  [part="checkbox"] {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--_box);
+    height: var(--_box);
+    border: var(--_box-line) solid var(--cuttle-border-control);
+    border-radius: var(--_box-radius);
+    outline: none;
+  }
+  [part="checkbox"]:focus-visible {
+    outline: var(--cuttle-focus-width) solid var(--cuttle-focus);
+    outline-offset: var(--cuttle-focus-offset);
+  }
+  [part="mark"] { display: none; width: 100%; height: 100%; stroke-width: 3; }
+  :is([aria-checked="true"], [aria-checked="mixed"]) > [part="mark"] { display: block; }
+  [part="checkbox"]:is([aria-checked="true"], [aria-checked="mixed"]) {
+    border-color: var(--cuttle-color-primary);
+    background-color: var(--cuttle-color-primary);
+    color: var(--cuttle-color-on-primary);
+  }
+  [part="checkbox"][aria-disabled="true"] { opacity: 0.5; }
+  .status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   .text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .cell ::slotted(*) { min-width: 0; }
   [part="empty"] {
@@ -66,10 +111,23 @@ export const dataGridBase = `
   [part="empty"] ::slotted(*) { pointer-events: auto; }
   .probe { position: absolute; width: 0; height: var(--_row); visibility: hidden; }
   .edge { position: absolute; outline: none; }
+  @media (prefers-reduced-motion: reduce) { [part="sort-icon"] { transition: none; } }
 `;
 
 /** Windows high contrast mode, after the theme. */
 export const dataGridForcedColors = `
   [part="base"] { --_line: 1px solid CanvasText; }
-  .cell:focus-visible { outline-color: Highlight; }
+  .cell:focus-visible, [part="checkbox"]:focus-visible { outline-color: Highlight; }
+  [part="row"][aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  [aria-selected="true"] .cell:focus-visible { outline-color: HighlightText; }
+  [part="checkbox"] { border-color: ButtonText; }
+  [part="checkbox"]:is([aria-checked="true"], [aria-checked="mixed"]) {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+  [aria-selected="true"] [part="checkbox"] { border-color: HighlightText; }
+  [aria-selected="true"] [part="checkbox"]:focus-visible { outline-color: HighlightText; }
+  [part="checkbox"][aria-disabled="true"] { border-color: GrayText; opacity: 1; }
 `;

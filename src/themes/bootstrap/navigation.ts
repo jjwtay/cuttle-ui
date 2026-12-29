@@ -92,12 +92,13 @@ export const table = `
 
 /** For the data grid. Bootstrap has none, so it is made of its table. */
 export const dataGrid = `
-  [part="base"] { --_row: 41px; --_head: 41px; --_pad: ${space(8)}; --_line: ${LINE}; ${text} }
+  [part="base"] { --_box: 16px; --_box-radius: 0.25em; --_row: 41px; --_head: 41px; --_pad: ${space(8)}; --_line: ${LINE}; ${text} }
   [data-size="small"] { --_row: 33px; --_head: 33px; --_pad: ${space(4)}; }
   [data-size="large"] { --_row: 49px; --_head: 49px; --_pad: ${space(12)}; }
   [part="header"] { font-weight: 700; }
   [data-striped] [data-odd] { background-color: ${ink("5%")}; }
   @media (hover: hover) { [part="row"]:hover { background-color: ${ink("7.5%")}; } }
+  [part="row"][aria-selected="true"] { background-color: ${mix("var(--cuttle-color-primary-text)", "14%")}; }
 `;
 
 /** For the tree. */

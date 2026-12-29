@@ -14,6 +14,8 @@ export interface Column {
   readonly format: string | undefined;
   readonly unit: "milliseconds" | "seconds";
   readonly derived: boolean;
+  /** Whether the reader sees it. A column that is hidden can still be sorted. */
+  readonly isShown: boolean;
   /** What the app has set for it. */
   readonly settings: PropertySchema;
 }
@@ -44,23 +46,22 @@ const firstValue = (rows: readonly object[], key: string): unknown => {
   return undefined;
 };
 
-/** The columns that show, from the first to the last. */
+/** All columns, from the first to the last. */
 export const columnsOf = (sources: ColumnSources): readonly Column[] => {
   const { rows, schema, uiSchema, columnOrder, rowKey, warn } = sources;
   const inData = keysOfRows(rows);
   const settingsOf = (key: string): PropertySchema =>
     (Object.hasOwn(uiSchema, key) ? uiSchema[key] : undefined) ?? {};
 
-  const make = (key: string): Column | undefined => {
+  const make = (key: string): Column => {
     const settings = settingsOf(key);
-    if (settings.hide) return undefined;
     const derived = settings.derived ?? false;
     const described = describedBy(schema, key);
     const value = derived ? undefined : firstValue(rows, key);
     if (rows.length > 0 && !derived && !described && isEmpty(value) && !inData.has(key))
       warn(`No row has "${key}", which is in uiSchema. Set derived when that is right.`);
     const type = settings.type ?? described?.type ?? typeOfValue(value);
-    if (type === "object" && !settings.format && !settings.cell) return undefined;
+    const isReadable = type !== "object" || Boolean(settings.format ?? settings.cell);
     return {
       key,
       title: settings.title ?? described?.title ?? titleOf(key, settings.humanize ?? true),
@@ -70,6 +71,7 @@ export const columnsOf = (sources: ColumnSources): readonly Column[] => {
       format: settings.format ?? (key === rowKey && type !== "timestamp" ? "text" : undefined),
       unit: settings.unit ?? "milliseconds",
       derived,
+      isShown: isReadable && !settings.hide,
       settings,
     };
   };
@@ -82,5 +84,5 @@ export const columnsOf = (sources: ColumnSources): readonly Column[] => {
   for (const key of own.filter((one) => !settingsOf(one).derived)) known.add(key);
   for (const key of own) known.add(key);
   const ordered = new Set([...columnOrder.filter((key) => known.has(key)), ...known]);
-  return [...ordered].map(make).filter((column) => column !== undefined);
+  return [...ordered].map(make);
 };

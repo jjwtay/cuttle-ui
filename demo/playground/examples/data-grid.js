@@ -12,7 +12,7 @@ export const dataGrid = {
   name: "data-grid",
   title: "Data grid",
   category: "Content",
-  text: "A table for many rows. It is being built: sorting, filters, choosing rows and a toolbar come next.",
+  text: "A table for many rows. It is being built: filters, a toolbar and changing columns come next.",
   examples: [
     {
       title: "Basic",
@@ -140,6 +140,61 @@ export const dataGrid = {
     hours: (index * 7919) % 2000,
     seen: 1798564362000 - index * 3_600_000,
   }));
+</script>`,
+    },
+    {
+      title: "Sorting, and saving it",
+      text: "Press a header, or Enter on it. With shift, it sorts by one more column. What the reader changes is in state, as JSON.",
+      code: `${GRID()}
+<pre id="saved"></pre>
+
+<script type="module">
+  const grid = document.querySelector("cuttle-data-grid");
+  const saved = document.querySelector("#saved");
+  const priorities = ["low", "normal", "high"];
+  grid.sortTypes = {
+    priority: (a, b) => priorities.indexOf(a) - priorities.indexOf(b),
+  };
+  grid.uiSchema = { priority: { sort: "priority" }, note: { sort: false } };
+  grid.rows = [
+    { id: 1, task: "Item 10", priority: "low", note: "Cannot be sorted" },
+    { id: 2, task: "Item 9", priority: "high", note: "" },
+    { id: 3, task: "zoom", priority: "normal", note: "" },
+    { id: 4, task: "Ask", priority: "high", note: "" },
+  ];
+  // Your app would load this from where it saved it.
+  grid.state = { sort: { priority: -1, task: 1 } };
+  saved.textContent = JSON.stringify(grid.state);
+  grid.addEventListener("cuttle-state", ({ detail }) => {
+    saved.textContent = JSON.stringify(detail.state);
+  });
+</script>`,
+    },
+    {
+      title: "Choosing several rows",
+      text: "Space chooses a row, with shift all from the last one, and Ctrl + A all rows.",
+      code: `${GRID(' choose="several"')}
+<p id="chosen">2 chosen</p>
+
+<script type="module">
+  const grid = document.querySelector("cuttle-data-grid");
+  grid.uiSchema = { name: { rowHeader: true }, seen: { type: "timestamp", format: "date" } };
+  grid.rows = ${PEOPLE};
+  grid.values = [1, 3];
+  grid.addEventListener("change", () => {
+    document.querySelector("#chosen").textContent = grid.values.length + " chosen";
+  });
+</script>`,
+    },
+    {
+      title: "Choosing one row",
+      code: `${GRID(' choose="one"')}
+
+<script type="module">
+  const grid = document.querySelector("cuttle-data-grid");
+  grid.uiSchema = { id: { hide: true }, seen: { hide: true } };
+  grid.rows = ${PEOPLE};
+  grid.values = [2];
 </script>`,
     },
     {

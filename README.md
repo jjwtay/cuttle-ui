@@ -73,6 +73,8 @@ Open <http://localhost:4173/>. Every example is a live component with code that 
 | `cuttle-remove` | `<cuttle-chip>`                                                                                                                                                                                                                                  | Its cross is pressed. Can be stopped                                                                                         |
 | `cuttle-reject` | `<cuttle-file-field>`                                                                                                                                                                                                                            | Dropped files are of another type, or too many. `detail.files` has them                                                      |
 | `cuttle-search` | `<cuttle-combobox>`                                                                                                                                                                                                                              | The reader has typed another text to search for, and has paused. `detail.text` has it. Empty when the reader stops searching |
+| `cuttle-sort`   | `<cuttle-data-grid>`                                                                                                                                                                                                                             | The reader sorts. `detail.sort` is the new order, such as `{ team: 1, age: -1 }`. Can be stopped                             |
+| `cuttle-state`  | `<cuttle-data-grid>`                                                                                                                                                                                                                             | The reader has changed something in `state`. `detail.state` has all of it, to save                                           |
 
 ```js
 const dialog = document.querySelector("cuttle-dialog");
@@ -157,4 +159,4 @@ With `preventDefault()`, React can also decide by itself what is on the page:
 
 ## License
 
-[MIT](LICENSE). It contains Lit, see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+[MIT](LICENSE). It contains Lit and mingo, see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

@@ -8,7 +8,8 @@ const ALLOWED: Readonly<Record<string, readonly string[]>> = { "dist/react.d.ts"
 
 /** What is wrong with a published file: imports that a browser cannot find, or Node.js globals. */
 export function problemsOf(text: string, allowed: readonly string[] = []): readonly string[] {
-  const specifiers = [...text.matchAll(/\b(?:from|import)\s*\(?\s*["']([^"']+)["']/g)].map(
+  // Without white space, which a name never has, but an error text such as `from" must be` does.
+  const specifiers = [...text.matchAll(/\b(?:from|import)\s*\(?\s*["']([^"'\s]+)["']/g)].map(
     (match) => match[1] ?? "",
   );
   return [

@@ -8,6 +8,10 @@ it("accepts files that a browser can load by itself", () => {
   ).toEqual([]);
 });
 
+it("does not take a text for an import", () => {
+  expect(problemsOf('fail("$from" must be a list"); fail("the from" must be a list")')).toEqual([]);
+});
+
 it.each([
   ['import { html } from "lit";', 'imports "lit"'],
   ['import "./styles.css";', 'imports "./styles.css"'],

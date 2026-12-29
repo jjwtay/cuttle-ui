@@ -23,7 +23,7 @@ Cuttle (`cuttle-ui`) is a library of web components that take on the look of dif
 - **Linter:** `oxlint`
 - **Formatter:** `oxfmt`
 - **Test Runner:** Vitest, with type-level tests, and in real browsers for what needs a DOM (`*.browser.ts`)
-- **Compiler:** `tsc`. Only the shared file with Lit is bundled.
+- **Compiler:** `tsc`. Only the files with Lit and with mingo are bundled.
 
 ## Repository Structure
 
@@ -35,6 +35,7 @@ One package at the root of the repository. It is not a monorepo.
 │   ├── themes/<theme>/       # One framework theme: its style, component CSS, colors and behaviors
 │   └── internal/
 │       ├── lit.ts            # The only module that imports Lit
+│       ├── mingo.ts          # The only module that imports mingo, for the data grid
 │       └── <component>/      # The small modules a component is made of
 ├── tests/                    # Unit, type-level and browser tests mirroring src/
 ├── demo/                     # Not published

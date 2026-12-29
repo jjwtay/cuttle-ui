@@ -16,7 +16,10 @@ const make = (sources: Partial<ColumnSources>, warnings: string[] = []) =>
     warn: (text) => warnings.push(text),
     ...sources,
   });
-const keys = (sources: Partial<ColumnSources>): string[] => make(sources).map(({ key }) => key);
+const keys = (sources: Partial<ColumnSources>): string[] =>
+  make(sources)
+    .filter(({ isShown }) => isShown)
+    .map(({ key }) => key);
 const typeOf = (sources: Partial<ColumnSources>): string | undefined => make(sources)[0]?.type;
 const only = (property: object, more: object = {}) =>
   make({ schema: { properties: { a: property }, ...more } })[0];
@@ -76,6 +79,11 @@ describe("columns", () => {
   });
   it("hides a column only when it says so", () => {
     expect(keys({ rows: [{ a: 1, b: 2 }], uiSchema: { a: { hide: true }, b: {} } })).toEqual(["b"]);
+  });
+  it("still knows a column that is hidden, because it can be sorted", () => {
+    expect(make({ rows: [{ a: 1 }], uiSchema: { a: { hide: true } } })).toMatchObject([
+      { key: "a", type: "number", isShown: false },
+    ]);
   });
   it("shows an object only with a format or a cell", () => {
     const rows = [{ a: { x: 1 }, b: { x: 1 }, c: { x: 1 }, d: [1] }];
@@ -165,6 +173,7 @@ describe("a JSON Schema", () => {
       $defs: { home: { type: "object", properties: { city: { title: "Town" } } } },
     };
     expect(make({ schema, uiSchema: { "home.city": {} } })).toMatchObject([
+      { key: "home", isShown: false },
       { key: "home.city", title: "Town" },
     ]);
   });

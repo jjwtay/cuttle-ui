@@ -1,6 +1,6 @@
 # Plan: data grid
 
-Status: **decided**, and step 1 is built. The decisions are at the end.
+Status: **decided**, and steps 1 and 2 are built. The decisions are at the end.
 
 Many rows of data in columns, to sort, filter, choose from and go through with the keyboard. The rows are data, and not elements. A short table that is only read still goes in `<cuttle-table>`, which stays as it is.
 
@@ -448,6 +448,16 @@ In Chromium, Firefox and WebKit, in small trials without themes:
 - Without a height from the page the grid is 400 pixels high, because it has to know what is in view. With `height: auto` it draws at most 200 rows, and the console says why.
 - An empty value stays empty, and a formatter of the app is not asked for it, unless the column is derived.
 - `Date` objects are not times, because JSON does not have them.
+
+### What step 2 showed
+
+- mingo leaves the list of the app alone, gives back the same rows, and keeps the order of equal ones. So a function of the app for one column works together with mingo for the others: the grid sorts by the last key first.
+- The order is only calculated again when something that it depends on changes. So choosing a row does not sort 100,000 rows.
+- The focus follows its row when the order changes.
+- A checkbox has the focus itself, and not the cell around it. Then a screen reader says whether it is checked.
+- The arrow in a header has a part but no slot. A slot only takes one element, and there is an arrow in every header. An app that wants another one uses a header widget.
+- With `choose="one"` a press on a row chooses it. With `several`, only its checkbox and the keyboard do, so that a reader can select text.
+- A column that is hidden can still be sorted.
 
 ## Keyboard
 

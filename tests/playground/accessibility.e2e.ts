@@ -63,6 +63,14 @@ const GRID = `<cuttle-data-grid label="People" striped style="height: 200px"></c
     });
   </script>
   <cuttle-data-grid label="Nobody" style="height: 200px"></cuttle-data-grid>`;
+const CHOICE = `<cuttle-data-grid label="Tasks" choose="several" style="height: 200px"></cuttle-data-grid>
+  <script>
+    Object.assign(document.querySelector("cuttle-data-grid[choose]"), {
+      rows: [{ id: 1, name: "Ada", age: 36 }, { id: 2, name: "Bo", age: 41 }, { name: "Cy", age: 2 }],
+      values: [1],
+      state: { sort: { name: 1, age: -1 } },
+    });
+  </script>`;
 /** The components that show and order things. */
 const CONTENT = `
   ${INTENTS.map(
@@ -124,7 +132,7 @@ const CONTROLS = `
   <cuttle-date-range-picker label="Holiday" value="2026-12-24" end="2027-01-03"></cuttle-date-range-picker>
   <cuttle-time-picker label="Alarm" value="14:30"></cuttle-time-picker>
   <cuttle-calendar value="2026-12-24" min="2026-12-05"></cuttle-calendar>
-  ${GRID}`;
+  ${GRID}${CHOICE}`;
 const POPOVER = `<cuttle-popover open><cuttle-button slot="trigger">More</cuttle-button>
   <span slot="title">Title</span>Text <cuttle-button intent="primary">Save</cuttle-button></cuttle-popover>`;
 const DRAWER = `<cuttle-drawer open closable><span slot="title">Title</span>
@@ -370,7 +378,7 @@ it.concurrent.each(Object.keys(THEMES))(
       <cuttle-calendar value="2026-12-24"></cuttle-calendar>
       <cuttle-chip removable>Chip</cuttle-chip>
       <cuttle-tree><cuttle-tree-item lazy open error="No">Row</cuttle-tree-item></cuttle-tree>
-      <cuttle-alert closable>Text</cuttle-alert>`,
+      <cuttle-alert closable>Text</cuttle-alert>${CHOICE}`,
       { theme, color: "light" },
     );
     for (const selector of [
@@ -382,6 +390,8 @@ it.concurrent.each(Object.keys(THEMES))(
       "cuttle-tree-item [part=row]",
       "cuttle-tree-item [part=retry]",
       "cuttle-alert [part=close]",
+      "cuttle-data-grid [data-sortable] >> nth=0",
+      "cuttle-data-grid [part=checkbox] >> nth=1",
     ]) {
       const part = page.locator(selector);
       const shadow = (): Promise<string> =>

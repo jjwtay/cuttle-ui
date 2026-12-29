@@ -88,11 +88,12 @@ export const table = `
 
 /** For the data grid, which has the look of its table. */
 export const dataGrid = `
-  [part="base"] { --_row: 44px; --_head: 33px; --_pad: ${space(8)}; ${text} }
+  [part="base"] { --_box: 16px; --_row: 44px; --_head: 33px; --_pad: ${space(8)}; ${text} }
   [data-size="small"] { --_row: 34px; }
   [data-size="large"] { --_row: 56px; --_head: 44px; }
   [data-striped] [data-odd] { background-color: ${ink("3%")}; }
   @media (hover: hover) { [part="row"]:hover { background-color: ${HOVER}; } }
+  [part="row"][aria-selected="true"] { background-color: var(--cuttle-color-primary-soft); color: var(--cuttle-color-on-primary-soft); }
 `;
 
 /** For the tree. */

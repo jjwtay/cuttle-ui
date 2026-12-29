@@ -52,6 +52,8 @@ const PRESSED: Readonly<Partial<Record<ComponentName, string>>> = {
     ':is([part="toggle"], [part~="cell"]):not(:disabled, [aria-disabled="true"]):active',
   "tree-item":
     '[part="base"]:not([data-disabled]) > [part="row"]:active, [part="arrow"]:active, [part="retry"]:active',
+  "data-grid":
+    '[data-sortable]:active, [data-choosable]:active, [data-choose]:active [part="checkbox"]',
   chip: '[part="remove"]:active, [part="base"]:has([part="action"]:active) [part="effects"]',
   alert: '[part="close"]:active',
   toast: '[part="close"]:active',

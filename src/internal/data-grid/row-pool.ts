@@ -22,6 +22,15 @@ export class RowPool {
     return this.#elements.get(index);
   }
 
+  /** Gives the element of a row to another row. That one gets the element in return. */
+  move(from: number, to: number): void {
+    const [element, other] = [this.#elements.get(from), this.#elements.get(to)];
+    if (!element || from === to) return;
+    this.#elements.set(to, element);
+    if (other) this.#elements.set(from, other);
+    else this.#elements.delete(from);
+  }
+
   /**
    * Draws these rows, from the first to the last. The element that is kept never moves in the page,
    * because it would lose the focus.

@@ -98,7 +98,11 @@ const collect = async (name: string): Promise<Record<"parts" | "slots" | "states
     look(element);
     if (name === "data-grid") {
       // Rows are not an attribute.
-      Reflect.set(element, "rows", [{ id: 1 }]);
+      Object.assign(element, {
+        rows: [{ id: 1, a: 2 }],
+        choose: "several",
+        state: { sort: { id: 1, a: 1 } },
+      });
       await rendered(element);
       look(element);
     }

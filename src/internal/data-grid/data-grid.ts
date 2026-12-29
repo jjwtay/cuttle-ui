@@ -4,15 +4,24 @@ import type { ControlSize } from "../form/field.js";
 import { html, nothing, render } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
 import { languageOf } from "../picker/language.js";
-import { columnsOf } from "./columns.js";
-import type { Column } from "./columns.js";
-import { focusableIn, focused } from "./focus.js";
-import { formatOf, textOf, ZONED } from "./formatters.js";
-import type { FormatColumn, Formatters } from "./formatters.js";
+import type { Collation } from "../mingo.js";
+import { chosenIn, isRowKey, withAll, withRange } from "./choice.js";
+import type { RowKey } from "./choice.js";
+import { focusableIn, focused, isFocusable } from "./focus.js";
+import { formatOf, textOf } from "./formatters.js";
+import type { Formatters } from "./formatters.js";
+import { placeAfter } from "./keys.js";
+import type { Place } from "./keys.js";
 import { RowPool } from "./row-pool.js";
 import type { UiSchema } from "./settings.js";
+import { shownColumnsOf, widthsOf } from "./shown-columns.js";
+import type { ShownColumn } from "./shown-columns.js";
+import { nextSort, sortedRows, withDirection } from "./sorting.js";
+import type { Sort, SortTypes } from "./sorting.js";
+import { withSort } from "./state.js";
+import type { GridSortDetail, GridState, GridStateDetail } from "./state.js";
 import { dataGridBase, dataGridForcedColors } from "./styles.js";
-import { timeZoneOf } from "./time-zone.js";
+import { checkboxCell, headerCell } from "./templates.js";
 import { valueAt } from "./values.js";
 import { offsetFor, rowsInView } from "./window.js";
 import type { View } from "./window.js";
@@ -23,19 +32,37 @@ import type { Widgets } from "./widgets.js";
 const MORE = 4;
 /** More rows at once are a mistake: the grid has no height of its own. */
 const MOST = 200;
-/** A column without a width is at least this wide. */
-const NARROWEST = 120;
 /** How often a text such as "5 minutes ago" is written again. */
 const REFRESH = 30_000;
-const MONTH = 31 * 86_400_000;
+/** How many rows a reader can choose. */
+export type GridChoose = "none" | "one" | "several";
 
-/** A column with what is needed to write its texts. */
-interface ShownColumn extends Column, FormatColumn {
-  /** The tag of the widget in its cells. */
-  readonly cellTag: string | undefined;
-  readonly headerTag: string | undefined;
-  readonly isNumeric: boolean;
-}
+/** Puts the rows in order. Written as a method, so that an app can give the rows their type. */
+export type SortRows = {
+  sort(
+    rows: readonly object[],
+    sort: Sort,
+    /** What the grid does by itself. */
+    usual: (rows: readonly object[], sort: Sort) => readonly object[],
+  ): readonly object[];
+}["sort"];
+
+/** What the columns depend on. Reading them from many rows takes time. */
+const FOR_COLUMNS = [
+  "rows",
+  "schema",
+  "uiSchema",
+  "columnOrder",
+  "rowKey",
+  "timeZone",
+  "locale",
+  "yesLabel",
+  "noLabel",
+  "formatters",
+  "cellWidgets",
+  "headerWidgets",
+];
+const FOR_ORDER = ["sortTypes", "sortRows", "collation"];
 
 const isIn = (event: Event, element: Element | null | undefined): boolean =>
   element ? event.composedPath().includes(element) : false;
@@ -45,19 +72,28 @@ const isIn = (event: Event, element: Element | null | undefined): boolean =>
  * Give it a height with CSS.
  *
  * Slot: `empty`, for when there are no rows.
- * Parts: `base`, `grid`, `header-row`, `header`, `row`, `cell` and `empty`.
+ * Parts: `base`, `grid`, `header-row`, `header`, `sort-icon`, `sort-number`, `row`, `cell`,
+ * `checkbox`, `mark` and `empty`.
+ * Events: `input` and `change` when the reader chooses other rows, `cuttle-sort` when the reader
+ * sorts, which can be stopped, and `cuttle-state` when the reader has changed something in `state`.
  */
 export class CuttleDataGrid extends CuttleElement {
   static override properties: Readonly<Record<string, PropertyOptions>> = {
     label: {},
     size: { reflect: true, useDefault: true },
     striped: { type: Boolean, reflect: true },
+    choose: { reflect: true, useDefault: true },
     locale: {},
     rowKey: { attribute: "row-key" },
     timeZone: { attribute: "time-zone" },
     emptyLabel: { attribute: "empty-label" },
     yesLabel: { attribute: "yes-label" },
     noLabel: { attribute: "no-label" },
+    chooseLabel: { attribute: "choose-label" },
+    chooseAllLabel: { attribute: "choose-all-label" },
+    ascendingLabel: { attribute: "ascending-label" },
+    descendingLabel: { attribute: "descending-label" },
+    unsortedLabel: { attribute: "unsorted-label" },
     rows: { attribute: false },
     schema: { attribute: false },
     uiSchema: { attribute: false },
@@ -65,6 +101,11 @@ export class CuttleDataGrid extends CuttleElement {
     formatters: { attribute: false },
     cellWidgets: { attribute: false },
     headerWidgets: { attribute: false },
+    sortTypes: { attribute: false },
+    sortRows: { attribute: false },
+    collation: { attribute: false },
+    state: { attribute: false },
+    values: { attribute: false },
   };
 
   /** Its name for a screen reader. */
@@ -73,6 +114,8 @@ export class CuttleDataGrid extends CuttleElement {
   declare size: ControlSize;
   /** Whether every other row has a background. */
   declare striped: boolean;
+  /** How many rows the reader can choose. Several have checkboxes. Default: `none`. */
+  declare choose: GridChoose;
   /** The language of numbers and dates. Default: that of the page, or of the browser. */
   declare locale: string;
   /** The key that tells rows apart. Default: `id`. */
@@ -85,6 +128,16 @@ export class CuttleDataGrid extends CuttleElement {
   declare yesLabel: string;
   /** The text for `false`. Default: `No`. */
   declare noLabel: string;
+  /** What the checkbox of a row does, before the name of the row. Default: `Choose`. */
+  declare chooseLabel: string;
+  /** What the checkbox in the header does. Default: `Choose all rows`. */
+  declare chooseAllLabel: string;
+  /** What a screen reader hears after sorting. Default: `ascending`. */
+  declare ascendingLabel: string;
+  /** Default: `descending`. */
+  declare descendingLabel: string;
+  /** Default: `not sorted`. */
+  declare unsortedLabel: string;
   /** The data. The grid never changes it, and shows a change only in another list. */
   declare rows: readonly object[];
   /** A JSON Schema of one row, that says what the data is. */
@@ -99,6 +152,16 @@ export class CuttleDataGrid extends CuttleElement {
   declare cellWidgets: Widgets;
   /** Tag names of web components for a header, by the name that `header` has. */
   declare headerWidgets: Widgets;
+  /** Functions that compare two values, by a type of data, or by the name that `sort` has. */
+  declare sortTypes: SortTypes;
+  /** Puts all rows in order, instead of what the grid does. */
+  declare sortRows: SortRows | undefined;
+  /** How texts are sorted. `false` for the plain order of MongoDB. Default: as in the language. */
+  declare collation: Collation | false | undefined;
+  /** What the reader has changed: plain JSON, to read, to set and to save. */
+  declare state: GridState;
+  /** The keys of the chosen rows. */
+  declare values: readonly RowKey[];
 
   protected override readonly component = "data-grid";
   protected override readonly componentStyles = {
@@ -106,7 +169,21 @@ export class CuttleDataGrid extends CuttleElement {
     forcedColors: dataGridForcedColors,
   };
 
+  /** All columns, also those that are hidden. */
+  #known: readonly ShownColumn[] = [];
+  /** Those that show. */
   #columns: readonly ShownColumn[] = [];
+  /** The rows in the order of the reader. */
+  #rows: readonly object[] = [];
+  #language = "";
+  /** The order that the rows have now, as text. */
+  #sorted = "";
+  /** The chosen rows, to look them up. */
+  #chosen: ReadonlySet<RowKey> = new Set();
+  /** The row that was chosen last, where a range starts. */
+  #from: RowKey | undefined;
+  /** What a screen reader hears. */
+  #status = "";
   /** The cell that Tab goes to. Row 0 has the headers. */
   #active = { row: 0, column: 0 };
   /** The element that has the tab stop. */
@@ -143,6 +220,12 @@ export class CuttleDataGrid extends CuttleElement {
     this.emptyLabel = "No rows";
     this.yesLabel = "Yes";
     this.noLabel = "No";
+    this.chooseLabel = "Choose";
+    this.chooseAllLabel = "Choose all rows";
+    this.ascendingLabel = "ascending";
+    this.descendingLabel = "descending";
+    this.unsortedLabel = "not sorted";
+    this.choose = "none";
     this.rows = [];
     this.schema = undefined;
     this.uiSchema = {};
@@ -150,6 +233,16 @@ export class CuttleDataGrid extends CuttleElement {
     this.formatters = {};
     this.cellWidgets = {};
     this.headerWidgets = {};
+    this.sortTypes = {};
+    this.sortRows = undefined;
+    this.collation = undefined;
+    this.state = {};
+    this.values = [];
+  }
+
+  /** The rows as the reader has them: in the order of the reader. Only to read. */
+  get view(): readonly object[] {
+    return this.#rows;
   }
 
   override connectedCallback(): void {
@@ -179,56 +272,85 @@ export class CuttleDataGrid extends CuttleElement {
 
   protected override willUpdate(changed: ReadonlyMap<PropertyKey, unknown>): void {
     super.willUpdate(changed);
-    const { zone, isKnown } = timeZoneOf(this.timeZone);
-    if (!isKnown) this.#warn(`There is no time zone "${this.timeZone}", so times are in UTC.`);
+    const has = (names: readonly string[]): boolean => names.some((name) => changed.has(name));
     const language = languageOf(this, this.locale);
-    const columns = columnsOf({
+    const isOther = has(FOR_COLUMNS) || language !== this.#language;
+    this.#language = language;
+    if (isOther) this.#readColumns();
+    const sorted = JSON.stringify(this.#sort);
+    if (isOther || has(FOR_ORDER) || sorted !== this.#sorted) this.#order();
+    this.#sorted = sorted;
+    if (changed.has("values")) this.#chosen = new Set(this.values);
+    this.#active = {
+      row: Math.min(this.#active.row, this.#rows.length),
+      column: Math.max(0, Math.min(this.#active.column, this.#columns.length + this.#lead - 1)),
+    };
+  }
+  /** Reads the columns from the data and the settings. */
+  #readColumns(): void {
+    this.#known = shownColumnsOf({
       rows: this.rows,
       schema: this.schema,
       uiSchema: this.uiSchema,
       columnOrder: this.columnOrder,
       rowKey: this.rowKey,
+      timeZone: this.timeZone,
+      language: this.#language,
+      yes: this.yesLabel,
+      no: this.noLabel,
+      formatters: this.formatters,
+      cellWidgets: this.cellWidgets,
+      headerWidgets: this.headerWidgets,
+      widgets: this.#widgets,
       warn: this.#warn,
     });
-    this.#columns = columns.map((column) => {
-      const { cell, header } = column.settings;
-      const isZoned =
-        this.timeZone !== "" &&
-        column.type === "timestamp" &&
-        ZONED.includes(formatOf(column)) &&
-        !Object.hasOwn(this.formatters, formatOf(column));
-      const name = /^[+-]/.test(zone) ? `UTC${zone}` : zone;
-      return {
-        ...column,
-        title: isZoned ? `${column.title} (${name})` : column.title,
-        language,
-        timeZone: zone,
-        yes: this.yesLabel,
-        no: this.noLabel,
-        cellTag: this.#widgets.tagOf(this.cellWidgets, cell, "cellWidgets"),
-        headerTag: this.#widgets.tagOf(this.headerWidgets, header, "headerWidgets"),
-        isNumeric: column.type === "number" || column.type === "integer",
-      };
-    });
-    if (changed.has("rows") || changed.has("uiSchema")) this.#checkTimes();
-    this.#active = {
-      row: Math.min(this.#active.row, this.rows.length),
-      column: Math.max(0, Math.min(this.#active.column, this.#columns.length - 1)),
-    };
+    this.#columns = this.#known.filter(({ isShown }) => isShown);
   }
-  /** Times that are all in January 1970 are probably in another unit. */
-  #checkTimes(): void {
-    for (const { key, type, unit } of this.#columns) {
-      if (type !== "timestamp" || unit === "seconds") continue;
-      const times = this.rows.map((row) => valueAt(row, key)).filter((one) => one);
-      if (
-        times.length > 0 &&
-        times.every((one) => typeof one === "number" && one > 0 && one < MONTH)
-      )
-        this.#warn(`All times of "${key}" are in January 1970. Is its unit "seconds"?`);
-    }
+  get #sort(): Sort {
+    return this.state.sort ?? {};
   }
-
+  /** Puts the rows in order. The focus stays on its row. */
+  #order(): void {
+    const before = this.#active.row - 1;
+    const row = this.#rows[before];
+    const usual = (rows: readonly object[], sort: Sort): readonly object[] =>
+      sortedRows({
+        rows,
+        sort,
+        columns: this.#known,
+        sortTypes: this.sortTypes,
+        collation: this.collation,
+        language: this.#language,
+        textOf: (key, one) => this.#textOf(key, one),
+        warn: this.#warn,
+      });
+    this.#rows = this.sortRows?.(this.rows, this.#sort, usual) ?? usual(this.rows, this.#sort);
+    if (!row) return;
+    const key = this.#keyOf(row);
+    const same = this.#rows.indexOf(row);
+    const after =
+      same === -1 && isRowKey(key) ? this.#rows.findIndex((one) => this.#keyOf(one) === key) : same;
+    if (after === -1) return;
+    this.#pool.move(before, after);
+    this.#active = { ...this.#active, row: after + 1 };
+  }
+  #textOf(key: string, row: object): string {
+    const column = this.#known.find((one) => one.key === key);
+    if (!column) return "";
+    return this.#write(column, row, Date.now()).text;
+  }
+  #write(column: ShownColumn, row: object, now: number): { value: unknown; text: string } {
+    const value = column.derived ? undefined : valueAt(row, column.key);
+    const { formatters } = this;
+    return { value, text: textOf({ value, row, column, formatters, now, warn: this.#warn }) };
+  }
+  #keyOf(row: object | undefined): unknown {
+    return row && valueAt(row, this.rowKey);
+  }
+  /** How many columns are before those of the data: the one with the checkboxes. */
+  get #lead(): number {
+    return this.choose === "several" ? 1 : 0;
+  }
   protected override render(): unknown {
     const label = this.getAttribute("aria-label") ?? (this.label || nothing);
     return html`<div part="base" data-size=${this.size} ?data-striped=${this.striped}>
@@ -238,66 +360,67 @@ export class CuttleDataGrid extends CuttleElement {
         role="grid"
         tabindex=${this.#columns.length > 0 ? -1 : 0}
         aria-label=${label}
-        aria-rowcount=${this.rows.length + 1}
-        aria-colcount=${this.#columns.length}
+        aria-rowcount=${this.#rows.length + 1}
+        aria-colcount=${this.#columns.length + this.#lead}
+        aria-multiselectable=${this.choose === "several" ? "true" : nothing}
         @scroll=${this.#scrolled}
         @pointerdown=${this.#pressed}
         @focusin=${this.#entered}
         @focusout=${this.#left}
         @keydown=${this.#keyPressed}
+        @click=${this.#clicked}
       >
         <div class="head" role="rowgroup">
           <div part="header-row" role="row" aria-rowindex="1">
-            ${this.#columns.map((column, index) => this.#header(column, index))}
+            ${this.#lead ? this.#chooseAll() : nothing}
+            ${this.#columns.map((column, index) => headerCell(column, index + this.#lead + 1, this.#sort))}
           </div>
         </div>
         <div class="body" role="rowgroup"></div>
       </div>
       <div role="status">
         ${
-          this.rows.length === 0
+          this.#rows.length === 0
             ? html`<div part="empty"><slot name="empty">${this.emptyLabel}</slot></div>`
             : nothing
         }
       </div>
+      <div class="status" role="status">${this.#status}</div>
       <span class="edge" tabindex="-1"></span>
       <div class="probe"></div>
     </div>`;
   }
-  #header(column: ShownColumn, index: number): unknown {
-    const { title, description, headerTag, key, isNumeric } = column;
-    const text = html`<span class="text">${title}</span>`;
-    return html`<div
-      part="header"
-      class="cell"
-      role="columnheader"
-      tabindex="-1"
-      aria-colindex=${index + 1}
-      aria-description=${description ?? nothing}
-      title=${description ?? nothing}
-      ?data-numeric=${isNumeric}
-    >
-      ${headerTag ? html`<slot name=${`header-${key}`}>${text}</slot>` : text}
-    </div>`;
+  #chooseAll(): unknown {
+    const keys = this.#rows.map((row) => this.#keyOf(row));
+    const checked = ({ all: true, some: "mixed", none: false } as const)[
+      chosenIn(this.#chosen, keys)
+    ];
+    return checkboxCell("header", { checked, label: this.chooseAllLabel });
   }
 
   protected override updated(changed: ReadonlyMap<PropertyKey, unknown>): void {
     super.updated(changed);
     const base = this.shadowRoot?.querySelector<HTMLElement>('[part="base"]');
-    const widths = this.#columns.map(({ settings }) => settings.width);
-    base?.style.setProperty(
-      "--_columns",
-      widths.map((width) => (width ? `${width}px` : `minmax(${NARROWEST}px, 1fr)`)).join(" "),
-    );
-    const width = widths.reduce<number>((sum, one) => sum + (one ?? NARROWEST), 0);
-    base?.style.setProperty("--_width", `${width}px`);
+    const { columns, atLeast } = widthsOf(this.#columns, this.#lead > 0);
+    base?.style.setProperty("--_columns", columns);
+    base?.style.setProperty("--_width", atLeast);
 
     const headers = new Set<string>();
     for (const { headerTag, key, title, description, settings } of this.#columns) {
       if (!headerTag) continue;
       const slot = `header-${key}`;
       headers.add(slot);
-      this.#widgets.show(slot, headerTag, { header: { title, description, key, settings } });
+      this.#widgets.show(slot, headerTag, {
+        header: {
+          title,
+          description,
+          key,
+          settings,
+          direction: this.#sort[key],
+          setSort: (direction, isMore = false) =>
+            this.#sortBy(key, withDirection(this.#sort, key, direction, isMore)),
+        },
+      });
     }
     this.#widgets.clear("header-", headers);
     this.#watch();
@@ -326,7 +449,7 @@ export class CuttleDataGrid extends CuttleElement {
       top: grid?.scrollTop ?? 0,
       height: (grid?.clientHeight ?? 0) - (this.#head?.offsetHeight ?? 0),
       rowHeight: this.#rowHeight,
-      count: this.rows.length,
+      count: this.#rows.length,
     };
   }
   /** Draws the rows in view, and the one with the tab stop. All again when something changed. */
@@ -336,7 +459,7 @@ export class CuttleDataGrid extends CuttleElement {
     const height = this.shadowRoot?.querySelector(".probe")?.getBoundingClientRect().height ?? 0;
     const refill = isNew || height !== this.#rowHeight;
     this.#rowHeight = height;
-    body.style.height = `${this.rows.length * height}px`;
+    body.style.height = `${this.#rows.length * height}px`;
     const { first, last } = rowsInView(this.#view(), MORE);
     const end = Math.min(last, first + MOST - 1);
     if (end < last) this.#warn("It draws too many rows at once. Give it a height.");
@@ -361,21 +484,29 @@ export class CuttleDataGrid extends CuttleElement {
     return `cell-${number}-`;
   }
   #fill(element: HTMLElement, index: number): void {
-    const row = this.rows[index];
+    const row = this.#rows[index];
     if (!row) return;
     element.part.value = "row";
     element.role = "row";
     element.ariaRowIndex = String(index + 2);
     element.toggleAttribute("data-odd", index % 2 === 0);
     element.style.top = `${index * this.#rowHeight}px`;
+    const rowKey = this.#keyOf(row);
+    const canChoose = isRowKey(rowKey);
+    const isChosen = canChoose && this.#chosen.has(rowKey);
+    if (this.choose === "none") element.removeAttribute("aria-selected");
+    else element.setAttribute("aria-selected", String(isChosen));
+    element.toggleAttribute("data-choosable", this.choose === "one" && canChoose);
+    if (this.choose !== "none" && !canChoose)
+      this.#warn(
+        `A row without "${this.rowKey}" cannot be chosen. Set row-key to a key that has it.`,
+      );
     const start = this.#slotOf(element);
     const slots = new Set<string>();
     const now = Date.now();
     const cells = this.#columns.map((column, at) => {
-      const { key, derived, cellTag, isNumeric, settings, language, timeZone } = column;
-      const value = derived ? undefined : valueAt(row, key);
-      const { formatters } = this;
-      const text = textOf({ value, row, column, formatters, now, warn: this.#warn });
+      const { key, cellTag, isNumeric, settings, language, timeZone } = column;
+      const { value, text } = this.#write(column, row, now);
       const shown = html`<span class="text">${text}</span>`;
       const slot = `${start}${key}`;
       if (cellTag) {
@@ -388,29 +519,40 @@ export class CuttleDataGrid extends CuttleElement {
         class="cell"
         role=${settings.rowHeader ? "rowheader" : "gridcell"}
         tabindex="-1"
-        aria-colindex=${at + 1}
+        aria-colindex=${at + this.#lead + 1}
         ?data-numeric=${isNumeric}
       >
         ${cellTag ? html`<slot name=${slot}>${shown}</slot>` : shown}
       </div>`;
     });
-    render(cells, element);
+    const label = this.#chooseName(row);
+    const box = { checked: isChosen, label, isDisabled: !canChoose };
+    render(this.#lead ? [checkboxCell("cell", box), ...cells] : cells, element);
     this.#widgets.clear(start, slots);
   }
 
-  #cellAt({ row, column }: { row: number; column: number }): HTMLElement | undefined {
+  /** What the checkbox of a row says: its name, or its key. */
+  #chooseName(row: object): string {
+    const names = this.#columns.filter(({ settings }) => settings.rowHeader);
+    const name = names.map((column) => this.#write(column, row, Date.now()).text).join(" ");
+    return `${this.chooseLabel} ${name || String(this.#keyOf(row) ?? "")}`.trim();
+  }
+
+  #cellAt({ row, column }: Place): HTMLElement | undefined {
     const parent = row === 0 ? this.#head : this.#pool.get(row - 1);
     const cell = parent?.children[column];
     return cell instanceof HTMLElement ? cell : undefined;
   }
   #markStop(): void {
-    const next = this.#cellAt(this.#active);
+    // A checkbox has the focus itself, so that a screen reader says whether it is checked.
+    const cell = this.#cellAt(this.#active);
+    const next = cell?.querySelector<HTMLElement>('[role="checkbox"]') ?? cell;
     if (this.#stop !== next) this.#stop?.setAttribute("tabindex", "-1");
     this.#stop = next;
     next?.setAttribute("tabindex", "0");
   }
   /** The place of the cell that an event is in. */
-  #placeOf(event: Event): { row: number; column: number } | undefined {
+  #placeOf(event: Event): Place | undefined {
     const cell = event
       .composedPath()
       .find((one) => one instanceof HTMLElement && one.matches(".cell"));
@@ -423,8 +565,8 @@ export class CuttleDataGrid extends CuttleElement {
   /** Goes to a cell, or to the closest one that is there. */
   #go(row: number, column: number): void {
     this.#active = {
-      row: Math.max(0, Math.min(row, this.rows.length)),
-      column: Math.max(0, Math.min(column, this.#columns.length - 1)),
+      row: Math.max(0, Math.min(row, this.#rows.length)),
+      column: Math.max(0, Math.min(column, this.#columns.length + this.#lead - 1)),
     };
     this.#reveal();
     this.#stop?.focus({ preventScroll: true });
@@ -440,7 +582,7 @@ export class CuttleDataGrid extends CuttleElement {
       if (Math.abs(top - view.top) >= 1) grid.scrollTop = top;
     }
     this.#draw();
-    const cell = this.#stop?.getBoundingClientRect();
+    const cell = this.#cellAt(this.#active)?.getBoundingClientRect();
     if (!cell) return;
     const start = grid.getBoundingClientRect().left + grid.clientLeft;
     const end = start + grid.clientWidth;
@@ -468,6 +610,8 @@ export class CuttleDataGrid extends CuttleElement {
     this.#active = place;
     if (this.#isPressed) this.#markStop();
     else this.#reveal();
+    // The room around a checkbox is for the checkbox too.
+    if (this.#lead && place.column === 0 && !isIn(event, this.#stop)) this.#stop?.focus();
   };
   readonly #left = ({ relatedTarget }: FocusEvent): void => {
     const isInside =
@@ -495,13 +639,81 @@ export class CuttleDataGrid extends CuttleElement {
       this.#go(place.row, place.column);
     } else if (event.key === "Enter" || event.key === "F2") {
       const [first] = widget ? focusableIn(widget) : [];
-      if (!first) return;
+      if (first) first.focus();
+      else if (event.key === "F2" || place.row > 0) return;
+      else this.#act(place, event);
       event.preventDefault();
-      first.focus();
+    } else if (event.key === " ") {
+      event.preventDefault();
+      this.#act(place, event);
+    } else if (event.key === "a" && (event.ctrlKey || event.metaKey) && this.#lead) {
+      event.preventDefault();
+      this.#toggleRange(0, this.#rows.length - 1, true);
     } else if (this.#moved(event, place)) event.preventDefault();
   };
+  readonly #clicked = (event: MouseEvent): void => {
+    const place = this.#placeOf(event);
+    if (!place) return;
+    const isBox = this.#lead === 1 && place.column === 0;
+    if (place.row > 0 && !isBox && this.choose !== "one") return;
+    // Up to the cell: what is around it can have the focus too.
+    const path = event.composedPath();
+    const inside = path.slice(0, path.indexOf(this.#cellAt(place) as EventTarget));
+    const isOther = inside.some((one) => one instanceof Element && isFocusable(one));
+    if (isBox || !isOther) this.#act(place, event);
+  };
+  /** What a press, Enter on a header or space does: sorts, or chooses. */
+  #act({ row, column }: Place, { shiftKey }: { shiftKey: boolean }): void {
+    if (row === 0) {
+      const { key, sort, headerTag } = this.#columns[column - this.#lead] ?? {};
+      if (this.#lead && column === 0)
+        this.#setChosen(
+          withAll(
+            this.values,
+            this.#rows.map((one) => this.#keyOf(one)),
+          ),
+        );
+      else if (key && sort !== false && !headerTag)
+        this.#sortBy(key, nextSort(this.#sort, key, shiftKey));
+      return;
+    }
+    const index = row - 1;
+    const rowKey = this.#keyOf(this.#rows[index]);
+    if (this.choose === "none" || !isRowKey(rowKey)) return;
+    if (this.choose === "one") {
+      if (!this.#chosen.has(rowKey) || this.values.length > 1) this.#setChosen([rowKey]);
+      return;
+    }
+    const last = this.#rows.findIndex((one) => this.#keyOf(one) === this.#from);
+    if (shiftKey && this.#from !== undefined && last !== -1) this.#toggleRange(last, index, true);
+    else this.#toggleRange(index, index, !this.#chosen.has(rowKey));
+    this.#from = rowKey;
+  }
+  #toggleRange(from: number, to: number, on: boolean): void {
+    const keys = this.#rows.map((row) => this.#keyOf(row));
+    this.#setChosen(withRange(this.values, keys, { from, to, on }));
+  }
+  #setChosen(values: readonly RowKey[]): void {
+    this.values = values;
+    // At once, so that a second press before the next rendering counts from here.
+    this.#chosen = new Set(values);
+    for (const type of ["input", "change"])
+      this.dispatchEvent(new Event(type, { bubbles: true, composed: type === "input" }));
+  }
+  /** Sorts for the reader, unless the page stops it. */
+  #sortBy(key: string, sort: Sort): void {
+    const detail: GridSortDetail = { sort };
+    if (!this.dispatchEvent(new CustomEvent("cuttle-sort", { detail, cancelable: true }))) return;
+    this.state = withSort(this.state, sort);
+    const direction = sort[key];
+    const now =
+      direction === 1 ? this.ascendingLabel : direction ? this.descendingLabel : this.unsortedLabel;
+    this.#status = `${this.#columns.find((one) => one.key === key)?.title}: ${now}`;
+    const changed: GridStateDetail = { state: this.state };
+    this.dispatchEvent(new CustomEvent("cuttle-state", { detail: changed }));
+  }
   /** The widget in a cell. */
-  #widgetIn(place: { row: number; column: number }): Element | undefined {
+  #widgetIn(place: Place): Element | undefined {
     return this.#cellAt(place)?.querySelector("slot")?.assignedElements()[0];
   }
   /** Goes through a widget, and otherwise out of the grid: the browser goes on from its edge. */
@@ -523,31 +735,15 @@ export class CuttleDataGrid extends CuttleElement {
     edge.focus({ preventScroll: true });
   }
   /** Goes to another cell. Whether the key does that. */
-  #moved(event: KeyboardEvent, { row, column }: { row: number; column: number }): boolean {
-    const { key, ctrlKey, altKey, metaKey, shiftKey } = event;
-    if (altKey || metaKey || shiftKey) return false;
-    const last = this.#columns.length - 1;
-    if (ctrlKey) {
-      if (key === "Home") this.#go(0, 0);
-      else if (key === "End") this.#go(this.rows.length, last);
-      else return false;
-      return true;
-    }
-    const forward = this.matches(":dir(rtl)") ? -1 : 1;
+  #moved(event: KeyboardEvent, place: Place): boolean {
     const { height, rowHeight } = this.#view();
-    const page = Math.max(1, Math.floor(height / (rowHeight || 1)) - 1);
-    const steps: Readonly<Record<string, readonly [number, number]>> = {
-      ArrowDown: [row + 1, column],
-      ArrowUp: [row - 1, column],
-      ArrowRight: [row, column + forward],
-      ArrowLeft: [row, column - forward],
-      Home: [row, 0],
-      End: [row, last],
-      PageDown: [row + page, column],
-      PageUp: [Math.max(Math.min(row, 1), row - page), column],
-    };
-    const step = Object.hasOwn(steps, key) ? steps[key] : undefined;
-    if (step) this.#go(...step);
-    return step !== undefined;
+    const next = placeAfter(event, place, {
+      lastRow: this.#rows.length,
+      lastColumn: this.#columns.length + this.#lead - 1,
+      page: Math.max(1, Math.floor(height / (rowHeight || 1)) - 1),
+      isRtl: this.matches(":dir(rtl)"),
+    });
+    if (next) this.#go(next.row, next.column);
+    return next !== undefined;
   }
 }

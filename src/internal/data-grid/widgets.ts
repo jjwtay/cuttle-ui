@@ -26,6 +26,10 @@ export interface HeaderInfo {
   readonly key: string;
   /** What the app has set for the column. */
   readonly settings: PropertySchema;
+  /** The order: `1` is up, and `-1` is down. */
+  readonly direction: 1 | -1 | undefined;
+  /** Sorts by this column, and by the others too when it is one more. */
+  readonly setSort: (direction: 1 | -1 | undefined, isMore?: boolean) => void;
 }
 
 /** Tag names by the name that the settings use. */

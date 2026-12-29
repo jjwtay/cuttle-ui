@@ -3,12 +3,15 @@
 const FOCUSABLE =
   "a[href], button, input, select, textarea, summary, [contenteditable]:not([contenteditable='false']), [tabindex]";
 
+/** Whether it can have the focus, so that a press is for it, and not for the row around it. */
+export const isFocusable = (element: Element): boolean => element.matches(FOCUSABLE);
+
 /** Everything in a widget that can have the focus, in the order of the page. */
 export const focusableIn = (element: Element): readonly HTMLElement[] => {
   const inside = [...(element.shadowRoot?.children ?? []), ...element.children];
   const isUsable =
     element instanceof HTMLElement &&
-    element.matches(FOCUSABLE) &&
+    isFocusable(element) &&
     !element.matches(":disabled") &&
     element.checkVisibility({ visibilityProperty: true });
   return [...(isUsable ? [element] : []), ...inside.flatMap(focusableIn)];

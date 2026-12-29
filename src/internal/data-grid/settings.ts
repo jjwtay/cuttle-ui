@@ -28,6 +28,8 @@ export interface PropertySchema {
   readonly cell?: string;
   /** The name of a header widget. Default: our own header. */
   readonly header?: string;
+  /** `false`, or a name in `sortTypes`. Default: from the type. */
+  readonly sort?: string | false;
   /** Whether the column is not a key of the data. */
   readonly derived?: boolean;
   /** Whether the column does not show. */

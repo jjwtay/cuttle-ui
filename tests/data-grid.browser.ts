@@ -1,7 +1,15 @@
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
-import type { CellInfo, CuttleDataGrid, HeaderInfo, UiSchema } from "../src/data-grid.js";
+import type {
+  CellInfo,
+  CuttleDataGrid,
+  GridSortDetail,
+  GridState,
+  GridStateDetail,
+  HeaderInfo,
+  UiSchema,
+} from "../src/data-grid.js";
 import "../src/data-grid.js";
 import { setStyleTheme } from "../src/theme.js";
 import { bootstrap } from "../src/themes/bootstrap.js";
@@ -47,7 +55,7 @@ const texts = (element: Element, selector: string): string[] =>
 const scroller = (element: Element): HTMLElement => inside(element, '[part="grid"]');
 /** The cell that has the focus: its row, with 1 for the header, and its column. */
 const place = (element: Element): string => {
-  const cell = element.shadowRoot?.activeElement;
+  const cell = element.shadowRoot?.activeElement?.closest(".cell");
   const row = cell?.closest('[role="row"]')?.getAttribute("aria-rowindex");
   return `${row} ${cell?.getAttribute("aria-colindex")}`;
 };
@@ -67,6 +75,27 @@ const start = async (element: CuttleDataGrid): Promise<void> => {
   element.focus();
   await userEvent.keyboard("{ArrowDown}");
 };
+
+const names = (element: Element): string[] =>
+  all(element, '[part="row"]').map((row) => row.children[1]?.textContent.trim() ?? "");
+const headerAt = (element: Element, index: number): HTMLElement => {
+  const found = all(element, '[role="columnheader"]')[index];
+  if (!found) throw new Error("There is no such header");
+  return found;
+};
+const boxAt = (element: Element, index: number): HTMLElement => {
+  const found = all(element, '[role="checkbox"]')[index];
+  if (!found) throw new Error("There is no such checkbox");
+  return found;
+};
+const listen = (element: CuttleDataGrid): string[] => {
+  const told: string[] = [];
+  for (const type of ["input", "change"])
+    element.addEventListener(type, () => told.push(`${type} ${element.values.join()}`));
+  return told;
+};
+const selected = (element: Element): (string | null)[] =>
+  all(element, '[part="row"]').map((row) => row.getAttribute("aria-selected"));
 
 /** A widget with a button in it, that says what it got. */
 class NameCell extends HTMLElement {
@@ -90,6 +119,14 @@ customElements.define("test-age-header", AgeHeader);
 const widgets = (element: Element): NameCell[] => [
   ...element.querySelectorAll<NameCell>("test-name-cell"),
 ];
+
+class SortHeader extends HTMLElement {
+  set header({ direction, setSort }: HeaderInfo) {
+    this.innerHTML = `<button>${direction ?? 0}</button>`;
+    this.querySelector("button")?.addEventListener("click", () => setSort(-1));
+  }
+}
+customElements.define("test-sort-header", SortHeader);
 
 describe("showing data", () => {
   it("has a header and a cell for each key", async () => {
@@ -432,6 +469,214 @@ describe("widgets", () => {
     );
     await userEvent.keyboard("{Escape}");
     if (document.activeElement === element) expect(place(element)).toBe("3 2");
+  });
+});
+
+describe("sorting", () => {
+  const ROWS = [
+    { id: 1, name: "Bo", age: 5 },
+    { id: 2, name: "ada", age: 7 },
+    { id: 3, name: "Cy", age: 5 },
+  ];
+
+  it("goes up, down and back when a header is pressed", async () => {
+    const element = await grid({ rows: ROWS });
+    const seen: unknown[] = [];
+    for (let turn = 0; turn < 4; turn += 1) {
+      seen.push([names(element).join(), headerAt(element, 1).getAttribute("aria-sort")]);
+      await userEvent.click(headerAt(element, 1));
+      await settle(element);
+    }
+    expect(seen).toEqual([
+      ["Bo,ada,Cy", "none"],
+      ["ada,Bo,Cy", "ascending"],
+      ["Cy,Bo,ada", "descending"],
+      ["Bo,ada,Cy", "none"],
+    ]);
+    expect(element.rows).toBe(ROWS);
+  });
+  it("sorts with the keyboard, with shift by one more, and says so", async () => {
+    const element = await grid({ rows: ROWS });
+    element.focus();
+    await userEvent.keyboard("{End}{Enter}");
+    await settle(element);
+    expect(names(element)).toEqual(["Bo", "Cy", "ada"]);
+    expect(place(element)).toBe("1 3");
+    expect(inside(element, ".status").textContent.trim()).toBe("Age: ascending");
+    await userEvent.keyboard("{ArrowLeft}{Shift>}{Enter}{Enter}{/Shift}");
+    await settle(element);
+    expect(names(element)).toEqual(["Cy", "Bo", "ada"]);
+    expect(element.state).toEqual({ sort: { age: 1, name: -1 } });
+    expect(all(element, '[part="sort-number"]').map((one) => one.textContent)).toEqual(["2", "1"]);
+  });
+  it("tells the page, which can stop it", async () => {
+    const element = await grid({ rows: ROWS });
+    const told: unknown[] = [];
+    element.addEventListener("cuttle-state", (event) =>
+      told.push((event as CustomEvent<GridStateDetail>).detail.state),
+    );
+    element.addEventListener("cuttle-sort", (event) => {
+      const { sort } = (event as CustomEvent<GridSortDetail>).detail;
+      told.push(sort);
+      if ("age" in sort) event.preventDefault();
+    });
+    headerAt(element, 2).click();
+    expect(told).toEqual([{ age: 1 }]);
+    headerAt(element, 1).click();
+    expect(told).toEqual([{ age: 1 }, { name: 1 }, { sort: { name: 1 } }]);
+    expectTypeOf(element.state).toEqualTypeOf<GridState>();
+  });
+  it("follows the state of the app, without an event, and keeps the rest of it", async () => {
+    const told = vi.fn();
+    const element = await grid({ rows: ROWS });
+    element.addEventListener("cuttle-state", told);
+    const state = JSON.parse('{ "sort": { "name": 1 }, "pageSize": 50 }') as GridState;
+    element.state = state;
+    await settle(element);
+    expect(names(element)).toEqual(["ada", "Bo", "Cy"]);
+    expect(element.view.map((row) => (row as { id: number }).id)).toEqual([2, 1, 3]);
+    expect(told).not.toHaveBeenCalled();
+    headerAt(element, 1).click();
+    headerAt(element, 1).click();
+    expect(element.state).toEqual({ pageSize: 50 });
+    expect(state).toEqual({ sort: { name: 1 }, pageSize: 50 });
+  });
+  it("lets the app decide for all rows, with what is usual", async () => {
+    const element = await grid({
+      rows: ROWS,
+      state: { sort: { name: 1 } },
+      sortRows: (rows, sort, usual) => usual(rows, sort).toReversed(),
+    });
+    expect(names(element)).toEqual(["Cy", "Bo", "ada"]);
+  });
+  it("does not sort a column that cannot be sorted", async () => {
+    const element = await grid({ rows: ROWS, uiSchema: { name: { sort: false } } });
+    expect(headerAt(element, 1).hasAttribute("aria-sort")).toBe(false);
+    headerAt(element, 1).click();
+    await settle(element);
+    expect(names(element)).toEqual(["Bo", "ada", "Cy"]);
+  });
+  it("keeps the focus on the same row when the order changes", async () => {
+    const element = await grid({ rows: ROWS });
+    await start(element);
+    const cell = element.shadowRoot?.activeElement;
+    element.state = { sort: { name: 1 } };
+    await settle(element);
+    expect(place(element)).toBe("3 1");
+    expect(element.shadowRoot?.activeElement).toBe(cell);
+    expect(cell?.textContent.trim()).toBe("1");
+  });
+  it("gives a header widget the order, and lets it sort", async () => {
+    const element = await grid({
+      rows: ROWS,
+      uiSchema: { name: { header: "sort" } },
+      headerWidgets: { sort: "test-sort-header" },
+    });
+    const button = element.querySelector<HTMLElement>("test-sort-header button");
+    expect(button?.textContent).toBe("0");
+    button?.click();
+    await settle(element);
+    expect(names(element)).toEqual(["Cy", "Bo", "ada"]);
+    expect(element.querySelector("test-sort-header button")?.textContent).toBe("-1");
+  });
+});
+
+describe("choosing rows", () => {
+  it("has no choice by itself", async () => {
+    const element = await grid({ rows: PEOPLE });
+    await userEvent.click(all(element, '[role="gridcell"]')[1] as HTMLElement);
+    expect(element.values).toEqual([]);
+    expect(selected(element)).toEqual([null, null]);
+  });
+  it("chooses one row with a press or with space", async () => {
+    const element = await grid({ rows: PEOPLE, choose: "one" });
+    const told = listen(element);
+    await userEvent.click(all(element, '[role="gridcell"]')[1] as HTMLElement);
+    await settle(element);
+    expect(selected(element)).toEqual(["true", "false"]);
+    await userEvent.keyboard("{ArrowDown} ");
+    await settle(element);
+    expect(selected(element)).toEqual(["false", "true"]);
+    expect(told).toEqual(["input 1", "change 1", "input 2", "change 2"]);
+  });
+  it("does not choose a row when a button in it is pressed", async () => {
+    const element = await grid({
+      rows: PEOPLE,
+      choose: "one",
+      uiSchema: { name: { cell: "name" } },
+      cellWidgets: { name: "test-name-cell" },
+    });
+    widgets(element)[0]?.querySelector("button")?.click();
+    expect(element.values).toEqual([]);
+  });
+  it("chooses several with checkboxes, and a range with shift", async () => {
+    const element = await grid({ rows: many(8), choose: "several" });
+    const told = listen(element);
+    await userEvent.click(boxAt(element, 2));
+    await userEvent.click(boxAt(element, 5), { modifiers: ["Shift"] });
+    await settle(element);
+    expect(element.values).toEqual([1, 2, 3, 4]);
+    expect(told).toHaveLength(4);
+    await userEvent.click(boxAt(element, 3));
+    expect(element.values).toEqual([1, 3, 4]);
+    await settle(element);
+    expect(boxAt(element, 0).getAttribute("aria-checked")).toBe("mixed");
+    expect(boxAt(element, 2).getAttribute("aria-checked")).toBe("true");
+    expect(boxAt(element, 3).getAttribute("aria-checked")).toBe("false");
+    expect(scroller(element).getAttribute("aria-multiselectable")).toBe("true");
+  });
+  it("chooses all, also those that are not drawn", async () => {
+    const element = await grid({ rows: many(5000), choose: "several" });
+    await userEvent.click(boxAt(element, 0));
+    await settle(element);
+    expect(element.values).toHaveLength(5000);
+    expect(boxAt(element, 0).getAttribute("aria-checked")).toBe("true");
+    await userEvent.click(boxAt(element, 0));
+    expect(element.values).toEqual([]);
+  });
+  it("does it all with the keyboard", async () => {
+    const element = await grid({ rows: many(8), choose: "several" });
+    await start(element);
+    expect(place(element)).toBe("2 1");
+    expect(element.shadowRoot?.activeElement?.getAttribute("role")).toBe("checkbox");
+    await userEvent.keyboard(" {ArrowRight}{ArrowDown}{ArrowDown}{Shift>} {/Shift}");
+    expect(element.values).toEqual([0, 1, 2]);
+    await userEvent.keyboard(" ");
+    expect(element.values).toEqual([0, 1]);
+    await userEvent.keyboard("{Control>}a{/Control}");
+    expect(element.values).toHaveLength(8);
+    await userEvent.keyboard("{Control>}{Home}{/Control} ");
+    expect(element.values).toEqual([]);
+  });
+  it("names each checkbox after its row", async () => {
+    const element = await grid({
+      rows: PEOPLE,
+      choose: "several",
+      uiSchema: { name: { rowHeader: true } },
+    });
+    const labels = all(element, '[role="checkbox"]').map((one) => one.getAttribute("aria-label"));
+    expect(labels).toEqual(["Choose all rows", "Choose Ada", "Choose Bo"]);
+    element.uiSchema = {};
+    await settle(element);
+    expect(boxAt(element, 1).getAttribute("aria-label")).toBe("Choose 1");
+  });
+  it("shows what the app has chosen, without an event", async () => {
+    const element = await grid({ rows: PEOPLE, choose: "several" });
+    const told = listen(element);
+    element.values = [2, 77];
+    await settle(element);
+    expect(selected(element)).toEqual(["false", "true"]);
+    await userEvent.click(boxAt(element, 1));
+    expect(element.values).toEqual([2, 77, 1]);
+    expect(told).toHaveLength(2);
+  });
+  it("cannot choose a row without a key, and says so", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const element = await grid({ rows: [{ name: "Ada" }], choose: "several" });
+    expect(boxAt(element, 1).getAttribute("aria-disabled")).toBe("true");
+    boxAt(element, 1).click();
+    expect(element.values).toEqual([]);
+    expect(String(warn.mock.calls[0]?.[0])).toContain('"id"');
   });
 });
 
