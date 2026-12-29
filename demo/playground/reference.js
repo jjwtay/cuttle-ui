@@ -1012,6 +1012,14 @@ export const REFERENCE = {
         "text",
         "With server and pages: the name of the checkbox in the header. Default: Choose the rows of this page",
       ],
+      "default-cell": [
+        "tag name",
+        "A web component for the cells of every column that has none of its own",
+      ],
+      "default-header": [
+        "tag name",
+        "A web component for the header of every column that has none of its own",
+      ],
       page: ["number", "The page that shows, from 1. Needs pageSizes"],
       "ascending-label": ["text", "What a screen reader hears. Default: ascending"],
       "descending-label": ["text", "Default: descending"],
@@ -1110,11 +1118,8 @@ export const REFERENCE = {
       pages: "The bar with the pages. What is in it is page-size, page-range and pagination",
       grid: "The headers and the rows, which scroll",
       "header-row": "The row with the headers",
-      header: "One header",
-      "sort-icon": "The arrow of the order",
-      "sort-number": "Its place, when there are several",
-      filter: "The button that opens the menu of a filter",
-      "filter-icon": "The icon in it",
+      header:
+        "One header. What is in it is header-title, sort-icon, sort-number, filter and filter-icon",
       popup:
         "The box around that menu. What is in ours is filter-condition, filter-field, filter-clear and filter-apply",
       resizer: "The edge that changes the width",
@@ -1127,6 +1132,24 @@ export const REFERENCE = {
       "error-text": "The text in it",
       retry: "Its button",
       empty: "The text without rows",
+    },
+  },
+  "cuttle-grid-header": {
+    properties: {
+      header: ["object", "What the grid gives to a header component. Pass it on"],
+    },
+    slots: {
+      start: "Before the title. Default: the arrow of the order",
+      default: "The title. Default: that of the column",
+      end: "After the title. Default: the button of the filter",
+    },
+    parts: {
+      ...parts("base"),
+      title: "The title",
+      "sort-icon": "The arrow of the order",
+      "sort-number": "Its place, when there are several",
+      filter: "The button that opens the menu of a filter",
+      "filter-icon": "The icon in it",
     },
   },
   "cuttle-table": {

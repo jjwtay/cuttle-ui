@@ -49,6 +49,30 @@ It is plain JSON, so it can come from a file or a server. Where code is needed, 
 
 `schema` takes a JSON Schema of one row, for titles, types and choices. `uiSchema` wins over it.
 
+### A header of your own
+
+The header of every column is a `<cuttle-grid-header>`, with a slot for each of its pieces: `start` for the arrow of the order, the default slot for the title, and `end` for the button of the filter. To change one of them, make a component with it, and say with `default-header` that every column uses that:
+
+```html
+<cuttle-data-grid default-header="star-header" label="People"></cuttle-data-grid>
+```
+
+```js
+class StarHeader extends HTMLElement {
+  set header(header) {
+    // The grid sets this often, so only make it once.
+    if (!this.firstChild)
+      this.innerHTML = `<cuttle-grid-header><span slot="start">★</span></cuttle-grid-header>`;
+    this.firstChild.header = header;
+  }
+}
+customElements.define("star-header", StarHeader);
+```
+
+- Pressing it still sorts, because our header is in it. A component without our header gets the same `header`, with the title, the order, the filter and functions to change them.
+- A column that names its own with `header` in `uiSchema` keeps that one.
+- **`default-cell`** does the same for the cells. The component gets the property `cell`, with the value, the text and the row.
+
 ## What the reader changes
 
 The order, the filters, the hidden columns, the widths and the size of a page are in `state`, as plain JSON. So one event saves a session, and one property brings it back:

@@ -19,6 +19,7 @@ import type { CuttleChip } from "./chip.js";
 import type { ComboboxSearchDetail, CuttleCombobox } from "./combobox.js";
 import type {
   CuttleDataGrid,
+  CuttleGridHeader,
   GridExportDetail,
   GridFilterDetail,
   GridLoadDetail,
@@ -225,6 +226,7 @@ declare module "react" {
         | "size"
         | "intent"
       >;
+      "cuttle-grid-header": Props<CuttleGridHeader, "header">;
       "cuttle-data-grid": Props<
         CuttleDataGrid,
         | "label"
@@ -243,6 +245,8 @@ declare module "react" {
         | "formatters"
         | "cellWidgets"
         | "headerWidgets"
+        | "defaultCell"
+        | "defaultHeader"
         | "choose"
         | "chooseLabel"
         | "chooseAllLabel"

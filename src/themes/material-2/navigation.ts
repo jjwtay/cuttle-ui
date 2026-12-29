@@ -96,11 +96,14 @@ export const table = `
   :where(cuttle-table tr[aria-selected="true"]) { background-color: ${mix(PRIMARY, "10%")}; }
 `;
 
+/** For the header of a column in it. */
+export const gridHeader = `
+  @media (hover: hover) { [part="filter"]:hover { background-color: ${HOVER}; } }
+`;
 /** For the data grid, from `@mui/x-data-grid` 9.20.0: its heights, times 0.7 and 1.3. */
 export const dataGrid = `
   ${paper}
   [part="popup"] { padding: ${space(16)}; }
-  @media (hover: hover) { [part="filter"]:hover { background-color: ${HOVER}; } }
   [part="base"] { --_box-line: 2px; --_row: 52px; --_head: 56px; --_pad: ${space(10)}; border: 1px solid var(--cuttle-color-border); border-radius: var(--cuttle-radius-control); font-size: 0.875rem; line-height: 1.43; letter-spacing: 0.01071em; }
   [data-size="small"] { --_row: 36px; --_head: 39px; }
   [data-size="large"] { --_row: 67px; --_head: 72px; }

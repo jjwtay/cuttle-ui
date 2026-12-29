@@ -38,6 +38,19 @@ export interface HeaderInfo {
   readonly setFilter: (query: FilterQuery | undefined) => void;
   /** Opens the menu of the filter under the header. */
   readonly openFilter: () => void;
+  /** Opens that menu, or closes it when it is open. */
+  readonly toggleFilter: () => void;
+  readonly isFilterOpen: boolean;
+  /** Whether the column has a filter that can be opened. */
+  readonly canFilter: boolean;
+  /** What the button of the filter does, for a screen reader. */
+  readonly filterLabel: string;
+  /** Whether the reader can sort by the column. */
+  readonly isSortable: boolean;
+  /** Its place in the order, from 1, when the rows are sorted by several columns. */
+  readonly sortPlace: number | undefined;
+  /** Whether the cells have numbers, which are at the end. */
+  readonly isNumeric: boolean;
 }
 
 /** Tag names by the name that the settings use. */
@@ -64,8 +77,13 @@ export class WidgetHost {
     if (!name) return undefined;
     const tag = Object.hasOwn(widgets, name) ? widgets[name] : undefined;
     if (!tag) this.#warn(`There is no "${name}" in ${map}.`);
-    else if (customElements.get(tag)) return tag;
-    else void this.#wait(tag);
+    return tag ? this.ready(tag) : undefined;
+  }
+  /** The tag, when it can be used already. Otherwise the grid draws again when it can. */
+  ready(tag: string): string | undefined {
+    if (!tag) return undefined;
+    if (customElements.get(tag)) return tag;
+    void this.#wait(tag);
     return undefined;
   }
   async #wait(tag: string): Promise<void> {

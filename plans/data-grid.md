@@ -456,7 +456,6 @@ In Chromium, Firefox and WebKit, in small trials without themes:
 - The order is only calculated again when something that it depends on changes. So choosing a row does not sort 100,000 rows.
 - The focus follows its row when the order changes.
 - A checkbox has the focus itself, and not the cell around it. Then a screen reader says whether it is checked.
-- The arrow in a header has a part but no slot. A slot only takes one element, and there is an arrow in every header. An app that wants another one uses a header widget.
 - With `choose="one"` a press on a row chooses it. With `several`, only its checkbox and the keyboard do, so that a reader can select text.
 - A column that is hidden can still be sorted.
 
@@ -509,7 +508,13 @@ In Chromium, Firefox and WebKit, in small trials without themes:
 - The menu of a filter does not know which values the server has. A JSON Schema says it.
 - The button to try again only shows with `server`. Without it, the grid does not know how to get the rows.
 - Browsers cannot scroll through more than about 16 million pixels, which is 300,000 rows. The console says so. Pages do not have this limit.
-- The files of the grid are 28 KB zipped and minified, each file by itself. What loads later is 10 KB. The limit was 25 KB, and is now 50 KB, because the grid does more than when we chose it. Still to do: `data-grid.ts` has grown to almost 1,500 lines, and has to be split.
+- The files of the grid are 28 KB zipped and minified, each file by itself. What loads later is 10 KB. The limit was 25 KB, and is now 50 KB, because the grid does more than when we chose it. `data-grid.ts` has almost 1,500 lines, and stays one file: the maintainer has decided that.
+
+### After the first version
+
+- **The header is a component of its own,** `<cuttle-grid-header>`, with the slots `start`, the title and `end`. The grid uses it for its own headers, and a header component of an app can have it. It then sorts and filters as before.
+- **`default-header` and `default-cell`** are the tags of components for every column that names none. A slot cannot do this, because it shows an element in one place only.
+- The arrow is always before the title, and the filter after it, also over numbers. A title over numbers moves aside while the button of its filter shows. Without an order, the arrow shows in the room beside the title, so that a title is above the texts of its cells.
 
 ## Keyboard
 

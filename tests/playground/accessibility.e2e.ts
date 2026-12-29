@@ -293,7 +293,7 @@ describe.concurrent.each(
       await page.waitForTimeout(400);
     }
     if (html === FILTER) {
-      await page.locator("[data-filtered] > [part=filter]").click();
+      await page.locator("cuttle-grid-header [data-filtered] [part=filter]").click();
       await page.locator("cuttle-grid-filter cuttle-text-field").nth(1).waitFor();
       await page.waitForTimeout(400);
     }
@@ -433,9 +433,10 @@ it.concurrent.each(Object.keys(THEMES))(
       "cuttle-tree-item [part=row]",
       "cuttle-tree-item [part=retry]",
       "cuttle-alert [part=close]",
-      "cuttle-data-grid [data-sortable] >> nth=0",
+      // The first one is so narrow that the button of its filter is in the middle.
+      "cuttle-data-grid [data-sortable] >> nth=1",
       "cuttle-data-grid [part=checkbox] >> nth=1",
-      "cuttle-data-grid [data-filtered] > [part=filter]",
+      "cuttle-grid-header [data-filtered] [part=filter]",
       "#failed [part=retry]",
     ]) {
       const part = page.locator(selector);

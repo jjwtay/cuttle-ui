@@ -49,6 +49,9 @@ export const dataGridBase = `
   [part="header-row"] { height: var(--_head); background-color: var(--cuttle-color-surface); }
   [part="row"] { --_tint: transparent; position: absolute; height: var(--_row); background-color: var(--_tint); }
   [part="header"] { position: relative; }
+  [part="header"] ::slotted(*) { flex: 1 1 auto; }
+  [part="header"][data-numeric] { text-align: end; }
+  [part="header"]:is(:hover, :focus-within) { --_active: 1; }
   /* Opaque, with the same tint as the row, so that nothing shows through. */
   [data-pinning] [data-pinned] {
     position: sticky;
@@ -79,32 +82,6 @@ export const dataGridBase = `
   [data-resizing] > [part="resizer"]::after { height: 100%; background-color: var(--cuttle-color-primary-text); opacity: 1; }
   @media (hover: hover) { [part="header"]:hover > [part="resizer"]::after { opacity: 1; } }
   @media (hover: none) { [part="resizer"] { width: 24px; } [part="resizer"]::after { opacity: 1; } }
-  [part="filter"] {
-    box-sizing: border-box;
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    width: 24px;
-    height: 24px;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    border-radius: var(--cuttle-radius-control);
-    background: none;
-    color: inherit;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-  }
-  [part="filter"]:focus-visible { outline: var(--cuttle-focus-width) solid var(--cuttle-focus); outline-offset: calc(-1 * var(--cuttle-focus-width)); }
-  [part="filter-icon"] { width: 16px; height: 16px; }
-  [data-filtered] > [part="filter"] { color: var(--cuttle-color-primary-text); }
-  [data-filtered] [part="filter-icon"] { fill: currentColor; }
-  /* It takes no room until it is needed. A touch screen always shows it. */
-  @media (hover: hover) {
-    [part="header"]:not(:hover, :focus-within, [data-filtered], [data-filtering]) > [part="filter"] { width: 0; overflow: hidden; opacity: 0; }
-  }
-  [data-numeric] > [part="filter"] { order: -2; }
   ${popupBase}
   [part="popup"] { width: 280px; max-width: calc(100vw - 16px); }
   .cell {
@@ -120,15 +97,8 @@ export const dataGridBase = `
     outline-offset: calc(-1 * var(--cuttle-focus-width));
   }
   [data-numeric] { justify-content: flex-end; font-variant-numeric: tabular-nums; }
-  [part="header"] { gap: ${space(4)}; }
   [data-sortable] { cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
   [data-choosable] { cursor: pointer; }
-  [part="sort-icon"] { width: 18px; height: 18px; opacity: 0; transition: rotate var(--cuttle-duration-fast) var(--cuttle-easing); }
-  [aria-sort="ascending"] > [part="sort-icon"], [aria-sort="descending"] > [part="sort-icon"] { opacity: 1; }
-  [aria-sort="descending"] > [part="sort-icon"] { rotate: 180deg; }
-  @media (hover: hover) { [data-sortable][aria-sort="none"]:hover > [part="sort-icon"] { opacity: 0.6; } }
-  [data-numeric] > [part="sort-icon"] { order: -1; }
-  [part="sort-number"] { font-size: 0.75em; }
   [data-choose] { justify-content: center; padding-inline: 0; cursor: pointer; }
   [part="checkbox"] {
     box-sizing: border-box;
@@ -207,14 +177,12 @@ export const dataGridBase = `
   @media (hover: hover) { [part="retry"]:hover { text-decoration-thickness: 2px; } }
   .probe { position: absolute; width: 0; height: var(--_row); visibility: hidden; }
   .edge { position: absolute; outline: none; }
-  @media (prefers-reduced-motion: reduce) { [part="sort-icon"] { transition: none; } }
 `;
 
 /** Windows high contrast mode, after the theme. */
 export const dataGridForcedColors = `
   ${popupForcedColors}
-  [part="filter"], [part="retry"] { color: ButtonText; }
-  [data-filtered] > [part="filter"] { color: Highlight; }
+  [part="retry"] { color: ButtonText; }
   [part="base"] { --_line: 1px solid CanvasText; }
   .cell:focus-visible, [part="checkbox"]:focus-visible { outline-color: Highlight; }
   [part="row"][aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }

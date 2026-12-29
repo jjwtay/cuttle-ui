@@ -96,6 +96,18 @@ const collect = async (name: string): Promise<Record<"parts" | "slots" | "states
   for (const html of markupOf(name)) {
     const element = await mount(html, `cuttle-${name}`);
     look(element);
+    if (name === "grid-header") {
+      // The grid gives it this.
+      Reflect.set(element, "header", {
+        title: "A",
+        isSortable: true,
+        direction: 1,
+        sortPlace: 1,
+        canFilter: true,
+      });
+      await rendered(element);
+      look(element);
+    }
     if (name === "data-grid") {
       // Rows are not an attribute.
       Object.assign(element, {
@@ -119,7 +131,8 @@ const collect = async (name: string): Promise<Record<"parts" | "slots" | "states
       look(element);
       Object.assign(element, { rows: [{ id: 1, a: 2 }], uiSchema: {}, server: false });
       await rendered(element);
-      element.shadowRoot?.querySelector<HTMLElement>('[part="filter"]')?.click();
+      const header = element.shadowRoot?.querySelector("cuttle-grid-header");
+      header?.shadowRoot?.querySelector<HTMLElement>('[part="filter"]')?.click();
       await vi.waitFor(() => inside(element, "cuttle-grid-filter"));
       look(element);
     }

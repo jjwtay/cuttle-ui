@@ -1,8 +1,9 @@
-/** Registers `<cuttle-data-grid>`. */
+/** Registers `<cuttle-data-grid>` and `<cuttle-grid-header>`. */
 import { CuttleDataGrid } from "./internal/data-grid/data-grid.js";
+import { CuttleGridHeader } from "./internal/data-grid/grid-header.js";
 import { register } from "./internal/register.js";
 
-export { CuttleDataGrid };
+export { CuttleDataGrid, CuttleGridHeader };
 export type { RowKey } from "./internal/data-grid/choice.js";
 export type { GridChoose, SortRows } from "./internal/data-grid/data-grid.js";
 export { escapePattern, filterTypes } from "./internal/data-grid/filter-types.js";
@@ -43,10 +44,12 @@ export type {
 export type { Collation } from "./internal/mingo.js";
 export type { CellInfo, HeaderInfo, Widgets } from "./internal/data-grid/widgets.js";
 
+register("cuttle-grid-header", CuttleGridHeader);
 register("cuttle-data-grid", CuttleDataGrid);
 
 declare global {
   interface HTMLElementTagNameMap {
     "cuttle-data-grid": CuttleDataGrid;
+    "cuttle-grid-header": CuttleGridHeader;
   }
 }

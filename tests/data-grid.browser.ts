@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
 import type {
@@ -16,9 +16,11 @@ import "../src/data-grid.js";
 import { setStyleTheme } from "../src/theme.js";
 import { bootstrap } from "../src/themes/bootstrap.js";
 import { material2 } from "../src/themes/material-2.js";
+import { loadGridParts } from "./data-grid-parts.js";
 import { inside, mount, rendered } from "./helpers.js";
 import { THEMES } from "./themes.js";
 
+beforeAll(loadGridParts);
 beforeEach(() => setStyleTheme(material2));
 afterEach(() => {
   document.body.innerHTML = "";
@@ -85,6 +87,9 @@ const headerAt = (element: Element, index: number): HTMLElement => {
   if (!found) throw new Error("There is no such header");
   return found;
 };
+/** What is in our own header. */
+const inHeader = <T extends HTMLElement>(header: Element, selector: string): T | null =>
+  header.querySelector("cuttle-grid-header")?.shadowRoot?.querySelector<T>(selector) ?? null;
 const boxAt = (element: Element, index: number): HTMLElement => {
   const found = all(element, '[role="checkbox"]')[index];
   if (!found) throw new Error("There is no such checkbox");
@@ -509,7 +514,9 @@ describe("sorting", () => {
     await settle(element);
     expect(names(element)).toEqual(["Cy", "Bo", "ada"]);
     expect(element.state).toEqual({ sort: { age: 1, name: -1 } });
-    expect(all(element, '[part="sort-number"]').map((one) => one.textContent)).toEqual(["2", "1"]);
+    expect(
+      all(element, "cuttle-grid-header").flatMap((one) => texts(one, '[part="sort-number"]')),
+    ).toEqual(["2", "1"]);
   });
   it("tells the page, which can stop it", async () => {
     const element = await grid({ rows: ROWS });
@@ -760,7 +767,7 @@ const colors = (more: Partial<CuttleDataGrid> = {}): Promise<CuttleDataGrid> =>
 const ids = (element: CuttleDataGrid): unknown[] =>
   element.view.map((row) => (row as { id: number }).id);
 const buttonOf = (element: Element, key: string): HTMLButtonElement | null =>
-  headerAt(element, COLUMNS_OF_COLORS.indexOf(key)).querySelector('[part="filter"]');
+  inHeader(headerAt(element, COLUMNS_OF_COLORS.indexOf(key)), '[part="filter"]');
 const popupOf = (element: Element): HTMLElement => inside(element, '[part="popup"]');
 const isOpen = (element: Element): boolean => popupOf(element).matches('[data-state="open"]');
 /** Opens the filter of a column, and gives the form in it. */
@@ -843,8 +850,8 @@ describe("filters", () => {
       },
     });
     const has = all(element, '[role="columnheader"]').map((header) => [
-      header.querySelector(".text")?.textContent,
-      header.querySelector('[part="filter"]') !== null,
+      header.textContent.trim(),
+      inHeader(header, '[part="filter"]') !== null,
     ]);
     expect(Object.fromEntries(has)).toEqual({
       A: true,

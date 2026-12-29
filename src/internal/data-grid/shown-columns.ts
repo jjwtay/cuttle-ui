@@ -37,6 +37,9 @@ export interface ShownColumnSources extends ColumnSources {
   readonly formatters: Formatters;
   readonly cellWidgets: Widgets;
   readonly headerWidgets: Widgets;
+  /** Tags for the columns that name none. */
+  readonly defaultCell: string;
+  readonly defaultHeader: string;
   readonly filterTypes: FilterTypes;
   readonly filterMenus: Widgets;
   readonly widgets: WidgetHost;
@@ -102,8 +105,12 @@ export const shownColumnsOf = (sources: ShownColumnSources): readonly ShownColum
       timeZone: zone,
       yes,
       no,
-      cellTag: widgets.tagOf(sources.cellWidgets, settings.cell, "cellWidgets"),
-      headerTag: widgets.tagOf(sources.headerWidgets, settings.header, "headerWidgets"),
+      cellTag: settings.cell
+        ? widgets.tagOf(sources.cellWidgets, settings.cell, "cellWidgets")
+        : widgets.ready(sources.defaultCell),
+      headerTag: settings.header
+        ? widgets.tagOf(sources.headerWidgets, settings.header, "headerWidgets")
+        : widgets.ready(sources.defaultHeader),
       isNumeric: type === "number" || type === "integer",
       sort: settings.sort,
     };

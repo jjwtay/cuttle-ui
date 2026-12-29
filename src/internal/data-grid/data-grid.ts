@@ -17,6 +17,7 @@ import type { FilterLabels } from "./filter-menu.js";
 import type { FilterTypes } from "./filter-types.js";
 import { filteredRows, withFilters } from "./filtering.js";
 import type { CreateFilter, FilterChanges, Filters } from "./filtering.js";
+import { gridHeaderIn, isForFilter } from "./grid-header.js";
 import { focusableIn, focused, isFocusable } from "./focus.js";
 import { formatOf, textOf } from "./formatters.js";
 import type { Formatters } from "./formatters.js";
@@ -50,12 +51,11 @@ import type {
 } from "./state.js";
 import { dataGridBase, dataGridForcedColors } from "./styles.js";
 import { checkboxCell, headerCell } from "./templates.js";
-import type { HeaderFilter } from "./templates.js";
 import { valueAt } from "./values.js";
 import { offsetFor, rowsInView } from "./window.js";
 import type { View } from "./window.js";
 import { WidgetHost } from "./widgets.js";
-import type { Widgets } from "./widgets.js";
+import type { HeaderInfo, Widgets } from "./widgets.js";
 
 /** The rows that are drawn on both sides of those in view. */
 const MORE = 4;
@@ -94,6 +94,8 @@ const FOR_COLUMNS = [
   "formatters",
   "cellWidgets",
   "headerWidgets",
+  "defaultCell",
+  "defaultHeader",
   "filterTypes",
   "filterMenus",
   "server",
@@ -119,7 +121,7 @@ const isIn = (event: Event, element: Element | null | undefined): boolean =>
  *
  * Slots: `empty`, for when there are no rows, `loading` for when they are on their way, `error`,
  * `retry`, `toolbar-start` and `toolbar-end`.
- * Parts: `base`, `grid`, `header-row`, `header`, `sort-icon`, `sort-number`, `filter`, `filter-icon`, `popup`, `toolbar`, `pages`, `resizer`, `row`, `cell`,
+ * Parts: `base`, `grid`, `header-row`, `header`, `popup`, `toolbar`, `pages`, `resizer`, `row`, `cell`,
  * `checkbox`, `mark`, `skeleton`, `error`, `error-text`, `retry` and `empty`.
  * Events: `input` and `change` when the reader chooses other rows, `cuttle-sort` when the reader
  * sorts, `cuttle-filter` when the reader filters and `cuttle-resize` when the reader changes a width, which can all be stopped. `cuttle-export` comes before the grid makes a file, and can be stopped too. `cuttle-load` when `server` is set and rows are needed. `cuttle-page` when the reader goes to another page, and `cuttle-state` when the reader has changed something in `state`.
@@ -148,6 +150,8 @@ export class CuttleDataGrid extends CuttleElement {
     formatters: { attribute: false },
     cellWidgets: { attribute: false },
     headerWidgets: { attribute: false },
+    defaultCell: { attribute: "default-cell" },
+    defaultHeader: { attribute: "default-header" },
     server: { type: Boolean, reflect: true },
     total: { type: Number },
     loading: { type: Boolean, reflect: true },
@@ -262,6 +266,10 @@ export class CuttleDataGrid extends CuttleElement {
   declare cellWidgets: Widgets;
   /** Tag names of web components for a header, by the name that `header` has. */
   declare headerWidgets: Widgets;
+  /** The tag of a web component for the cells of every column that has none of its own. */
+  declare defaultCell: string;
+  /** The tag of a web component for the header of every column that has none of its own. */
+  declare defaultHeader: string;
   /** Functions that compare two values, by a type of data, or by the name that `sort` has. */
   declare sortTypes: SortTypes;
   /** Puts all rows in order, instead of what the grid does. */
@@ -414,6 +422,8 @@ export class CuttleDataGrid extends CuttleElement {
     this.formatters = {};
     this.cellWidgets = {};
     this.headerWidgets = {};
+    this.defaultCell = "";
+    this.defaultHeader = "";
     this.noMatchesLabel = "No rows match the filters";
     this.countLabel = "{shown} of {all} rows";
     this.server = false;
@@ -563,6 +573,8 @@ export class CuttleDataGrid extends CuttleElement {
       formatters: this.formatters,
       cellWidgets: this.cellWidgets,
       headerWidgets: this.headerWidgets,
+      defaultCell: this.defaultCell,
+      defaultHeader: this.defaultHeader,
       filterTypes: this.filterTypes,
       filterMenus: this.filterMenus,
       widgets: this.#widgets,
@@ -722,6 +734,7 @@ export class CuttleDataGrid extends CuttleElement {
           @focusout=${this.#left}
           @keydown=${this.#keyPressed}
           @click=${this.#clicked}
+          @grid-header=${this.#headerReady}
         >
           <div class="head" role="rowgroup">
             <div part="header-row" role="row" aria-rowindex="1">
@@ -729,10 +742,10 @@ export class CuttleDataGrid extends CuttleElement {
               ${this.#columns.map((column, index) =>
                 headerCell(column, {
                   number: index + this.#lead + 1,
-                  order: this.#sort,
                   pin: this.#pins[index + this.#lead],
                   isResizing: this.#preview?.key === column.key,
-                  filter: this.#headerFilter(column),
+                  info: this.#headerInfo(column),
+                  filteredLabel: this.filteredLabel,
                 }),
               )}
             </div>
@@ -907,15 +920,47 @@ export class CuttleDataGrid extends CuttleElement {
       this.#warn(`A part of the grid did not load: ${String(error)}`);
     }
   }
-  #headerFilter(column: ShownColumn): HeaderFilter | undefined {
-    const { key, title } = column;
-    if (!canFilter(column)) return undefined;
+  /** What a header shows and does. */
+  #headerInfo(column: ShownColumn): HeaderInfo {
+    const { key, title, description, settings, isNumeric, sort } = column;
+    const order = Object.keys(this.#sort);
     return {
-      label: `${this.filterLabel}: ${title}`,
-      filteredLabel: this.filteredLabel,
-      isOn: Object.hasOwn(this.#filters, key),
-      isOpen: this.#filterPopup.isOpen(key),
+      title,
+      description,
+      key,
+      settings,
+      isNumeric,
+      isSortable: sort !== false,
+      direction: this.#sort[key],
+      sortPlace: order.length > 1 && order.includes(key) ? order.indexOf(key) + 1 : undefined,
+      setSort: (direction, isMore = false) =>
+        this.#sortBy(key, withDirection(this.#sort, key, direction, isMore)),
+      canFilter: canFilter(column),
+      filterLabel: `${this.filterLabel}: ${title}`,
+      filter: Object.hasOwn(this.#filters, key) ? this.#filters[key] : undefined,
+      setFilter: (query) => this.#filterBy({ [key]: query }),
+      isFilterOpen: this.#filterPopup.isOpen(key),
+      openFilter: () => void this.#filterPopup.open(key),
+      toggleFilter: () => this.#filterPopup.toggle(key),
     };
+  }
+  /** Our header in a component of the page has come, or has another name. */
+  readonly #headerReady = (event: Event): void => {
+    event.stopPropagation();
+    const [header] = event.composedPath();
+    if (!(header instanceof Node) || header.getRootNode() !== this.shadowRoot) this.requestUpdate();
+  };
+  /** What only is known when the headers of the page are there. */
+  #nameHeaders(): void {
+    for (const [at, { sort, headerTag }] of this.#columns.entries()) {
+      const place = { row: 0, column: at + this.#lead };
+      const cell = this.#cellAt(place);
+      const ours = headerTag ? gridHeaderIn(this.#widgetIn(place)) : undefined;
+      cell?.toggleAttribute("data-sortable", sort !== false && (!headerTag || Boolean(ours)));
+      // Its title, and not what else the page has put in it.
+      if (ours) cell?.setAttribute("aria-label", ours.name);
+      else cell?.removeAttribute("aria-label");
+    }
   }
   /** The popup for the menu of a filter: ours, or a slot for one of the app. */
   #menuPopup(): unknown {
@@ -960,26 +1005,14 @@ export class CuttleDataGrid extends CuttleElement {
     this.#layout();
 
     const headers = new Set<string>();
-    for (const { headerTag, key, title, description, settings } of this.#columns) {
-      if (!headerTag) continue;
-      const slot = `header-${key}`;
+    for (const column of this.#columns) {
+      if (!column.headerTag) continue;
+      const slot = `header-${column.key}`;
       headers.add(slot);
-      this.#widgets.show(slot, headerTag, {
-        header: {
-          title,
-          description,
-          key,
-          settings,
-          direction: this.#sort[key],
-          setSort: (direction, isMore = false) =>
-            this.#sortBy(key, withDirection(this.#sort, key, direction, isMore)),
-          filter: Object.hasOwn(this.#filters, key) ? this.#filters[key] : undefined,
-          setFilter: (query) => this.#filterBy({ [key]: query }),
-          openFilter: () => void this.#filterPopup.open(key),
-        },
-      });
+      this.#widgets.show(slot, column.headerTag, { header: this.#headerInfo(column) });
     }
     this.#widgets.clear("header-", headers);
+    this.#nameHeaders();
     this.#showMenu();
     this.#loadParts();
     this.#watch();
@@ -1266,6 +1299,10 @@ export class CuttleDataGrid extends CuttleElement {
   readonly #pressed = (event: PointerEvent): void => {
     this.#isPressed = true;
     this.#filterPopup.pressed(event);
+    // Only the button looks pressed then, and not the header around it.
+    const isOnFilter = isForFilter(event);
+    for (const cell of this.#head?.children ?? [])
+      cell.toggleAttribute("data-on-filter", isOnFilter);
     const isEdge = event
       .composedPath()
       .some((one) => one instanceof Element && one.matches('[part="resizer"]'));
@@ -1277,9 +1314,6 @@ export class CuttleDataGrid extends CuttleElement {
     const direction = this.matches(":dir(rtl)") ? -1 : 1;
     this.#resizer.start(event, { key, width: this.#widthOf(place), direction });
   };
-  #filterButton(place: Place): Element | null | undefined {
-    return place.row === 0 ? this.#cellAt(place)?.querySelector('[part="filter"]') : undefined;
-  }
   #widthOf(place: Place): number {
     return this.#cellAt(place)?.getBoundingClientRect().width ?? 0;
   }
@@ -1335,7 +1369,7 @@ export class CuttleDataGrid extends CuttleElement {
     const widget = this.#widgetIn(place);
     const isInWidget = widget ? isIn(event, widget) : false;
     // The button of a filter does what a button does.
-    if (/^(?:Enter| )$/.test(event.key) && isIn(event, this.#filterButton(place))) return;
+    if (/^(?:Enter| )$/.test(event.key) && isForFilter(event)) return;
     if (event.key === "Tab") this.#tab(event, isInWidget ? widget : undefined);
     else if (isInWidget) {
       if (event.key !== "Escape") return;
@@ -1343,7 +1377,9 @@ export class CuttleDataGrid extends CuttleElement {
       this.#go(place.row, place.column);
     } else if (event.key === "Enter" || event.key === "F2") {
       const [first] = widget ? focusableIn(widget) : [];
-      if (first) first.focus();
+      // Our own header sorts, also in a component of the page. F2 still goes to what is in it.
+      const isOurs = place.row === 0 && gridHeaderIn(widget) !== undefined;
+      if (first && !(isOurs && event.key === "Enter")) first.focus();
       else if (event.key === "F2" || place.row > 0) return;
       else this.#act(place, event);
       event.preventDefault();
@@ -1373,11 +1409,6 @@ export class CuttleDataGrid extends CuttleElement {
   readonly #clicked = (event: MouseEvent): void => {
     const place = this.#placeOf(event);
     if (!place) return;
-    const { key } = this.#columns[place.column - this.#lead] ?? {};
-    if (key !== undefined && isIn(event, this.#filterButton(place))) {
-      this.#filterPopup.toggle(key);
-      return;
-    }
     const isBox = this.#lead === 1 && place.column === 0;
     if (place.row > 0 && !isBox && this.choose !== "one") return;
     // Up to the cell: what is around it can have the focus too.
@@ -1390,10 +1421,11 @@ export class CuttleDataGrid extends CuttleElement {
   #act({ row, column }: Place, { shiftKey }: { shiftKey: boolean }): void {
     if (row === 0) {
       const { key, sort, headerTag } = this.#columns[column - this.#lead] ?? {};
+      const isOurs = !headerTag || gridHeaderIn(this.#widgetIn({ row, column })) !== undefined;
       if (this.#lead && column === 0) {
         const keys = this.#choices.map((one) => this.#keyOf(one));
         if (isWhole(this.#choices)) this.#setChosen(withAll(this.values, keys));
-      } else if (key && sort !== false && !headerTag)
+      } else if (key && sort !== false && isOurs)
         this.#sortBy(key, nextSort(this.#sort, key, shiftKey));
       return;
     }

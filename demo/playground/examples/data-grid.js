@@ -80,7 +80,7 @@ export const dataGrid = {
 </script>`,
     },
     {
-      title: "Components in cells and headers",
+      title: "Components in cells",
       text: "Enter goes into a cell, and Escape goes back. A widget is used again for other rows.",
       code: `${GRID()}
 
@@ -102,26 +102,35 @@ export const dataGrid = {
       this.replaceChildren(button);
     }
   }
-  class TeamHeader extends HTMLElement {
-    set header({ title }) {
-      this.textContent = "★ " + title;
-    }
-  }
   customElements.define("my-status-cell", StatusCell);
   customElements.define("my-mail-cell", MailCell);
-  customElements.define("my-team-header", TeamHeader);
 
   const grid = document.querySelector("cuttle-data-grid");
   grid.cellWidgets = { status: "my-status-cell", mail: "my-mail-cell" };
-  grid.headerWidgets = { team: "my-team-header" };
   grid.uiSchema = {
     id: { hide: true },
     seen: { hide: true },
     active: { cell: "status" },
-    team: { header: "team" },
     mail: { derived: true, cell: "mail" },
   };
   grid.rows = ${PEOPLE};
+</script>`,
+    },
+    {
+      title: "A header of your own for all columns",
+      text: "default-header is the tag of a web component. This one has our own header in it, with a star in the slot start. So it still sorts and filters. The other slots are the title and end, for the filter.",
+      code: `<cuttle-data-grid default-header="star-header" label="People" style="height: 280px"></cuttle-data-grid>
+
+<script type="module">
+  customElements.define("star-header", class extends HTMLElement {
+    set header(header) {
+      if (!this.firstChild)
+        this.innerHTML = "<cuttle-grid-header><span slot='start'>★</span></cuttle-grid-header>";
+      this.firstChild.header = header;
+    }
+  });
+
+  document.querySelector("cuttle-data-grid").rows = ${PEOPLE};
 </script>`,
     },
     {
