@@ -29,6 +29,8 @@ declare class LitElementShape extends HTMLElement {
   disconnectedCallback(): void;
   attributeChangedCallback(name: string, old: string | null, value: string | null): void;
   protected createRenderRoot(): HTMLElement | DocumentFragment;
+  /** Called before each time it renders. */
+  protected willUpdate(changed: ReadonlyMap<PropertyKey, unknown>): void;
   protected render(): unknown;
   /** Called after each time it has rendered. */
   protected updated(changed: ReadonlyMap<PropertyKey, unknown>): void;

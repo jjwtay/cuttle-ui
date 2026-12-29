@@ -70,6 +70,8 @@ export class CuttleButton extends CuttleElement {
   protected override readonly componentStyles = { base, forcedColors };
   readonly #internals: ElementInternals = this.attachInternals();
   #disabledByForm = false;
+  /** What the last render used. */
+  #shownDisabledByForm = false;
 
   constructor() {
     super();
@@ -105,6 +107,16 @@ export class CuttleButton extends CuttleElement {
     if ((ARIA_ATTRIBUTES as readonly string[]).includes(name)) this.requestUpdate();
   }
 
+  protected override willUpdate(changed: ReadonlyMap<PropertyKey, unknown>): void {
+    super.willUpdate(changed);
+    this.#shownDisabledByForm = this.#disabledByForm;
+  }
+  protected override updated(changed: ReadonlyMap<PropertyKey, unknown>): void {
+    super.updated(changed);
+    // Writing the attribute `disabled` makes the browser call `formDisabledCallback` in the middle of
+    // an update, after the component has rendered.
+    if (this.#shownDisabledByForm !== this.#disabledByForm) this.requestUpdate();
+  }
   protected override render(): unknown {
     const disabled = this.disabled || this.#disabledByForm;
     if (disabled) this.#internals.states.add("disabled");

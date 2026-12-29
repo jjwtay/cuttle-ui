@@ -26,7 +26,7 @@ const write = async (page: Page, box: ReturnType<Page["locator"]>, code: string)
 };
 
 const choose = async (page: Page, label: string, option: string): Promise<void> => {
-  await page.getByRole("combobox", { name: label }).click();
+  await page.getByRole("combobox", { name: label, exact: true }).click();
   // Playwright does not know the roles that components have without an attribute.
   await page.locator("cuttle-option:visible").getByText(option, { exact: true }).click();
 };
@@ -240,10 +240,78 @@ describe.concurrent.each([chromium, firefox, webkit].map((type) => [type.name(),
         readonly colors: Readonly<Record<string, string>>;
       };
       expect(made.colors["primary"]).toBe("#9d174d");
+      expect(await valueOf(page, "#color")).toBe("deep-rose");
 
       await page.locator("#editor").getByRole("button", { name: "Reset", exact: true }).click();
       await expect.poll(fill).not.toBe("rgb(157, 23, 77)");
       expect(await valueOf(page, "#color")).toBe("light");
+      expect(errors).toEqual([]);
+      await page.close();
+    });
+
+    it("keeps color themes after a reload, takes files, and deletes", async ({ expect }) => {
+      const { page, result, errors } = await open();
+      const editor = page.locator("#editor");
+      const name = page.getByRole("textbox", { name: "Name", exact: true });
+      const primary = page.getByRole("textbox", { name: "Primary", exact: true });
+      const upload = (file: string, text: string): Promise<void> =>
+        editor.locator('input[type="file"]').setInputFiles({
+          name: file,
+          mimeType: "application/json",
+          buffer: Buffer.from(text),
+        });
+      const shown = (): Promise<string> =>
+        result
+          .locator('cuttle-button[intent="primary"] button')
+          .first()
+          .evaluate((element) => getComputedStyle(element).backgroundColor);
+      await page.getByRole("button", { name: "Customize" }).click();
+      await primary.fill("#0f766e");
+      await primary.press("Tab");
+      await name.fill("Sea");
+      await name.press("Tab");
+      const [file] = await Promise.all([
+        page.waitForEvent("download"),
+        page.getByRole("button", { name: "Download JSON" }).click(),
+      ]);
+      const text = await readFile(await file.path(), "utf8");
+
+      expect(page.url()).toContain("color=sea");
+      await page.reload();
+      await expect.poll(shown).toBe("rgb(15, 118, 110)");
+      expect(await valueOf(page, "#color")).toBe("sea");
+
+      await page.getByRole("button", { name: "Customize" }).click();
+      await upload("broken.json", text.replace("#0f766e", "url(x)"));
+      await page.getByText("1 color is missing or wrong: Primary.").waitFor();
+      await upload("sea.json", text);
+      await page.getByText("Added as sea-2.").waitFor();
+      expect(await valueOf(page, "#color")).toBe("sea-2");
+      expect(await name.inputValue()).toBe("sea-2");
+
+      // A change to one of yours is not a copy, and a reset takes it back.
+      await primary.fill("#9d174d");
+      await primary.press("Tab");
+      await expect.poll(shown).toBe("rgb(157, 23, 77)");
+      expect(await valueOf(page, "#color")).toBe("sea-2");
+      await editor.getByRole("button", { name: "Reset", exact: true }).click();
+      await expect.poll(shown).toBe("rgb(15, 118, 110)");
+
+      await editor.getByRole("button", { name: "Delete", exact: true }).click();
+      await page.getByText("Delete sea-2?").waitFor();
+      await page
+        .locator("#editor ~ cuttle-dialog")
+        .getByRole("button", { name: "Delete", exact: true })
+        .click();
+      await expect.poll(() => valueOf(page, "#color")).toBe("light");
+      await page.reload();
+      await page.locator("#color cuttle-option").first().waitFor({ state: "attached" });
+      expect(await page.locator("#color cuttle-option").allTextContents()).toEqual([
+        "light",
+        "dark",
+        "vibrant",
+        "sea (yours)",
+      ]);
       expect(errors).toEqual([]);
       await page.close();
     });

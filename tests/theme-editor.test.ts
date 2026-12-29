@@ -134,3 +134,71 @@ describe("a download", () => {
     expect(code).toContain('data-cuttle-color="deep-ocean"');
   });
 });
+
+type Read = { readonly problem: string } | { readonly name: string; readonly theme: Theme };
+interface Files {
+  readonly readFile: (text: string) => Read;
+  readonly freeName: (wanted: string, taken: readonly string[]) => string;
+}
+const filePath: string = "../demo/playground/editor/file.js";
+const { freeName, readFile } = (await import(filePath)) as Files;
+const problemOf = (text: string): string => {
+  const read = readFile(text);
+  return "problem" in read ? read.problem : "";
+};
+/** The file of a good theme, with other colors in it. */
+const fileWith = (colors: Readonly<Record<string, unknown>>, more: object = {}): string =>
+  JSON.stringify({
+    ...(JSON.parse(jsonOf("ocean", base)) as object),
+    colors: { ...base.values, ...colors },
+    ...more,
+  });
+
+describe("an uploaded file", () => {
+  it("gives back what was downloaded", () => {
+    expect(readFile(jsonOf("ocean", base))).toEqual({ name: "ocean", theme: base });
+    const dark = makeTheme(base, { surface: "#101010", "on-surface": "#ffffff" });
+    expect(readFile(jsonOf("Night Sky", dark))).toEqual({ name: "night-sky", theme: dark });
+  });
+
+  it.each([
+    ["export const ocean = 1;", "not JSON"],
+    ["null", "not a color theme"],
+    ["[]", "not a color theme"],
+    ['{"type":"something"}', "not a color theme"],
+    [fileWith({}, { version: 2 }), "newer version"],
+    [fileWith({}, { scheme: "blue" }), "scheme"],
+    [fileWith({}, { colors: null }), "Primary"],
+    [`"${"x".repeat(200_000)}"`, "too large"],
+  ])("says what is wrong with %.40s", (text, problem) => {
+    expect(problemOf(text)).toContain(problem);
+  });
+
+  it("names the colors that are missing or wrong", () => {
+    const problem = problemOf(fileWith({ primary: undefined, "on-surface": "blueish", focus: 7 }));
+    expect(problem).toBe("3 colors are missing or wrong: Primary, Text, Focus ring.");
+  });
+
+  it.each([
+    ["primary", "#fff; } * { display: none"],
+    ["primary", "url(https://example.com/x)"],
+    ["scrim", "url(https://example.com/x)"],
+    ["scrim", "rgb(0 0 0 / 50%); --x: 1"],
+    ["field-fill", "var(--x)"],
+    ["primary-shift", "red"],
+    ["tint-scale", "1; color: red"],
+    ["hover-toward", "}"],
+  ])("cannot bring other CSS in %s", (name, value) => {
+    expect(problemOf(fileWith({ [name]: value }))).toContain("1 color is missing or wrong");
+  });
+
+  it("leaves out what it does not know", () => {
+    const read = readFile(fileWith({ extra: "#ffffff", "x:y;": "#ffffff" }));
+    expect(read).toEqual({ name: "ocean", theme: base });
+  });
+
+  it("gets a name that is free", () => {
+    expect(freeName("ocean", ["light"])).toBe("ocean");
+    expect(freeName("ocean", ["ocean", "ocean-2"])).toBe("ocean-3");
+  });
+});
