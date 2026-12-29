@@ -42,12 +42,6 @@ export const itemBase = `
   [data-disabled] { cursor: default; }
   [part="label"] { flex: 1 1 auto; min-width: 0; }
   [part="mark"], [part="arrow"] {
-    flex: none;
-    width: 1.25em;
-    height: 1.25em;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
   }
   [part="arrow"]:dir(rtl) { transform: scaleX(-1); }
   :host(:focus-visible) [part="base"] {

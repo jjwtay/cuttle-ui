@@ -1,5 +1,5 @@
 /** From `list-group`, `breadcrumb`, `pagination`, `navbar`, `nav-pills` and `table`. */
-import { ink, mix, space } from "../../internal/css.js";
+import { ink, mix, space, strong } from "../../internal/css.js";
 
 const LINE = "var(--cuttle-border-width) solid var(--cuttle-color-border)";
 const LINK = "var(--cuttle-color-primary-text)";
@@ -31,7 +31,7 @@ export const breadcrumbItem = `
   a[part="base"]:not([data-current]) { color: ${LINK}; text-decoration: underline; }
   [part="separator"] { margin: 0 ${space(8)}; }
   [part="separator"] svg { display: none; }
-  [part="separator"]::before { content: "/"; }
+  .sign::before { content: "/"; }
 `;
 /** For the pagination. */
 export const pagination = `
@@ -50,7 +50,8 @@ export const pagination = `
   [part~="previous"] { margin-inline-start: 0; border-start-start-radius: 6px; border-end-start-radius: 6px; }
   [part~="next"] { border-start-end-radius: 6px; border-end-end-radius: 6px; }
   @media (hover: hover) { [part~="page"]:not(:disabled, [aria-current]):hover { background-color: ${ink("5%", "var(--cuttle-color-surface)")}; } }
-  [aria-current] { z-index: 1; border-color: var(--cuttle-intent); background-color: var(--cuttle-intent) !important; color: var(--cuttle-on-intent) !important; }
+  [aria-current] { z-index: 1; border-color: var(--cuttle-intent); }
+  ${strong("[aria-current]")} { background-color: var(--cuttle-intent); color: var(--cuttle-on-intent); }
 `;
 /** For the app bar: `navbar` with `bg-body-tertiary`. */
 export const appBar = `

@@ -1,4 +1,5 @@
 /** One button of a toggle group. The group does everything but drawing it. */
+import { strong } from "../css.js";
 import { CuttleElement } from "../element.js";
 import type { ControlSize } from "../form/field.js";
 import { html } from "../lit.js";
@@ -21,8 +22,8 @@ const base = `
     -webkit-tap-highlight-color: transparent;
   }
   [data-disabled] { cursor: default; }
-  [data-place="start"], [data-place="middle"] { border-start-end-radius: 0 !important; border-end-end-radius: 0 !important; }
-  [data-place="end"], [data-place="middle"] { border-start-start-radius: 0 !important; border-end-start-radius: 0 !important; }
+  ${strong('[data-place="start"], [data-place="middle"]')} { border-start-end-radius: 0; border-end-end-radius: 0; }
+  ${strong('[data-place="end"], [data-place="middle"]')} { border-start-start-radius: 0; border-end-start-radius: 0; }
   :host(:focus-visible) { z-index: 1; }
   :host(:focus-visible) [part="base"] {
     z-index: 1;
@@ -69,7 +70,6 @@ export class CuttleToggle extends CuttleElement {
 
   protected override readonly component = "toggle";
   protected override readonly componentStyles = { base, forcedColors };
-  readonly #internals: ElementInternals = this.attachInternals();
 
   constructor() {
     super();
@@ -79,7 +79,7 @@ export class CuttleToggle extends CuttleElement {
     this.disabledByGroup = false;
     this.size = "medium";
     this.place = "only";
-    this.#internals.role = "button";
+    this.internals.role = "button";
   }
   /** Whether it can be chosen now. */
   get usable(): boolean {
@@ -87,8 +87,8 @@ export class CuttleToggle extends CuttleElement {
   }
 
   protected override render(): unknown {
-    this.#internals.ariaPressed = String(this.selected);
-    this.#internals.ariaDisabled = String(!this.usable);
+    this.internals.ariaPressed = String(this.selected);
+    this.internals.ariaDisabled = String(!this.usable);
     return html`<span
       part="base"
       data-size=${this.size}

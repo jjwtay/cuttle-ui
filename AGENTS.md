@@ -69,6 +69,14 @@ One package at the root of the repository. It is not a monorepo.
   - Name ours `cuttle-` and a verb, and use the names that exist before making a new one. What the page needs to know goes in `detail`, with an exported type.
   - Make it cancelable when the page may want to stop it. Do not let it bubble, unless it comes from a child, or one component in another is mistaken for it.
   - A component without custom events is fine. Say so in the pull request, so that it is a decision.
+- **A Page Can Change Every Component from Outside,** without a theme of its own. For every component, and for every change to one:
+  - Give a `part` to each piece that someone would want to style, and not to what only holds the layout together. A part in a list also says what is special about it, such as `day day-selected`.
+  - Give a slot to each text and icon that it shows. An attribute for the text stays, because it is simpler. Use `icon()` for an icon: its slot has the name of its part.
+  - What a page puts in a slot also counts for the name and the explanation that a screen reader gets. Use `SlotText`.
+  - Add a condition that changes the look to `STATES` in `element.ts`, so that a page can use `:state()`.
+  - A component inside another one passes on its parts with `exportparts`, and its slots.
+  - No `!important`, because a page cannot change it back. Use `strong()`. The exceptions are reduced motion and the focus ring.
+  - Do not give one piece two names, or rename one: names are public API.
 - **Every Pressable Part Has a Pressed Look,** in every theme, that shows at once. See `src/themes/pressed.ts`.
 
 ### Themes
@@ -116,5 +124,6 @@ How close a theme looks to its original cannot be tested first. Compare it side 
 2. `npm run test:browser` and `npm run test:playground` pass in Chromium, Firefox and WebKit. On a computer that cannot run all three, add `:docker` to either. After a change to forms, events or `src/react.ts`, also `npm run build:demos` and `npm run test:demos`. Angular needs Node.js 24.15 or newer. After a change to `docs/`, the originals or the import map of the playground, also `npm run docs:build` and `npm run test:site`.
 3. The component has live, editable examples in the playground for all its variants and states, works there in every theme and color theme that exists, and its attributes, events, slots and parts are in `demo/playground/reference.js`. When it takes part in forms, it is also in `src/react.ts` and in `demo/angular/src/cuttle-forms.ts`.
 4. `README.md`, `PLAN.md` and `THEME-CONTRACT.md` are updated to reflect any changes to public APIs, behavior, variables or decisions.
-5. Every custom event is documented in the same change: in the table in `README.md`, in `demo/playground/reference.js`, in the TSDoc of the component and in `src/react.ts`. `tests/events.test.ts` checks this.
-6. A change that affects the published package has a changeset: run `npm run changeset`.
+5. Every part, slot and state is described in `demo/playground/reference.js`. `tests/customize.browser.ts` checks this in the browser.
+6. Every custom event is documented in the same change: in the table in `README.md`, in `demo/playground/reference.js`, in the TSDoc of the component and in `src/react.ts`. `tests/events.test.ts` checks this.
+7. A change that affects the published package has a changeset: run `npm run changeset`.

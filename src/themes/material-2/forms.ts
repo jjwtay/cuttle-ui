@@ -1,5 +1,5 @@
 /** The form components of Material UI, from `OutlinedInput.js`, `InputLabel.js` and others. */
-import { ink, mix, space, tint } from "../../internal/css.js";
+import { ink, mix, space, strong, tint } from "../../internal/css.js";
 import { rippleCss } from "./ripple-css.js";
 
 const DISABLED = ink("38%");
@@ -93,12 +93,12 @@ export const field = `
   @media (hover: hover) {
     [part="control"]:hover [part="outline"] { border-color: var(--cuttle-color-on-surface); }
   }
-  [data-focused] [part="outline"] { border: 2px solid ${PRIMARY} !important; }
+  ${strong('[data-focused] [part="outline"]')} { border: 2px solid ${PRIMARY}; }
   [data-focused] [part="label"] { color: ${PRIMARY}; }
-  [data-invalid] [part="outline"] { border-color: ${DANGER} !important; }
+  ${strong('[data-invalid] [part="outline"]')} { border-color: ${DANGER}; }
   [data-invalid] [part="label"], [part="required"] { color: ${DANGER}; }
   [part="base"]:not([data-invalid]) [part="required"] { color: inherit; }
-  [data-disabled] [part="outline"] { border-color: ${ink("30%")} !important; }
+  ${strong('[data-disabled] [part="outline"]')} { border-color: ${ink("30%")}; }
   [data-disabled] :is([part="label"], [part="input"]) { color: ${DISABLED}; }
   ${helpText}
   @media (prefers-reduced-motion: reduce) { [part="label"], legend { transition: none; } }
@@ -128,7 +128,7 @@ const choice = `
   [part="effects"] { color: var(--cuttle-intent-text); }
   [data-invalid] [part="box"] { border-color: ${DANGER}; }
   [data-disabled] { color: ${DISABLED}; }
-  [data-disabled] [part="box"] { border-color: ${ink("30%")} !important; }
+  ${strong('[data-disabled] [part="box"]')} { border-color: ${ink("30%")}; }
   @media (hover: hover) {
     [part="base"]:not([data-disabled]):hover [part="effects"] {
       background-color: ${tint("var(--cuttle-intent-text)", 4)};
@@ -152,8 +152,8 @@ export const checkbox = `
     color: var(--cuttle-on-intent);
   }
   [part="mark"] { flex: none; width: calc(100% + 4px); height: calc(100% + 4px); }
+  ${strong('[data-disabled]:is([data-checked], [data-indeterminate]) [part="box"]')} { border-color: transparent; }
   [data-disabled]:is([data-checked], [data-indeterminate]) [part="box"] {
-    border-color: transparent !important;
     background-color: ${ink("30%", "var(--cuttle-color-surface)")};
     color: var(--cuttle-color-surface);
   }

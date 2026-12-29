@@ -34,7 +34,7 @@ export type DrawerSide = "start" | "end" | "top" | "bottom";
 /**
  * A drawer. It works as a dialog does. With `non-modal`, the page beside it stays usable.
  *
- * Slots: the content, `title`, `description` and `actions`.
+ * Slots: the content, `title`, `description` and `actions`, and `close-icon` for another icon.
  * Events: `cuttle-open` when it is open. `cuttle-close` when the reader closes it, with `detail.reason`. Calling
  * `preventDefault()` on it keeps it open. `cuttle-closed` when it is gone.
  * Parts: those of the dialog.

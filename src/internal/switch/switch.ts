@@ -39,7 +39,7 @@ const forcedColors = `
 /**
  * A switch.
  *
- * Slot: the label. Event: `change`.
+ * Slots: the label, and `help`. Event: `change`.
  * Parts: `base`, `control`, `track`, `thumb`, `label`, `help` and `effects`.
  */
 export class CuttleSwitch extends Toggle {
@@ -73,6 +73,6 @@ export class CuttleSwitch extends Toggle {
         </span>
         <span part="label"><slot></slot></span>
       </label>
-      <div part="help" id="help" aria-live="polite">${error || this.help}</div>`;
+      ${this.helpArea()}`;
   }
 }

@@ -4,7 +4,7 @@ import { FormControl } from "../form/form-control.js";
 import type { Problem } from "../form/form-control.js";
 import { missing } from "../form/required.js";
 import { intentStylesFor } from "../intents.js";
-import { html, nothing } from "../lit.js";
+import { html } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
 import type { Intent } from "../variables.js";
 import { CuttleRadio } from "./radio.js";
@@ -13,7 +13,7 @@ const base = `
   ${intentStylesFor("primary")}
   :host { display: block; }
   [part="base"] { color: var(--cuttle-color-on-surface); font-family: var(--cuttle-font-family); }
-  [part="label"][hidden], [part="help"]:empty { display: none; }
+  [part="label"][hidden], [part="help"][hidden] { display: none; }
   [part="required"] { margin-inline-start: 0.25em; }
   [part="items"] { display: flex; flex-direction: column; align-items: flex-start; }
   :host([orientation="horizontal"]) [part="items"] { flex-direction: row; flex-wrap: wrap; }
@@ -32,7 +32,8 @@ const STEPS: Readonly<Record<string, number>> = {
 /**
  * A group of `<cuttle-radio>`, of which one can be chosen.
  *
- * Slot: the choices. Event: `change`. Parts: `base`, `label`, `required`, `items` and `help`.
+ * Slots: the choices, and `label` and `help` for texts with markup. Event: `change`.
+ * Parts: `base`, `label`, `required`, `items` and `help`.
  */
 export class CuttleRadioGroup extends FormControl {
   static override shadowRootOptions: ShadowRootInit = { mode: "open" };
@@ -94,8 +95,8 @@ export class CuttleRadioGroup extends FormControl {
   protected override render(): unknown {
     const { shownError: error, label } = this;
     const { internals } = this;
-    internals.ariaLabel = this.getAttribute("aria-label") ?? label;
-    internals.ariaDescription = error || this.help;
+    internals.ariaLabel = this.getAttribute("aria-label") ?? this.slotText.read("label", label);
+    internals.ariaDescription = this.helpText;
     internals.ariaInvalid = String(error !== "");
     internals.ariaRequired = String(this.required);
     internals.ariaOrientation = this.orientation;
@@ -105,11 +106,9 @@ export class CuttleRadioGroup extends FormControl {
       ?data-invalid=${error !== ""}
       ?data-disabled=${this.isDisabled}
     >
-      <div part="label" aria-hidden="true" ?hidden=${label === ""}>
-        ${label}${this.required ? html`<span part="required">*</span>` : nothing}
-      </div>
+      ${this.groupLabel(label)}
       <div part="items"><slot @slotchange=${this.#sync}></slot></div>
-      <div part="help" aria-live="polite">${error || this.help}</div>
+      ${this.helpArea()}
     </div>`;
   }
 

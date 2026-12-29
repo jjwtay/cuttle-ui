@@ -29,7 +29,7 @@ const base = `
     scrollbar-width: thin;
   }
   [part="column"] + [part="column"] { border-inline-start: 1px solid var(--cuttle-color-border); }
-  [part="cell"] {
+  [part~="cell"] {
     box-sizing: border-box;
     flex: none;
     min-width: 48px;
@@ -45,16 +45,16 @@ const base = `
     user-select: none;
     -webkit-user-select: none;
   }
-  [part="cell"][aria-disabled="true"] { cursor: default; opacity: 0.38; }
-  [part="cell"]:focus-visible {
+  [part~="cell"][aria-disabled="true"] { cursor: default; opacity: 0.38; }
+  [part~="cell"]:focus-visible {
     outline: var(--cuttle-focus-width) solid var(--cuttle-focus);
     outline-offset: calc(-1 * var(--cuttle-focus-width));
   }
 `;
 const forcedColors = `
   ${pickerForcedColors}
-  [part="cell"][aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
-  [part="cell"][aria-disabled="true"] { color: GrayText; opacity: 1; }
+  [part~="cell"][aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  [part~="cell"][aria-disabled="true"] { color: GrayText; opacity: 1; }
 `;
 
 interface Cell {
@@ -68,9 +68,10 @@ interface Cell {
  * A time picker. Its value is always such as `14:30`, and it shows the time as people write it in
  * their language.
  *
- * Slot: `start` for an icon. Events: `input` and `change`, when the time is complete,
+ * Slots: those of the text field, and `toggle-icon`. Events: `input` and `change`, when the time is complete,
  * and `cuttle-open` and `cuttle-close` for its popup.
- * Parts: those of the text field, and `toggle`, `popup`, `column` and `cell`.
+ * Parts: those of the text field, and `toggle`, `toggle-icon`, `popup`, `column` and `cell`,
+ * also `cell-selected` and `cell-disabled`.
  */
 export class CuttleTimePicker extends PickerField {
   static override properties: Readonly<Record<string, PropertyOptions>> = {
@@ -173,7 +174,7 @@ export class CuttleTimePicker extends PickerField {
         ${cells.map(
           (cell) =>
             html`<div
-              part="cell"
+              part="cell${cell.selected ? " cell-selected" : ""}${cell.disabled ? " cell-disabled" : ""}"
               role="option"
               tabindex=${cell === reachable ? 0 : -1}
               aria-selected=${String(cell.selected)}
@@ -189,7 +190,7 @@ export class CuttleTimePicker extends PickerField {
   }
   protected override focusPicker(): void {
     const cells =
-      this.shadowRoot?.querySelectorAll<HTMLElement>('[part="cell"][tabindex="0"]') ?? [];
+      this.shadowRoot?.querySelectorAll<HTMLElement>('[part~="cell"][tabindex="0"]') ?? [];
     for (const cell of cells) cell.scrollIntoView({ block: "center" });
     cells[0]?.focus();
   }
@@ -204,7 +205,7 @@ export class CuttleTimePicker extends PickerField {
     const column = event.currentTarget as HTMLElement;
     const cell = event.target as HTMLElement;
     const cells = [
-      ...column.querySelectorAll<HTMLElement>('[part="cell"]:not([aria-disabled="true"])'),
+      ...column.querySelectorAll<HTMLElement>('[part~="cell"]:not([aria-disabled="true"])'),
     ];
     const index = indexAfter(event.key, cells.indexOf(cell), cells.length);
     const rtl = getComputedStyle(this).direction === "rtl";

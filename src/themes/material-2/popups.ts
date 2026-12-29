@@ -1,5 +1,5 @@
 /** The popups of Material UI, from `Menu.js`, `MenuItem.js`, `Tooltip.js` and `Dialog.js`. */
-import { ink, mix, space, tint } from "../../internal/css.js";
+import { ink, mix, space, strong, tint } from "../../internal/css.js";
 import { field } from "./forms.js";
 import { rippleCss } from "./ripple-css.js";
 
@@ -58,7 +58,7 @@ export const option = `
   ${item}
   [data-selected] { background-color: ${mix("var(--cuttle-color-primary-text)", "8%")}; }
   @media (hover: hover) {
-    [data-selected]:hover { background-color: ${mix("var(--cuttle-color-primary-text)", "12%")} !important; }
+    ${strong("[data-selected]:hover")} { background-color: ${mix("var(--cuttle-color-primary-text)", "12%")}; }
   }
   :host(:focus-visible) [data-selected] { background-color: ${mix("var(--cuttle-color-primary-text)", "20%")}; }
   [part="base"]:not([data-multiple]) [part="mark"] { display: none; }

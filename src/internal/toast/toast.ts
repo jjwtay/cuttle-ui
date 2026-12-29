@@ -31,9 +31,9 @@ const forcedColors = `[part="base"] { border: 1px solid CanvasText; }`;
 /**
  * A toast, inside a `<cuttle-toaster>`. The function `toast()` makes both.
  *
- * Slots: the message, `title`, `start` for an icon and `end` for a button.
+ * Slots: the message, `title`, `start` for an icon and `end` for a button, and `close-icon`.
  * Event: `cuttle-close`, when it starts to leave.
- * Parts: `base`, `icon`, `body`, `title`, `message` and `close`.
+ * Parts: `base`, `icon`, `body`, `title`, `message`, `close` and `close-icon`.
  */
 export class CuttleToast extends CuttleElement {
   static override properties: Readonly<Record<string, PropertyOptions>> = {
@@ -54,7 +54,6 @@ export class CuttleToast extends CuttleElement {
 
   protected override readonly component = "toast";
   protected override readonly componentStyles = { base, forcedColors };
-  readonly #internals: ElementInternals = this.attachInternals();
   #timer: ReturnType<typeof setTimeout> | undefined;
   #left: number | undefined;
   #since = 0;
@@ -112,7 +111,7 @@ export class CuttleToast extends CuttleElement {
   }
 
   protected override render(): unknown {
-    this.#internals.role = this.intent === "danger" ? "alert" : "status";
+    this.internals.role = this.intent === "danger" ? "alert" : "status";
     return html`<div
       part="base"
       data-state="open"

@@ -256,11 +256,11 @@ describe("a calendar", () => {
     );
     const title = (): string => inside(calendar, '[part="title"]').textContent.trim();
     expect(inside<HTMLButtonElement>(calendar, '[part~="previous"]').disabled).toBe(true);
-    const days = [...(calendar.shadowRoot?.querySelectorAll('[part="day"]') ?? [])];
+    const days = [...(calendar.shadowRoot?.querySelectorAll('[part~="day"]') ?? [])];
     expect(days.filter((day) => (day as HTMLButtonElement).disabled)).toHaveLength(9);
     inside(calendar, '[part="title"]').click();
     await rendered(calendar);
-    const years = [...(calendar.shadowRoot?.querySelectorAll<HTMLElement>('[part="year"]') ?? [])];
+    const years = [...(calendar.shadowRoot?.querySelectorAll<HTMLElement>('[part~="year"]') ?? [])];
     expect(years.map((year) => year.textContent.trim())).toEqual(["2026", "2027", "2028"]);
     years[2]?.click();
     await rendered(calendar);
@@ -272,7 +272,7 @@ describe("a calendar", () => {
 
 const cellsOf = (picker: Element, column: number): HTMLElement[] => {
   const columns = picker.shadowRoot?.querySelectorAll('[part="column"]') ?? [];
-  return [...(columns[column]?.querySelectorAll<HTMLElement>('[part="cell"]') ?? [])];
+  return [...(columns[column]?.querySelectorAll<HTMLElement>('[part~="cell"]') ?? [])];
 };
 const usable = (picker: Element, column: number): string[] =>
   cellsOf(picker, column)

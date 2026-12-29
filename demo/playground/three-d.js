@@ -46,7 +46,7 @@ export const threeD = {
     switch: `
       ${shadcn.components.switch}
       [part="track"] { box-shadow: ${SUNKEN}; }
-      [part="thumb"] { background-image: linear-gradient(rgb(255 255 255 / 60%), rgb(0 0 0 / 15%)); box-shadow: 0 1px 3px rgb(0 0 0 / 45%); }
+      [part~="thumb"] { background-image: linear-gradient(rgb(255 255 255 / 60%), rgb(0 0 0 / 15%)); box-shadow: 0 1px 3px rgb(0 0 0 / 45%); }
     `,
     checkbox: `${shadcn.components.checkbox} [part="box"] { box-shadow: ${SUNKEN}; }`,
     card: `${shadcn.components.card} [part="base"] { box-shadow: var(--cuttle-shadow-4); }`,

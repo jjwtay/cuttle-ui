@@ -68,7 +68,6 @@ export class CuttleButton extends CuttleElement {
 
   protected override readonly component = "button";
   protected override readonly componentStyles = { base, forcedColors };
-  readonly #internals: ElementInternals = this.attachInternals();
   #disabledByForm = false;
   /** What the last render used. */
   #shownDisabledByForm = false;
@@ -88,7 +87,7 @@ export class CuttleButton extends CuttleElement {
 
   /** The form that it belongs to. */
   get form(): HTMLFormElement | null {
-    return this.#internals.form;
+    return this.internals.form;
   }
 
   /** Clicks the button, unless it is disabled. */
@@ -119,8 +118,6 @@ export class CuttleButton extends CuttleElement {
   }
   protected override render(): unknown {
     const disabled = this.disabled || this.#disabledByForm;
-    if (disabled) this.#internals.states.add("disabled");
-    else this.#internals.states.delete("disabled");
     const aria = (name: (typeof ARIA_ATTRIBUTES)[number]): unknown =>
       this.getAttribute(name) ?? nothing;
     return html`<button
@@ -163,9 +160,9 @@ export class CuttleButton extends CuttleElement {
 
   /** The value of a button is only sent when that button submits the form. */
   #submit(form: HTMLFormElement): void {
-    if (this.name) this.#internals.setFormValue(this.value);
+    if (this.name) this.internals.setFormValue(this.value);
     form.requestSubmit();
-    this.#internals.setFormValue(null);
+    this.internals.setFormValue(null);
   }
 }
 

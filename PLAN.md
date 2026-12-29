@@ -131,6 +131,17 @@ In this order, each finished before the next:
 3. Done: the same for style themes. A style builds on one of ours and only has what is different. The form shows the variables that do something in that theme, and says which components follow them
 4. Done: spacing. The themes follow `--cuttle-space-1` to `--cuttle-space-6`, and look the same as before by default. Sizes of 1 to 3 px, the inside of a switch, and room for an icon stay as they are. `line-height` and `font-weight-normal` had no use, and are gone
 
+#### Changing components from outside
+
+Web Awesome showed how much a page can do with parts and slots. We follow the principle, not its numbers.
+
+- **Everything that a component shows can be changed:** a part for each piece that someone would want to style, a slot for each text and icon, and a state for each condition that changes the look
+- **An icon has a slot with the name of its part,** so that any icon set fits. We still have none of our own
+- **An attribute is enough for a text without markup.** The slots `label` and `help` are for a link or an icon, and count for screen readers too
+- **A page always wins from a theme.** No theme uses `!important`, except for reduced motion and the focus ring
+- **One name for one piece,** because names are public API. Web Awesome has two for many
+- The playground describes every part, slot and state, and a test compares that with the real components
+
 ### 2. Enterprise widgets
 
 Each widget is its own feature, starting from a written plan and reference images. References may be in any theme; the finished widget must fit all of them.

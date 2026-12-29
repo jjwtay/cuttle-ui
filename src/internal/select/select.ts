@@ -1,4 +1,5 @@
 /** The select: one choice, or several, from a list that opens. */
+import { icon } from "../icon.js";
 import { Field } from "../form/field.js";
 import type { Problem } from "../form/form-control.js";
 import { missing } from "../form/required.js";
@@ -19,12 +20,6 @@ const base = `
   ::slotted(cuttle-button) { position: relative; z-index: 1; }
   [part="input"][data-empty] { color: var(--cuttle-color-on-surface-muted); }
   [part="arrow"] {
-    flex: none;
-    width: 1.25em;
-    height: 1.25em;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
     pointer-events: none;
   }
 `;
@@ -32,7 +27,7 @@ const base = `
 /**
  * A select, with its choices as `<cuttle-option>`.
  *
- * Slots: the choices, and `start` for an icon. Events: `input` and `change`, and
+ * Slots: the choices, those of the text field, and `arrow` for another icon. Events: `input` and `change`, and
  * `cuttle-open` and `cuttle-close` for its list.
  * Parts: those of the text field, and `popup` and `arrow`.
  */
@@ -160,15 +155,13 @@ export class CuttleSelect extends Field {
     </button>`;
   }
   protected override trailing(): unknown {
-    return html`<svg part="arrow" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M6 9l6 6 6-6" />
-      </svg>
+    return html`${icon("arrow", "M6 9l6 6 6-6")}
       <div
         part="popup"
         popover="manual"
         id="list"
         role="listbox"
-        aria-label=${this.label || (this.getAttribute("aria-label") ?? "")}
+        aria-label=${this.labelText || (this.getAttribute("aria-label") ?? "")}
         aria-multiselectable=${String(this.multiple)}
         @click=${this.#optionClicked}
         @keydown=${this.#listKey}

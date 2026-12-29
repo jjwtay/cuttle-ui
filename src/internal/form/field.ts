@@ -1,4 +1,5 @@
 /** The base of what looks like a box with a label: the text field, the textarea and the select. */
+import { icon } from "../icon.js";
 import { html, nothing } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
 import { FormControl } from "./form-control.js";
@@ -48,13 +49,18 @@ export abstract class Field extends FormControl {
   protected trailing(): unknown {
     return nothing;
   }
+  /** What the visible label says. */
+  protected get labelText(): string {
+    return this.slotText.read("label", this.label);
+  }
   /** The accessible name when there is no visible label. */
   protected get hiddenLabel(): unknown {
-    return this.label ? nothing : (this.getAttribute("aria-label") ?? nothing);
+    return this.labelText ? nothing : (this.getAttribute("aria-label") ?? nothing);
   }
 
   protected override render(): unknown {
-    const { shownError: error, label, required } = this;
+    const { label, labelText, required, shownError: error } = this;
+    const isLabeled = label !== "" || this.slotText.has("label");
     const mark = required ? html`<span part="required" aria-hidden="true">*</span>` : nothing;
     return html`<div
       part="base"
@@ -63,32 +69,24 @@ export abstract class Field extends FormControl {
       ?data-focused=${this.focused}
       ?data-invalid=${error !== ""}
       ?data-disabled=${this.isDisabled}
-      ?data-labeled=${label !== ""}
+      ?data-labeled=${isLabeled}
       @focusin=${this.#focusChanged}
       @focusout=${this.#focusChanged}
     >
-      <label
-        part="label"
-        id="label"
-        for="input"
-        ?hidden=${label === ""}
-        @click=${this.#labelClicked}
-        >${label}${mark}</label
+      <label part="label" id="label" for="input" ?hidden=${!isLabeled} @click=${this.#labelClicked}
+        >${this.labelSlot(label)}${mark}</label
       >
       <div part="control" @mousedown=${this.#pressed}>
         <slot name="start" @slotchange=${this.#slotChanged}></slot>
         ${this.control()}
-        <svg part="status-icon" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="9" />
-          <path d="M12 7v6M12 16v1" />
-        </svg>
+        ${icon("status-icon", "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v6M12 16v1")}
         <slot name="end" @slotchange=${this.#slotChanged}></slot>
         ${this.trailing()}
         <fieldset part="outline" aria-hidden="true">
-          <legend><span>${label}${required ? " *" : ""}</span></legend>
+          <legend><span>${labelText}${required ? " *" : ""}</span></legend>
         </fieldset>
       </div>
-      <div part="help" id="help" aria-live="polite">${error || this.help}</div>
+      ${this.helpArea()}
     </div>`;
   }
 
@@ -103,6 +101,9 @@ export abstract class Field extends FormControl {
   };
   /** Only the focus: a browser would also click the button of a select. */
   readonly #labelClicked = (event: Event): void => {
+    const path = event.composedPath();
+    // A link in the label still leads somewhere.
+    if (path.slice(0, path.indexOf(event.currentTarget as Element)).some(isInteractive)) return;
     event.preventDefault();
     this.shadowRoot?.querySelector<HTMLElement>("#input")?.focus();
   };

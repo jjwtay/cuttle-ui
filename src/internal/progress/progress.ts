@@ -83,7 +83,6 @@ export class CuttleProgress extends CuttleElement {
 
   protected override readonly component = "progress";
   protected override readonly componentStyles = { base, forcedColors };
-  readonly #internals: ElementInternals = this.attachInternals();
 
   constructor() {
     super();
@@ -92,14 +91,14 @@ export class CuttleProgress extends CuttleElement {
     this.label = "";
     this.intent = "primary";
     this.size = "medium";
-    this.#internals.role = "progressbar";
+    this.internals.role = "progressbar";
   }
 
   protected override render(): unknown {
     const { value } = this;
     const known = typeof value === "number" && Number.isFinite(value);
     const part = known ? Math.min(1, Math.max(0, value / this.max)) : 0.25;
-    const internals = this.#internals;
+    const internals = this.internals;
     internals.ariaLabel = this.label || null;
     internals.ariaValueMin = "0";
     internals.ariaValueMax = "100";

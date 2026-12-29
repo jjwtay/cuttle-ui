@@ -12,7 +12,9 @@ export const fieldBase = `
     color: var(--cuttle-color-on-surface);
     font-family: var(--cuttle-font-family);
   }
-  [part="label"][hidden], [part="help"]:empty, [part="outline"], [part="status-icon"] { display: none; }
+  [part="label"][hidden], [part="help"][hidden], [part="outline"], [part="status-icon"] { display: none; }
+  /* A theme can let clicks go through the label, but not through a link in it. */
+  [part="label"] ::slotted(*) { pointer-events: auto; }
   [part="required"] { margin-inline-start: 0.25em; }
   [part="control"] {
     box-sizing: border-box;
@@ -33,14 +35,6 @@ export const fieldBase = `
   [part="input"]::placeholder { color: var(--cuttle-color-on-surface-muted); opacity: 1; }
   [part="input"]:disabled { cursor: default; }
   [part="input"]:autofill { -webkit-text-fill-color: currentColor; }
-  [part="status-icon"] {
-    flex: none;
-    width: 1.25em;
-    height: 1.25em;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-  }
   [part="help"] { overflow-wrap: anywhere; }
   ::slotted(svg) { flex: none; width: 1.25em; height: 1.25em; }
 `;

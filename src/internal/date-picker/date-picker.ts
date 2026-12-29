@@ -1,17 +1,41 @@
 /** The date picker: a day to type, or to choose from a calendar. */
+import { CALENDAR_ICONS } from "../calendar/calendar.js";
 import type { CuttleCalendar } from "../calendar/calendar.js";
+import { svg } from "../icon.js";
 import { dayPattern, isDay, readDay, writeDay } from "../calendar/dates.js";
 import { html } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
 import { PickerField, pickerBase, pickerForcedColors } from "../picker/picker-field.js";
 
+/** The parts of the calendar, as `calendar-day` and so on. */
+const CALENDAR_PARTS = [
+  "header",
+  "title",
+  "arrow",
+  "step",
+  "previous",
+  "next",
+  "previous-icon",
+  "next-icon",
+  "weekday",
+  "day",
+  "day-selected",
+  "day-today",
+  "years",
+  "year",
+  "year-selected",
+]
+  .map((part) => `${part}: calendar-${part}`)
+  .join(", ");
+
 /**
  * A date picker. Its value is always such as `2026-12-31`, and it shows the date as people write it
  * in their language.
  *
- * Slot: `start` for an icon. Events: `input` and `change`, when the date is complete,
+ * Slots: those of the text field and of the calendar, and `toggle-icon`. Events: `input` and `change`, when the date is complete,
  * and `cuttle-open` and `cuttle-close` for its popup.
- * Parts: those of the text field, and `toggle`, `popup` and `calendar`.
+ * Parts: those of the text field, and `toggle`, `toggle-icon`, `popup` and `calendar`, and
+ * those of the calendar, such as `calendar-day`.
  */
 export class CuttleDatePicker extends PickerField {
   static override properties: Readonly<Record<string, PropertyOptions>> = {
@@ -29,7 +53,9 @@ export class CuttleDatePicker extends PickerField {
 
   protected override readonly component = "date-picker";
   protected override readonly componentStyles = {
-    base: `${pickerBase} [part="popup"] { width: max-content; }`,
+    base: `${pickerBase} [part="popup"] { width: max-content; }
+      /* The icons that the page gives, on their way to the calendar. */
+      cuttle-calendar svg, cuttle-calendar ::slotted(*) { display: block; width: 100%; height: 100%; }`,
     forcedColors: pickerForcedColors,
   };
   protected override readonly nativeType = "date";
@@ -56,6 +82,7 @@ export class CuttleDatePicker extends PickerField {
   protected override picker(): unknown {
     return html`<cuttle-calendar
       part="calendar"
+      exportparts=${CALENDAR_PARTS}
       .value=${this.value}
       .min=${this.min}
       .max=${this.max}
@@ -64,7 +91,8 @@ export class CuttleDatePicker extends PickerField {
       .nextLabel=${this.nextLabel}
       .yearLabel=${this.yearLabel}
       @change=${this.#chosen}
-    ></cuttle-calendar>`;
+      >${Object.entries(CALENDAR_ICONS).map(([name, path]) => html`<slot name=${name} slot=${name}>${svg(path)}</slot>`)}</cuttle-calendar
+    >`;
   }
   protected override focusPicker(): void {
     this.shadowRoot?.querySelector<CuttleCalendar>("cuttle-calendar")?.focus();

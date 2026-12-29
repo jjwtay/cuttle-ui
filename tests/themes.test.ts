@@ -13,6 +13,13 @@ const declared = (css: string): string[] =>
   [...css.matchAll(/(--cuttle-[\w-]+)\s*:/g)].map((match) => match[1] ?? "").toSorted();
 
 describe.each(THEMES)("the theme $name", (theme) => {
+  it("lets a page change everything, so it is never `!important`", () => {
+    // Someone who wants less motion gets it from every theme.
+    const css = Object.values(theme.components).join("\n");
+    const rules = css.split("\n").filter((line) => !/animation: none|transition: none/.test(line));
+    expect(rules.filter((line) => line.includes("!important"))).toEqual([]);
+  });
+
   it("sets every style variable, and no other", () => {
     expect(declared(theme.variables + theme.derived)).toEqual(
       Object.keys(STYLE_VARIABLES).toSorted(),

@@ -1,4 +1,5 @@
 /** The styles of the button that are the same in every theme: layout, and no visual values. */
+import { strong } from "../css.js";
 import { intentStylesFor } from "../intents.js";
 
 /** Before the theme. */
@@ -36,21 +37,21 @@ export const base = `
   ::slotted(svg) { flex: none; }
 
   /* In a button group, which says where the button is. */
-  :host(:is([data-group="start"], [data-group="middle"])) [part="base"] {
-    border-start-end-radius: 0 !important;
-    border-end-end-radius: 0 !important;
+  :host(:is([data-group="start"], [data-group="middle"])) ${strong('[part="base"]')} {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
   }
-  :host(:is([data-group="end"], [data-group="middle"])) [part="base"] {
-    border-start-start-radius: 0 !important;
-    border-end-start-radius: 0 !important;
+  :host(:is([data-group="end"], [data-group="middle"])) ${strong('[part="base"]')} {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
   }
   /* Two lines beside each other would look twice as thick. */
   :host(:is([data-group="end"], [data-group="middle"])) [data-variant="outline"] {
     margin-inline-start: calc(-1 * var(--cuttle-border-width));
   }
   :host([data-group]) [part="base"]:is(:hover, :focus-visible) { z-index: 1; }
-  :host(:is([data-group="start"], [data-group="middle"])) :is([data-variant="solid"], [data-variant="soft"]) {
-    border-inline-end-color: color-mix(in srgb, currentColor 30%, transparent) !important;
+  :host(:is([data-group="start"], [data-group="middle"])) ${strong(':is([data-variant="solid"], [data-variant="soft"])')} {
+    border-inline-end-color: color-mix(in srgb, currentColor 30%, transparent);
   }
 `;
 

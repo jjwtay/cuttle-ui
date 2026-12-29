@@ -2,7 +2,7 @@
  * The form controls of Material 3, from its tokens. Most of their shapes are still those of
  * Material 2, so this builds on them.
  */
-import { ink, mix, space } from "../../internal/css.js";
+import { ink, mix, space, strong } from "../../internal/css.js";
 import {
   checkbox as olderCheckbox,
   field as olderField,
@@ -25,8 +25,8 @@ const text = `
   [part="base"] { --_y: 16px; }
   [data-size="small"] { --_y: 8px; }
   [data-size="large"] { --_y: 20px; }
-  [data-focused] [part="outline"] { border-width: 3px !important; }
-  [data-disabled] [part="outline"] { border-color: ${ink("12%")} !important; }
+  ${strong('[data-focused] [part="outline"]')} { border-width: 3px; }
+  ${strong('[data-disabled] [part="outline"]')} { border-color: ${ink("12%")}; }
   ${helpText}
 `;
 /** For the text field and the select. */

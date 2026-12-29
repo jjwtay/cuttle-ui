@@ -40,10 +40,10 @@ const PRESSED: Readonly<Partial<Record<ComponentName, string>>> = {
   toggle: '[part="base"]:not([data-disabled]):active',
   pagination: '[part~="page"]:not(:disabled):active',
   calendar:
-    ':is([part~="step"], [part="title"], [part="day"], [part="year"]):not(:disabled, [aria-disabled="true"]):active',
+    ':is([part~="step"], [part="title"], [part~="day"], [part~="year"]):not(:disabled, [aria-disabled="true"]):active',
   "date-picker": '[part="toggle"]:not(:disabled):active',
   "time-picker":
-    ':is([part="toggle"], [part="cell"]):not(:disabled, [aria-disabled="true"]):active',
+    ':is([part="toggle"], [part~="cell"]):not(:disabled, [aria-disabled="true"]):active',
   chip: '[part="remove"]:active, [part="base"]:has([part="action"]:active) [part="effects"]',
   alert: '[part="close"]:active',
   toast: '[part="close"]:active',

@@ -29,9 +29,9 @@ const forcedColors = `[part="base"] { border: 1px solid CanvasText; }`;
 /**
  * An alert.
  *
- * Slots: the message, `title`, `start` for another icon and `end` for a button.
+ * Slots: the message, `title`, `start` for another icon and `end` for a button, and `close-icon`.
  * Event: `cuttle-close`. Calling `preventDefault()` on it keeps the alert.
- * Parts: `base`, `icon`, `body`, `title`, `message` and `close`.
+ * Parts: `base`, `icon`, `body`, `title`, `message`, `close` and `close-icon`.
  */
 export class CuttleAlert extends CuttleElement {
   static override properties: Readonly<Record<string, PropertyOptions>> = {
@@ -49,7 +49,6 @@ export class CuttleAlert extends CuttleElement {
 
   protected override readonly component = "alert";
   protected override readonly componentStyles = { base, forcedColors };
-  readonly #internals: ElementInternals = this.attachInternals();
 
   constructor() {
     super();
@@ -60,7 +59,7 @@ export class CuttleAlert extends CuttleElement {
 
   protected override render(): unknown {
     // A screen reader says an alert at once, and a status when it is done with something else.
-    this.#internals.role = this.intent === "danger" ? "alert" : "status";
+    this.internals.role = this.intent === "danger" ? "alert" : "status";
     return html`<div part="base" data-intent=${this.intent} @slotchange=${this.#slotChanged}>
       <slot name="start">${statusIcon(this.intent)}</slot>
       <div part="body">

@@ -1,5 +1,5 @@
 /** From the styles of its list, breadcrumb, nav and table. The pagination and the app bar are ours. */
-import { ink, space } from "../../internal/css.js";
+import { ink, space, strong } from "../../internal/css.js";
 
 const HOVER = "var(--cuttle-color-neutral-hover)";
 const STRONG = "font-weight: var(--cuttle-font-weight-strong);";
@@ -34,7 +34,8 @@ export const pagination = `
   [data-size="large"] { --_size: 40px; font-size: 1rem; }
   [part~="page"], [part="gap"] { padding: 0 ${space(6)}; border-radius: var(--cuttle-radius-control); }
   @media (hover: hover) { [part~="page"]:not(:disabled):hover { background-color: ${HOVER}; } }
-  [aria-current] { background-color: var(--cuttle-intent) !important; color: var(--cuttle-on-intent); ${STRONG} }
+  [aria-current] { color: var(--cuttle-on-intent); ${STRONG}; }
+  ${strong("[aria-current]")} { background-color: var(--cuttle-intent); }
   [part~="page"]:disabled { color: ${ink("30%")}; }
 `;
 /** For the app bar. */

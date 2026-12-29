@@ -44,7 +44,7 @@ export const toggleBase = `
     border-radius: 50%;
     pointer-events: none;
   }
-  [part="help"]:empty { display: none; }
+  [part="help"][hidden] { display: none; }
 `;
 
 /** Windows high contrast mode, after the theme. */

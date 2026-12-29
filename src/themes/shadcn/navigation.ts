@@ -33,7 +33,7 @@ export const pagination = `
   [data-size="small"] { --_size: 32px; }
   [data-size="large"] { --_size: 40px; }
   [part~="page"], [part="gap"] { padding: 0 ${space(6)}; border: 1px solid transparent; border-radius: 8px; }
-  svg { width: 16px; height: 16px; }
+  .icon { width: 16px; height: 16px; }
   @media (hover: hover) { [part~="page"]:not(:disabled):hover { background-color: ${ACCENT}; } }
   [aria-current] { border-color: var(--cuttle-color-border); background-color: var(--cuttle-color-field-fill); color: var(--cuttle-intent-text); box-shadow: var(--cuttle-shadow-1); }
   [part~="page"]:disabled { opacity: 0.5; }

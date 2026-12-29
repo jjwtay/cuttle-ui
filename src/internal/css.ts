@@ -12,6 +12,12 @@ export const ink = (part: string, into?: string): string =>
 export const tint = (color: string, percent: number, into?: string): string =>
   mix(color, `calc(${percent}% * var(--cuttle-color-tint-scale))`, into);
 
+/**
+ * A selector that wins from every other one in the component, as `!important` does. Unlike that, a
+ * page can still change it with `::part()`.
+ */
+export const strong = (selector: string): string => `:is(${selector}, #strong)`;
+
 /** A chosen chip is solid. One without a meaning gets the main color. */
 export const chosenChip = `
   [data-selected] { border-color: transparent; background-color: var(--cuttle-intent); color: var(--cuttle-on-intent); }
