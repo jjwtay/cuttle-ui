@@ -126,8 +126,8 @@ A drawer at the right of the playground, opened with **Customize** in the title 
 
 In this order, each finished before the next:
 
-1. A drawer that leaves the page usable, and the editor for color themes: preview, contrast check, downloads
-2. Uploading color themes, and keeping them in the dropdown
+1. Done: a drawer that leaves the page usable, and the editor for color themes: preview, contrast check, downloads
+2. Done: uploading color themes, and keeping them in the dropdown. They are saved while the reader edits
 3. The same for style themes
 
 ### 2. Enterprise widgets

@@ -8,7 +8,9 @@ import "cuttle-ui/select.js";
 import { setStyleTheme } from "cuttle-ui/theme.js";
 
 import { addressOf, readAddress } from "./address.js";
+import { cssOf } from "./editor/colors.js";
 import { makeEditor } from "./editor/editor.js";
+import { yours } from "./editor/yours.js";
 import { CATEGORIES, COMPONENTS } from "./examples.js";
 import { makePage } from "./page.js";
 import { reportAddress } from "./report.js";
@@ -73,34 +75,36 @@ const goTo = (id) => {
   history.replaceState(null, "", addressOf({ ...state, section: id }));
 };
 
-/** The color theme from the editor: its name, its declarations, and whether it is dark. */
-let made;
 /** Applies the themes to the page and to the examples, and returns what the examples need. */
 const paint = () => {
   const theme = themes.get(state.theme);
-  const colors = made ? { ...theme.colors, [made.name]: made.css } : theme.colors;
+  const made = Object.fromEntries(yours.names().map((name) => [name, cssOf(yours.get(name))]));
+  // Ours win: a new version can have a name that the reader took before.
+  const colors = { ...made, ...theme.colors };
   if (!Object.hasOwn(colors, state.color)) state.color = "light";
   setStyleTheme({ ...theme, colors });
   root.dataset.cuttleColor = state.color;
-  const isMade = state.color === made?.name;
+  const isMade = !Object.hasOwn(theme.colors, state.color);
   const look = {
     theme: state.theme,
     color: state.color,
-    custom: isMade ? made.css : undefined,
-    dark: isMade ? made.dark : state.color === "dark",
+    custom: isMade ? made[state.color] : undefined,
+    dark: isMade ? yours.get(state.color).scheme === "dark" : state.color === "dark",
   };
   for (const page of pages.values()) for (const box of page.boxes) box.setLook(look);
   return look;
 };
-const showColors = () =>
-  options(
-    colorSelect,
-    [
-      ...Object.keys(themes.get(state.theme).colors).map((name) => [name, name]),
-      ...(made ? [[made.name, `${made.name} (yours)`]] : []),
-    ],
-    state.color,
-  );
+const showColors = () => {
+  const entries = [
+    ...Object.keys(themes.get(state.theme).colors).map((name) => [name, name]),
+    ...yours.names().map((name) => [name, `${name} (yours)`]),
+  ];
+  // Not on every change: a color picker sends many while it moves.
+  const key = entries.flat().join();
+  if (colorSelect.dataset.key !== key) options(colorSelect, entries, state.color);
+  colorSelect.dataset.key = key;
+  colorSelect.value = state.color;
+};
 
 /** Shows what is in `state`. */
 const show = () => {
@@ -150,14 +154,11 @@ const place = () => {
 };
 
 let painting = false;
-const editor = makeEditor(editorDrawer, (next, from) => {
-  const isNew = made?.name !== next?.name || state.color !== (next?.name ?? from);
-  made = next;
-  state.color = next?.name ?? from;
-  if (isNew) {
-    showColors();
-    history.replaceState(null, "", addressOf(state));
-  }
+const editor = makeEditor(editorDrawer, (color) => {
+  const isNew = state.color !== color;
+  state.color = color;
+  showColors();
+  if (isNew) history.replaceState(null, "", addressOf(state));
   // A color picker sends many changes while it moves.
   if (painting) return;
   painting = true;

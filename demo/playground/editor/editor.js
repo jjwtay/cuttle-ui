@@ -2,13 +2,17 @@
 import "cuttle-ui/accordion.js";
 import "cuttle-ui/alert.js";
 import "cuttle-ui/button.js";
+import "cuttle-ui/dialog.js";
+import "cuttle-ui/file-field.js";
 import "cuttle-ui/select.js";
 import "cuttle-ui/text-field.js";
 
 import { makeColorField } from "./color-field.js";
-import { cssOf, jsonOf, makeTheme, moduleOf, nameOf, problemsOf } from "./colors.js";
+import { jsonOf, makeTheme, moduleOf, nameOf, problemsOf } from "./colors.js";
+import { freeName, readFile } from "./file.js";
 import { BASIC_LABELS, labelOf, OTHER_LABELS } from "./names.js";
 import { readTheme } from "./read.js";
+import { yours } from "./yours.js";
 
 const make = (tag, properties = {}, ...children) => {
   const element = Object.assign(document.createElement(tag), properties);
@@ -23,20 +27,29 @@ const download = (file, text, type) => {
 };
 
 /**
- * Fills the drawer. `changed` gets the color theme with its name after each edit, and nothing after
- * a reset, with the color theme that it started from.
+ * Fills the drawer. It edits the color theme that the page shows. The first change to one of ours
+ * makes a copy, which is then one of `yours`. `changed` gets the name of the one to show.
  */
 export const makeEditor = (drawer, changed) => {
   /** The color themes of the style theme of the page. */
-  let colors = {};
-  let from = "light";
+  let ours = {};
+  let current = "light";
+  /** The one of ours that `current` is a copy of, since it was opened. */
+  let copiedFrom;
   let base;
   /** What the reader changed: of the ten colors, and of the others. */
   let basics = {};
   let own = {};
 
-  const name = make("cuttle-text-field", { label: "Name", value: "my-colors", size: "small" });
-  const start = make("cuttle-select", { label: "Start from", size: "small" });
+  const upload = make("cuttle-file-field", {
+    label: "Upload a color theme",
+    size: "small",
+    accept: ".json,application/json",
+    browseLabel: "Choose a file",
+    placeholder: "or drop it here",
+  });
+  const choice = make("cuttle-select", { label: "Color theme", size: "small" });
+  const name = make("cuttle-text-field", { label: "Name", size: "small" });
   const fields = new Map();
   const fieldsFor = (labels, edit) =>
     Object.entries(labels).map(([key, label]) => {
@@ -59,6 +72,8 @@ export const makeEditor = (drawer, changed) => {
   const check = make("div", { className: "check" });
   check.setAttribute("aria-live", "polite");
   const reset = make("cuttle-button", { size: "small", variant: "outline" }, "Reset");
+  const remove = make("cuttle-button", { size: "small", variant: "text" }, "Delete");
+  remove.intent = "danger";
   const more = make(
     "cuttle-accordion",
     {},
@@ -78,16 +93,39 @@ export const makeEditor = (drawer, changed) => {
     "Download JSON",
   );
   drawer.append(
-    make("div", { className: "editor" }, name, start, ...basicFields, check, more, reset),
+    make(
+      "div",
+      { className: "editor" },
+      choice,
+      name,
+      ...basicFields,
+      check,
+      more,
+      make("div", { className: "buttons" }, reset, remove),
+      upload,
+    ),
     toJson,
     toApp,
   );
+  const cancel = make("cuttle-button", { slot: "actions", variant: "text" }, "Cancel");
+  const confirm = make("cuttle-button", { slot: "actions" }, "Delete");
+  confirm.intent = "danger";
+  const question = make("span", { slot: "title" });
+  const dialog = make(
+    "cuttle-dialog",
+    {},
+    question,
+    make("span", { slot: "description" }, "You cannot take this back, unless you downloaded it."),
+    cancel,
+    confirm,
+  );
+  drawer.after(dialog);
 
-  const themeName = () => {
-    const wanted = nameOf(name.value);
-    return Object.hasOwn(colors, wanted) ? `my-${wanted}` : wanted;
-  };
+  const isYours = (color) => yours.has(color) && !Object.hasOwn(ours, color);
   const isChanged = () => Object.keys(basics).length + Object.keys(own).length > 0;
+  /** Names that are taken, except that of the theme that is being named. */
+  const taken = (except) =>
+    [...Object.keys(ours), ...yours.names()].filter((other) => other !== except);
   const theme = () => makeTheme(base, basics, own);
 
   const showCheck = (problems) => {
@@ -124,55 +162,113 @@ export const makeEditor = (drawer, changed) => {
     const { values } = theme();
     for (const [key, field] of fields) field.show(values[key]);
     showCheck(problemsOf(values));
+    const mine = isYours(current);
+    const all = [...Object.keys(ours), ...yours.names()].join();
+    // Not on every change: a color picker sends many while it moves.
+    if (choice.dataset.all !== all)
+      choice.replaceChildren(
+        ...Object.keys(ours).map((one) => make("cuttle-option", { value: one }, one)),
+        ...yours.names().map((one) => make("cuttle-option", { value: one }, `${one} (yours)`)),
+      );
+    choice.dataset.all = all;
+    choice.value = current;
+    choice.help = mine ? "Saved in this browser." : "Your changes make a copy.";
+    reset.disabled = !isChanged();
+    remove.hidden = !mine;
   };
-  function update() {
-    showForm();
-    const made = theme();
-    changed({ name: themeName(), css: cssOf(made), dark: made.scheme === "dark" });
-  }
-  const startFrom = (color) => {
-    from = color;
-    base = readTheme(colors[color]);
-    // Its own colors stay readable, whatever the reader makes.
-    drawer.dataset.cuttleColor = color;
-  };
-
-  name.addEventListener("change", () => {
-    name.value = nameOf(name.value);
-    if (isChanged()) update();
-  });
-  start.addEventListener("change", () => {
-    startFrom(start.value);
-    if (isChanged()) update();
-    else {
-      showForm();
-      changed(undefined, from);
-    }
-  });
-  reset.addEventListener("click", () => {
+  /** Starts with a color theme that exists. */
+  const open = (color) => {
+    current = color;
+    copiedFrom = undefined;
     basics = {};
     own = {};
+    base = isYours(color) ? yours.get(color) : readTheme(ours[color]);
+    name.value = isYours(color) ? color : freeName("my-colors", taken());
     for (const field of fields.values()) field.clear();
+    // One of ours, so that the editor stays readable whatever the reader makes.
+    const readable = isYours(color) ? base.scheme : color;
+    for (const element of [drawer, dialog]) element.dataset.cuttleColor = readable;
+  };
+  const show = (color) => {
+    open(color);
     showForm();
-    changed(undefined, from);
+    changed(current);
+  };
+  function update() {
+    if (!isYours(current)) {
+      copiedFrom = current;
+      current = name.value;
+    }
+    yours.set(current, theme());
+    showForm();
+    changed(current);
+  }
+
+  name.addEventListener("change", () => {
+    name.value = freeName(nameOf(name.value), taken(current));
+    if (!isYours(current) || name.value === current) return;
+    const renamed = yours.get(current);
+    yours.remove(current);
+    current = name.value;
+    yours.set(current, renamed);
+    showForm();
+    changed(current);
+  });
+  choice.addEventListener("change", () => show(choice.value));
+  reset.addEventListener("click", () => {
+    // The button cannot be used after this, so it cannot keep the focus.
+    name.focus();
+    if (copiedFrom) {
+      yours.remove(current);
+      show(copiedFrom);
+      return;
+    }
+    yours.set(current, base);
+    show(current);
+  });
+  remove.addEventListener("click", () => {
+    question.textContent = `Delete ${current}?`;
+    dialog.show();
+  });
+  dialog.addEventListener("cuttle-closed", () => {
+    if (remove.hidden) name.focus();
+  });
+  cancel.addEventListener("click", () => dialog.close());
+  confirm.addEventListener("click", () => {
+    dialog.close();
+    const { scheme } = theme();
+    yours.remove(current);
+    show(copiedFrom ?? scheme);
+  });
+  upload.addEventListener("change", async () => {
+    const [file] = upload.files;
+    if (!file) return;
+    const read = readFile(await file.text());
+    upload.files = [];
+    upload.error = read.problem ?? "";
+    upload.help = "";
+    if (read.problem) return;
+    const added = freeName(read.name, taken());
+    yours.set(added, read.theme);
+    show(added);
+    upload.help = `Added as ${added}.`;
+  });
+  upload.addEventListener("cuttle-reject", () => {
+    upload.error = "Drop one JSON file, from Download JSON.";
   });
   toApp.addEventListener("click", () =>
-    download(`${themeName()}.js`, moduleOf(themeName(), theme()), "text/javascript"),
+    download(`${name.value}.js`, moduleOf(name.value, theme()), "text/javascript"),
   );
   toJson.addEventListener("click", () =>
-    download(`${themeName()}.json`, jsonOf(themeName(), theme()), "application/json"),
+    download(`${name.value}.json`, jsonOf(name.value, theme()), "application/json"),
   );
 
   return {
-    /** Says which color themes there are to start from, and which one the page shows. */
+    /** Says which color themes the style theme has, and which one the page shows. */
     setColors(next, shown) {
-      colors = next;
-      start.replaceChildren(
-        ...Object.keys(colors).map((color) => make("cuttle-option", { value: color }, color)),
-      );
-      // Edits stay on the colors that they were made on.
-      if (!base || !isChanged()) startFrom(Object.hasOwn(colors, shown) ? shown : "light");
-      start.value = from;
+      ours = next;
+      // One of ours can have other colors in another style theme.
+      if (shown !== current || !isYours(shown)) open(shown);
       showForm();
     },
   };

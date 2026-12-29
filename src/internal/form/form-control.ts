@@ -40,6 +40,8 @@ export abstract class FormControl extends CuttleElement {
 
   protected readonly internals: ElementInternals = this.attachInternals();
   #disabledByForm = false;
+  /** What the last render used. */
+  #shownDisabledByForm = false;
   /** Not before it is constructed: an element that is upgraded is in the page from the start. */
   #ready = false;
   #custom = "";
@@ -123,9 +125,16 @@ export abstract class FormControl extends CuttleElement {
     this.syncForm();
   }
 
+  protected override willUpdate(changed: ReadonlyMap<PropertyKey, unknown>): void {
+    super.willUpdate(changed);
+    this.#shownDisabledByForm = this.#disabledByForm;
+  }
   protected override updated(changed: ReadonlyMap<PropertyKey, unknown>): void {
     super.updated(changed);
     this.syncForm();
+    // Writing the attribute `disabled` makes the browser call `formDisabledCallback` in the middle of
+    // an update, after the component has rendered.
+    if (this.#shownDisabledByForm !== this.#disabledByForm) this.requestUpdate();
   }
 
   /** Called by the browser when a fieldset around it is disabled or enabled. */

@@ -256,8 +256,9 @@ td:first-child {
   gap: 12px;
   font-size: 0.875rem;
 }
-.editor > cuttle-button {
-  align-self: start;
+.editor .buttons {
+  display: flex;
+  gap: 8px;
 }
 .color-field {
   display: flex;
