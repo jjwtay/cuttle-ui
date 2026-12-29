@@ -4,6 +4,9 @@ import { defineConfig } from "vitepress";
 
 import { siteLink } from "./links.ts";
 
+/** GitHub Pages serves the site here. Set DOCS_BASE to serve it elsewhere. */
+const base = process.env["DOCS_BASE"] ?? "/cuttle-ui/";
+const SITE = "https://jjwtay.github.io/cuttle-ui/";
 const REPOSITORY = "https://github.com/jjwtay/cuttle-ui";
 /** The playground is not a page of VitePress, so its links must load it as a new page. */
 const PLAYGROUND = { link: "/demo/playground/index.html", target: "_self" };
@@ -11,8 +14,13 @@ const PLAYGROUND = { link: "/demo/playground/index.html", target: "_self" };
 export default defineConfig({
   title: "Cuttle",
   description: "Web components that take on the look of different UI frameworks.",
-  /** GitHub Pages serves the site here. Set DOCS_BASE to serve it elsewhere. */
-  base: process.env["DOCS_BASE"] ?? "/cuttle-ui/",
+  base,
+  head: [
+    // `base` is not added to the links in `head`.
+    ["link", { rel: "icon", type: "image/svg+xml", href: `${base}logo.svg` }],
+    ["meta", { property: "og:image", content: `${SITE}social.png` }],
+    ["meta", { name: "twitter:card", content: "summary_large_image" }],
+  ],
   cleanUrls: true,
   lastUpdated: true,
   markdown: {
@@ -29,6 +37,9 @@ export default defineConfig({
     },
   },
   themeConfig: {
+    // These follow the theme of the site, not that of the system.
+    logo: { light: "/logo-wordmark.svg", dark: "/logo-wordmark-dark.svg", alt: "Cuttle" },
+    siteTitle: false,
     nav: [
       { text: "Guide", link: "/getting-started" },
       { text: "Playground", ...PLAYGROUND },

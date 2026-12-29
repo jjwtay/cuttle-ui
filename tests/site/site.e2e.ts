@@ -42,6 +42,24 @@ const open = async (path = ""): Promise<{ page: Page; problems: string[] }> => {
   return { page, problems };
 };
 
+it.each([
+  ["light", "dark", "logo-wordmark-dark.svg"],
+  ["dark", "light", "logo-wordmark.svg"],
+] as const)("in a %s system with the site set to %s, shows %s", async (system, own, file) => {
+  const page = await browser.newPage({ colorScheme: system });
+  await page.addInitScript(
+    (theme) => localStorage.setItem("vitepress-theme-appearance", theme),
+    own,
+  );
+  await page.goto(site);
+  const shown = page.locator(".VPNavBarTitle img:visible");
+  expect(await shown.getAttribute("src")).toContain(file);
+  expect(await shown.evaluate((image) => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(
+    0,
+  );
+  await page.close();
+});
+
 it("leads from the start page to the playground, and back", async () => {
   const { page } = await open();
   await page.getByRole("link", { name: "Open the playground" }).click();

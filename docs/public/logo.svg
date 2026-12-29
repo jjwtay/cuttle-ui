@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Cuttle: a cuttlefish with a skin of five colors, holding a switch">
+  <title>Cuttle: a cuttlefish with a skin of five colors, holding a switch</title>
+  <defs><clipPath id="skin"><path d="M136 300C128 150 190 56 256 56S384 150 376 300Z"/></clipPath></defs>
+  <g stroke="#1e1b4b" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+    <!-- The tentacles and arms -->
+    <path d="M158 356C104 374 52 348 48 296S62 236 58 206M354 356C404 372 450 356 452 308" fill="none" stroke-width="38"/>
+    <path d="M158 356C104 374 52 348 48 296S62 236 58 206M354 356C404 372 450 356 452 308" fill="none" stroke="#a78bfa" stroke-width="16"/>
+    <ellipse cx="57" cy="190" rx="23" ry="33" transform="rotate(-10 57 190)" fill="#f9a8d4"/>
+    <path d="M178 372C166 410 150 424 152 452S186 470 184 446M222 384C214 420 206 436 212 460S246 470 238 444M290 384C298 420 306 436 300 460S266 470 274 444M334 372C346 410 362 424 360 452S326 470 328 446" fill="none" stroke-width="46"/>
+    <path d="M178 372C166 410 150 424 152 452S186 470 184 446M222 384C214 420 206 436 212 460S246 470 238 444M290 384C298 420 306 436 300 460S266 470 274 444M334 372C346 410 362 424 360 452S326 470 328 446" fill="none" stroke="#a78bfa" stroke-width="23"/>
+    <!-- A switch, which is on -->
+    <rect x="398" y="246" width="104" height="58" rx="29" fill="#34d399"/>
+    <circle cx="473" cy="275" r="18" fill="#fff" stroke-width="9"/>
+    <!-- The fin, and the skin in the colors of five themes -->
+    <path d="M112.6,268.7Q82.3,238.7 111.3,206.3Q89.6,165 124.6,146.5Q113.7,98.2 151.3,95.4Q152.3,44.9 188.6,58.1Q201.4,10.6 232.7,38.5Q256,-1.2 279.3,38.5Q310.6,10.6 323.4,58.1Q359.7,44.9 360.7,95.4Q398.3,98.2 387.4,146.5Q422.4,165 400.7,206.3Q429.7,238.7 399.4,268.7Z" fill="#c4b5fd"/>
+    <path d="M136 300C128 150 190 56 256 56S384 150 376 300Z" fill="#8b5cf6"/>
+    <g clip-path="url(#skin)" stroke="none">
+      <path d="M100 40H412V112Q373 86 334 112T256 112T178 112T100 112Z" fill="#fb7185"/>
+      <path d="M100 112Q139 138 178 112T256 112T334 112T412 112V148Q373 122 334 148T256 148T178 148T100 148Z" fill="#fbbf24"/>
+      <path d="M100 148Q139 174 178 148T256 148T334 148T412 148V184Q373 158 334 184T256 184T178 184T100 184Z" fill="#34d399"/>
+      <path d="M100 184Q139 210 178 184T256 184T334 184T412 184V220Q373 194 334 220T256 220T178 220T100 220Z" fill="#38bdf8"/>
+      <path d="M188 128Q200 96 226 82" fill="none" stroke="#fff" stroke-width="12" opacity=".75"/>
+    </g>
+    <path d="M136 300C128 150 190 56 256 56S384 150 376 300Z" fill="none"/>
+    <!-- The face -->
+    <path d="M256 246C340 246 382 282 382 326S330 398 256 398S130 370 130 326S172 246 256 246Z" fill="#a78bfa"/>
+    <g stroke="#1e1b4b" stroke-width="9"><circle cx="200" cy="312" r="45" fill="#fff"/><path d="M173 312C173 276 227 276 227 312C227 342 208 342 200 322C192 342 173 342 173 312Z" fill="#1e1b4b"/><circle cx="190" cy="302" r="9" fill="#fff" stroke="none"/><circle cx="312" cy="312" r="45" fill="#fff"/><path d="M285 312C285 276 339 276 339 312C339 342 320 342 312 322C304 342 285 342 285 312Z" fill="#1e1b4b"/><circle cx="302" cy="302" r="9" fill="#fff" stroke="none"/></g>
+    <path d="M236 358Q256 378 276 358" fill="none" stroke-width="9"/>
+    <g fill="#f9a8d4" stroke="none"><ellipse cx="160" cy="362" rx="15" ry="9"/><ellipse cx="352" cy="362" rx="15" ry="9"/></g>
+  </g>
+</svg>

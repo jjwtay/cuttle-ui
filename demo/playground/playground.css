@@ -39,6 +39,9 @@ h1 a {
   color: inherit;
 }
 h1 {
+  display: flex;
+  gap: 8px;
+  align-items: center;
   margin: 0;
   font-size: 1.125rem;
   font-weight: var(--cuttle-font-weight-strong);
