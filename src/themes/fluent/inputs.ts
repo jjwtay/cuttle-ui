@@ -1,4 +1,5 @@
 /** From the styles of its slider and its calendar. It has no file field. */
+import { dateShortcutCss } from "../date-shortcut.js";
 import { ink, space, strong } from "../../internal/css.js";
 import { field } from "./forms.js";
 import { surface } from "./popups.js";
@@ -43,6 +44,8 @@ export const calendar = `
   @media (hover: hover) { :is([part="title"], [part~="step"], [part~="day"], [part~="year"]):not(:disabled):hover { background-color: ${HOVER}; } }
   [data-selected] { color: var(--cuttle-color-on-primary-soft); }
   ${strong("[data-selected]")} { background-color: var(--cuttle-color-primary-soft); }
+  /* The band of a period has the usual color of a chosen day. */
+  ${chosen("[data-edge]")}
   ${chosen("[data-today]")}
   ${chosen("[data-today][data-selected]")}
   [data-today] { border-radius: 50%; font-weight: var(--cuttle-font-weight-strong); }
@@ -58,3 +61,7 @@ export const timePicker = `
   @media (hover: hover) { [part~="cell"]:not([aria-disabled="true"]):hover { background-color: ${HOVER}; } }
   ${chosen('[part~="cell"][aria-selected="true"]')}
 `;
+/** For the date range picker. */
+export const dateRangePicker = datePicker;
+/** For a shortcut in it. */
+export const dateShortcut = dateShortcutCss({ radius: "4px", padding: `${space(6)} ${space(8)}` });

@@ -1,4 +1,5 @@
 /** From `form-range` and the file input. The calendar and the lists of times are made of its other parts. */
+import { dateShortcutCss } from "../date-shortcut.js";
 import { ink, space, strong } from "../../internal/css.js";
 import { field } from "./forms.js";
 import { surface } from "./popups.js";
@@ -57,3 +58,7 @@ export const timePicker = `
   @media (hover: hover) { [part~="cell"]:not([aria-disabled="true"]):hover { background-color: ${HOVER}; } }
   ${chosen('[part~="cell"][aria-selected="true"]')}
 `;
+/** For the date range picker. */
+export const dateRangePicker = datePicker;
+/** For a shortcut in it. */
+export const dateShortcut = dateShortcutCss({ radius: "6px", padding: `${space(4)} ${space(12)}` });

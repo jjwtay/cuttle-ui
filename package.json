@@ -29,6 +29,7 @@
     "./dist/chip.js",
     "./dist/combobox.js",
     "./dist/date-picker.js",
+    "./dist/date-range-picker.js",
     "./dist/dialog.js",
     "./dist/divider.js",
     "./dist/drawer.js",
@@ -66,6 +67,7 @@
     "./src/chip.ts",
     "./src/combobox.ts",
     "./src/date-picker.ts",
+    "./src/date-range-picker.ts",
     "./src/dialog.ts",
     "./src/divider.ts",
     "./src/drawer.ts",
@@ -146,6 +148,10 @@
     "./date-picker.js": {
       "types": "./dist/date-picker.d.ts",
       "import": "./dist/date-picker.js"
+    },
+    "./date-range-picker.js": {
+      "types": "./dist/date-range-picker.d.ts",
+      "import": "./dist/date-range-picker.js"
     },
     "./dialog.js": {
       "types": "./dist/dialog.d.ts",

@@ -118,7 +118,7 @@ describe.concurrent.each([chromium, firefox, webkit].map((type) => [type.name(),
         const { page } = await open();
         const links = page.locator("#components").getByRole("link");
         const count = await links.count();
-        expect(count).toBe(37);
+        expect(count).toBe(38);
         for (let index = 0; index < count; index++) {
           await links.nth(index).click();
           const article = page.locator("article:not([hidden])");

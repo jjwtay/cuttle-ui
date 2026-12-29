@@ -18,11 +18,11 @@ One report for each problem is easiest to follow. Small things are welcome.
 
 ## Splitting the work
 
-One framework for each person works best: someone who uses it every day sees what others miss. A framework takes the 37 components in two colors.
+One framework for each person works best: someone who uses it every day sees what others miss. A framework takes the 38 components in two colors.
 
 These need only one person each, in any theme:
 
-- **A phone:** the menus, selects, dialogs, drawers, sliders, and the date and time pickers, by touch
+- **A phone:** the menus, selects, dialogs, drawers, sliders, and the date, period and time pickers, by touch
 - **A screen reader:** see below
 - **High contrast on Windows:** see below
 - **`vibrant` and 3D (custom):** these are our own, so the question is whether they look good

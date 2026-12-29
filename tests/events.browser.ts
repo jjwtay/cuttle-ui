@@ -3,6 +3,7 @@ import { userEvent } from "vitest/browser";
 
 import type { CuttleDatePicker } from "../src/date-picker.js";
 import "../src/date-picker.js";
+import "../src/date-range-picker.js";
 import type { CuttleDialog } from "../src/dialog.js";
 import "../src/dialog.js";
 import "../src/drawer.js";
@@ -34,6 +35,7 @@ it.each([
   ["select", "#input", "<cuttle-option>One</cuttle-option>"],
   ["combobox", "#input", "<cuttle-option>One</cuttle-option>"],
   ["date-picker", '[part="toggle"]', ""],
+  ["date-range-picker", '[part="toggle"]', ""],
   ["time-picker", '[part="toggle"]', ""],
 ])("a %s says when it opens and closes, and only there", async (name, button, content) => {
   const field = await mount(

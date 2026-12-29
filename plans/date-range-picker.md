@@ -1,6 +1,6 @@
 # Plan: date range picker
 
-Status: **proposed**. Nothing is built before the maintainer approves it.
+Status: **built**. Still to do: somebody has to try it with a real screen reader.
 
 A field for a first and a last day, such as a holiday or the period of a report. One day still goes in `<cuttle-date-picker>`, which stays as it is.
 
@@ -106,9 +106,9 @@ It is done when it passes the completion gate in `AGENTS.md`, and also:
 - It fits on a screen of 320 pixels wide
 - Somebody has tried it with a real screen reader
 
-## To decide
+## Decided
 
-1. **The name.** Proposed: `<cuttle-date-range-picker>`, the usual name.
-2. **One box with two texts.** Proposed: yes. The other way is one text such as "1 July – 14 July", which is harder to type and to correct.
-3. **When it closes.** Proposed: right after the second day. The other way is a button "Apply", which is one press more each time.
-4. **Shortcuts in the first version.** Proposed: yes, because reports need them most.
+1. **The name** is `<cuttle-date-range-picker>`.
+2. **One box with two texts,** and not one text for both days.
+3. **It closes** right after the second day, without a button "Apply".
+4. **Shortcuts** are in the first version.

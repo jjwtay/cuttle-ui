@@ -26,7 +26,15 @@ import {
   select,
   tooltip,
 } from "./material-3/popups.js";
-import { calendar, datePicker, fileField, slider, timePicker } from "./material-3/inputs.js";
+import {
+  calendar,
+  dateRangePicker,
+  dateShortcut,
+  datePicker,
+  fileField,
+  slider,
+  timePicker,
+} from "./material-3/inputs.js";
 import {
   appBar,
   breadcrumb,
@@ -113,6 +121,8 @@ export const material3: StyleTheme = {
     "file-field": fileField,
     calendar,
     "date-picker": datePicker,
+    "date-range-picker": dateRangePicker,
+    "date-shortcut": dateShortcut,
     "time-picker": timePicker,
   }),
   behaviors: {

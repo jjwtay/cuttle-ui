@@ -1,4 +1,5 @@
 /** From the tokens of `slider`, `date-picker` and `time-picker`. */
+import { dateShortcutCss } from "../date-shortcut.js";
 import { ink, mix, space } from "../../internal/css.js";
 import { calendar as olderCalendar, slider as olderSlider } from "../material-2/inputs.js";
 import { field } from "./forms.js";
@@ -45,3 +46,13 @@ export const timePicker = `
   @media (hover: hover) { [part~="cell"]:not([aria-disabled="true"]):hover { background-color: ${HOVER}; } }
   [part~="cell"][aria-selected="true"] { background-color: var(--cuttle-color-primary); color: var(--cuttle-color-on-primary); }
 `;
+/** For the date range picker. */
+export const dateRangePicker = `${datePicker}
+  /* The label is there while it is empty. */
+  [data-labeled]:not([data-filled], [data-focused], [data-has-start]) [part="separator"] { opacity: 0; }
+`;
+/** For a shortcut in it. */
+export const dateShortcut = dateShortcutCss({
+  radius: "99px",
+  padding: `${space(8)} ${space(16)}`,
+});

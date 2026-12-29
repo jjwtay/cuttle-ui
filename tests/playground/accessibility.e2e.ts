@@ -21,7 +21,7 @@ const THEMES = {
 };
 const COLORS = ["light", "dark", "vibrant"];
 const MODULES =
-  "accordion alert app-bar avatar badge breadcrumb button button-group calendar card checkbox chip combobox date-picker dialog divider drawer file-field list menu nav pagination popover progress radio-group select skeleton slider switch table tabs text-field textarea time-picker toast toggle-group tooltip";
+  "accordion alert app-bar avatar badge breadcrumb button button-group calendar card checkbox chip combobox date-picker date-range-picker dialog divider drawer file-field list menu nav pagination popover progress radio-group select skeleton slider switch table tabs text-field textarea time-picker toast toggle-group tooltip";
 const INTENTS = ["neutral", "primary", "secondary", "success", "warning", "danger", "info"];
 const AXE = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 
@@ -103,6 +103,7 @@ const CONTROLS = `
   <cuttle-file-field label="Picture" help="Help"></cuttle-file-field>
   <cuttle-date-picker label="Departure" value="2026-12-24"></cuttle-date-picker>
   <cuttle-date-picker label="Return" error="This is wrong"></cuttle-date-picker>
+  <cuttle-date-range-picker label="Holiday" value="2026-12-24" end="2027-01-03"></cuttle-date-range-picker>
   <cuttle-time-picker label="Alarm" value="14:30"></cuttle-time-picker>
   <cuttle-calendar value="2026-12-24" min="2026-12-05"></cuttle-calendar>`;
 const POPOVER = `<cuttle-popover open><cuttle-button slot="trigger">More</cuttle-button>
@@ -112,6 +113,9 @@ const DRAWER = `<cuttle-drawer open closable><span slot="title">Title</span>
     <cuttle-nav-item href="#a" current>Home</cuttle-nav-item><cuttle-nav-item href="#b">Mail</cuttle-nav-item>
   </cuttle-nav><cuttle-button slot="actions" intent="primary">Save</cuttle-button></cuttle-drawer>`;
 const DATES = `<cuttle-date-picker label="Day" value="2026-12-24" min="2026-12-05"></cuttle-date-picker>`;
+const PERIOD = `<cuttle-date-range-picker label="Holiday" value="2026-12-24" end="2027-01-03" min="2026-12-05">
+  <cuttle-date-shortcut value="2026-12-24" end="2027-01-03">Christmas</cuttle-date-shortcut>
+  <cuttle-date-shortcut value="0" end="6">A week</cuttle-date-shortcut></cuttle-date-range-picker>`;
 const TIMES = `<cuttle-time-picker label="Time" value="14:30" locale="en-US"></cuttle-time-picker>`;
 const COMBOBOX = `<cuttle-combobox label="Fruit" multiple clearable>
   <cuttle-option value="a" selected>Apple</cuttle-option><cuttle-option value="b">Banana</cuttle-option>
@@ -208,6 +212,7 @@ describe.concurrent.each(
     ["an open drawer", DRAWER],
     ["open days", DATES],
     ["open times", TIMES],
+    ["an open period", PERIOD],
     ["an open combobox", COMBOBOX],
   ])("finds nothing wrong with %s", async (_, html) => {
     const page = await show(html, { theme, color });
@@ -215,7 +220,8 @@ describe.concurrent.each(
       await page.locator("#input").click();
       await page.keyboard.press("ArrowDown");
     }
-    if (html === DATES || html === TIMES) await page.locator("[part=toggle]").click();
+    if (html === DATES || html === TIMES || html === PERIOD)
+      await page.locator("[part=toggle]").click();
     const found = await problems(page);
     await page.close();
     if (found.length > 0) throw new Error(found.slice(0, 12).join("\n"));
@@ -542,7 +548,7 @@ describe.concurrent.each(Object.keys(THEMES))("high contrast mode in %s", (theme
     const page = await show(EVERYTHING + CONTROLS + CONTENT, { theme, forced: true });
     const missing = await page.evaluate(async () => {
       const names =
-        "button checkbox switch text-field textarea select combobox tab toggle slider file-field date-picker time-picker calendar pagination breadcrumb-item nav-item accordion-item chip[selectable] list-item[href]".split(
+        "button checkbox switch text-field textarea select combobox tab toggle slider file-field date-picker date-range-picker time-picker calendar pagination breadcrumb-item nav-item accordion-item chip[selectable] list-item[href]".split(
           " ",
         );
       const without: string[] = [];

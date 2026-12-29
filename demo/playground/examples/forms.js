@@ -530,6 +530,65 @@ export const datePicker = {
   ],
 };
 
+export const dateRangePicker = {
+  name: "date-range-picker",
+  tags: ["cuttle-date-shortcut"],
+  title: "Date range picker",
+  category: "Forms",
+  examples: [
+    {
+      title: "Basic",
+      text: "Type two dates, or press the button and choose the first and the last day.",
+      height: 480,
+      code: `${COLUMN}<cuttle-date-range-picker label="Holiday" value="2026-12-24" end="2027-01-03">
+</cuttle-date-range-picker>
+<cuttle-date-range-picker label="Empty"></cuttle-date-range-picker>`,
+    },
+    {
+      title: "Shortcuts",
+      text: "A number counts the days from today, so -29 is 29 days ago. The texts are yours.",
+      height: 480,
+      code: `${COLUMN}<cuttle-date-range-picker label="Period">
+  <cuttle-date-shortcut value="0" end="0">Today</cuttle-date-shortcut>
+  <cuttle-date-shortcut value="-6" end="0">Last 7 days</cuttle-date-shortcut>
+  <cuttle-date-shortcut value="-29" end="0">Last 30 days</cuttle-date-shortcut>
+  <cuttle-date-shortcut value="2026-01-01" end="2026-12-31">2026</cuttle-date-shortcut>
+</cuttle-date-range-picker>`,
+    },
+    {
+      title: "Limits and other languages",
+      height: 480,
+      code: `${COLUMN}<cuttle-date-range-picker
+  label="Rent a boat"
+  min="2026-12-01"
+  max="2027-02-28"
+  min-days="2"
+  max-days="7"
+  help="For 2 to 7 days, this winter."
+></cuttle-date-range-picker>
+<cuttle-date-range-picker label="Urlaub" locale="de" value="2026-12-24" end="2027-01-03">
+</cuttle-date-range-picker>
+<cuttle-date-range-picker label="Disabled" value="2026-12-24" end="2027-01-03" disabled>
+</cuttle-date-range-picker>`,
+    },
+    inForm(`<cuttle-date-range-picker name="from" end-name="to" label="Holiday" required>
+  </cuttle-date-range-picker>`),
+    {
+      title: "Changing the look",
+      text: "The parts of the calendar are here too, with calendar- before their names.",
+      height: 480,
+      code: `${COLUMN}<style>
+  cuttle-date-range-picker::part(calendar-day-start),
+  cuttle-date-range-picker::part(calendar-day-end) { background: rebeccapurple; color: white; }
+  cuttle-date-range-picker::part(calendar-day-between) { font-weight: bold; }
+</style>
+
+<cuttle-date-range-picker label="Holiday" value="2026-12-24" end="2027-01-03">
+</cuttle-date-range-picker>`,
+    },
+  ],
+};
+
 export const timePicker = {
   name: "time-picker",
   title: "Time picker",

@@ -26,7 +26,15 @@ import {
   select,
   tooltip,
 } from "./shadcn/popups.js";
-import { calendar, datePicker, fileField, slider, timePicker } from "./shadcn/inputs.js";
+import {
+  calendar,
+  dateRangePicker,
+  dateShortcut,
+  datePicker,
+  fileField,
+  slider,
+  timePicker,
+} from "./shadcn/inputs.js";
 import {
   appBar,
   breadcrumb,
@@ -112,6 +120,8 @@ export const shadcn: StyleTheme = {
     "file-field": fileField,
     calendar,
     "date-picker": datePicker,
+    "date-range-picker": dateRangePicker,
+    "date-shortcut": dateShortcut,
     "time-picker": timePicker,
   }),
   colors: { light, dark, vibrant },
