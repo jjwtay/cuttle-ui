@@ -26,7 +26,7 @@ This is how a page uses it, without a build step:
 - **Navigation:** app bar, navigation, breadcrumb, pagination, tabs, tree view
 - **Popups:** dialog, drawer, popover, menu, tooltip
 - **Feedback:** alert, toast, progress, skeleton
-- **Content:** accordion, avatar, badge, card, chip, divider, list, table
+- **Content:** accordion, avatar, badge, card, chip, divider, list, table, data grid
 
 The page of each component in the playground ends with its attributes, events, slots and parts.
 

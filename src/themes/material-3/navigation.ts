@@ -84,6 +84,16 @@ export const table = `
   :where(cuttle-table tr[aria-selected="true"]) { ${chosen} }
 `;
 
+/** For the data grid. There is no original, so it is made of our table. */
+export const dataGrid = `
+  [part="base"] { --_row: 52px; --_head: 56px; --_pad: ${space(16)}; ${body} }
+  [data-size="small"] { --_row: 36px; --_head: 40px; }
+  [data-size="large"] { --_row: 64px; --_head: 64px; }
+  [part="header"] { color: var(--cuttle-color-on-surface-muted); font-weight: 500; }
+  [data-striped] [data-odd] { background-color: ${ink("4%")}; }
+  @media (hover: hover) { [part="row"]:hover { background-color: ${ink("8%")}; } }
+`;
+
 /** For the tree. */
 export const tree = "";
 /** For a row of it: the list, with the height and the text of the tree of Angular Material 22.3.5. */

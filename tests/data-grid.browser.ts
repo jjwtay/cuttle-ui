@@ -1,0 +1,459 @@
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest";
+import { userEvent } from "vitest/browser";
+
+import type { CellInfo, CuttleDataGrid, HeaderInfo, UiSchema } from "../src/data-grid.js";
+import "../src/data-grid.js";
+import { setStyleTheme } from "../src/theme.js";
+import { bootstrap } from "../src/themes/bootstrap.js";
+import { material2 } from "../src/themes/material-2.js";
+import { inside, mount, rendered } from "./helpers.js";
+import { THEMES } from "./themes.js";
+
+beforeEach(() => setStyleTheme(material2));
+afterEach(() => {
+  document.body.innerHTML = "";
+  vi.restoreAllMocks();
+});
+
+const PEOPLE = [
+  { id: 1, name: "Ada", age: 36, home: { city: "Oslo" } },
+  { id: 2, name: "Bo", age: 1200, home: null },
+];
+const many = (count: number) =>
+  Array.from({ length: count }, (_, index) => ({ id: index, a: `a${index}`, b: `b${index}` }));
+const frame = (): Promise<void> =>
+  new Promise((resolve) => {
+    requestAnimationFrame(() => setTimeout(resolve));
+  });
+const settle = async (element: Element): Promise<void> => {
+  await rendered(element);
+  await frame();
+  await rendered(element);
+};
+const grid = async (
+  properties: Partial<CuttleDataGrid>,
+  markup = `<cuttle-data-grid label="People" lang="en" style="height: 300px"></cuttle-data-grid>`,
+): Promise<CuttleDataGrid> => {
+  const element = await mount<CuttleDataGrid>(markup, "cuttle-data-grid");
+  Object.assign(element, properties);
+  await settle(element);
+  return element;
+};
+const all = (element: Element, selector: string): HTMLElement[] => [
+  ...(element.shadowRoot?.querySelectorAll<HTMLElement>(selector) ?? []),
+];
+const texts = (element: Element, selector: string): string[] =>
+  all(element, selector).map(({ textContent }) => textContent.trim());
+const scroller = (element: Element): HTMLElement => inside(element, '[part="grid"]');
+/** The cell that has the focus: its row, with 1 for the header, and its column. */
+const place = (element: Element): string => {
+  const cell = element.shadowRoot?.activeElement;
+  const row = cell?.closest('[role="row"]')?.getAttribute("aria-rowindex");
+  return `${row} ${cell?.getAttribute("aria-colindex")}`;
+};
+const isInView = (element: Element): boolean => {
+  const cell = element.shadowRoot?.activeElement?.getBoundingClientRect();
+  const around = scroller(element).getBoundingClientRect();
+  const head = inside(element, '[part="header-row"]').getBoundingClientRect();
+  if (!cell) return false;
+  return (
+    cell.top >= head.bottom - 1 &&
+    cell.bottom <= around.bottom + 1 &&
+    cell.left >= around.left - 1 &&
+    cell.right <= around.right + 1
+  );
+};
+const start = async (element: CuttleDataGrid): Promise<void> => {
+  element.focus();
+  await userEvent.keyboard("{ArrowDown}");
+};
+
+/** A widget with a button in it, that says what it got. */
+class NameCell extends HTMLElement {
+  #cell: CellInfo | undefined;
+  set cell(cell: CellInfo) {
+    this.#cell = cell;
+    this.innerHTML = `<button>${cell.text}</button><button>More</button>`;
+  }
+  get cell(): CellInfo | undefined {
+    return this.#cell;
+  }
+}
+customElements.define("test-name-cell", NameCell);
+class AgeHeader extends HTMLElement {
+  set header({ title, key }: HeaderInfo) {
+    this.textContent = `${title} (${key})`;
+  }
+}
+customElements.define("test-age-header", AgeHeader);
+
+const widgets = (element: Element): NameCell[] => [
+  ...element.querySelectorAll<NameCell>("test-name-cell"),
+];
+
+describe("showing data", () => {
+  it("has a header and a cell for each key", async () => {
+    const element = await grid({ rows: PEOPLE });
+    expect(texts(element, '[role="columnheader"]')).toEqual(["Id", "Name", "Age"]);
+    expect(texts(element, '[role="gridcell"]')).toEqual(["1", "Ada", "36", "2", "Bo", "1,200"]);
+  });
+  it("follows its settings, and never changes them", async () => {
+    const uiSchema: UiSchema = Object.freeze({
+      id: { hide: true },
+      age: { title: "Years", format: "years" },
+      "home.city": { title: "Town", rowHeader: true },
+      both: { derived: true, format: "both" },
+    });
+    const element = await grid({
+      rows: Object.freeze([...PEOPLE]),
+      uiSchema,
+      columnOrder: Object.freeze(["both"]) as readonly string[],
+      formatters: {
+        years: (value: number) => `${value} years`,
+        both: (_, row: { id: number; name: string }) => `${row.id} ${row.name}`,
+      },
+    });
+    expect(texts(element, '[role="columnheader"]')).toEqual(["Both", "Name", "Years", "Town"]);
+    expect(texts(element, '[role="gridcell"]').slice(0, 3)).toEqual(["1 Ada", "Ada", "36 years"]);
+    expect(texts(element, '[role="rowheader"]')).toEqual(["Oslo", ""]);
+    element.uiSchema = {};
+    await settle(element);
+    expect(texts(element, '[role="columnheader"]')).toEqual(["Id", "Name", "Age"]);
+  });
+  it("uses a JSON Schema", async () => {
+    const schema = {
+      properties: { age: { title: "Age now", description: "In whole years", type: "integer" } },
+    };
+    const element = await grid({ schema });
+    const [header] = all(element, '[role="columnheader"]');
+    expect(header?.textContent.trim()).toBe("Age now");
+    expect(header?.getAttribute("aria-description")).toBe("In whole years");
+  });
+  it("gives a column its width, and lets the others share the room", async () => {
+    const element = await grid({ rows: PEOPLE, uiSchema: { id: { width: 80 } } });
+    const [id, name, age] = all(element, '[role="columnheader"]').map((one) => one.offsetWidth);
+    expect(id).toBe(80);
+    expect(Math.abs((name ?? 0) - (age ?? 0))).toBeLessThanOrEqual(1);
+    const cells = all(element, '[role="gridcell"]').slice(0, 3);
+    expect(cells.map((one) => one.offsetWidth)).toEqual([id, name, age]);
+  });
+  it("scrolls sideways when there is not enough room", async () => {
+    const wide = Object.fromEntries(Array.from({ length: 30 }, (_, index) => [`k${index}`, 1]));
+    const element = await grid({ rows: [wide] });
+    expect(scroller(element).scrollWidth).toBeGreaterThan(2000);
+  });
+  it("says that there are no rows", async () => {
+    const element = await grid({ rows: [], uiSchema: { a: {} } });
+    expect(inside(element, '[part="empty"]').textContent.trim()).toBe("No rows");
+    element.emptyLabel = "Nobody";
+    await settle(element);
+    expect(inside(element, '[part="empty"]').textContent.trim()).toBe("Nobody");
+    element.rows = PEOPLE;
+    await settle(element);
+    expect(all(element, '[part="empty"]')).toEqual([]);
+  });
+  it("shows new rows, and only then", async () => {
+    const element = await grid({ rows: PEOPLE });
+    element.rows = [{ id: 3, name: "Cy" }];
+    await settle(element);
+    expect(texts(element, '[role="gridcell"]')).toEqual(["3", "Cy"]);
+  });
+  it("writes everything in one time zone, and says which", async () => {
+    const at = Date.UTC(2026, 0, 8, 13, 5);
+    const uiSchema: UiSchema = {
+      at: { type: "timestamp" },
+      up: { type: "timestamp", format: "utc" },
+    };
+    const element = await grid({ rows: [{ at, up: at }], uiSchema, timeZone: "UTC+3" });
+    expect(texts(element, '[role="columnheader"]')).toEqual(["At (UTC+03:00)", "Up"]);
+    expect(texts(element, '[role="gridcell"]')[0]).toBe("Jan 8, 2026, 4:05 PM");
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    element.timeZone = "Mars/Base";
+    await settle(element);
+    expect(texts(element, '[role="columnheader"]')[0]).toBe("At (UTC)");
+    expect(warn).toHaveBeenCalledOnce();
+    element.timeZone = "";
+    await settle(element);
+    expect(texts(element, '[role="columnheader"]')[0]).toBe("At");
+  });
+  it("says once when times seem to be in seconds", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const uiSchema: UiSchema = { at: { type: "timestamp" } };
+    const element = await grid({ rows: [{ at: 1_798_564_362 }], uiSchema });
+    element.rows = [{ at: 1_798_564_363 }];
+    await settle(element);
+    expect(warn).toHaveBeenCalledOnce();
+    expect(String(warn.mock.calls[0]?.[0])).toContain("seconds");
+  });
+});
+
+describe("many rows", () => {
+  it("draws only those in view, at the right place", async () => {
+    const element = await grid({ rows: many(100_000) });
+    expect(all(element, '[part="row"]').length).toBeLessThan(30);
+    scroller(element).scrollTop = 2_000_000;
+    await frame();
+    await frame();
+    const rows = all(element, '[part="row"]');
+    expect(rows.length).toBeLessThan(32);
+    const shown = rows.map((row) => Number(row.getAttribute("aria-rowindex")));
+    expect(shown).toEqual(shown.toSorted((a, b) => a - b));
+    const [box, height] = [scroller(element).getBoundingClientRect(), rows[1]?.offsetHeight ?? 1];
+    const atTop = Math.floor(2_000_000 / height);
+    const top = rows.find((row) => row.getAttribute("aria-rowindex") === String(atTop + 2));
+    const head = inside(element, '[part="header-row"]').offsetHeight;
+    const offset = (top?.getBoundingClientRect().top ?? 0) - box.top - head;
+    expect(Math.abs(offset)).toBeLessThanOrEqual(height);
+    expect(top?.textContent).toContain(`a${atTop}`);
+  });
+  it("tells a screen reader how many there are", async () => {
+    const element = await grid({ rows: many(500) });
+    const table = scroller(element);
+    expect(table.getAttribute("role")).toBe("grid");
+    expect(table.getAttribute("aria-label")).toBe("People");
+    expect(table.getAttribute("aria-rowcount")).toBe("501");
+    expect(table.getAttribute("aria-colcount")).toBe("3");
+  });
+  it("does not draw everything when the page gives it no height", async () => {
+    const markup = `<cuttle-data-grid></cuttle-data-grid>`;
+    const element = await grid({ rows: many(5000) }, markup);
+    expect(element.offsetHeight).toBe(400);
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    element.style.height = "auto";
+    await frame();
+    await frame();
+    expect(all(element, '[part="row"]').length).toBeLessThanOrEqual(201);
+  });
+  it("follows another theme and another size", async () => {
+    const element = await grid({ rows: many(500) });
+    const height = (): number => all(element, '[part="row"]')[1]?.offsetTop ?? 0;
+    const [first] = [height()];
+    element.size = "small";
+    await settle(element);
+    await frame();
+    const small = height();
+    expect(small).toBeLessThan(first);
+    setStyleTheme(bootstrap);
+    await settle(element);
+    await frame();
+    expect(height()).not.toBe(small);
+  });
+});
+
+describe("the keyboard", () => {
+  it("is one stop for Tab", async () => {
+    const element = await grid(
+      {
+        rows: PEOPLE,
+        uiSchema: { name: { cell: "name" } },
+        cellWidgets: { name: "test-name-cell" },
+      },
+      `<button id="before">A</button><cuttle-data-grid lang="en"></cuttle-data-grid><button id="after">B</button>`,
+    );
+    document.querySelector<HTMLElement>("#before")?.focus();
+    await userEvent.keyboard("{Tab}");
+    expect(place(element)).toBe("1 1");
+    await userEvent.keyboard("{Tab}");
+    expect(document.activeElement?.id).toBe("after");
+    await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+    expect(place(element)).toBe("1 1");
+    await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+    expect(document.activeElement?.id).toBe("before");
+  });
+  it("goes to the cells around, and not further than the edges", async () => {
+    const element = await grid({ rows: PEOPLE });
+    element.focus();
+    const go = async (keys: string): Promise<string> => {
+      await userEvent.keyboard(keys);
+      return place(element);
+    };
+    expect(place(element)).toBe("1 1");
+    expect(await go("{ArrowUp}{ArrowLeft}")).toBe("1 1");
+    expect(await go("{ArrowDown}{ArrowRight}")).toBe("2 2");
+    expect(await go("{End}")).toBe("2 3");
+    expect(await go("{ArrowRight}{ArrowDown}{ArrowDown}")).toBe("3 3");
+    expect(await go("{Home}")).toBe("3 1");
+    expect(await go("{Control>}{End}{/Control}")).toBe("3 3");
+    expect(await go("{Control>}{Home}{/Control}")).toBe("1 1");
+  });
+  it("turns around when the page is written from right to left", async () => {
+    const element = await grid(
+      { rows: PEOPLE },
+      `<div dir="rtl"><cuttle-data-grid></cuttle-data-grid></div>`,
+    );
+    element.focus();
+    await userEvent.keyboard("{ArrowLeft}");
+    expect(place(element)).toBe("1 2");
+  });
+  it("jumps through many rows, and shows the whole cell", async () => {
+    const wide = many(10_000).map((row) => ({
+      ...row,
+      ...Object.fromEntries(Array.from({ length: 20 }, (_, index) => [`k${index}`, index])),
+    }));
+    const element = await grid({ rows: wide });
+    await start(element);
+    for (const keys of [
+      "{PageDown}",
+      "{PageDown}",
+      "{PageUp}",
+      "{End}",
+      "{Control>}{End}{/Control}",
+      "{ArrowUp}",
+      "{Control>}{Home}{/Control}{ArrowDown}",
+    ]) {
+      await userEvent.keyboard(keys);
+      expect(isInView(element), keys).toBe(true);
+    }
+    expect(place(element)).toBe("2 1");
+    await userEvent.keyboard("{PageDown}");
+    const [row] = place(element).split(" ").map(Number);
+    expect(row).toBeGreaterThan(4);
+    expect(row).toBeLessThan(10);
+  });
+  it("keeps the focus, and the element that has it, while it is scrolled away", async () => {
+    const element = await grid({ rows: many(10_000) });
+    await start(element);
+    const cell = element.shadowRoot?.activeElement;
+    for (const top of [4000, 100_000, 2000, 300, 0]) {
+      scroller(element).scrollTop = top;
+      await frame();
+      await frame();
+      expect(element.shadowRoot?.activeElement).toBe(cell);
+      expect(place(element)).toBe("2 1");
+    }
+    scroller(element).scrollTop = 100_000;
+    await frame();
+    await userEvent.keyboard("{ArrowDown}");
+    expect(place(element)).toBe("3 1");
+    expect(isInView(element)).toBe(true);
+  });
+  it("keeps the focus in the grid when its row is gone", async () => {
+    const element = await grid({ rows: PEOPLE });
+    await start(element);
+    await userEvent.keyboard("{ArrowDown}");
+    element.rows = PEOPLE.slice(0, 1);
+    await settle(element);
+    expect(place(element)).toBe("2 1");
+    element.rows = [];
+    await settle(element);
+    expect(element.shadowRoot?.activeElement).toBe(scroller(element));
+    element.rows = PEOPLE;
+    await settle(element);
+    expect(place(element)).toBe("1 1");
+  });
+  it("starts at the cell that was pressed", async () => {
+    const element = await grid({ rows: PEOPLE });
+    await userEvent.click(all(element, '[role="gridcell"]')[4] as HTMLElement);
+    expect(place(element)).toBe("3 2");
+  });
+});
+
+describe("widgets", () => {
+  const cellWidgets = { name: "test-name-cell", late: "test-late-cell", none: "test-never" };
+  const show = (rows: readonly object[] = PEOPLE): Promise<CuttleDataGrid> =>
+    grid({ rows, uiSchema: { name: { cell: "name" } }, cellWidgets });
+
+  it("gives a cell widget its value, text, row and key", async () => {
+    const element = await show();
+    const [first] = widgets(element);
+    expect(first?.cell).toMatchObject({ value: "Ada", text: "Ada", key: "name" });
+    expect(first?.cell?.row).toBe(PEOPLE[0]);
+    expect(first?.assignedSlot?.closest('[role="gridcell"]')).toBeTruthy();
+    expectTypeOf<CellInfo["row"]>().toEqualTypeOf<object>();
+  });
+  it("uses cell widgets again while scrolling, and removes what is left", async () => {
+    const element = await show(many(5000).map(({ id }) => ({ name: `n${id}` })));
+    const before = new Set(widgets(element));
+    scroller(element).scrollTop = 50_000;
+    await frame();
+    await frame();
+    const after = widgets(element);
+    expect(after.filter((one) => before.has(one)).length).toBeGreaterThan(5);
+    expect(after.length).toBe(all(element, '[part="row"]').length);
+    element.uiSchema = {};
+    await settle(element);
+    expect(widgets(element)).toEqual([]);
+  });
+  it("shows the text until a widget is loaded", async () => {
+    const element = await grid({
+      rows: PEOPLE,
+      uiSchema: { name: { cell: "late" } },
+      cellWidgets,
+    });
+    expect(texts(element, '[role="gridcell"]')[1]).toBe("Ada");
+    class LateCell extends NameCell {}
+    customElements.define("test-late-cell", LateCell);
+    await frame();
+    await settle(element);
+    expect(element.querySelector("test-late-cell")?.textContent).toBe("AdaMore");
+  });
+  it("shows the text and says so when there is no widget with that name", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const element = await grid({
+      rows: PEOPLE,
+      uiSchema: { name: { cell: "typo", header: "no" } },
+    });
+    expect(texts(element, '[role="gridcell"]')[1]).toBe("Ada");
+    expect(texts(element, '[role="columnheader"]')[1]).toBe("Name");
+    expect(warn).toHaveBeenCalledTimes(2);
+  });
+  it("puts a header widget in the header", async () => {
+    const element = await grid({
+      rows: PEOPLE,
+      uiSchema: { age: { header: "age" } },
+      headerWidgets: { age: "test-age-header" },
+    });
+    expect(element.querySelector("test-age-header")?.textContent).toBe("Age (age)");
+    element.uiSchema = {};
+    await settle(element);
+    expect(element.querySelector("test-age-header")).toBeNull();
+  });
+  it("goes into a cell with Enter or F2, through it with Tab, and back with Escape", async () => {
+    const element = await show();
+    await start(element);
+    await userEvent.keyboard("{ArrowRight}{Enter}");
+    expect(document.activeElement?.textContent).toBe("Ada");
+    await userEvent.keyboard("{ArrowDown}");
+    expect(document.activeElement?.textContent).toBe("Ada");
+    await userEvent.keyboard("{Tab}");
+    expect(document.activeElement?.textContent).toBe("More");
+    await userEvent.keyboard("{Escape}");
+    expect(place(element)).toBe("2 2");
+    await userEvent.keyboard("{F2}");
+    expect(document.activeElement?.textContent).toBe("Ada");
+  });
+  it("lets the reader press a button in a cell", async () => {
+    const element = await show();
+    const button = widgets(element)[1]?.querySelector("button");
+    if (!button) throw new Error("There is no button");
+    await userEvent.click(button);
+    expect(document.activeElement === button || document.activeElement === document.body).toBe(
+      true,
+    );
+    await userEvent.keyboard("{Escape}");
+    if (document.activeElement === element) expect(place(element)).toBe("3 2");
+  });
+});
+
+describe("every theme", () => {
+  it.each(THEMES.map((theme) => [theme.name, theme] as const))(
+    "has rows, headers and lines in %s",
+    async (_, theme) => {
+      setStyleTheme(theme);
+      const element = await grid({ rows: PEOPLE });
+      const [row] = all(element, '[part="row"]');
+      expect(row?.offsetHeight).toBeGreaterThanOrEqual(32);
+      const [cell] = all(element, '[role="gridcell"]');
+      if (!cell) throw new Error("There is no cell");
+      expect(Number.parseFloat(getComputedStyle(cell).paddingInlineStart)).toBeGreaterThan(4);
+      const { backgroundColor } = getComputedStyle(inside(element, '[part="header-row"]'));
+      expect(backgroundColor).not.toMatch(/^(?:transparent|rgba\(.*, 0(?:\.\d+)?\))$/);
+      element.size = "small";
+      await settle(element);
+      const small = row?.offsetHeight ?? 0;
+      element.size = "large";
+      await settle(element);
+      expect(all(element, '[part="row"]')[0]?.offsetHeight).toBeGreaterThan(small);
+    },
+  );
+});

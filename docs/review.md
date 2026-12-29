@@ -54,6 +54,7 @@ Automatic tests cover contrast, names and roles, but they do not replace a perso
 - Can you choose a day in the calendar with the arrow keys, and is each day read in full?
 - Does a slider say what it is, and its value with its unit?
 - Does a row of a tree say its level, whether it is open and whether it is checked? Do you hear when its rows are loading, have come or could not be loaded?
+- Does a cell of a data grid say its column, its row and its text when you go through it with the arrow keys? Do you hear how many rows there are?
 
 **With high contrast on Windows** (Settings > Accessibility > Contrast themes):
 

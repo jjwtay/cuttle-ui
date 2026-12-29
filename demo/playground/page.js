@@ -31,9 +31,16 @@ const table = (headings, rows) => {
   scroller.append(element);
   return scroller;
 };
-/** The attributes, events, slots, parts and states of a tag. */
+/** The attributes, properties, events, slots, parts and states of a tag. */
 const makeReference = (tag) => {
-  const { attributes = {}, events = {}, slots = {}, parts, states = {} } = REFERENCE[tag];
+  const {
+    attributes = {},
+    properties = {},
+    events = {},
+    slots = {},
+    parts,
+    states = {},
+  } = REFERENCE[tag];
   const section = document.createElement("section");
   section.id = `${tag}-reference`;
   section.append(make("h3", `<${tag}>`));
@@ -41,6 +48,10 @@ const makeReference = (tag) => {
   add(
     ["Attribute", "Values", "Meaning"],
     Object.entries(attributes).map(([name, [values, meaning]]) => [name, values, meaning]),
+  );
+  add(
+    ["Property, for code", "Values", "Meaning"],
+    Object.entries(properties).map(([name, [values, meaning]]) => [name, values, meaning]),
   );
   add(["Event", "Meaning"], Object.entries(events));
   add(

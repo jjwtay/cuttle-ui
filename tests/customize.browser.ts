@@ -96,6 +96,12 @@ const collect = async (name: string): Promise<Record<"parts" | "slots" | "states
   for (const html of markupOf(name)) {
     const element = await mount(html, `cuttle-${name}`);
     look(element);
+    if (name === "data-grid") {
+      // Rows are not an attribute.
+      Reflect.set(element, "rows", [{ id: 1 }]);
+      await rendered(element);
+      look(element);
+    }
     element.focus();
     await rendered(element);
     look(element);

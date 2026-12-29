@@ -81,6 +81,16 @@ export const table = `
   :where(cuttle-table tr[aria-selected="true"]) { background-color: ${ink("8%")}; }
 `;
 
+/** For the data grid, from the border around its data table, and `table.tsx`. */
+export const dataGrid = `
+  [part="base"] { --_row: 37px; --_head: 40px; --_pad: ${space(8)}; border: 1px solid var(--cuttle-color-border); border-radius: 8px; ${text} }
+  [data-size="small"] { --_row: 32px; --_head: 32px; }
+  [data-size="large"] { --_row: 45px; --_head: 48px; }
+  [part="header"] { font-weight: var(--cuttle-font-weight-strong); }
+  [data-striped] [data-odd] { background-color: ${ink("3%")}; }
+  @media (hover: hover) { [part="row"]:hover { background-color: ${ink("4%")}; } }
+`;
+
 /** For the tree. */
 export const tree = "";
 /** For a row of it: the small ghost buttons of the file tree in its documentation. */

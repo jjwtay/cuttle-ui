@@ -1,6 +1,6 @@
 # Plan: data grid
 
-Status: **decided**, and nothing is built yet. The decisions are at the end.
+Status: **decided**, and step 1 is built. The decisions are at the end.
 
 Many rows of data in columns, to sort, filter, choose from and go through with the keyboard. The rows are data, and not elements. A short table that is only read still goes in `<cuttle-table>`, which stays as it is.
 
@@ -175,7 +175,7 @@ Pinned columns are always at their edge, and `columnOrder` orders those at the s
 
 A column that can have different types is looked up in the data. The grid does not check the data against the schema, so it needs no library for it.
 
-**Our formats for times** are `datetime` (the default), `datetime-seconds`, `date`, `date-short`, `time`, `relative` and `utc`, in the language of the reader. `relative` keeps up while it shows. Any other format, such as `291712Z DEC 26`, is a formatter of the app, and one with the name `datetime` changes every timestamp. There is `number` and `percent` for numbers.
+**Our formats for times** are `datetime` (the default), `datetime-seconds`, `date`, `date-short`, `time`, `relative` and `utc`, in the language of the reader. `relative` keeps up while it shows. Any other format, such as `291712Z DEC 26`, is a formatter of the app, and one with the name `datetime` changes every timestamp. There is `number` and `percent` for numbers, and `text` for a number that is a name, such as a code. The `row-key` uses it by itself.
 
 **Times are timestamps:** numbers, that a formatter shows. A number does not say that it is a time, so the JSON Schema or the `type` in `uiSchema` has to. The reader fills in dates in the filter, and the query has the numbers. "On January 8" is from the start of that day up to the next one, in the time zone that the grid shows.
 
@@ -440,7 +440,14 @@ In Chromium, Firefox and WebKit, in small trials without themes:
 - Formatting 100,000 values took 10 to 78 ms, in Node.js. `toLocaleString` took 145 ms for 10,000, so our examples use `Intl` once.
 - TypeScript can refuse a key that is not in the data. It cannot check that a name exists, or that a formatter fits the type.
 
-Still to try in step 1: the keyboard, when there is a button in a header or a cell, and whether alt with an arrow is safe, because browsers use it to go back.
+### What step 1 showed
+
+- Safari starts over when Tab leaves from an element with `tabindex="-1"` in a shadow root. So the edge of the grid is a real stop while the focus passes it. Then the grid is one stop for Tab, also with buttons in its cells. In a cell, Tab goes through the buttons of that cell.
+- Browsers do not scroll far enough for a cell beside a column that stays in view. The grid does that itself, and with such columns that worked in a trial in all three.
+- Whether alt with an arrow is safe is still open. The browsers of our tests never go back with it, so somebody has to try it in a real one before step 3 uses it.
+- Without a height from the page the grid is 400 pixels high, because it has to know what is in view. With `height: auto` it draws at most 200 rows, and the console says why.
+- An empty value stays empty, and a formatter of the app is not asked for it, unless the column is derived.
+- `Date` objects are not times, because JSON does not have them.
 
 ## Keyboard
 

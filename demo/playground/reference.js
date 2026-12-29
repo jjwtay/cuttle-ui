@@ -964,6 +964,47 @@ export const REFERENCE = {
     states: states("disabled, selected"),
     parts: parts("base, action, text, description, effects"),
   },
+  "cuttle-data-grid": {
+    attributes: {
+      label: ["text", "Its name for a screen reader"],
+      size: [SIZE, "The height of the rows. Default: medium"],
+      striped: [YES, "Every other row has a background"],
+      "row-key": ["text", "The key that tells rows apart. Default: id"],
+      "time-zone": ["Europe/Oslo, UTC+3…", "Of all times. Default: that of the reader"],
+      locale: LOCALE,
+      "empty-label": ["text", "The text without rows. Default: No rows"],
+      "yes-label": ["text", "The text for true. Default: Yes"],
+      "no-label": ["text", "The text for false. Default: No"],
+    },
+    properties: {
+      rows: [
+        "list of objects",
+        "The data. The grid never changes it. Set another list to change it",
+      ],
+      uiSchema: [
+        "object",
+        "For each key, or path such as address.city: title, humanize, type, unit, format, cell, header, derived, hide, width and rowHeader",
+      ],
+      schema: ["JSON Schema", "What the data of one row is. uiSchema wins over it"],
+      columnOrder: ["list of keys", "The columns that come first"],
+      formatters: ["functions by name", "Make a text of the value, the row and the column"],
+      cellWidgets: ["tag names by name", "Web components for a cell. They get the property cell"],
+      headerWidgets: [
+        "tag names by name",
+        "Web components for a header. They get the property header",
+      ],
+    },
+    slots: { empty: "What shows without rows" },
+    parts: {
+      ...parts("base"),
+      grid: "The headers and the rows, which scroll",
+      "header-row": "The row with the headers",
+      header: "One header",
+      row: "One row",
+      cell: "One cell",
+      empty: "The text without rows",
+    },
+  },
   "cuttle-table": {
     attributes: {
       ...size,

@@ -1,0 +1,90 @@
+/** The web components of the app in the grid. They get the CSS of the page, so they are outside. */
+import type { PropertySchema } from "./settings.js";
+
+/** What a cell widget gets in its property `cell`. */
+export interface CellInfo {
+  /** The value in the data. A derived column has none. */
+  readonly value: unknown;
+  /** What the formatter has made of it. */
+  readonly text: string;
+  /** The entire data element. Only read from it, because the grid does not see a change in it. */
+  readonly row: object;
+  /** The key of the column. */
+  readonly key: string;
+  /** The language of the grid, such as `en`. */
+  readonly language: string;
+  /** The time zone of the grid, such as `Europe/Oslo`. */
+  readonly timeZone: string;
+}
+
+/** What a header widget gets in its property `header`. */
+export interface HeaderInfo {
+  readonly title: string;
+  /** What the JSON Schema says about the column. */
+  readonly description: string | undefined;
+  /** The key of the column. */
+  readonly key: string;
+  /** What the app has set for the column. */
+  readonly settings: PropertySchema;
+}
+
+/** Tag names by the name that the settings use. */
+export type Widgets = Readonly<Record<string, string>>;
+
+/** Finds, makes and removes the widgets. */
+export class WidgetHost {
+  readonly #host: HTMLElement;
+  /** Called when a widget has loaded. */
+  readonly #loaded: () => void;
+  readonly #warn: (text: string) => void;
+  /** Those in the page, by the name of their slot. */
+  readonly #shown = new Map<string, HTMLElement>();
+  readonly #awaited = new Set<string>();
+
+  constructor(host: HTMLElement, loaded: () => void, warn: (text: string) => void) {
+    this.#host = host;
+    this.#loaded = loaded;
+    this.#warn = warn;
+  }
+
+  /** The tag for a name, when it can be used already. */
+  tagOf(widgets: Widgets, name: string | undefined, map: string): string | undefined {
+    if (!name) return undefined;
+    const tag = Object.hasOwn(widgets, name) ? widgets[name] : undefined;
+    if (!tag) this.#warn(`There is no "${name}" in ${map}.`);
+    else if (customElements.get(tag)) return tag;
+    else void this.#wait(tag);
+    return undefined;
+  }
+  async #wait(tag: string): Promise<void> {
+    if (this.#awaited.has(tag)) return;
+    this.#awaited.add(tag);
+    try {
+      await customElements.whenDefined(tag);
+      this.#loaded();
+    } catch {
+      this.#warn(`"${tag}" cannot be the name of a web component.`);
+    }
+  }
+
+  /** Puts a widget in a slot, or gives the one that is there something else to show. */
+  show(slot: string, tag: string, info: { cell: CellInfo } | { header: HeaderInfo }): void {
+    let widget = this.#shown.get(slot);
+    if (widget?.localName !== tag || widget.parentElement !== this.#host) {
+      widget?.remove();
+      widget = document.createElement(tag);
+      widget.slot = slot;
+      this.#shown.set(slot, widget);
+    }
+    Object.assign(widget, info);
+    if (!widget.parentElement) this.#host.append(widget);
+  }
+  /** Removes the widgets of slots that start like this, except for these. */
+  clear(start: string, except: ReadonlySet<string> = new Set()): void {
+    for (const [slot, widget] of this.#shown) {
+      if (!slot.startsWith(start) || except.has(slot)) continue;
+      widget.remove();
+      this.#shown.delete(slot);
+    }
+  }
+}

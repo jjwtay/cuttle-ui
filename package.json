@@ -28,6 +28,7 @@
     "./dist/checkbox.js",
     "./dist/chip.js",
     "./dist/combobox.js",
+    "./dist/data-grid.js",
     "./dist/date-picker.js",
     "./dist/date-range-picker.js",
     "./dist/dialog.js",
@@ -67,6 +68,7 @@
     "./src/checkbox.ts",
     "./src/chip.ts",
     "./src/combobox.ts",
+    "./src/data-grid.ts",
     "./src/date-picker.ts",
     "./src/date-range-picker.ts",
     "./src/dialog.ts",
@@ -146,6 +148,10 @@
     "./combobox.js": {
       "types": "./dist/combobox.d.ts",
       "import": "./dist/combobox.js"
+    },
+    "./data-grid.js": {
+      "types": "./dist/data-grid.d.ts",
+      "import": "./dist/data-grid.js"
     },
     "./date-picker.js": {
       "types": "./dist/date-picker.d.ts",
