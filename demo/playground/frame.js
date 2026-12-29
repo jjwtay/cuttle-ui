@@ -21,6 +21,7 @@ const MODULES = {
   "cuttle-breadcrumb-item": "breadcrumb",
   "cuttle-nav-item": "nav",
   "cuttle-nav-group": "nav",
+  "cuttle-tree-item": "tree",
 };
 const report = (message) => parent.postMessage(message, "*");
 

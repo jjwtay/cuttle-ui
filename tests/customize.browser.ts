@@ -59,6 +59,9 @@ const MORE: Readonly<Record<string, readonly string[]>> = {
     `<cuttle-toggle-group value="a"><cuttle-toggle value="a">A</cuttle-toggle></cuttle-toggle-group>`,
   ],
   toast: [`<cuttle-toast intent="danger" duration="0">A</cuttle-toast>`],
+  "tree-item": [
+    `<cuttle-tree value="a"><cuttle-tree-item value="a" open>A<cuttle-tree-item>B</cuttle-tree-item></cuttle-tree-item></cuttle-tree>`,
+  ],
   "time-picker": [
     `<cuttle-time-picker value="12:30" min="12:00" max="13:00"></cuttle-time-picker>`,
   ],

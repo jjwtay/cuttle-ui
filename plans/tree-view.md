@@ -1,6 +1,6 @@
 # Plan: tree view
 
-Status: **decided**, and not built yet.
+Status: **step 1 is built**: a tree with one choice.
 
 Rows inside rows that open and close, such as folders, departments or categories. The reader chooses one, or several. The pages of an app still go in `<cuttle-nav>`, which stays as it is: the W3C [advises against a tree](https://www.w3.org/WAI/ARIA/apg/patterns/treeview/examples/treeview-navigation/) for the usual navigation of a site.
 
@@ -154,7 +154,7 @@ Arrow left and right change places in a language from right to left.
 
 - It follows the [tree view pattern of the W3C](https://www.w3.org/WAI/ARIA/apg/patterns/treeview/): the roles `tree`, `treeitem` and `group`. One choice uses `aria-selected`, and several use `aria-checked`, never both. A row that cannot be chosen has neither.
 - A row at the end has no `aria-expanded`, because it would sound like a parent. A `lazy` row has it.
-- The focus moves to the row itself. A trial with elements inside elements, and the roles set by the element, gave the right names and levels in what Chromium tells a screen reader: the name of a parent did not have the text of its children. Firefox and WebKit still need this check, with a real screen reader.
+- The focus moves to the row itself. A trial with elements inside elements, and the roles set by the element, gave the right names and levels in what Chromium tells a screen reader: the name of a parent did not have the text of its children. The row now also gives its own text as its name, so that no browser has to work it out. Firefox and WebKit still need a check with a real screen reader.
 - The button to try again cannot be found inside a row either. So Enter on a row with an error tries again, and the name of the row says so. The button is for the mouse and for touch.
 - A screen reader hears when loading starts, is done, and fails.
 - The chosen row and the row with the focus look different, also in high contrast mode. The arrow has room of at least 24 by 24 pixels.
@@ -180,7 +180,7 @@ Each step ends with something that works, with tests.
 
 It is done when it passes the completion gate in `AGENTS.md`, and also:
 
-- With 1,000 rows that all show, a press on a key moves the focus within 50 ms in Chromium on a normal computer. In the trial, about 1,100 empty elements inside each other took 20 to 31 ms to show in the three browsers. Ours do more, so step 1 measures it again
+- With 1,000 rows that all show, a press on a key moves the focus within 50 ms in Chromium on a normal computer. In the trial, about 1,100 empty elements inside each other took 20 to 31 ms to show in the three browsers. Step 1 measured the real ones, with 1,111 rows in Material 2: 1 to 2 ms for most keys and 25 ms at most, and 0.2 to 0.5 seconds to show them all for the first time
 - It can be used on a screen of 320 pixels wide, five levels deep
 - Somebody has tried it with a real screen reader
 

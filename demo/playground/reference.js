@@ -738,6 +738,44 @@ export const REFERENCE = {
     states: states("open"),
     parts: parts("base, arrow, items", { label: "The heading" }),
   },
+  "cuttle-tree": {
+    attributes: {
+      label: ["text", "Its name for a screen reader"],
+      value: ["text", "The value of the row that is chosen at the start"],
+      size: ["small or medium", "The height of the rows. Default: medium"],
+      guides: [YES, "Lines show the levels"],
+    },
+    events: {
+      "cuttle-open": "When the reader opens a row. detail.item is the row",
+      "cuttle-close": "When the reader closes a row. detail.item is the row",
+      input: "As change",
+      change: "When another row is chosen. The property values has it",
+    },
+    slots: { default: "The <cuttle-tree-item> elements" },
+    parts: parts("base"),
+  },
+  "cuttle-tree-item": {
+    attributes: {
+      value: ["text", "What the tree gets when it is chosen"],
+      open: [YES, "Whether the rows in it show"],
+      selected: [YES, "Chosen at the start"],
+      disabled: [YES, "Cannot be chosen. It can still be opened"],
+    },
+    slots: {
+      default: "The text, and the <cuttle-tree-item> elements in it",
+      ...ICON,
+      end: "Something at the end, such as a badge. Not a button: a screen reader cannot find it",
+      items: "Where the rows in it go, by themselves",
+      ...icons("arrow"),
+    },
+    states: states("open, selected, disabled"),
+    parts: {
+      ...parts("base, arrow, text, effects"),
+      row: "The row itself, without the rows in it",
+      items: "Around the rows in it",
+      guide: "The line that shows which rows are in it",
+    },
+  },
   "cuttle-breadcrumb": {
     attributes: { label: ["text", "Its name for a screen reader. Default: Breadcrumb"] },
     slots: { default: "The <cuttle-breadcrumb-item> elements. The last one is this page" },

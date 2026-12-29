@@ -18,7 +18,7 @@ import {
   timePicker,
   toggleGroup,
 } from "./examples/forms.js";
-import { appBar, breadcrumb, nav, pagination, tabs } from "./examples/navigation.js";
+import { appBar, breadcrumb, nav, pagination, tabs, tree } from "./examples/navigation.js";
 import { dialog, drawer, menu, popover, tooltip } from "./examples/popups.js";
 
 export const CATEGORIES = ["Actions", "Forms", "Navigation", "Popups", "Feedback", "Content"];
@@ -44,6 +44,7 @@ export const COMPONENTS = [
   breadcrumb,
   pagination,
   tabs,
+  tree,
   dialog,
   drawer,
   menu,

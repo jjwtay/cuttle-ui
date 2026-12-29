@@ -46,6 +46,8 @@ import {
   navItem,
   pagination,
   table,
+  tree,
+  treeItem,
 } from "./fluent/navigation.js";
 import {
   accordion,
@@ -116,6 +118,8 @@ export const fluent: StyleTheme = {
     "nav-item": navItem,
     "nav-group": navGroup,
     table,
+    tree,
+    "tree-item": treeItem,
     slider,
     "file-field": fileField,
     calendar,

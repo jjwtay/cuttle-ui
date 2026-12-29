@@ -174,3 +174,72 @@ export const nav = {
     },
   ],
 };
+
+export const tree = {
+  name: "tree",
+  tags: ["cuttle-tree-item"],
+  title: "Tree view",
+  category: "Navigation",
+  examples: [
+    {
+      title: "Basic",
+      text: "The arrow opens a row, and the rest of it chooses it. For the pages of an app, use the navigation.",
+      code: `<cuttle-tree label="Files" value="logo" style="max-width: 320px">
+  <cuttle-tree-item value="images" open>
+    Images
+    <cuttle-tree-item value="logo">logo.svg</cuttle-tree-item>
+    <cuttle-tree-item value="holiday">
+      Holiday
+      <cuttle-tree-item value="beach">beach.jpg</cuttle-tree-item>
+      <cuttle-tree-item value="hotel">hotel.jpg</cuttle-tree-item>
+    </cuttle-tree-item>
+  </cuttle-tree-item>
+  <cuttle-tree-item value="system" disabled>
+    System
+    <cuttle-tree-item value="log">log.txt</cuttle-tree-item>
+  </cuttle-tree-item>
+  <cuttle-tree-item value="readme">readme.md</cuttle-tree-item>
+</cuttle-tree>`,
+    },
+    {
+      title: "Lines, icons and badges",
+      code: `<cuttle-tree label="Mail" guides style="max-width: 320px">
+  <cuttle-tree-item value="mail" open>
+    ${icon("mail", "start")}
+    Mail
+    <cuttle-badge slot="end" intent="primary">3</cuttle-badge>
+    <cuttle-tree-item value="work" open>
+      Work
+      <cuttle-tree-item value="invoices">Invoices</cuttle-tree-item>
+      <cuttle-tree-item value="travel">Travel</cuttle-tree-item>
+    </cuttle-tree-item>
+    <cuttle-tree-item value="home">Home</cuttle-tree-item>
+  </cuttle-tree-item>
+  <cuttle-tree-item value="trash">
+    ${icon("trash", "start")}
+    Trash
+  </cuttle-tree-item>
+</cuttle-tree>`,
+    },
+    {
+      title: "Small, with events",
+      code: `<cuttle-tree label="Departments" size="small" style="max-width: 320px">
+  <cuttle-tree-item value="design">
+    Design
+    <cuttle-tree-item value="brand">Brand</cuttle-tree-item>
+    <cuttle-tree-item value="product">Product</cuttle-tree-item>
+  </cuttle-tree-item>
+  <cuttle-tree-item value="sales">Sales</cuttle-tree-item>
+</cuttle-tree>
+<p id="what">Nothing yet</p>
+
+<script type="module">
+  const tree = document.querySelector("cuttle-tree");
+  const say = (text) => (document.querySelector("#what").textContent = text);
+  tree.addEventListener("change", () => say("Chosen: " + tree.value));
+  tree.addEventListener("cuttle-open", ({ detail }) => say("Opened: " + detail.item.value));
+  tree.addEventListener("cuttle-close", ({ detail }) => say("Closed: " + detail.item.value));
+</script>`,
+    },
+  ],
+};

@@ -46,6 +46,8 @@ import {
   navItem,
   pagination,
   table,
+  tree,
+  treeItem,
 } from "./shadcn/navigation.js";
 import {
   accordion,
@@ -116,6 +118,8 @@ export const shadcn: StyleTheme = {
     "nav-item": navItem,
     "nav-group": navGroup,
     table,
+    tree,
+    "tree-item": treeItem,
     slider,
     "file-field": fileField,
     calendar,
