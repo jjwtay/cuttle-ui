@@ -1,5 +1,5 @@
 /** The form controls of Fluent, from `useInputStyles`, `useCheckboxStyles` and others. */
-import { ink } from "../../internal/css.js";
+import { ink, space } from "../../internal/css.js";
 
 const DANGER = "var(--cuttle-color-danger-text)";
 const DISABLED = ink("30%");
@@ -14,11 +14,11 @@ export const field = `
   [part="base"] { --_height: 32px; font-size: var(--cuttle-font-size-md); line-height: 1.25rem; }
   [data-size="small"] { --_height: 24px; }
   [data-size="large"] { --_height: 40px; }
-  [part="label"] { align-self: flex-start; padding: 2px 0 4px; }
+  [part="label"] { align-self: flex-start; padding: 2px 0 ${space(4)}; }
   [part="control"] {
-    gap: 6px;
+    gap: ${space(6)};
     min-height: var(--_height);
-    padding: 0 11px;
+    padding: 0 ${space(11)};
     border: 1px solid var(--cuttle-color-border);
     border-bottom-color: var(--cuttle-border-control);
     border-radius: var(--cuttle-radius-control);
@@ -45,14 +45,14 @@ export const field = `
   @media (prefers-reduced-motion: reduce) { [part="control"]::after { transition: none !important; } }
 `;
 /** For the textarea. */
-export const textarea = `${field} [part="control"] { padding: 5px 11px; }`;
+export const textarea = `${field} [part="control"] { padding: ${space(5)} ${space(11)}; }`;
 
 const choice = `
   [part="base"] { --_box: 16px; font-size: var(--cuttle-font-size-md); line-height: 1.25rem; }
   [data-size="small"] { --_box: 14px; }
   [data-size="large"] { --_box: 20px; }
-  [part="control"] { margin: 8px 8px 8px 0; }
-  [part="label"] { padding: 6px 8px 6px 4px; }
+  [part="control"] { margin: ${space(8)} ${space(8)} ${space(8)} 0; }
+  [part="label"] { padding: ${space(6)} ${space(8)} ${space(6)} ${space(4)}; }
   [part="box"] { width: var(--_box); height: var(--_box); }
   [data-invalid] [part="box"] { border-color: ${DANGER}; }
   [data-disabled] { color: ${DISABLED}; }

@@ -1,5 +1,5 @@
 /** The form components of shadcn/ui, from `input.tsx`, `checkbox.tsx` and others. */
-import { mix } from "../../internal/css.js";
+import { mix, space } from "../../internal/css.js";
 
 const DANGER = "var(--cuttle-color-danger-text)";
 const RING = `border-color: var(--cuttle-focus);
@@ -23,15 +23,15 @@ const texts = `
 /** For the text field, the textarea and the select. */
 export const field = `
   ${texts}
-  [part="base"] { --_height: 36px; gap: 12px; font-size: 1rem; line-height: 1.5; }
+  [part="base"] { --_height: 36px; gap: ${space(12)}; font-size: 1rem; line-height: 1.5; }
   @media (min-width: 768px) { [part="base"] { font-size: var(--cuttle-font-size-md); } }
   [data-size="small"] { --_height: 32px; }
   [data-size="large"] { --_height: 40px; }
   [part="label"] { align-self: flex-start; }
   [part="control"] {
-    gap: 8px;
+    gap: ${space(8)};
     min-height: var(--_height);
-    padding: 0 11px;
+    padding: 0 ${space(11)};
     border: var(--cuttle-border-width) solid var(--cuttle-border-control);
     border-radius: var(--cuttle-radius-control);
     background-color: var(--cuttle-color-field-fill);
@@ -47,7 +47,7 @@ export const field = `
 /** For the textarea. */
 export const textarea = `
   ${field}
-  [part="control"] { min-height: 64px; padding: 7px 11px; }
+  [part="control"] { min-height: 64px; padding: ${space(7)} ${space(11)}; }
 `;
 
 const choice = `
@@ -57,8 +57,8 @@ const choice = `
     --cuttle-on-intent: var(--cuttle-color-surface);
   }
   ${texts}
-  :host { gap: 6px; }
-  [part="base"] { --_box: 16px; gap: 12px; font-size: var(--cuttle-font-size-md); }
+  :host { gap: ${space(6)}; }
+  [part="base"] { --_box: 16px; gap: ${space(12)}; font-size: var(--cuttle-font-size-md); }
   [data-size="small"] { --_box: 14px; }
   [data-size="large"] { --_box: 20px; }
   [part="label"]:has(slot) { line-height: 1.375; }
@@ -96,9 +96,9 @@ export const radio = `
 /** For what is around the radio buttons. */
 export const radioGroup = `
   ${texts}
-  [part="base"] { display: grid; gap: 12px; }
-  [part="items"] { gap: 12px; }
-  :host([orientation="horizontal"]) [part="items"] { gap: 12px 24px; }
+  [part="base"] { display: grid; gap: ${space(12)}; }
+  [part="items"] { gap: ${space(12)}; }
+  :host([orientation="horizontal"]) [part="items"] { gap: ${space(12)} ${space(24)}; }
   [data-disabled] { opacity: 0.5; }
 `;
 

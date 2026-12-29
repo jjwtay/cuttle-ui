@@ -1,16 +1,17 @@
 /** The button of shadcn/ui, from `button.tsx` in the style `new-york`. */
+import { space } from "../../internal/css.js";
 import { pressedCss } from "../pressed.js";
 
 /** The CSS of the button. */
 export const button = `
   [part="base"] {
     --_height: 36px;
-    --_x: 16px;
-    --_x-icon: 12px;
+    --_x: ${space(16)};
+    --_x-icon: ${space(12)};
     --_icon: 16px;
     height: var(--_height);
     padding: 0 calc(var(--_x) - var(--cuttle-border-width));
-    gap: 8px;
+    gap: ${space(8)};
     border: var(--cuttle-border-width) solid transparent;
     border-radius: var(--cuttle-radius-control);
     font: var(--cuttle-font-weight-strong) var(--cuttle-font-size-md) / 1.25rem var(--cuttle-font-family);
@@ -18,8 +19,8 @@ export const button = `
     transition: all var(--cuttle-duration-fast) var(--cuttle-easing);
   }
   ::slotted(svg) { width: var(--_icon); height: var(--_icon); }
-  [data-size="small"] { --_height: 32px; --_x: 12px; --_x-icon: 10px; gap: 6px; }
-  [data-size="large"] { --_height: 40px; --_x: 24px; --_x-icon: 16px; }
+  [data-size="small"] { --_height: 32px; --_x: ${space(12)}; --_x-icon: ${space(10)}; gap: ${space(6)}; }
+  [data-size="large"] { --_height: 40px; --_x: ${space(24)}; --_x-icon: ${space(16)}; }
   [data-has-start], [data-has-end] { --_x: var(--_x-icon); }
   [data-icon-only] { width: var(--_height); --_x: 1px; }
   [data-icon-only] [part="label"] { display: flex; }

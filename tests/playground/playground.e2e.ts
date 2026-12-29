@@ -336,6 +336,13 @@ describe.concurrent.each([chromium, firefox, webkit].map((type) => [type.name(),
       expect(await valueOf(page, "#theme")).toBe("my-style");
       await choose(page, "Font", "Monospace");
       await slider("Text size").press("End");
+      await slider("Spacing").press("End");
+      const padding = (): Promise<string> =>
+        result
+          .locator("cuttle-button button")
+          .first()
+          .evaluate((element) => getComputedStyle(element).paddingInlineStart);
+      await expect.poll(padding).toBe("18px");
       await expect.poll(look).toEqual(["24px", "ui-monospace", "24px"]);
       // It says what follows, and hides what changes nothing.
       await editor

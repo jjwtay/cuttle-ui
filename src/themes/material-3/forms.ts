@@ -2,7 +2,7 @@
  * The form controls of Material 3, from its tokens. Most of their shapes are still those of
  * Material 2, so this builds on them.
  */
-import { ink, mix } from "../../internal/css.js";
+import { ink, mix, space } from "../../internal/css.js";
 import {
   checkbox as olderCheckbox,
   field as olderField,
@@ -18,10 +18,10 @@ const helpText = `
 const text = `
   [part="base"] { font-size: 1rem; line-height: 1.5rem; letter-spacing: 0; }
   [part="input"] { height: 1.5rem; }
-  [part="help"] { margin: 4px 16px 0; }
-  [part="control"] { padding-inline: 16px; }
-  [part="label"] { inset-inline-start: 16px; }
-  [part="outline"] { padding: 0 10px; }
+  [part="help"] { margin: ${space(4)} ${space(16)} 0; }
+  [part="control"] { padding-inline: ${space(16)}; }
+  [part="label"] { inset-inline-start: ${space(16)}; }
+  [part="outline"] { padding: 0 calc(${space(16)} - 6px); }
   [part="base"] { --_y: 16px; }
   [data-size="small"] { --_y: 8px; }
   [data-size="large"] { --_y: 20px; }
@@ -35,7 +35,7 @@ export const field = `${olderField} ${text}`;
 export const textarea = `${olderTextarea} ${text} [part="input"] { height: auto; }`;
 
 const choice = `
-  [part="base"] { --_control: 40px; gap: 4px; font-size: 0.875rem; line-height: 1.25rem; letter-spacing: 0; }
+  [part="base"] { --_control: 40px; gap: ${space(4)}; font-size: 0.875rem; line-height: 1.25rem; letter-spacing: 0; }
   ${helpText}
   ${rippleCss}
 `;

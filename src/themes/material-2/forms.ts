@@ -1,5 +1,5 @@
 /** The form components of Material UI, from `OutlinedInput.js`, `InputLabel.js` and others. */
-import { ink, mix, tint } from "../../internal/css.js";
+import { ink, mix, space, tint } from "../../internal/css.js";
 import { rippleCss } from "./ripple-css.js";
 
 const DISABLED = ink("38%");
@@ -11,7 +11,7 @@ const FLOATING =
 
 const helpText = `
   [part="help"] {
-    margin: 3px 14px 0;
+    margin: 3px ${space(14)} 0;
     color: var(--cuttle-color-on-surface-muted);
     font-size: 0.75rem;
     line-height: 1.66;
@@ -32,7 +32,7 @@ export const field = `
   }
   [data-size="small"] { --_y: 8.5px; --_label: 9px; }
   [data-size="large"] { --_y: 20.5px; --_label: 20px; }
-  [part="control"] { gap: 8px; padding: 0 14px; border-radius: var(--cuttle-radius-control); }
+  [part="control"] { gap: ${space(8)}; padding: 0 ${space(14)}; border-radius: var(--cuttle-radius-control); }
   [part="input"] {
     box-sizing: content-box;
     height: 1.4375em; padding: var(--_y) 0; }
@@ -41,7 +41,7 @@ export const field = `
   [part="label"] {
     position: absolute;
     top: 0;
-    inset-inline-start: 14px;
+    inset-inline-start: ${space(14)};
     z-index: 1;
     max-width: calc(100% - 24px);
     overflow: hidden;
@@ -67,7 +67,8 @@ export const field = `
     display: block;
     min-width: 0;
     margin: 0;
-    padding: 0 8px;
+    /* The gap for the label starts where the text does. */
+    padding: 0 calc(${space(14)} - 6px);
     overflow: hidden;
     border: 1px solid var(--cuttle-border-control);
     border-radius: inherit;
@@ -106,7 +107,7 @@ export const field = `
 /** For the textarea. */
 export const textarea = `
   ${field}
-  [part="control"] { padding: var(--_y) 14px; }
+  [part="control"] { padding: var(--_y) ${space(14)}; }
   [part="input"] { height: auto; padding: 0; }
 `;
 
@@ -172,12 +173,12 @@ export const radio = `
 /** For what is around the radio buttons. */
 export const radioGroup = `
   [part="label"] {
-    margin-bottom: 4px;
+    margin-bottom: ${space(4)};
     color: var(--cuttle-color-on-surface-muted);
     line-height: 1.4375em;
     letter-spacing: 0.00938em;
   }
-  :host([orientation="horizontal"]) [part="items"] { gap: 0 16px; }
+  :host([orientation="horizontal"]) [part="items"] { gap: 0 ${space(16)}; }
   [data-invalid] [part="label"] { color: ${DANGER}; }
   [data-disabled] [part="label"] { color: ${DISABLED}; }
   ${helpText}

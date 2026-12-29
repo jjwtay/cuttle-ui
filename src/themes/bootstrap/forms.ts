@@ -1,23 +1,23 @@
 /** The form controls of Bootstrap: `form-control`, `form-select`, `form-check` and `form-switch`. */
-import { ink, mix } from "../../internal/css.js";
+import { ink, mix, space } from "../../internal/css.js";
 
 const DANGER = "var(--cuttle-color-danger-text)";
 const RING = `border-color: var(--cuttle-focus);
     outline: var(--cuttle-focus-width) solid var(--cuttle-focus);
     outline-offset: 0;`;
 const helpText = `
-  [part="help"] { margin-top: 4px; color: var(--cuttle-color-on-surface-muted); font-size: 0.875em; line-height: 1.5; }
+  [part="help"] { margin-top: ${space(4)}; color: var(--cuttle-color-on-surface-muted); font-size: 0.875em; line-height: 1.5; }
   [data-invalid] ~ [part="help"], [data-invalid] [part="help"] { color: ${DANGER}; }
 `;
 
 /** For the text field, the textarea and the select. */
 export const field = `
-  [part="base"] { --_x: 12px; --_y: 6px; font-size: var(--cuttle-font-size-md); line-height: 1.5; }
-  [data-size="small"] { --_x: 8px; --_y: 4px; }
-  [data-size="large"] { --_x: 16px; --_y: 8px; }
-  [part="label"] { align-self: flex-start; margin-bottom: 8px; }
+  [part="base"] { --_x: ${space(12)}; --_y: ${space(6)}; font-size: var(--cuttle-font-size-md); line-height: 1.5; }
+  [data-size="small"] { --_x: ${space(8)}; --_y: ${space(4)}; }
+  [data-size="large"] { --_x: ${space(16)}; --_y: ${space(8)}; }
+  [part="label"] { align-self: flex-start; margin-bottom: ${space(8)}; }
   [part="control"] {
-    gap: 8px;
+    gap: ${space(8)};
     padding: 0 var(--_x);
     border: var(--cuttle-border-width) solid var(--cuttle-border-control);
     border-radius: var(--cuttle-radius-control);
@@ -71,9 +71,9 @@ export const radio = `
 `;
 /** For what is around the radio buttons. */
 export const radioGroup = `
-  [part="label"] { margin-bottom: 8px; }
+  [part="label"] { margin-bottom: ${space(8)}; }
   [part="items"] { gap: 2px; }
-  :host([orientation="horizontal"]) [part="items"] { gap: 2px 16px; }
+  :host([orientation="horizontal"]) [part="items"] { gap: 2px ${space(16)}; }
   ${helpText}
 `;
 /** For the switch. */

@@ -1,5 +1,5 @@
 /** What shows information in Bootstrap: `alert`, `toast`, `badge`, `progress`, `nav-tabs` and `card`. */
-import { ink, mix } from "../../internal/css.js";
+import { ink, mix, space } from "../../internal/css.js";
 
 const LINE = "var(--cuttle-border-width) solid var(--cuttle-color-border)";
 const text = "font-size: var(--cuttle-font-size-md); line-height: 1.5;";
@@ -7,8 +7,8 @@ const text = "font-size: var(--cuttle-font-size-md); line-height: 1.5;";
 /** For the alert. */
 export const alert = `
   [part="base"] {
-    gap: 8px;
-    padding: 16px;
+    gap: ${space(8)};
+    padding: ${space(16)};
     border: 1px solid ${mix("var(--cuttle-on-intent-soft)", "30%", "var(--cuttle-intent-soft)")};
     border-radius: var(--cuttle-radius-container);
     background-color: var(--cuttle-intent-soft);
@@ -16,16 +16,16 @@ export const alert = `
     ${text}
   }
   [part="icon"] { margin-top: 2px; }
-  [part="title"] { margin-bottom: 8px; font-size: 1.25rem; font-weight: 500; line-height: 1.2; }
+  [part="title"] { margin-bottom: ${space(8)}; font-size: 1.25rem; font-weight: 500; line-height: 1.2; }
   [part="close"] { opacity: 0.7; border-radius: 6px; }
   @media (hover: hover) { [part="close"]:hover { opacity: 1; } }
 `;
 /** For the toast. */
 export const toast = `
   [part="base"] {
-    gap: 8px;
+    gap: ${space(8)};
     width: min(350px, 100%);
-    padding: 12px;
+    padding: ${space(12)};
     border: ${LINE};
     border-radius: var(--cuttle-radius-container);
     box-shadow: var(--cuttle-shadow-2);
@@ -41,11 +41,11 @@ export const toast = `
   @media (prefers-reduced-motion: reduce) { [part="base"] { animation: none !important; } }
 `;
 /** For the place of the toasts. */
-export const toaster = `[part="base"] { gap: 12px; }`;
+export const toaster = `[part="base"] { gap: ${space(12)}; }`;
 /** For the badge. */
 export const badge = `
   [part="base"] {
-    gap: 4px;
+    gap: ${space(4)};
     padding: 0.35em 0.65em;
     border-radius: var(--cuttle-radius-control);
     font-size: 0.75rem;
@@ -78,8 +78,8 @@ export const tabs = `
 /** For one tab. */
 export const tab = `
   [part="base"] {
-    gap: 8px;
-    padding: 8px 16px;
+    gap: ${space(8)};
+    padding: ${space(8)} ${space(16)};
     border: 1px solid transparent;
     border-radius: 6px 6px 0 0;
     color: var(--cuttle-intent-text);
@@ -96,14 +96,14 @@ export const tab = `
   [data-disabled] { color: ${ink("50%")}; }
 `;
 /** For what a tab shows. */
-export const tabPanel = `[part="base"] { padding: 16px 0; ${text} }`;
+export const tabPanel = `[part="base"] { padding: ${space(16)} 0; ${text} }`;
 /** For the card. */
 export const card = `
   [part="base"] { border: ${LINE}; border-radius: var(--cuttle-radius-container); ${text} }
-  [part="header"] { gap: 8px; padding: 16px 16px 8px; }
-  [part="title"] { margin-bottom: 8px; font-size: 1.25rem; font-weight: 500; line-height: 1.2; }
+  [part="header"] { gap: ${space(8)}; padding: ${space(16)} ${space(16)} ${space(8)}; }
+  [part="title"] { margin-bottom: ${space(8)}; font-size: 1.25rem; font-weight: 500; line-height: 1.2; }
   [part="description"] { color: var(--cuttle-color-on-surface-muted); }
-  [part="content"] { padding: 16px; }
+  [part="content"] { padding: ${space(16)}; }
   [data-has-title] [part="content"], [data-has-description] [part="content"] { padding-top: 0; }
-  [part="actions"] { gap: 8px; padding: 0 16px 16px; }
+  [part="actions"] { gap: ${space(8)}; padding: 0 ${space(16)} ${space(16)}; }
 `;

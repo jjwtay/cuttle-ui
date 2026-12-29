@@ -1,5 +1,5 @@
 /** From `Slider.js` of Material UI, and the date and time pickers of MUI X. */
-import { ink, mix } from "../../internal/css.js";
+import { ink, mix, space } from "../../internal/css.js";
 import { field } from "./forms.js";
 import { paper } from "./popups.js";
 import { rippleCss } from "./ripple-css.js";
@@ -36,13 +36,13 @@ export const fileField = `
 const picker = `
   ${field}
   ${paper}
-  [part="toggle"] { margin-inline-end: -4px; border-radius: 50%; }
+  [part="toggle"] { margin-inline-end: ${space(-4)}; border-radius: 50%; }
 `;
 /** For the calendar. */
 export const calendar = `
-  [part="base"] { padding: 8px 16px; }
-  [part="header"] { margin-bottom: 4px; }
-  [part="title"] { padding: 4px 8px; border-radius: 4px; font-size: 1rem; font-weight: 500; }
+  [part="base"] { padding: ${space(8)} ${space(16)}; }
+  [part="header"] { margin-bottom: ${space(4)}; }
+  [part="title"] { padding: ${space(4)} ${space(8)}; border-radius: 4px; font-size: 1rem; font-weight: 500; }
   [part~="step"] { border-radius: 50%; color: var(--cuttle-color-on-surface-muted); }
   [part="day"] { font-size: 0.75rem; letter-spacing: 0.03333em; }
   @media (hover: hover) {

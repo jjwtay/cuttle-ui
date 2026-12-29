@@ -6,6 +6,9 @@ const px = (label, min, max) => ({ label, unit: "px", min, max, step: 1 });
 const rem = (label) => ({ label, unit: "rem", min: 0.5, max: 2, step: 0.0625 });
 const ms = (label) => ({ label, unit: "ms", min: 0, max: 1000, step: 50 });
 
+/** A step can be half or twice as large. Closer together, small buttons are hard to press. */
+const step = (number, size) => px(`Space ${number}`, size / 2, size * 2);
+
 /** The variables that can be changed. An edge or a focus ring cannot disappear. */
 export const CONTROLS = {
   "radius-control": px("Corners of controls", 0, 24),
@@ -18,6 +21,12 @@ export const CONTROLS = {
   "font-weight-strong": { label: "Bold", unit: "", min: 400, max: 800, step: 100 },
   "focus-width": px("Focus ring", 2, 6),
   "focus-offset": px("Space around the focus ring", 0, 6),
+  "space-1": step(1, 4),
+  "space-2": step(2, 8),
+  "space-3": step(3, 12),
+  "space-4": step(4, 16),
+  "space-5": step(5, 24),
+  "space-6": step(6, 32),
   "duration-fast": ms("Quick movements"),
   "duration-normal": ms("Other movements"),
 };
@@ -31,6 +40,8 @@ const SHARED = {
   "radius-control": ["time-picker"],
   "border-width": ["divider"],
   "font-size-md": ["toggle-group", "time-picker", "slider", "calendar"],
+  "space-1": ["time-picker", "toggle-group", "calendar"],
+  "space-2": ["time-picker", "toggle-group", "slider", "table"],
   "duration-fast": ["nav-group", "calendar"],
   "duration-normal": ["accordion-item"],
 };

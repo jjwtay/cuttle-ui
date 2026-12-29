@@ -1,14 +1,14 @@
 /** What shows information in Fluent, from the styles of its message bar, toast, badge and others. */
-import { ink, mix } from "../../internal/css.js";
+import { ink, mix, space } from "../../internal/css.js";
 
 const text = "font-size: var(--cuttle-font-size-md); line-height: 1.25rem;";
 
 /** For the alert: the message bar. */
 export const alert = `
   [part="base"] {
-    gap: 8px;
+    gap: ${space(8)};
     min-height: 36px;
-    padding: 7px 11px;
+    padding: ${space(7)} ${space(11)};
     border: 1px solid ${mix("var(--cuttle-intent-text)", "40%", "var(--cuttle-intent-soft)")};
     border-radius: var(--cuttle-radius-control);
     background-color: var(--cuttle-intent-soft);
@@ -28,10 +28,10 @@ export const alert = `
 /** For the toast. */
 export const toast = `
   [part="base"] {
-    gap: 8px;
+    gap: ${space(8)};
     align-items: flex-start;
     width: min(292px, 100%);
-    padding: 12px;
+    padding: ${space(12)};
     border-radius: var(--cuttle-radius-control);
     box-shadow: var(--cuttle-shadow-2);
     ${text}
@@ -46,14 +46,14 @@ export const toast = `
   @media (prefers-reduced-motion: reduce) { [part="base"] { animation: none !important; } }
 `;
 /** For the place of the toasts. */
-export const toaster = `[part="base"] { gap: 16px; }`;
+export const toaster = `[part="base"] { gap: ${space(16)}; }`;
 /** For the badge. */
 export const badge = `
   [part="base"] {
     gap: 2px;
     min-width: 20px;
     height: 20px;
-    padding: 0 5px;
+    padding: 0 ${space(5)};
     border: 1px solid transparent;
     border-radius: 99px;
     font-size: 0.75rem;
@@ -61,7 +61,7 @@ export const badge = `
     line-height: 1rem;
   }
   [data-size="small"] { min-width: 16px; height: 16px; padding: 0 3px; font-size: 0.625rem; }
-  [data-size="large"] { min-width: 24px; height: 24px; padding: 0 7px; }
+  [data-size="large"] { min-width: 24px; height: 24px; padding: 0 ${space(7)}; }
   [data-variant="solid"] { background-color: var(--cuttle-intent); color: var(--cuttle-on-intent); }
   [data-variant="solid"][data-intent="neutral"] { background-color: ${ink("10%", "var(--cuttle-color-surface)")}; }
   [data-variant="soft"] {
@@ -96,26 +96,26 @@ export const tabs = `
 `;
 /** For one tab. */
 export const tab = `
-  [part="base"] { gap: 6px; padding: 12px; border-radius: var(--cuttle-radius-control); ${text} }
+  [part="base"] { gap: ${space(6)}; padding: ${space(12)}; border-radius: var(--cuttle-radius-control); ${text} }
   ::slotted(svg) { width: 20px; height: 20px; }
   @media (hover: hover) { [part="base"]:not([data-disabled]):hover { color: var(--cuttle-color-on-surface); } }
   [data-selected] { color: var(--cuttle-color-on-surface); font-weight: var(--cuttle-font-weight-strong); }
   [data-disabled] { color: ${ink("30%")}; }
 `;
 /** For what a tab shows. */
-export const tabPanel = `[part="base"] { padding: 12px; ${text} }`;
+export const tabPanel = `[part="base"] { padding: ${space(12)}; ${text} }`;
 /** For the card. */
 export const card = `
   [part="base"] {
-    gap: 12px;
-    padding: 12px;
+    gap: ${space(12)};
+    padding: ${space(12)};
     border-radius: var(--cuttle-radius-control);
     box-shadow: var(--cuttle-shadow-1);
     ${text}
   }
-  [part="media"] { margin: -12px -12px 0; }
-  [part="header"] { gap: 12px; }
+  [part="media"] { margin: ${space(-12)} ${space(-12)} 0; }
+  [part="header"] { gap: ${space(12)}; }
   [part="title"] { font-weight: var(--cuttle-font-weight-strong); }
   [part="description"] { color: var(--cuttle-color-on-surface-muted); font-size: 0.75rem; line-height: 1rem; }
-  [part="actions"] { gap: 8px; }
+  [part="actions"] { gap: ${space(8)}; }
 `;

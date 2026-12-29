@@ -4,9 +4,11 @@ import { CONTROLS, isRight, MOST_SHADOW, readStyle, usedBy } from "./styles.js";
 
 const SLIDERS = ["radius-control", "radius-container", "border-width"];
 const SIZES = ["font-size-sm", "font-size-md", "font-size-lg"];
+const SPACES = ["space-1", "space-2", "space-3", "space-4", "space-5", "space-6"];
 const EXACT = [
   "font-family",
   ...SIZES,
+  ...SPACES,
   "focus-width",
   "focus-offset",
   "duration-fast",
@@ -62,13 +64,19 @@ export const makeStyleForm = (themes, { edited }) => {
       ];
     }),
   );
-  const size = slider({ label: "Text size", unit: "%", min: 75, max: 150, step: 5 }, (percent) => {
-    for (const name of SIZES) {
-      const { min, max } = CONTROLS[name];
-      const scaled = (Number.parseFloat(original[name]) * percent) / 100;
-      set(name, `${Number(Math.min(max, Math.max(min, scaled)).toFixed(4))}rem`);
-    }
-  });
+  /** One slider for several sizes, which keep their proportions. */
+  const scaler = (label, names) =>
+    slider({ label, unit: "%", min: 75, max: 150, step: 5 }, (percent) => {
+      for (const name of names) {
+        const { min, max, unit } = CONTROLS[name];
+        const scaled = (Number.parseFloat(original[name]) * percent) / 100;
+        set(name, `${Number(Math.min(max, Math.max(min, scaled)).toFixed(4))}${unit}`);
+      }
+    });
+  const scalers = [
+    { names: SIZES, middle: "font-size-md", element: scaler("Text size", SIZES) },
+    { names: SPACES, middle: "space-4", element: scaler("Spacing", SPACES) },
+  ];
   const shadows = slider(
     { label: "Shadows", unit: "%", min: 0, max: MOST_SHADOW, step: 25 },
     (percent) => (shadow = percent),
@@ -112,7 +120,7 @@ export const makeStyleForm = (themes, { edited }) => {
   const theme = () => ({ base, values, shadow });
 
   return {
-    elements: [font, size, ...sliders.values(), shadows, more],
+    elements: [font, ...scalers.map(({ element }) => element), ...sliders.values(), shadows, more],
     theme,
     open(next) {
       opened = JSON.stringify(next);
@@ -129,15 +137,15 @@ export const makeStyleForm = (themes, { edited }) => {
         place(element, [name]);
         element.error = "";
       }
-      place(size, SIZES);
+      for (const { element, names } of scalers) place(element, names);
       place(shadows, ["shadow"]);
       place(font, ["font-family"]);
     },
     isChanged: () => JSON.stringify(theme()) !== opened,
     show() {
       for (const [name, element] of sliders) element.value = numberOf(name);
-      const [, medium] = SIZES;
-      size.value = Math.round((numberOf(medium) / Number.parseFloat(original[medium])) * 100);
+      for (const { element, middle } of scalers)
+        element.value = Math.round((numberOf(middle) / Number.parseFloat(original[middle])) * 100);
       shadows.value = shadow;
       for (const [name, field] of exact)
         if (!field.error)

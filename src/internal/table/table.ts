@@ -1,4 +1,5 @@
 /** The table: the look of the theme for an ordinary `<table>`. */
+import { space } from "../css.js";
 import { CuttleElement } from "../element.js";
 import type { ControlSize } from "../form/field.js";
 import { html, nothing } from "../lit.js";
@@ -19,7 +20,7 @@ const pageBase = `
   :where(cuttle-table) :where(th, td) { text-align: start; vertical-align: middle; }
   :where(cuttle-table) :where([data-numeric]) { text-align: end; font-variant-numeric: tabular-nums; }
   :where(cuttle-table) :where(caption) {
-    padding: 8px 0;
+    padding: ${space(8)} 0;
     color: var(--cuttle-color-on-surface-muted);
     text-align: start;
     caption-side: bottom;

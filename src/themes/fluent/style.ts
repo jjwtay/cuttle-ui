@@ -10,8 +10,6 @@ export const variables = `
   --cuttle-font-size-sm: 0.75rem;
   --cuttle-font-size-md: 0.875rem;
   --cuttle-font-size-lg: 1rem;
-  --cuttle-line-height: 1.5;
-  --cuttle-font-weight-normal: 400;
   --cuttle-font-weight-strong: 600;
   --cuttle-space-1: 4px;
   --cuttle-space-2: 8px;
