@@ -20,7 +20,7 @@ export const comboboxCss = ({ select, around, radius, text }: ComboboxOptions): 
   [part="chips"][data-filled] { padding-block: ${around.medium}; }
   [data-size="small"] [part="chips"][data-filled] { padding-block: ${around.small}; }
   [data-size="large"] [part="chips"][data-filled] { padding-block: ${around.large}; }
-  [part="chips"][data-filled] [part="input"] { height: 24px; padding-block: 0; }
+  [part="chips"][data-filled] [part~="input"] { height: 24px; padding-block: 0; }
   [part="clear"] { border-radius: ${radius}; color: var(--cuttle-color-on-surface-muted); font-size: 0.875rem; }
   @media (hover: hover) { [part="clear"]:hover { background-color: ${ink("8%")}; } }
   [part="empty"], [part="loading"] {

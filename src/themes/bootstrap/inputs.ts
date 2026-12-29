@@ -34,7 +34,7 @@ export const fileField = `
     border-inline-end: 1px solid var(--cuttle-border-control);
     background-color: ${ink("4%", "var(--cuttle-color-surface)")};
   }
-  @media (hover: hover) { [part="input"]:enabled:hover [part="browse"] { background-color: ${ink("8%", "var(--cuttle-color-surface)")}; } }
+  @media (hover: hover) { [part~="input"]:enabled:hover [part="browse"] { background-color: ${ink("8%", "var(--cuttle-color-surface)")}; } }
 `;
 const picker = `${field} ${surface}`;
 /** For the calendar. */

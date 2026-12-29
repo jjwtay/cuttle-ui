@@ -13,9 +13,9 @@ export const base = `
     align-items: center;
     min-width: 0;
   }
-  [part="chips"][data-filled] [part="input"] { min-width: 2em; }
+  [part="chips"][data-filled] [part~="input"] { min-width: 2em; }
   [part="chip"] { max-width: 100%; }
-  [part="input"] { text-overflow: ellipsis; }
+  [part~="input"] { text-overflow: ellipsis; }
   [part="arrow"] { cursor: pointer; }
   [part="base"][data-disabled] [part="arrow"] { cursor: default; }
   [part="clear"] {

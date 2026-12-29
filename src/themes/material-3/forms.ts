@@ -17,7 +17,7 @@ const helpText = `
 `;
 const text = `
   [part="base"] { font-size: 1rem; line-height: 1.5rem; letter-spacing: 0; }
-  [part="input"] { height: 1.5rem; }
+  [part~="input"] { height: 1.5rem; }
   [part="help"] { margin: ${space(4)} ${space(16)} 0; }
   [part="control"] { padding-inline: ${space(16)}; }
   [part="label"] { inset-inline-start: ${space(16)}; }
@@ -32,7 +32,7 @@ const text = `
 /** For the text field and the select. */
 export const field = `${olderField} ${text}`;
 /** For the textarea. */
-export const textarea = `${olderTextarea} ${text} [part="input"] { height: auto; }`;
+export const textarea = `${olderTextarea} ${text} [part~="input"] { height: auto; }`;
 
 const choice = `
   [part="base"] { --_control: 40px; gap: ${space(4)}; font-size: 0.875rem; line-height: 1.25rem; letter-spacing: 0; }
