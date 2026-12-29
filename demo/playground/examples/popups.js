@@ -213,6 +213,23 @@ export const drawer = {
     button.addEventListener("click", () => button.nextElementSibling.show());
 </script>`,
     },
+    {
+      title: "Beside the page",
+      text: "The page stays usable, for example to see what a setting does.",
+      height: 360,
+      code: `<cuttle-button intent="primary">Open</cuttle-button>
+<cuttle-text-field label="Still works"></cuttle-text-field>
+
+<cuttle-drawer non-modal closable>
+  <span slot="title">Settings</span>
+  <cuttle-switch>Large text</cuttle-switch>
+</cuttle-drawer>
+
+<script type="module">
+  const drawer = document.querySelector("cuttle-drawer");
+  document.querySelector("cuttle-button").addEventListener("click", () => drawer.show());
+</script>`,
+    },
   ],
 };
 

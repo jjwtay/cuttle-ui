@@ -2,6 +2,8 @@
 
 There are three ways, from small to large. Start with the first one that is enough.
 
+**Without code:** press **Customize** in the [playground](https://jjwtay.github.io/cuttle-ui/demo/playground/index.html). Pick your colors, see them on every component, and download a color theme for your app. It also finds colors that are hard to read, and offers better ones.
+
 ## 1. Your colors on an existing theme
 
 Set the variables in the CSS of your page. Set the whole group of an intent, because its hover color, soft color and text color do not follow from the color itself:

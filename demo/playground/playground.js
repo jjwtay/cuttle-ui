@@ -8,6 +8,7 @@ import "cuttle-ui/select.js";
 import { setStyleTheme } from "cuttle-ui/theme.js";
 
 import { addressOf, readAddress } from "./address.js";
+import { makeEditor } from "./editor/editor.js";
 import { CATEGORIES, COMPONENTS } from "./examples.js";
 import { makePage } from "./page.js";
 import { reportAddress } from "./report.js";
@@ -22,7 +23,9 @@ const sectionNav = find("sections");
 const sectionSelect = find("section");
 const menuButton = find("menu-button");
 const drawer = find("drawer");
-const small = matchMedia("(max-width: 1050px)");
+const editorDrawer = find("editor");
+const EDITOR_WIDTH = 320;
+const root = document.documentElement;
 
 const themes = new Map(
   await Promise.all(
@@ -70,22 +73,43 @@ const goTo = (id) => {
   history.replaceState(null, "", addressOf({ ...state, section: id }));
 };
 
-/** Shows what is in `state`. */
-const show = () => {
+/** The color theme from the editor: its name, its declarations, and whether it is dark. */
+let made;
+/** Applies the themes to the page and to the examples, and returns what the examples need. */
+const paint = () => {
   const theme = themes.get(state.theme);
-  if (!Object.hasOwn(theme.colors, state.color)) state.color = "light";
-  setStyleTheme(theme);
-  document.documentElement.dataset.cuttleColor = state.color;
-  themeSelect.value = state.theme;
+  const colors = made ? { ...theme.colors, [made.name]: made.css } : theme.colors;
+  if (!Object.hasOwn(colors, state.color)) state.color = "light";
+  setStyleTheme({ ...theme, colors });
+  root.dataset.cuttleColor = state.color;
+  const isMade = state.color === made?.name;
+  const look = {
+    theme: state.theme,
+    color: state.color,
+    custom: isMade ? made.css : undefined,
+    dark: isMade ? made.dark : state.color === "dark",
+  };
+  for (const page of pages.values()) for (const box of page.boxes) box.setLook(look);
+  return look;
+};
+const showColors = () =>
   options(
     colorSelect,
-    Object.keys(theme.colors).map((name) => [name, name]),
+    [
+      ...Object.keys(themes.get(state.theme).colors).map((name) => [name, name]),
+      ...(made ? [[made.name, `${made.name} (yours)`]] : []),
+    ],
     state.color,
   );
+
+/** Shows what is in `state`. */
+const show = () => {
+  const look = paint();
+  themeSelect.value = state.theme;
+  showColors();
+  editor.setColors(themes.get(state.theme).colors, state.color);
   originalBox.checked = state.original;
 
-  const look = { theme: state.theme, color: state.color };
-  for (const page of pages.values()) for (const box of page.boxes) box.setLook(look);
   if (!pages.has(state.component)) {
     const component = COMPONENTS.find(({ name }) => name === state.component);
     pages.set(state.component, makePage(component, look));
@@ -113,11 +137,35 @@ const change = (next) => {
   Object.assign(state, next);
   show();
 };
-/** Puts the menu beside the page, or in the drawer when there is no room. */
-const placeMenu = () => {
-  if (!small.matches) drawer.close();
-  (small.matches ? drawer : find("side")).append(componentNav);
+/** Fits the page in the room that it has: the editor lies beside it in a large window. */
+const place = () => {
+  const beside = editorDrawer.open && innerWidth > 1050;
+  const width = innerWidth - (beside ? EDITOR_WIDTH : 0);
+  root.classList.toggle("editing", beside);
+  root.classList.toggle("narrow", width <= 1250);
+  root.classList.toggle("small", width <= 1050);
+  const target = width <= 1050 ? drawer : find("side");
+  if (target !== drawer) drawer.close();
+  if (componentNav.parentElement !== target) target.append(componentNav);
 };
+
+let painting = false;
+const editor = makeEditor(editorDrawer, (next, from) => {
+  const isNew = made?.name !== next?.name || state.color !== (next?.name ?? from);
+  made = next;
+  state.color = next?.name ?? from;
+  if (isNew) {
+    showColors();
+    history.replaceState(null, "", addressOf(state));
+  }
+  // A color picker sends many changes while it moves.
+  if (painting) return;
+  painting = true;
+  requestAnimationFrame(() => {
+    painting = false;
+    paint();
+  });
+});
 
 for (const category of CATEGORIES) {
   const components = COMPONENTS.filter((one) => one.category === category);
@@ -151,8 +199,13 @@ find("report").addEventListener("click", () => {
 });
 sectionSelect.addEventListener("change", () => goTo(sectionSelect.value));
 menuButton.addEventListener("click", () => drawer.show());
-small.addEventListener("change", placeMenu);
-placeMenu();
+addEventListener("resize", place);
+find("customize").addEventListener("click", () => {
+  if (editorDrawer.open) editorDrawer.close();
+  else editorDrawer.show();
+});
+for (const type of ["cuttle-open", "cuttle-closed"]) editorDrawer.addEventListener(type, place);
+place();
 
 /** Follows a link in the page, unless it is opened in another tab. */
 const follow = (nav, action) =>

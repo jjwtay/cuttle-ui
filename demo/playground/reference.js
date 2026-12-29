@@ -466,6 +466,7 @@ export const REFERENCE = {
     attributes: {
       open: [YES, "Whether it is shown. The methods show() and close() do the same"],
       side: ["start, end, top, bottom", "Default: end"],
+      "non-modal": [YES, "The page beside it stays usable. Set it before it opens"],
       ...close,
       label: ["text", "Its name, when it has no title"],
     },

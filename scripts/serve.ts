@@ -12,10 +12,11 @@ const TYPES: Readonly<Record<string, string>> = {
   ".js": "text/javascript",
   ".json": "application/json",
   ".map": "application/json",
+  ".svg": "image/svg+xml",
   ".woff2": "font/woff2",
 };
 /** The only folders that are sent. */
-const FOLDERS = ["demo", "dist", "node_modules"];
+const FOLDERS = ["demo", "dist", "docs", "node_modules"];
 
 /** Starts a server for the files of the repository, on this computer only. */
 export function serve(root: string, port: number): Promise<Server> {

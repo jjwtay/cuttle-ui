@@ -65,6 +65,7 @@
         ></span>
         <cuttle-checkbox id="original" size="small">Show original</cuttle-checkbox>
       </div>
+      <cuttle-button id="customize" slot="end" size="small">Customize</cuttle-button>
       <cuttle-button id="report" slot="end" size="small" variant="outline"
         >Report a problem</cuttle-button
       >
@@ -82,6 +83,10 @@
     <!-- In a small window, the menu of the components is in here. -->
     <cuttle-drawer id="drawer" side="start" closable>
       <span slot="title">Components</span>
+    </cuttle-drawer>
+    <cuttle-drawer id="editor" non-modal closable close-label="Close the editor">
+      <span slot="title">Customize colors</span>
+      <span slot="description">Every example shows what you change.</span>
     </cuttle-drawer>
   </body>
 </html>

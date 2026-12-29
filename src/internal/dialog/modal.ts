@@ -87,6 +87,10 @@ export abstract class Modal extends CuttleElement {
     this.label = "";
   }
 
+  /** Whether the rest of the page cannot be used while it is open. */
+  protected get blocksPage(): boolean {
+    return true;
+  }
   /** The side of the window that it is on, for a drawer. */
   protected get place(): string | undefined {
     return undefined;
@@ -123,14 +127,16 @@ export abstract class Modal extends CuttleElement {
       aria-label=${this.label || nothing}
       ?data-closable=${this.closable}
       data-side=${this.place ?? nothing}
+      ?data-beside=${!this.blocksPage}
       @cancel=${this.#cancelled}
+      @keydown=${this.#keyPressed}
       @close=${this.#closedByBrowser}
       @pointerdown=${this.#pressed}
       @click=${this.#clicked}
     >
       <div part="scrim"></div>
       <div part="panel">
-        <header part="header">
+        <div part="header">
           <h2 part="title" id="title">
             <slot name="title" @slotchange=${this.#slotChanged}></slot>
           </h2>
@@ -138,11 +144,11 @@ export abstract class Modal extends CuttleElement {
             <slot name="description" @slotchange=${this.#slotChanged}></slot>
           </div>
           ${this.closable ? closeButton(this.closeLabel, () => this.#request("button")) : nothing}
-        </header>
+        </div>
         <div part="content"><slot @slotchange=${this.#slotChanged}></slot></div>
-        <footer part="actions">
+        <div part="actions">
           <slot name="actions" @slotchange=${this.#slotChanged}></slot>
-        </footer>
+        </div>
       </div>
       <slot name="toasts"></slot>
     </dialog>`;
@@ -154,10 +160,14 @@ export abstract class Modal extends CuttleElement {
     if (!dialog || !changed.has("open")) return;
     if (this.open) {
       const isNew = !dialog.open;
-      if (isNew) dialog.showModal();
+      const { blocksPage } = this;
+      if (isNew && blocksPage) dialog.showModal();
+      else if (isNew) dialog.show();
       dialog.dataset["state"] = "open";
-      lockScroll(this);
-      dialogOpened(this);
+      if (blocksPage) {
+        lockScroll(this);
+        dialogOpened(this);
+      }
       if (isNew) this.dispatchEvent(new CustomEvent("cuttle-open"));
     } else if (dialog.open) void this.#leave(dialog);
   }
@@ -184,6 +194,13 @@ export abstract class Modal extends CuttleElement {
 
   readonly #cancelled = (event: Event): void => {
     if (event.target !== event.currentTarget) return;
+    event.preventDefault();
+    this.#request("escape");
+  };
+  /** A browser only does this itself for a dialog that blocks the page. */
+  readonly #keyPressed = (event: KeyboardEvent): void => {
+    if (this.blocksPage || event.key !== "Escape" || event.isComposing || event.defaultPrevented)
+      return;
     event.preventDefault();
     this.#request("escape");
   };

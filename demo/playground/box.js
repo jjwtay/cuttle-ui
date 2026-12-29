@@ -14,8 +14,8 @@ const FONTS = [400, 500]
   .join("\n");
 
 /** The page in the frame. The code comes from the reader, so the frame has no access to this page. */
-const page = (code, { theme, color }) => `<!doctype html>
-<html lang="en" data-theme="${theme}" data-color="${color}">
+const page = (code, { theme, color, custom = "" }) => `<!doctype html>
+<html lang="en" data-theme="${theme}" data-color="${color}" data-custom="${custom.replaceAll('"', "&quot;")}">
 <head>
 <meta charset="utf-8">
 <style>
@@ -49,14 +49,15 @@ const make = (tag, className, ...children) => {
   return element;
 };
 
-/** Makes the box of an example. `look` has the names of the theme and the color theme. */
+/** Makes the box of an example. `look` has the names of the theme and the color theme,
+ * whether that is dark, and its declarations when the reader made it. */
 export const makeBox = (example, look) => {
   let current = look;
   let frame;
   let next;
   let typing;
   const dark = new Compartment();
-  const shade = () => (current.color === "dark" ? oneDark : []);
+  const shade = () => (current.dark ? oneDark : []);
 
   const error = make("pre", "error");
   error.hidden = true;
@@ -66,11 +67,12 @@ export const makeBox = (example, look) => {
 
   const showOriginal = () => {
     if (original.hidden) return original.replaceChildren();
-    if (current.theme === "three-d" || current.color === "vibrant")
+    if (current.theme === "three-d" || !["light", "dark"].includes(current.color))
       return original.replaceChildren(make("div", "caption", "No original: this look is our own."));
     const view = make("iframe");
     view.title = `Original: ${example.title}`;
-    const query = new URLSearchParams({ ...current, example: example.original });
+    const { theme, color } = current;
+    const query = new URLSearchParams({ theme, color, example: example.original });
     view.src = `../originals/index.html?${query}`;
     original.replaceChildren(make("div", "caption", "Original"), make("div", "result", view));
   };

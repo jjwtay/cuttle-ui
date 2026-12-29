@@ -105,7 +105,7 @@ cuttle-nav-item::part(action) {
   width: 210px;
 }
 #color {
-  width: 130px;
+  width: 180px;
 }
 #menu-button,
 #sections-bar {
@@ -181,8 +181,9 @@ td:first-child {
   white-space: nowrap;
 }
 
-@media (max-width: 1250px) {
-  :root {
+/* The classes say how much room the page has beside the editor. */
+.narrow {
+  & {
     scroll-padding-top: calc(var(--bar) + 64px);
   }
   #layout {
@@ -205,8 +206,8 @@ td:first-child {
     max-height: calc(100vh - var(--bar) - 48px);
   }
 }
-@media (max-width: 1050px) {
-  :root {
+.small {
+  & {
     --bar: 104px;
   }
   #bar::part(base) {
@@ -238,4 +239,64 @@ td:first-child {
     border: 0;
     border-top: 1px solid var(--line);
   }
+}
+
+.editing body {
+  padding-inline-end: 320px;
+}
+/* As wide as the room that it gets, in every theme. */
+#editor::part(panel) {
+  width: min(320px, 100vw - 48px);
+}
+.editor {
+  /* For the labels that lie on the edge of a field. */
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 0.875rem;
+}
+.editor > cuttle-button {
+  align-self: start;
+}
+.color-field {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.color-field + .color-field {
+  margin-top: 8px;
+}
+.editor > .color-field + .color-field {
+  margin-top: 0;
+}
+.color-field input {
+  box-sizing: border-box;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 2px;
+  border: 1px solid var(--cuttle-color-border-control);
+  border-radius: var(--cuttle-radius-control);
+  background: none;
+  cursor: pointer;
+}
+.color-field input:focus-visible {
+  outline: 2px solid var(--cuttle-color-focus);
+  outline-offset: 2px;
+}
+.color-field cuttle-text-field {
+  flex: 1;
+  min-width: 0;
+}
+.check ul {
+  margin: 0 0 8px;
+  padding-inline-start: 16px;
+}
+.sample {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  border: 1px solid;
+  vertical-align: -0.15em;
 }
