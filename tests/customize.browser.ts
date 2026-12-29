@@ -115,7 +115,7 @@ const collect = async (name: string): Promise<Record<"parts" | "slots" | "states
   };
 };
 const STATES =
-  "checked current disabled endless expanded filled focused indeterminate invalid open selected".split(
+  "active checked current disabled endless expanded filled focused indeterminate invalid open selected".split(
     " ",
   );
 

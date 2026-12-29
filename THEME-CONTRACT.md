@@ -285,7 +285,7 @@ interface ThemeBehavior {
 | Focus          | Higher shadow and pulsing ripple | 4px ring, 50% opacity        | Component CSS and behavior; strengthened for accessibility (10.2)                           |
 | Disabled       | Neutral gray                     | 65% opacity, keeps its color | Component CSS, using `on-surface` or the intent                                             |
 
-**Pressed:** every theme shows a press at once, without a transition, also where the original shows nothing, as in shadcn/ui, or too little to see. A fill goes toward black, white or its text, and the text stays at 4.5:1. `src/themes/pressed.ts` has the recipe, and each theme says how strong it is. A ripple comes on top of it.
+**Pressed:** every theme shows a press at once, without a transition, also where the original shows nothing, as in shadcn/ui, or too little to see. A fill goes toward black, white or its text, and the text stays at 4.5:1. `src/themes/pressed.ts` has the recipe, and each theme says how strong it is. A ripple comes on top of it. A button that the page keeps pressed with `active` has `data-active`, and looks the same: a theme uses `:is(:active, [data-active])`.
 
 **Ripple:** starts at the pointer, or at the center for keyboard use, and grows for 550 ms to cover the button at 30% opacity in the text color. It needs only `effects` and pointer and keyboard events, so it fits the behavior interface.
 

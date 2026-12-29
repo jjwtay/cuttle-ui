@@ -1,6 +1,6 @@
 /** The buttons of Material 3, from the tokens of `filled-button` and the others. */
 import { ink, mix, space } from "../../internal/css.js";
-import { pressedCss } from "../pressed.js";
+import { HELD, pressedCss } from "../pressed.js";
 import { rippleCss } from "./ripple-css.js";
 
 const layer = (part: string, over: string): string => mix("currentColor", part, over);
@@ -38,7 +38,7 @@ export const button = `
     [data-variant="outline"]:hover, [data-variant="text"]:hover { background-color: ${layer("8%", "transparent")}; }
   }
   ${pressedCss({ solid: "20%", toward: "black", soft: "16%", tint: "18%" })}
-  [part="base"]:active { box-shadow: none; }
+  [part="base"]${HELD} { box-shadow: none; }
 
   [data-icon-only] { width: 40px; padding: 0; }
   [data-icon-only][data-size="small"] { width: 32px; }
@@ -48,7 +48,8 @@ export const button = `
   [data-icon-only][data-size="small"] ::slotted(svg) { width: 18px; height: 18px; }
 
   [part="base"]:disabled { color: ${ink("38%")}; box-shadow: none; }
-  [data-variant="solid"]:disabled, [data-variant="soft"]:disabled { background-color: ${ink("12%")}; }
+  /* Twice, to win from an active one. */
+  [part="base"]:is([data-variant="solid"], [data-variant="soft"]):disabled:disabled { background-color: ${ink("12%")}; }
   [data-variant="outline"]:disabled { border-color: ${ink("12%")}; }
   ${rippleCss}
   @media (prefers-reduced-motion: reduce) { [part="base"] { transition: none; } }

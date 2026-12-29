@@ -1,6 +1,6 @@
 /** The button of Bootstrap. */
 import { mix, space } from "../../internal/css.js";
-import { pressedCss } from "../pressed.js";
+import { HELD, pressedCss } from "../pressed.js";
 
 const SHIFT = "var(--cuttle-intent-shift)";
 
@@ -46,9 +46,9 @@ export const button = `
     [data-variant="text"]:hover { color: ${mix("var(--cuttle-color-on-surface)", "20%", "var(--cuttle-intent-text)")}; }
   }
   ${pressedCss({ solid: "24%", soft: "20%", tint: "18%" })}
-  [data-variant="solid"]:active { border-color: ${mix(SHIFT, "25%", "var(--cuttle-intent)")}; }
+  [data-variant="solid"]${HELD} { border-color: ${mix(SHIFT, "25%", "var(--cuttle-intent)")}; }
   /* Filled like the solid one, as when the mouse is over it, and then darker. */
-  [data-variant="outline"]:active {
+  [data-variant="outline"]${HELD} {
     border-color: ${mix(SHIFT, "25%", "var(--cuttle-intent)")};
     background-color: ${mix(SHIFT, "20%", "var(--cuttle-intent)")};
     color: var(--cuttle-on-intent);

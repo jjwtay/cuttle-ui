@@ -39,6 +39,7 @@ export class CuttleButton extends CuttleElement {
     variant: { reflect: true, useDefault: true },
     size: { reflect: true, useDefault: true },
     type: {},
+    active: { type: Boolean, reflect: true },
     disabled: { type: Boolean, reflect: true },
     iconOnly: { type: Boolean, reflect: true, attribute: "icon-only" },
     name: { reflect: true, useDefault: true },
@@ -57,6 +58,11 @@ export class CuttleButton extends CuttleElement {
   declare size: ButtonSize;
   /** Default: `button`, so that a button only submits a form when asked to. */
   declare type: ButtonType;
+  /**
+   * Whether it looks pressed until this is off again. The page decides: a click does not change it.
+   * A screen reader hears that it is pressed, unless the button has another `aria-` state.
+   */
+  declare active: boolean;
   /** Whether it cannot be used. */
   declare disabled: boolean;
   /** Whether the label is only an icon. Give the button an `aria-label` then. */
@@ -68,6 +74,8 @@ export class CuttleButton extends CuttleElement {
 
   protected override readonly component = "button";
   protected override readonly componentStyles = { base, forcedColors };
+  /** Whether it was ever active, because then a screen reader also hears that it is not. */
+  #goesOnAndOff = false;
   #disabledByForm = false;
   /** What the last render used. */
   #shownDisabledByForm = false;
@@ -78,6 +86,7 @@ export class CuttleButton extends CuttleElement {
     this.variant = "solid";
     this.size = "medium";
     this.type = "button";
+    this.active = false;
     this.disabled = false;
     this.iconOnly = false;
     this.name = "";
@@ -109,12 +118,20 @@ export class CuttleButton extends CuttleElement {
   protected override willUpdate(changed: ReadonlyMap<PropertyKey, unknown>): void {
     super.willUpdate(changed);
     this.#shownDisabledByForm = this.#disabledByForm;
+    this.#goesOnAndOff ||= this.active;
   }
   protected override updated(changed: ReadonlyMap<PropertyKey, unknown>): void {
     super.updated(changed);
     // Writing the attribute `disabled` makes the browser call `formDisabledCallback` in the middle of
     // an update, after the component has rendered.
     if (this.#shownDisabledByForm !== this.#disabledByForm) this.requestUpdate();
+  }
+  /** What the page says goes first. A button that opens something, or is a page, is not pressed. */
+  get #pressed(): unknown {
+    const given = this.getAttribute("aria-pressed");
+    if (given !== null) return given;
+    const other = this.hasAttribute("aria-expanded") || this.hasAttribute("aria-current");
+    return this.#goesOnAndOff && !other ? String(this.active) : nothing;
   }
   protected override render(): unknown {
     const disabled = this.disabled || this.#disabledByForm;
@@ -127,12 +144,13 @@ export class CuttleButton extends CuttleElement {
       data-intent=${this.intent}
       data-variant=${this.variant}
       data-size=${this.size}
+      ?data-active=${this.active}
       ?data-icon-only=${this.iconOnly}
       aria-label=${aria("aria-label")}
       aria-description=${aria("aria-description")}
       aria-expanded=${aria("aria-expanded")}
       aria-haspopup=${aria("aria-haspopup")}
-      aria-pressed=${aria("aria-pressed")}
+      aria-pressed=${this.#pressed}
       aria-current=${aria("aria-current")}
     >
       <span part="effects" aria-hidden="true"></span>

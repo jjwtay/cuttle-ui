@@ -18,6 +18,7 @@ export interface ComponentStyles {
  * that both always see the same.
  */
 const STATES = [
+  "active",
   "checked",
   "current",
   "disabled",

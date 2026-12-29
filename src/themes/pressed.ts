@@ -13,6 +13,9 @@ interface PressedOptions {
   readonly tint: string;
 }
 
+/** A button that is pressed now, or that the page keeps pressed with `active`. */
+export const HELD = ":is(:active, [data-active])";
+
 /** Goes after the hover styles. */
 export const pressedCss = ({
   solid,
@@ -22,14 +25,14 @@ export const pressedCss = ({
 }: PressedOptions): string => `
   /* At once: a click is often shorter than the transition. Letting go still fades. */
   [part="base"]:active { transition-duration: 0s; }
-  [part="base"][data-variant="solid"]:active { background-color: ${mix(toward, solid, "var(--cuttle-intent)")}; }
+  [part="base"][data-variant="solid"]${HELD} { background-color: ${mix(toward, solid, "var(--cuttle-intent)")}; }
   /* A gray can be too close to black or white to see a change toward it. */
-  [part="base"][data-variant="solid"][data-intent="neutral"]:active { background-color: ${mix("var(--cuttle-on-intent)", "26%", "var(--cuttle-intent)")}; }
-  [data-variant="soft"]:active {
+  [part="base"][data-variant="solid"][data-intent="neutral"]${HELD} { background-color: ${mix("var(--cuttle-on-intent)", "26%", "var(--cuttle-intent)")}; }
+  [data-variant="soft"]${HELD} {
     background-color: ${mix("var(--cuttle-on-intent-soft)", soft, "var(--cuttle-intent-soft)")};
     color: ${mix("var(--cuttle-color-on-surface)", "60%", "var(--cuttle-on-intent-soft)")};
   }
-  :is([data-variant="outline"], [data-variant="text"]):active {
+  :is([data-variant="outline"], [data-variant="text"])${HELD} {
     background-color: ${mix("var(--cuttle-intent-text)", tint)};
     color: ${mix("var(--cuttle-color-on-surface)", "60%", "var(--cuttle-intent-text)")};
   }
