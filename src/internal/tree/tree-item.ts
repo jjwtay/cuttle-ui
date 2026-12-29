@@ -12,14 +12,20 @@ export type TreeSize = "small" | "medium";
 export type TreeChoice = "one" | "several" | "none";
 
 /** The slots that say nothing about the row in words. */
-const SILENT = ["start", "arrow", "mark", "dash"];
+const SILENT = ["start", "arrow", "mark", "dash", "error", "retry"];
+/** The parts of the circle that shows it is busy, for the page. */
+const LOADING_PARTS = "indicator: loading-indicator, track: loading-track";
+/** What the tree needs to know about. */
+const WATCHED = ["value", "open", "selected", "disabled", "lazy", "error"];
 
 /**
  * One row of a `<cuttle-tree>`. The rows in it are `<cuttle-tree-item>` elements inside it.
  *
  * Slots: the text and the rows, `start` for an icon, `end` for something such as a badge, and
- * `arrow`, `mark` and `dash` for other ones. `items` is where the rows go, by themselves.
- * Parts: `base`, `row`, `arrow`, `checkbox`, `mark`, `text`, `items`, `guide` and `effects`.
+ * `arrow`, `mark` and `dash` for other ones. `error` and `retry` are for other texts when loading
+ * fails. `items` is where the rows go, by themselves.
+ * Parts: `base`, `row`, `arrow`, `loading`, `checkbox`, `mark`, `text`, `error`, `error-text`,
+ * `retry`, `items`, `guide` and `effects`.
  */
 export class CuttleTreeItem extends CuttleElement {
   static override properties: Readonly<Record<string, PropertyOptions>> = {
@@ -27,6 +33,10 @@ export class CuttleTreeItem extends CuttleElement {
     open: { type: Boolean, reflect: true },
     disabled: { type: Boolean, reflect: true },
     selected: { type: Boolean },
+    lazy: { type: Boolean, reflect: true },
+    error: {},
+    loading: { state: true },
+    retryLabel: { state: true },
     indeterminate: { state: true },
     choice: { state: true },
     size: { state: true },
@@ -41,6 +51,14 @@ export class CuttleTreeItem extends CuttleElement {
   declare disabled: boolean;
   /** Whether it is chosen. The attribute is for the start. */
   declare selected: boolean;
+  /** Whether the rows in it are still to come. The tree asks for them when it opens. */
+  declare lazy: boolean;
+  /** What went wrong while getting them. Only counts while it is `lazy`. */
+  declare error: string;
+  /** Set by the tree: whether the page is getting them. */
+  declare loading: boolean;
+  /** Set by the tree. */
+  declare retryLabel: string;
   /** Set by the tree: whether only some of the rows in it are checked. */
   declare indeterminate: boolean;
   /** Set by the tree. */
@@ -62,6 +80,10 @@ export class CuttleTreeItem extends CuttleElement {
     this.open = false;
     this.disabled = false;
     this.selected = false;
+    this.lazy = false;
+    this.error = "";
+    this.loading = false;
+    this.retryLabel = "";
     this.indeterminate = false;
     this.choice = "one";
     this.size = "medium";
@@ -73,6 +95,14 @@ export class CuttleTreeItem extends CuttleElement {
   get items(): readonly CuttleTreeItem[] {
     return [...this.children].filter((child) => child instanceof CuttleTreeItem);
   }
+  /** Whether it has rows in it, or gets them later. */
+  get isParent(): boolean {
+    return this.lazy || this.items.length > 0;
+  }
+  /** Whether getting the rows in it went wrong. */
+  get hasFailed(): boolean {
+    return this.lazy && Boolean(this.error);
+  }
   /** What it is called in the values of the tree. */
   get key(): string {
     return this.value || this.label;
@@ -80,6 +110,10 @@ export class CuttleTreeItem extends CuttleElement {
   /** Its own text, without that of the rows in it. */
   get label(): string {
     return this.#textOf((node) => !(node instanceof Element && node.slot));
+  }
+  /** The text that the page puts in a slot, or what is there without it. */
+  #slotted(name: string, otherwise: string): string {
+    return this.#textOf((node) => node instanceof Element && node.slot === name) || otherwise;
   }
   #textOf(counts: (node: ChildNode) => boolean): string {
     return [...this.childNodes]
@@ -105,12 +139,17 @@ export class CuttleTreeItem extends CuttleElement {
   }
 
   protected override render(): unknown {
-    const { internals, choice, disabled, indeterminate, open, selected } = this;
+    const { internals, choice, disabled, indeterminate, isParent, open, selected } = this;
     const several = choice === "several";
-    const isParent = this.items.length > 0;
-    internals.ariaLabel = this.#textOf(
-      (node) => !(node instanceof Element && SILENT.includes(node.slot)),
-    );
+    const showsError = this.hasFailed && open;
+    const name = this.#textOf((node) => !(node instanceof Element && SILENT.includes(node.slot)));
+    // A screen reader cannot find the button, so the row says it.
+    internals.ariaLabel = showsError
+      ? [name, this.#slotted("error", this.error), this.#slotted("retry", this.retryLabel)].join(
+          ", ",
+        )
+      : name;
+    internals.ariaBusy = this.loading ? "true" : null;
     internals.ariaExpanded = isParent ? String(open) : null;
     // What cannot be chosen says nothing about it, unless the page chose it.
     internals.ariaSelected = choice === "one" && (selected || !disabled) ? String(selected) : null;
@@ -125,11 +164,22 @@ export class CuttleTreeItem extends CuttleElement {
       ?data-checked=${selected && several}
       ?data-indeterminate=${indeterminate && several}
       ?data-disabled=${disabled}
+      ?data-invalid=${this.hasFailed}
       ?data-guides=${this.guides}
     >
       <div part="row">
         <span part="effects" aria-hidden="true"></span>
-        ${icon("arrow", "M9 6l6 6-6 6")}
+        ${
+          this.loading
+            ? html`<cuttle-progress
+                part="loading"
+                exportparts=${LOADING_PARTS}
+                shape="circle"
+                size="small"
+                aria-hidden="true"
+              ></cuttle-progress>`
+            : icon("arrow", "M9 6l6 6-6 6")
+        }
         ${
           several
             ? html`<span part="checkbox" aria-hidden="true">
@@ -144,7 +194,17 @@ export class CuttleTreeItem extends CuttleElement {
         <span part="text"><slot></slot></span>
         <slot name="end"></slot>
       </div>
-      <div part="items" role="group" ?hidden=${!open || !isParent}>
+      ${
+        showsError
+          ? html`<div part="error">
+              <span part="error-text"><slot name="error">${this.error}</slot></span>
+              <button part="retry" type="button" tabindex="-1">
+                <slot name="retry">${this.retryLabel}</slot>
+              </button>
+            </div>`
+          : nothing
+      }
+      <div part="items" role="group" ?hidden=${!open || this.items.length === 0}>
         <span part="guide"></span>
         <slot name="items" @slotchange=${this.#itemsChanged}></slot>
       </div>
@@ -152,7 +212,7 @@ export class CuttleTreeItem extends CuttleElement {
   }
   protected override updated(changed: ReadonlyMap<PropertyKey, unknown>): void {
     super.updated(changed);
-    if (["value", "open", "selected", "disabled"].some((name) => changed.has(name)))
+    if (WATCHED.some((name) => changed.has(name)))
       this.dispatchEvent(new Event(ROW_CHANGED, { bubbles: true }));
   }
   readonly #itemsChanged = (): void => this.requestUpdate();

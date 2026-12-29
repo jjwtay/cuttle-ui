@@ -61,6 +61,8 @@ const MORE: Readonly<Record<string, readonly string[]>> = {
   toast: [`<cuttle-toast intent="danger" duration="0">A</cuttle-toast>`],
   "tree-item": [
     `<cuttle-tree value="a"><cuttle-tree-item value="a" open>A<cuttle-tree-item>B</cuttle-tree-item></cuttle-tree-item></cuttle-tree>`,
+    `<cuttle-tree><cuttle-tree-item lazy open>A</cuttle-tree-item></cuttle-tree>`,
+    `<cuttle-tree><cuttle-tree-item lazy open error="No">A</cuttle-tree-item></cuttle-tree>`,
     `<cuttle-tree multiple value="a"><cuttle-tree-item value="a">A</cuttle-tree-item></cuttle-tree>`,
     `<cuttle-tree multiple value="b"><cuttle-tree-item>A<cuttle-tree-item value="b">B</cuttle-tree-item><cuttle-tree-item>C</cuttle-tree-item></cuttle-tree-item></cuttle-tree>`,
   ],

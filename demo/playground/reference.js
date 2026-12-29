@@ -750,10 +750,18 @@ export const REFERENCE = {
         YES,
         "Only rows without others in them can be chosen. Pressing a parent opens it",
       ],
+      "loading-label": [
+        "text",
+        "What a screen reader hears while a row is loading. Default: Loading",
+      ],
+      "loaded-label": ["text", "What it hears when that is done. Default: Loaded"],
+      "retry-label": ["text", "The text of the button after loading fails. Default: Try again"],
     },
     events: {
       "cuttle-open": "When the reader opens a row. detail.item is the row",
       "cuttle-close": "When the reader closes a row. detail.item is the row",
+      "cuttle-load":
+        "When a lazy row needs the rows in it. Put them in detail.item, and set its lazy to false, or its error to a text",
       input: "As change",
       change:
         "When another row is chosen. The property values has all of them, also the parents that are checked",
@@ -767,6 +775,8 @@ export const REFERENCE = {
       open: [YES, "Whether the rows in it show"],
       selected: [YES, "Chosen at the start"],
       disabled: [YES, "Cannot be chosen. It can still be opened"],
+      lazy: [YES, "The rows in it are still to come. Opening it sends cuttle-load"],
+      error: ["text", "What went wrong while getting them. Only counts while it is lazy"],
     },
     slots: {
       default: "The text, and the <cuttle-tree-item> elements in it",
@@ -776,9 +786,12 @@ export const REFERENCE = {
       ...icons("arrow"),
       mark: "Another icon for what is checked",
       dash: "Another icon for what is half checked",
+      error: "The error, for a text with markup. It needs the attribute too",
+      retry: "The text of the button to try again",
     },
     states: {
-      ...states("open, selected, disabled"),
+      ...states("open, selected, disabled, loading"),
+      invalid: "Getting the rows in it went wrong",
       checked: "It is checked, when several can be chosen",
       indeterminate: "Only some of the rows in it are checked",
     },
@@ -787,6 +800,11 @@ export const REFERENCE = {
       checkbox: "The box, when several can be chosen",
       mark: "The icon in it",
       row: "The row itself, without the rows in it",
+      loading:
+        "The circle in the place of the arrow, while the rows in it are coming. Its own parts are here too, such as loading-indicator",
+      error: "Around what went wrong, under the row",
+      "error-text": "The text of it",
+      retry: "The button to try again",
       items: "Around the rows in it",
       guide: "The line that shows which rows are in it",
     },

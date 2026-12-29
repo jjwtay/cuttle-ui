@@ -95,5 +95,6 @@ it("does not check a parent when only ends can be chosen", () => {
     "logo x, beach x, hotel x",
   );
   expect(press(FILES, [], "images", rules)).toEqual([]);
+  expect(shown([{ ...row("archive"), lazy: true }], ["archive"], rules)).toBe("");
   expect(press(FILES, ["logo"], "beach", rules)).toEqual(["logo", "beach"]);
 });

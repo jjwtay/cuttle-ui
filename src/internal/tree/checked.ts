@@ -6,6 +6,8 @@ export interface CheckRow {
   readonly key: string;
   readonly disabled: boolean;
   readonly items: readonly CheckRow[];
+  /** Whether the rows in it are still to come. */
+  readonly lazy?: boolean;
 }
 /** What the page has chosen. */
 export interface CheckRules {
@@ -32,7 +34,7 @@ export const checkedRows = <Row extends CheckRow>(
     const isFree = independent || endsOnly;
     const found = row.items.map((item) => [item, look(item, own && !isFree)] as const);
     const counting = found.filter(([item]) => !item.disabled).map(([, state]) => state);
-    if (endsOnly && row.items.length > 0) states.set(row, false);
+    if (endsOnly && (row.lazy || row.items.length > 0)) states.set(row, false);
     else if (!isFree && counting.length > 0) {
       const isAll = counting.every((state) => state === true);
       states.set(row, isAll || (counting.some((state) => state !== false) ? "mixed" : false));

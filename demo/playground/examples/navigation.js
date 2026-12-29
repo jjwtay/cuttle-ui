@@ -254,6 +254,42 @@ export const tree = {
 </cuttle-tree>`,
     },
     {
+      title: "Rows from a server",
+      text: "The rows of a lazy row come when it opens. Here, the second one fails the first time.",
+      code: `<cuttle-tree label="Projects" style="max-width: 320px">
+  <cuttle-tree-item value="notes" lazy>Notes</cuttle-tree-item>
+  <cuttle-tree-item value="archive" lazy>Archive</cuttle-tree-item>
+</cuttle-tree>
+
+<script type="module">
+  const tree = document.querySelector("cuttle-tree");
+  let hasFailed = false;
+  // This stands in for your server.
+  const get = async (name) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    if (name === "archive" && !hasFailed) {
+      hasFailed = true;
+      throw new Error("No connection");
+    }
+    return ["First", "Second", "Third"];
+  };
+
+  tree.addEventListener("cuttle-load", async ({ detail: { item } }) => {
+    try {
+      for (const name of await get(item.value)) {
+        const row = document.createElement("cuttle-tree-item");
+        row.value = item.value + "/" + name;
+        row.textContent = name;
+        item.append(row);
+      }
+      item.lazy = false;
+    } catch (error) {
+      item.error = error.message;
+    }
+  });
+</script>`,
+    },
+    {
       title: "Lines, icons and badges",
       code: `<cuttle-tree label="Mail" guides style="max-width: 320px">
   <cuttle-tree-item value="mail" open>

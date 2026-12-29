@@ -50,7 +50,8 @@ const PRESSED: Readonly<Partial<Record<ComponentName, string>>> = {
   "date-shortcut": '[part="base"]:enabled:active',
   "time-picker":
     ':is([part="toggle"], [part~="cell"]):not(:disabled, [aria-disabled="true"]):active',
-  "tree-item": '[part="base"]:not([data-disabled]) > [part="row"]:active, [part="arrow"]:active',
+  "tree-item":
+    '[part="base"]:not([data-disabled]) > [part="row"]:active, [part="arrow"]:active, [part="retry"]:active',
   chip: '[part="remove"]:active, [part="base"]:has([part="action"]:active) [part="effects"]',
   alert: '[part="close"]:active',
   toast: '[part="close"]:active',

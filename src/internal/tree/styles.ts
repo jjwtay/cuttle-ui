@@ -1,4 +1,5 @@
 /** The styles of a row in a tree that are the same in every theme. */
+import { space } from "../css.js";
 
 /**
  * Each level lies `--_indent` further from the edge. A theme sets that, and `--_start`, the room
@@ -34,6 +35,41 @@ export const treeItemBase = `
   [part="arrow"]:dir(rtl) { rotate: 180deg; }
   [data-open] > [part="row"] [part="arrow"] { rotate: 90deg; }
   [part="base"]:not([data-parent]) > [part="row"] [part="arrow"] { visibility: hidden; }
+  [part="loading"] {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+  }
+  [data-selected] > [part="row"] > [part="loading"]::part(indicator) { stroke: currentColor; }
+  [part="error"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: ${space(12)};
+    padding-block: ${space(4)};
+    padding-inline: calc(var(--_start) + var(--_here) * var(--_indent) + 24px + ${space(4)}) ${space(8)};
+    color: var(--cuttle-color-danger-text);
+    font-size: 0.875em;
+    line-height: 1.4;
+  }
+  [part="error-text"] { min-width: 0; overflow-wrap: anywhere; }
+  [part="retry"] {
+    min-height: 24px;
+    margin-inline: calc(-1 * ${space(4)});
+    padding: 0 ${space(4)};
+    border: 0;
+    border-radius: var(--cuttle-radius-control);
+    background: none;
+    color: var(--cuttle-color-primary-text);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  @media (hover: hover) { [part="retry"]:hover { text-decoration-thickness: 2px; } }
   [part="checkbox"] {
     box-sizing: border-box;
     display: inline-flex;

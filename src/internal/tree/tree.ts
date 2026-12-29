@@ -1,6 +1,6 @@
 /** The tree: rows in rows that open and close, to choose from. */
 import { CuttleElement } from "../element.js";
-import { html } from "../lit.js";
+import { html, nothing } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
 import { Typeahead } from "../popup/list-keys.js";
 import { checkedRows, toggled, valuesOf } from "./checked.js";
@@ -11,6 +11,12 @@ import type { TreeSize } from "./tree-item.js";
 /** What `cuttle-open` and `cuttle-close` of a tree say. */
 export interface TreeToggleDetail {
   /** The row that opens or closes. */
+  readonly item: CuttleTreeItem;
+}
+
+/** What `cuttle-load` of a tree says. */
+export interface TreeLoadDetail {
+  /** The row that needs the rows in it. */
   readonly item: CuttleTreeItem;
 }
 
@@ -27,7 +33,8 @@ const shownIn = (parent: Element): readonly CuttleTreeItem[] =>
  *
  * Slot: `<cuttle-tree-item>` elements. Part: `base`.
  * Events: `input` and `change` for another choice, and `cuttle-open` and `cuttle-close` when the
- * reader opens or closes a row. `detail.item` is the row.
+ * reader opens or closes a row, and `cuttle-load` when a `lazy` row needs the rows in it.
+ * `detail.item` is the row.
  */
 export class CuttleTree extends CuttleElement {
   static override properties: Readonly<Record<string, PropertyOptions>> = {
@@ -37,6 +44,9 @@ export class CuttleTree extends CuttleElement {
     multiple: { type: Boolean, reflect: true },
     independent: { type: Boolean, reflect: true },
     endsOnly: { type: Boolean, reflect: true, attribute: "ends-only" },
+    loadingLabel: { attribute: "loading-label" },
+    loadedLabel: { attribute: "loaded-label" },
+    retryLabel: { attribute: "retry-label" },
   };
 
   /** Its name for a screen reader. */
@@ -51,10 +61,24 @@ export class CuttleTree extends CuttleElement {
   declare independent: boolean;
   /** Whether only rows without others in them can be chosen. */
   declare endsOnly: boolean;
+  /** What a screen reader hears while a row is loading. Default: `Loading`. */
+  declare loadingLabel: string;
+  /** What a screen reader hears when that is done. Default: `Loaded`. */
+  declare loadedLabel: string;
+  /** The text of the button after loading fails. Default: `Try again`. */
+  declare retryLabel: string;
 
   protected override readonly component = "tree";
   protected override readonly componentStyles = {
-    base: `:host { display: block; } [part="base"] { --_level: 0; box-sizing: border-box; }`,
+    base: `:host { position: relative; display: block; } [part="base"] { --_level: 0; box-sizing: border-box; }
+  .status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }`,
     forcedColors: "",
   };
 
@@ -67,6 +91,10 @@ export class CuttleTree extends CuttleElement {
   /** The one row that Tab goes to. */
   #stop: CuttleTreeItem | undefined;
   #hasFocus = false;
+  /** The rows that the page was asked for, and that have not come yet. */
+  readonly #loading = new Set<CuttleTreeItem>();
+  /** What a screen reader hears. */
+  #status = "";
   readonly #typeahead = new Typeahead();
   readonly #changes = new MutationObserver((records) => this.#rowsChanged(records));
 
@@ -78,7 +106,9 @@ export class CuttleTree extends CuttleElement {
     this.multiple = false;
     this.independent = false;
     this.endsOnly = false;
-    this.internals.role = "tree";
+    this.loadingLabel = "Loading";
+    this.loadedLabel = "Loaded";
+    this.retryLabel = "Try again";
     this.addEventListener("click", this.#clicked);
     this.addEventListener("keydown", this.#keyPressed);
     this.addEventListener("focusin", this.#entered);
@@ -150,25 +180,67 @@ export class CuttleTree extends CuttleElement {
     this.#given = (this.multiple ? marked : marked.slice(-1)).map(({ key }) => key);
   }
   protected override render(): unknown {
-    this.internals.ariaLabel = this.label || null;
-    this.internals.ariaMultiSelectable = this.multiple ? "true" : null;
-    return html`<div part="base"><slot></slot></div>`;
+    // The messages are beside the tree, because only rows may be in it.
+    return html`<div
+        part="base"
+        role="tree"
+        aria-label=${this.getAttribute("aria-label") ?? (this.label || nothing)}
+        aria-multiselectable=${this.multiple ? "true" : nothing}
+      >
+        <slot></slot>
+      </div>
+      <div class="status" role="status">${this.#status}</div>`;
   }
   protected override updated(changed: ReadonlyMap<PropertyKey, unknown>): void {
     super.updated(changed);
     const rows = this.#rows;
     this.#showChosen();
     for (const row of rows) {
-      const isShut = this.endsOnly && row.items.length > 0;
+      const isShut = this.endsOnly && row.isParent;
       row.choice = isShut ? "none" : this.multiple ? "several" : "one";
       row.size = this.size;
       row.guides = this.guides;
+      row.retryLabel = this.retryLabel;
     }
     const chosen = rows.find((row) => row.selected);
     this.#moveStop(this.#closestShown(this.#hasFocus ? this.#active : (chosen ?? this.#active)));
     // Without the attribute it also says -1, but cannot get the focus.
     for (const row of rows)
       if (row !== this.#stop && row.getAttribute("tabindex") !== "-1") row.tabIndex = -1;
+    this.#endLoading();
+    this.#startLoading();
+  }
+
+  /** For the rows that have come, failed or are gone. */
+  #endLoading(): void {
+    for (const row of this.#loading) {
+      const isHere = this.contains(row);
+      if (isHere && row.lazy && !row.hasFailed) continue;
+      this.#loading.delete(row);
+      row.loading = false;
+      if (isHere) this.#say(row, row.hasFailed ? row.error : this.loadedLabel);
+    }
+  }
+  /** Asks the page for what is in the open rows that show. */
+  #startLoading(): void {
+    for (const row of shownIn(this)) {
+      if (!row.open || !row.lazy || row.hasFailed || this.#loading.has(row)) continue;
+      this.#loading.add(row);
+      row.loading = true;
+      this.#say(row, this.loadingLabel);
+      const detail: TreeLoadDetail = { item: row };
+      this.dispatchEvent(new CustomEvent("cuttle-load", { detail }));
+    }
+  }
+  #say(row: CuttleTreeItem, text: string): void {
+    this.#status = `${row.label}: ${text}`;
+    this.requestUpdate();
+  }
+  /** Without the error it is a row that still has to load. */
+  #retry(row: CuttleTreeItem): void {
+    row.error = "";
+    // The button goes away, and would take the focus with it.
+    row.focus();
   }
 
   #showChosen(): void {
@@ -246,7 +318,7 @@ export class CuttleTree extends CuttleElement {
   }
 
   #choose(row: CuttleTreeItem): void {
-    if (this.endsOnly && row.items.length > 0) {
+    if (this.endsOnly && row.isParent) {
       this.#toggle(row);
       return;
     }
@@ -258,7 +330,7 @@ export class CuttleTree extends CuttleElement {
       this.dispatchEvent(new Event(type, { bubbles: true, composed: type === "input" }));
   }
   #toggle(row: CuttleTreeItem, open = !row.open): void {
-    if (row.open === open || row.items.length === 0) return;
+    if (row.open === open || !row.isParent) return;
     row.open = open;
     this.dispatchEvent(
       new CustomEvent<TreeToggleDetail>(open ? "cuttle-open" : "cuttle-close", {
@@ -275,7 +347,8 @@ export class CuttleTree extends CuttleElement {
       const element = row.shadowRoot?.querySelector(`[part="${part}"]`);
       return element ? path.includes(element) : false;
     };
-    if (isIn("arrow")) this.#toggle(row);
+    if (isIn("arrow") || isIn("loading")) this.#toggle(row);
+    else if (isIn("retry")) this.#retry(row);
     // Not between the rows in it. `click()` starts at the row itself.
     else if (isIn("row") || path[0] === row) this.#choose(row);
   };
@@ -291,7 +364,7 @@ export class CuttleTree extends CuttleElement {
     const index = shown.indexOf(row);
     const isRtl = getComputedStyle(this).direction === "rtl";
     const [into, out] = isRtl ? ["ArrowLeft", "ArrowRight"] : ["ArrowRight", "ArrowLeft"];
-    const isOpen = row.open && row.items.length > 0;
+    const isOpen = row.open && row.isParent;
     if (key === "ArrowDown") shown[index + 1]?.focus();
     else if (key === "ArrowUp") shown[index - 1]?.focus();
     else if (key === "Home") shown[0]?.focus();
@@ -306,11 +379,13 @@ export class CuttleTree extends CuttleElement {
   /** Chooses, opens the rows beside it, or goes to what is typed. Whether the key does that. */
   #acted(row: CuttleTreeItem, key: string): boolean {
     if (key === "*") {
-      for (const one of row.parentElement?.children ?? []) if (isRow(one)) this.#toggle(one, true);
+      for (const one of row.parentElement?.children ?? [])
+        if (isRow(one) && !one.lazy) this.#toggle(one, true);
       return true;
     }
     if (key === "Enter") {
-      this.#choose(row);
+      if (row.open && row.hasFailed) this.#retry(row);
+      else this.#choose(row);
       return true;
     }
     const shown = shownIn(this);

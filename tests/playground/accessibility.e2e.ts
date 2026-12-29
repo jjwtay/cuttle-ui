@@ -98,6 +98,8 @@ const CONTROLS = `
   <cuttle-tree label="Colors" multiple>
     <cuttle-tree-item open>All<cuttle-tree-item selected>Red</cuttle-tree-item><cuttle-tree-item>Blue</cuttle-tree-item></cuttle-tree-item>
     <cuttle-tree-item disabled selected>Green</cuttle-tree-item></cuttle-tree>
+  <cuttle-tree label="Projects"><cuttle-tree-item lazy open>Notes</cuttle-tree-item>
+    <cuttle-tree-item lazy open error="No connection">Archive</cuttle-tree-item></cuttle-tree>
   <cuttle-button-group label="Text"><cuttle-button variant="outline">A</cuttle-button>
     <cuttle-button variant="outline">B</cuttle-button></cuttle-button-group>
   <cuttle-toggle-group label="Dates" value="a" help="Help"><cuttle-toggle value="a">Day</cuttle-toggle>
@@ -357,7 +359,7 @@ it.concurrent.each(Object.keys(THEMES))(
       <cuttle-pagination pages="3"></cuttle-pagination>
       <cuttle-calendar value="2026-12-24"></cuttle-calendar>
       <cuttle-chip removable>Chip</cuttle-chip>
-      <cuttle-tree><cuttle-tree-item>Row</cuttle-tree-item></cuttle-tree>
+      <cuttle-tree><cuttle-tree-item lazy open error="No">Row</cuttle-tree-item></cuttle-tree>
       <cuttle-alert closable>Text</cuttle-alert>`,
       { theme, color: "light" },
     );
@@ -368,6 +370,7 @@ it.concurrent.each(Object.keys(THEMES))(
       "cuttle-calendar [part~=step] >> nth=0",
       "cuttle-chip [part=remove]",
       "cuttle-tree-item [part=row]",
+      "cuttle-tree-item [part=retry]",
       "cuttle-alert [part=close]",
     ]) {
       const part = page.locator(selector);

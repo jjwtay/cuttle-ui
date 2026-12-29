@@ -3,7 +3,7 @@ import { userEvent } from "vitest/browser";
 
 import { setStyleTheme } from "../src/theme.js";
 import { material2 } from "../src/themes/material-2.js";
-import type { CuttleTree, CuttleTreeItem, TreeToggleDetail } from "../src/tree.js";
+import type { CuttleTree, CuttleTreeItem, TreeLoadDetail, TreeToggleDetail } from "../src/tree.js";
 import "../src/tree.js";
 import { inside, mount, rendered } from "./helpers.js";
 
@@ -63,11 +63,27 @@ const state = (id: string): string =>
     .join(" ");
 const boxOf = (id: string): Element | null | undefined =>
   item(id).shadowRoot?.querySelector('[part="checkbox"]');
+const busy = (): boolean => item("archive").matches(":state(loading)");
+const said = (): string | undefined =>
+  document
+    .querySelector("cuttle-tree")
+    ?.shadowRoot?.querySelector('[role="status"]')
+    ?.textContent?.trim();
+/** What a page does when it has them. */
+const arrive = async (...names: readonly string[]): Promise<void> => {
+  for (const name of names) {
+    const row = document.createElement("cuttle-tree-item");
+    [row.id, row.value, row.textContent] = [name, name, name];
+    item("archive").append(row);
+  }
+  item("archive").lazy = false;
+  await settled();
+};
 /** What the tree says, in order. */
 const eventsOf = (element: Element): string[] => {
   const events: string[] = [];
   for (const type of ["input", "change"]) element.addEventListener(type, () => events.push(type));
-  for (const type of ["cuttle-open", "cuttle-close"])
+  for (const type of ["cuttle-open", "cuttle-close", "cuttle-load"])
     element.addEventListener(type, (event) => {
       const { detail } = event as CustomEvent<TreeToggleDetail>;
       events.push(`${type} ${detail.item.id}`);
@@ -204,7 +220,9 @@ describe("choosing several rows of a tree", () => {
 
   it("tells a screen reader what is checked, and never that it is selected", async () => {
     await tree(SEVERAL.replace("multiple", 'multiple value="logo"'));
-    expect(told(document.querySelector("cuttle-tree") as Element).ariaMultiSelectable).toBe("true");
+    expect(
+      inside(document.querySelector("cuttle-tree") as Element, '[role="tree"]').ariaMultiSelectable,
+    ).toBe("true");
     expect(["images", "logo", "old"].map((id) => told(item(id)).ariaChecked)).toEqual([
       "mixed",
       "true",
@@ -295,6 +313,132 @@ describe("choosing several rows of a tree", () => {
     expect(told(item("images")).ariaSelected).toBe(null);
     expect(told(item("images")).ariaChecked).toBe(null);
     expect([Boolean(boxOf("images")), Boolean(boxOf("logo"))]).toEqual([false, multiple !== ""]);
+  });
+});
+
+describe("rows of a tree from a server", () => {
+  const LAZY = `<cuttle-tree label="Files" loading-label="Getting it" loaded-label="There" retry-label="Again">
+    <cuttle-tree-item value="archive" id="archive" lazy>Archive</cuttle-tree-item>
+    <cuttle-tree-item value="readme" id="readme">readme.md</cuttle-tree-item></cuttle-tree>`;
+
+  it("asks for them once, when the row opens, and shows that it is busy", async () => {
+    const events = eventsOf(await tree(LAZY));
+    // It can be opened, so it is a parent.
+    expect(told(item("archive")).ariaExpanded).toBe("false");
+    inside(item("archive"), '[part="arrow"]').click();
+    await settled();
+    expect(events).toEqual(["cuttle-open archive", "cuttle-load archive"]);
+    expect([busy(), told(item("archive")).ariaBusy, said()]).toEqual([
+      true,
+      "true",
+      "Archive: Getting it",
+    ]);
+    expect(inside(item("archive"), '[part="loading"]').checkVisibility()).toBe(true);
+    // Closing and opening while it is busy does not ask again.
+    inside(item("archive"), '[part="loading"]').click();
+    inside(item("archive"), '[part="loading"]').click();
+    await settled();
+    expect(events.filter((one) => one.startsWith("cuttle-load"))).toHaveLength(1);
+    await arrive("one", "two");
+    expect([busy(), told(item("archive")).ariaBusy, said()]).toEqual([
+      false,
+      null,
+      "Archive: There",
+    ]);
+    expect(item("one").checkVisibility()).toBe(true);
+  });
+
+  it("is an end when there is nothing in it", async () => {
+    await tree(LAZY);
+    item("archive").focus();
+    await press("{ArrowRight}");
+    await arrive();
+    expect([busy(), told(item("archive")).ariaExpanded, focused()]).toEqual([
+      false,
+      null,
+      "archive",
+    ]);
+  });
+
+  it("asks when the page opens the row, but not while it does not show", async () => {
+    const element = await tree(`<cuttle-tree label="A"><cuttle-tree-item id="top" value="top">Top
+      <cuttle-tree-item id="archive" value="archive" lazy>Archive</cuttle-tree-item>
+      </cuttle-tree-item></cuttle-tree>`);
+    const events = eventsOf(element);
+    item("archive").open = true;
+    await settled();
+    expect(events).toEqual([]);
+    item("top").open = true;
+    await settled();
+    expect(events).toEqual(["cuttle-load archive"]);
+  });
+
+  it("shows what went wrong, and tries again", async () => {
+    const element = await tree(LAZY);
+    const events = eventsOf(element);
+    item("archive").focus();
+    await press("{ArrowRight}");
+    item("archive").error = "No connection";
+    await settled();
+    expect(busy()).toBe(false);
+    expect(item("archive").matches(":state(invalid)")).toBe(true);
+    expect(inside(item("archive"), '[part="error"]').textContent).toContain("No connection");
+    expect(said()).toBe("Archive: No connection");
+    // A button in a row cannot be found, so the row says it, and Enter does it.
+    expect(told(item("archive")).ariaLabel).toBe("Archive, No connection, Again");
+    await press("{Enter}");
+    expect([busy(), item("archive").error, element.values]).toEqual([true, "", []]);
+    item("archive").error = "Still not";
+    await settled();
+    await userEvent.click(inside(item("archive"), '[part="retry"]'));
+    await settled();
+    expect(events).toEqual([
+      "cuttle-open archive",
+      "cuttle-load archive",
+      "cuttle-load archive",
+      "cuttle-load archive",
+    ]);
+    expect([focused(), busy(), element.values]).toEqual(["archive", true, []]);
+    await arrive("one");
+    expect(item("archive").matches(":state(invalid)")).toBe(false);
+  });
+
+  it("hides the error with the row closed, and goes in and out with the keyboard", async () => {
+    await tree(LAZY);
+    item("archive").focus();
+    await press("{ArrowRight}{ArrowRight}");
+    expect(focused()).toBe("archive");
+    item("archive").error = "No connection";
+    await settled();
+    await press("{ArrowLeft}");
+    expect(item("archive").open).toBe(false);
+    expect(item("archive").shadowRoot?.querySelector('[part="error"]')).toBe(null);
+    expect(told(item("archive")).ariaLabel).toBe("Archive");
+  });
+
+  it("does not open a row that is still to be loaded with a star", async () => {
+    const events = eventsOf(await tree(LAZY));
+    item("readme").focus();
+    await press("*");
+    expect(events).toEqual([]);
+  });
+
+  it("checks what arrives in a checked row", async () => {
+    const element = await tree(LAZY.replace("<cuttle-tree ", "<cuttle-tree multiple "));
+    item("archive").click();
+    await settled();
+    expect(element.values).toEqual(["archive"]);
+    item("archive").open = true;
+    await settled();
+    await arrive("one", "two");
+    expect(element.values).toEqual(["archive", "one", "two"]);
+  });
+
+  it("cannot be chosen when only ends can", async () => {
+    const element = await tree(LAZY.replace("<cuttle-tree ", "<cuttle-tree ends-only "));
+    item("archive").click();
+    await settled();
+    expect([element.values, busy()]).toEqual([[], true]);
   });
 });
 
@@ -423,7 +567,10 @@ describe("the focus in a tree", () => {
 describe("a tree for a screen reader", () => {
   it("has the roles, names and states of the W3C", async () => {
     const element = await tree(FILES.replace("<cuttle-tree ", '<cuttle-tree value="readme" '));
-    expect([told(element).role, told(element).ariaLabel]).toEqual(["tree", "Files"]);
+    expect([
+      inside(element, '[part="base"]').role,
+      inside(element, '[part="base"]').ariaLabel,
+    ]).toEqual(["tree", "Files"]);
     const { role, ariaLabel, ariaExpanded, ariaSelected } = told(item("images"));
     expect([role, ariaLabel, ariaExpanded, ariaSelected]).toEqual([
       "treeitem",
@@ -481,5 +628,6 @@ it("does not draw a ripple in the rows around the one that is pressed", async ()
 
 it("has types for what its events say", () => {
   expectTypeOf<TreeToggleDetail["item"]>().toEqualTypeOf<CuttleTreeItem>();
+  expectTypeOf<TreeLoadDetail["item"]>().toEqualTypeOf<CuttleTreeItem>();
   expectTypeOf<CuttleTree["values"]>().toEqualTypeOf<readonly string[]>();
 });
