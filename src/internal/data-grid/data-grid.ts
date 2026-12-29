@@ -321,7 +321,7 @@ export class CuttleDataGrid extends CuttleElement {
   #language = "";
   /** Where the columns stay, with the checkboxes. */
   #pins: readonly (Pin | undefined)[] = [];
-  #covered: Covered = { start: 0, end: 0 };
+  #covered: Covered = { start: 0, end: 0, stays: new Set() };
   /** The width that the reader is choosing now. */
   #preview: GridResizeDetail | undefined;
   /** What the reader has done with the columns, as text. */
@@ -513,7 +513,11 @@ export class CuttleDataGrid extends CuttleElement {
     super.willUpdate(changed);
     const has = (names: readonly string[]): boolean => names.some((name) => changed.has(name));
     const language = languageOf(this, this.locale);
-    const arranged = JSON.stringify([this.state.visible, this.state.columnOrder]);
+    const arranged = JSON.stringify([
+      this.state.visible,
+      this.state.columnOrder,
+      this.state.pinned,
+    ]);
     if (changed.has("rows") && this.rows !== this.#given) this.#isOld = false;
     if (!this.server) this.#sample = this.rows;
     else if (has(["rows", "server"])) {
@@ -571,6 +575,7 @@ export class CuttleDataGrid extends CuttleElement {
       uiSchema: this.uiSchema,
       columnOrder: [...(this.state.columnOrder ?? []), ...this.columnOrder],
       visible: this.state.visible ?? {},
+      pinned: this.state.pinned,
       rowKey: this.rowKey,
       timeZone: this.timeZone,
       language: this.#language,
@@ -1047,7 +1052,12 @@ export class CuttleDataGrid extends CuttleElement {
     const widths = this.#pins.some(Boolean)
       ? Array.from(head.children, (one) => one.getBoundingClientRect().width)
       : [];
-    this.#covered = placePins(base, { widths, pins: this.#pins, room: grid.clientWidth });
+    // What the reader has pinned goes first, and the last one before the others.
+    const first = Object.keys(this.state.pinned ?? {})
+      .toReversed()
+      .map((key) => this.#placeOfKey(key))
+      .filter((at) => at !== -1);
+    this.#covered = placePins(base, { widths, pins: this.#pins, room: grid.clientWidth, first });
   }
   /** Shows a width while the reader is choosing it. */
   #show(preview: GridResizeDetail | undefined): void {
@@ -1202,7 +1212,6 @@ export class CuttleDataGrid extends CuttleElement {
         aria-colindex=${at + this.#lead + 1}
         ?data-numeric=${isNumeric}
         data-pinned=${pin?.side ?? nothing}
-        ?data-last=${pin?.isLast}
         .style=${pinStyle(pin, at + this.#lead)}
       >
         ${cellTag ? html`<slot name=${slot}>${shown}</slot>` : shown}
@@ -1232,7 +1241,6 @@ export class CuttleDataGrid extends CuttleElement {
         aria-label=${this.error ? nothing : this.loadingLabel}
         ?data-numeric=${isNumeric}
         data-pinned=${pin?.side ?? nothing}
-        ?data-last=${pin?.isLast}
         .style=${pinStyle(pin, at)}
       >
         ${isComing ? html`<cuttle-skeleton part="skeleton"></cuttle-skeleton>` : nothing}
@@ -1296,8 +1304,7 @@ export class CuttleDataGrid extends CuttleElement {
     this.#draw();
     const cell = this.#cellAt(this.#active)?.getBoundingClientRect();
     // A column that stays is always in view, and covers the others.
-    if (!cell || (this.#pins[this.#active.column] && this.#covered.start + this.#covered.end > 0))
-      return;
+    if (!cell || this.#covered.stays.has(this.#active.column)) return;
     // The start of a cell that is too wide matters most.
     const isRtl = this.matches(":dir(rtl)");
     const { start: before, end: after } = this.#covered;

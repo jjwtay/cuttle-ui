@@ -1239,6 +1239,9 @@ const openColumns = async (element: CuttleDataGrid): Promise<HTMLElement> => {
   return menu;
 };
 
+const pinOf = (menu: Element, title: string): HTMLElement =>
+  inside(menu, `[part="pin"][aria-label^="Pin ${title}:"]`);
+
 const boxes = (menu: Element): Record<string, boolean> =>
   Object.fromEntries(
     (all(menu, "cuttle-checkbox") as (HTMLElement & { checked: boolean })[]).map((box) => [
@@ -1331,6 +1334,65 @@ describe("the menu with the columns", () => {
     expect(Object.keys(boxes(menu))).toEqual(["All columns", "Key1", "Key10", "Key11"]);
     clickText(menu, "cuttle-checkbox", "All columns");
     expect(element.state).toEqual({ visible: { key1: false, key10: false, key11: false } });
+  });
+  it("pins a column at the start, at the end and not at all, and tells the page", async () => {
+    const element = await colors({ toolbar: ["columns"] });
+    const told = listenToWidths(element);
+    const menu = await openColumns(element);
+    const button = pinOf(menu, "Team");
+    const said = [button.getAttribute("aria-label")];
+    const order = [titles(element).indexOf("Team")];
+    for (const _ of [1, 2, 3]) {
+      await userEvent.click(button);
+      await settle(element);
+      await settle(menu);
+      said.push(button.getAttribute("aria-label"));
+      order.push(titles(element).indexOf("Team"));
+    }
+    expect(said).toEqual([
+      "Pin Team: off",
+      "Pin Team: at the start",
+      "Pin Team: at the end",
+      "Pin Team: off",
+    ]);
+    expect(order).toEqual([2, 0, 5, 2]);
+    expect(told).toEqual([
+      { state: { pinned: { team: "start" } } },
+      { state: { pinned: { team: "end" } } },
+      { state: {} },
+    ]);
+    expect(texts(menu, '[role="status"]')).toEqual(["Pin Team: off"]);
+  });
+  it("keeps a column in view that the reader has pinned, and undoes it with the rest", async () => {
+    const row = Object.fromEntries(["a", "b", "c", "d", "e", "f"].map((key) => [key, key]));
+    const element = await grid(
+      { rows: [row], toolbar: ["columns"], state: { pinned: { d: "start" } } },
+      NARROW,
+    );
+    scroller(element).scrollLeft = 100;
+    await settle(element);
+    expect(titles(element)[0]).toBe("D");
+    expect(sides(element, 0)[0]).toBe(0);
+    clickText(await openColumns(element), "cuttle-button", "Back to default");
+    await settle(element);
+    expect(titles(element)[0]).toBe("A");
+    expect(element.state).toEqual({});
+  });
+  it("has no button to pin where the app says so, and none that works while it is hidden", async () => {
+    const element = await colors({
+      toolbar: ["columns"],
+      uiSchema: { id: { pinned: "start", pinnable: false }, team: { hide: true } },
+    });
+    const menu = await openColumns(element);
+    expect(all(menu, '[part="pin"]').map((one) => one.getAttribute("aria-label"))).toEqual([
+      "Pin Name: off",
+      "Pin Team: off",
+      "Pin Age: off",
+      "Pin Seen: off",
+      "Pin On: off",
+    ]);
+    expect(pinOf(menu, "Team")).toHaveProperty("disabled", true);
+    expect(pinOf(menu, "Name")).toHaveProperty("disabled", false);
   });
   it("says that a hidden column still filters", async () => {
     const state = { visible: { team: false }, filters: { team: { $in: ["a"] } } } as const;
@@ -1643,6 +1705,14 @@ describe("what the reader sees of the columns", () => {
   });
 });
 
+/** Where each header starts, and where each cell of the first row does. */
+const starts = (element: Element): readonly (readonly number[])[] =>
+  ['[part="header-row"]', '[part~="row"]'].map((row) =>
+    Array.from(inside(element, row).children, (one) =>
+      Math.round(one.getBoundingClientRect().left - scroller(element).getBoundingClientRect().left),
+    ),
+  );
+
 describe("columns that stay in view", () => {
   const PINNED = { d: { pinned: "start" }, a: { pinned: "end" } } as const;
 
@@ -1691,18 +1761,99 @@ describe("columns that stay in view", () => {
       }
     }
   });
-  it("scroll with the others when they would take more than half of the room", async () => {
-    const uiSchema = fixed({ d: PINNED.d, a: PINNED.a });
-    const element = await grid({ rows: wideRows, uiSchema }, NARROW);
+  /** As wide as an example in the playground. */
+  const SMALL = `<cuttle-data-grid lang="en" style="width: 345px; height: 300px"></cuttle-data-grid>`;
+  it("leave no gap when there is no room for them to stay", async () => {
+    const uiSchema = fixed({ d: { ...PINNED.d, width: 130 }, a: { ...PINNED.a, width: 90 } });
+    const element = await grid({ rows: wideRows, uiSchema, choose: "several" }, SMALL);
+    const lefts = starts(element);
+    const widths = Array.from(inside(element, '[part="header-row"]').children, (one) =>
+      Math.round(one.getBoundingClientRect().width),
+    );
+    const [first = 0, second = 0, third = 0] = widths;
+    for (const row of lefts) expect(row.slice(0, 3)).toEqual([0, first, first + second]);
+    expect(third).toBeGreaterThan(0);
+    // There is room for the first two, and not for the last one too.
+    scroller(element).scrollLeft = 100;
+    await frame();
+    for (const row of starts(element)) expect(row.slice(0, 2)).toEqual([0, first]);
+  });
+  it("always leave room for the others", async () => {
+    const uiSchema = fixed({ d: { ...PINNED.d, width: 130 }, b: { ...PINNED.d, width: 130 } });
+    const element = await grid({ rows: wideRows, uiSchema }, SMALL);
     scroller(element).scrollLeft = 1000;
     await frame();
-    expect(sides(element, 0)[0]).toBeLessThan(0);
-    element.style.width = "900px";
-    await frame();
-    await frame();
-    scroller(element).scrollLeft = 50;
-    await frame();
-    expect(sides(element, 0)[0]).toBe(0);
+    const lefts = starts(element);
+    expect(lefts[0]?.filter((left) => left >= 0 && left < 130)).toHaveLength(1);
+    expect(lefts[0]).toEqual(lefts[1]);
+  });
+  it.each([
+    ["start", 0],
+    ["end", 4],
+  ] as const)(
+    "stay at the %s when the reader pins them, before those of the app",
+    async (side, at) => {
+      const uiSchema = fixed({ d: { ...PINNED.d, width: 130 }, a: { ...PINNED.a, width: 90 } });
+      const element = await grid({ rows: wideRows, uiSchema, toolbar: ["columns"] }, SMALL);
+      const menu = await openColumns(element);
+      await userEvent.click(pinOf(menu, "C"));
+      if (side === "end") {
+        await settle(menu);
+        await userEvent.click(pinOf(menu, "C"));
+      }
+      await userEvent.keyboard("{Escape}");
+      await settle(element);
+      const now = titles(element).indexOf("C");
+      expect(Math.abs(now - at)).toBeLessThan(2);
+      const row = inside(element, '[part~="row"]');
+      for (const left of [0, 150, 1000]) {
+        scroller(element).scrollLeft = left;
+        await frame();
+        const { left: from, right: to } = headerAt(element, now).getBoundingClientRect();
+        const around = scroller(element).getBoundingClientRect();
+        expect(from).toBeGreaterThanOrEqual(around.left - 1);
+        expect(to).toBeLessThanOrEqual(around.left + scroller(element).clientWidth + 1);
+        expect(row.children[now]?.getBoundingClientRect().left).toBeCloseTo(from, 0);
+      }
+    },
+  );
+  it.each(THEMES.map((theme) => [theme.name, theme] as const))(
+    "keep their headers above the rows, however the reader scrolls, in %s",
+    async (_, theme) => {
+      setStyleTheme(theme);
+      const rows = Array.from({ length: 60 }, (__, at) => ({ ...wideRows[0], id: at }));
+      const uiSchema = fixed({ d: { ...PINNED.d, width: 90 }, a: { ...PINNED.a, width: 90 } });
+      const element = await grid({ rows, uiSchema, choose: "several" }, NARROW);
+      for (const [left, top] of [
+        [0, 0],
+        [0, 430],
+        [150, 430],
+        [1000, 1010],
+      ] as const) {
+        scroller(element).scrollTo(left, top);
+        await settle(element);
+        const head = inside(element, '[part="header-row"]').getBoundingClientRect();
+        const around = scroller(element).getBoundingClientRect();
+        // Over the whole width: what is on top there is always in a header.
+        for (let x = around.left + 6; x < around.left + scroller(element).clientWidth; x += 20)
+          for (const y of [head.top + 3, head.top + head.height / 2, head.bottom - 4]) {
+            const found = element.shadowRoot?.elementFromPoint(x, y);
+            expect(
+              found?.closest('[part="header-row"]'),
+              `${left} ${top}: ${x} ${y}`,
+            ).not.toBeNull();
+          }
+      }
+    },
+  );
+  it("have one line, beside those that scroll", async () => {
+    const uiSchema = fixed({ d: { ...PINNED.d, width: 60 }, b: { ...PINNED.d, width: 60 } });
+    const element = await grid({ rows: wideRows, uiSchema }, NARROW);
+    const lines = Array.from(
+      inside(element, '[part~="row"]').children,
+      (one) => getComputedStyle(one).borderInlineEndWidth,
+    );
+    expect(lines.slice(0, 3)).toEqual(["0px", "1px", "0px"]);
   });
   it.each(THEMES.map((theme) => [theme.name, theme] as const))(
     "hide what scrolls under them in %s",

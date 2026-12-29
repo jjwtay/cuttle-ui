@@ -41,11 +41,11 @@ const base = `
     flex: none;
     align-items: center;
     justify-content: center;
-    /* It takes no room until it is needed. A touch screen always shows it. */
-    width: calc(24px * var(--_filter));
+    /* Its room is always there, so that a title does not move when it shows. A touch screen always shows it. */
+    width: 24px;
     height: 24px;
     margin: 0;
-    margin-inline-start: calc(${space(4)} * var(--_filter));
+    margin-inline-start: ${space(4)};
     padding: 0;
     overflow: hidden;
     border: 0;

@@ -9,3 +9,5 @@ The edge of a header is easier to take, the menu with the columns can always be 
 CSS can change even and odd rows, chosen rows and single columns, with parts such as `cell-even`, `row-selected` and `column-price`. The variables `--cuttle-grid-row-height`, `--cuttle-grid-header-height` and `--cuttle-grid-cell-padding` set its sizes.
 
 `cuttle-click` and `cuttle-dblclick` say which cell, row or header the reader presses.
+
+The reader pins a column with a button in the menu with the columns. It is `pinned` in `state`, and `pinnable: false` turns it off for a column.

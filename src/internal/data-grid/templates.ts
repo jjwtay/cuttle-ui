@@ -55,7 +55,6 @@ export const headerCell = (
     ?data-filtered=${filter !== undefined}
     ?data-filtering=${isFilterOpen}
     data-pinned=${pin?.side ?? nothing}
-    ?data-last=${pin?.isLast}
     .style=${pinStyle(pin, number - 1)}
   >
     ${headerTag ? html`<slot name=${`header-${key}`}>${text}</slot>` : own}
@@ -84,7 +83,6 @@ export const checkboxCell = (
     aria-colindex="1"
     data-choose
     data-pinned=${pin?.side ?? nothing}
-    ?data-last=${pin?.isLast}
     .style=${pinStyle(pin, 0)}
   >
     <span

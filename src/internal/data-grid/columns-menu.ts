@@ -13,28 +13,52 @@ import { DEFAULT_LABELS } from "./labels.js";
 import type { GridLabels } from "./labels.js";
 import type { ShownColumn } from "./shown-columns.js";
 import type { GridTools } from "./tools.js";
+import { nextPin, pinnedSide } from "./pins.js";
 import { isArranged, withoutArrangement, withVisible } from "./visible.js";
 
 const ICON = "M4 5h16v14H4zM9.3 5v14M14.7 5v14";
+/** An arrow to the edge where the column is, or a pin. */
+const PINS = {
+  start: "M4 5v14M20 12H9M13 8l-4 4 4 4",
+  end: "M20 5v14M4 12h11M11 8l4 4-4 4",
+  none: "M12 15v6M9 4h6M10 4v6l-3 5h10l-3-5V4",
+} as const;
+
+/** What the button to pin a column says: what it does, and where the column is now. */
+const pinName = (
+  { title }: ShownColumn,
+  side: "start" | "end" | undefined,
+  { pin, pinnedStart, pinnedEnd, notPinned }: GridLabels,
+): string => {
+  const where = side === "start" ? pinnedStart : side === "end" ? pinnedEnd : notPinned;
+  return `${pin} ${title}: ${where}`;
+};
 
 /** See the top of the file. */
 export class GridColumns extends GridPart {
   static override properties: Readonly<Record<string, PropertyOptions>> = {
     tools: { attribute: false },
     search: { state: true },
+    said: { state: true },
   };
   declare tools: GridTools;
   declare search: string;
+  /** What a screen reader hears after a press on a pin. */
+  declare said: string;
   protected override readonly css = `${iconStyles}
     :host { display: inline-block; }
     .menu { display: flex; flex-direction: column; gap: ${space(8)}; min-width: 200px; }
     .list { display: flex; flex-direction: column; gap: ${space(8)}; max-height: 320px; padding: ${space(4)}; overflow: auto; }
     [part="still"] { display: flex; flex-wrap: wrap; align-items: center; gap: ${space(4)}; padding-inline-start: ${space(28)}; color: var(--cuttle-color-on-surface-muted); font-size: 0.875em; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: ${space(8)}; }
+    [part="pin"] .icon:dir(rtl) { transform: scaleX(-1); }
+    .said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   `;
 
   constructor() {
     super();
     this.search = "";
+    this.said = "";
   }
 
   protected override render(): unknown {
@@ -85,6 +109,7 @@ export class GridColumns extends GridPart {
           @click=${this.#reset}
           >${labels.reset}</cuttle-button
         >
+        <span class="said" role="status">${this.said}</span>
       </div>
     </cuttle-popover>`;
   }
@@ -92,14 +117,17 @@ export class GridColumns extends GridPart {
     const { shown, state, filterTypes, filterBy } = this.tools;
     const { key, title, isShown } = column;
     const query = Object.hasOwn(state.filters ?? {}, key) ? state.filters?.[key] : undefined;
-    return html`<cuttle-checkbox
-        part="column"
-        size="small"
-        .checked=${isShown}
-        ?disabled=${isShown && shown.length === 1}
-        @change=${() => this.#set([column], !isShown)}
-        >${title}</cuttle-checkbox
-      >
+    return html`<div class="row">
+        <cuttle-checkbox
+          part="column"
+          size="small"
+          .checked=${isShown}
+          ?disabled=${isShown && shown.length === 1}
+          @change=${() => this.#set([column], !isShown)}
+          >${title}</cuttle-checkbox
+        >
+        ${column.settings.pinnable === false ? nothing : this.#pin(column, labels)}
+      </div>
       ${
         query && !isShown
           ? html`<div part="still">
@@ -115,6 +143,29 @@ export class GridColumns extends GridPart {
             </div>`
           : nothing
       }`;
+  }
+  #pin(column: ShownColumn, labels: GridLabels): unknown {
+    const { side, isShown } = column;
+    const name = pinName(column, side, labels);
+    const press = (): void => {
+      this.tools.change((state) => {
+        const next = nextPin(state, column);
+        this.said = pinName(column, pinnedSide(column, next.pinned), labels);
+        return next;
+      });
+    };
+    return html`<cuttle-button
+      part="pin"
+      size="small"
+      variant="text"
+      intent=${side ? "primary" : "neutral"}
+      icon-only
+      aria-label=${name}
+      title=${name}
+      ?disabled=${!isShown}
+      @click=${press}
+      ><span class="icon">${svg(PINS[side ?? "none"])}</span></cuttle-button
+    >`;
   }
   #set(columns: readonly ShownColumn[], on: boolean): void {
     const { columns: known, change } = this.tools;

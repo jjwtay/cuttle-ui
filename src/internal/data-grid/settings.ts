@@ -42,6 +42,8 @@ export interface PropertySchema {
   readonly width?: number;
   /** The edge where the column stays in view while the others scroll sideways. */
   readonly pinned?: "start" | "end";
+  /** Whether the reader can change that. Default: `true`. */
+  readonly pinnable?: boolean;
   /** Whether the column is the name of the row for a screen reader. */
   readonly rowHeader?: boolean;
 }

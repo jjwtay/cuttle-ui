@@ -1032,7 +1032,7 @@ export const REFERENCE = {
       ],
       uiSchema: [
         "object",
-        "For each key, or path such as address.city: title, humanize, type, unit, format, cell, header, sort, filter, filterMenu, derived, hide, width, pinned and rowHeader",
+        "For each key, or path such as address.city: title, humanize, type, unit, format, cell, header, sort, filter, filterMenu, derived, hide, width, pinned, pinnable and rowHeader",
       ],
       schema: ["JSON Schema", "What the data of one row is. uiSchema wins over it"],
       columnOrder: ["list of keys", "The columns that come first"],
@@ -1044,7 +1044,7 @@ export const REFERENCE = {
       ],
       state: [
         "object",
-        "What the reader has changed, as JSON: sort, filters, visible, columnOrder, widths and pageSize. To read, to set and to save",
+        "What the reader has changed, as JSON: sort, filters, visible, pinned, columnOrder, widths and pageSize. To read, to set and to save",
       ],
       values: ["list of keys", "The chosen rows"],
       view: ["list of objects", "The rows that match, in the order of the reader. Only to read"],

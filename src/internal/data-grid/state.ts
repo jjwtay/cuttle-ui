@@ -10,6 +10,8 @@ export interface GridState {
   readonly filters?: Filters;
   /** The columns that were hidden or shown. */
   readonly visible?: Readonly<Record<string, boolean>>;
+  /** The columns that stay at an edge, or with `none` do not, although the app says so. */
+  readonly pinned?: Readonly<Record<string, "start" | "end" | "none">>;
   /** The columns that come first. */
   readonly columnOrder?: readonly string[];
   /** The widths of columns in pixels. */

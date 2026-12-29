@@ -138,6 +138,7 @@ What speaks against it: we maintain it all, and grouping rows or a pivot table w
 | `hide`                | Whether the column does not show. Its data is still there for widgets, formatters and functions              | `false`                           |
 | `width`               | A number of pixels. The column stays that wide until the reader changes it                                   | It shares the free room           |
 | `pinned`              | `start` or `end`: the column stays in view while the others scroll sideways                                  | Not pinned                        |
+| `pinnable`            | `false`: the reader cannot change that                                                                       | `true`                            |
 | `rowHeader`           | Whether the column is the name of the row for a screen reader, and for the checkbox of the row               | `false`                           |
 
 Every key of the data shows, unless its `hide` is `true`. Columns in `columnOrder` come first, in that order. The others come after them, in the order of the data, and then the derived ones. So a new key in the data shows by itself: the documentation has to say that a server should only send what a reader may see.
@@ -155,7 +156,7 @@ The grid does not hide what a formatter uses, because it cannot see that. A page
 
 Columns without a `width` share the free room equally, down to a readable minimum. After that the grid scrolls sideways. They do not follow their longest text, because only the rows in view are drawn. A column that the reader has changed keeps that width. The grid does not write it in `uiSchema`: `cuttle-resize` says the key and the width, and it goes in `state`.
 
-Pinned columns are always at their edge, and `columnOrder` orders those at the same edge. When they would take more than about half of the grid, they scroll with the others.
+Pinned columns are always at their edge, and `columnOrder` orders those at the same edge. As many stay as fit, with 100 pixels left for the others, and those of the reader go first. Until December 2026 none of them stayed when they took more than half, which in a narrow grid looked as if pinning did not work.
 
 `humanize` does not know abbreviations or other languages: `vatnr` becomes "Vatnr". Those need a `title`. More settings can be added without breaking a page.
 
@@ -403,7 +404,7 @@ The chips of the filters are on a second line, and only when there are any. On a
 - The field to search in looks in the titles.
 - "All columns" works on what was found, and is half checked when only some are on. At least one column stays on.
 - `visible` in `state` has only the columns that the reader has turned on or off. It wins over `hide` in `uiSchema`, which the grid never changes. The grid tells the app, which can save it.
-- "Back to default" takes the hidden columns, the order and the widths out of `state`, so that those of the app show again. It leaves the filters and the sorting alone.
+- "Back to default" takes the hidden columns, the pinned ones, the order and the widths out of `state`, so that those of the app show again. It leaves the filters and the sorting alone.
 
 **The export** is a form in a popover, with our own radio buttons and button:
 
@@ -514,7 +515,7 @@ In Chromium, Firefox and WebKit, in small trials without themes:
 
 - **The header is a component of its own,** `<cuttle-grid-header>`, with the slots `start`, the title and `end`. The grid uses it for its own headers, and a header component of an app can have it. It then sorts and filters as before.
 - **`default-header` and `default-cell`** are the tags of components for every column that names none. A slot cannot do this, because it shows an element in one place only.
-- The arrow is always before the title, and the filter after it, also over numbers. A title over numbers moves aside while the button of its filter shows. Without an order, the arrow shows in the room beside the title, so that a title is above the texts of its cells.
+- The arrow is always before the title, and the filter after it, also over numbers. The button of the filter only shows under the mouse, with the focus or with a filter, but its room is always there. So a title never moves when it shows. A title over numbers is therefore not exactly above them. Without an order, the arrow shows in the room beside the title, so that a title is above the texts of its cells.
 
 - The edge of a header can be taken 8 pixels on both sides of its line, and shows that under the mouse.
 - The menu with the columns always has its field to search in.
@@ -524,6 +525,7 @@ In Chromium, Firefox and WebKit, in small trials without themes:
 - The color of a hovered or chosen row is a layer in each cell, over its background and behind its text. So it also shows over the colors of a page. What stays in view inherits the background of its row.
 - **A page sets the height of the rows and the headers, and the room in a cell, with variables:** `--cuttle-grid-row-height`, `--cuttle-grid-header-height` and `--cuttle-grid-cell-padding`. All rows keep the same height. Rows that grow with their text would make a long grid slower.
 - **`cuttle-click` and `cuttle-dblclick`** say what the reader presses: a cell or a header, with its row, key and value. One event is for cells and rows, because both would always come together. `cuttle-click` comes before the grid sorts or chooses, and can stop that. Enter in a cell sends it too. What is in a cell and can have the focus keeps its own events.
+- **The reader pins a column in the menu with the columns.** A button beside each goes from nowhere to the start, to the end, and back. A third control in the header would be too much there. `pinned` in `state` only has what is different from the settings of the app, with `none` for a column that the reader has let go.
 
 ## Keyboard
 

@@ -5,6 +5,8 @@ import { conditionsOf } from "./filter-info.js";
 import type { FilterTypes } from "./filter-types.js";
 import { formatOf, ZONED } from "./formatters.js";
 import type { FormatColumn, Formatters } from "./formatters.js";
+import { pinnedSide } from "./pins.js";
+import type { GridState } from "./state.js";
 import { timeZoneOf } from "./time-zone.js";
 import { valueAt } from "./values.js";
 import type { WidgetHost, Widgets } from "./widgets.js";
@@ -21,6 +23,8 @@ export interface ShownColumn extends Column, FormatColumn {
   readonly cellTag: string | undefined;
   readonly headerTag: string | undefined;
   readonly isNumeric: boolean;
+  /** The edge where it stays in view. */
+  readonly side: "start" | "end" | undefined;
   readonly sort: string | false | undefined;
   /** The name of its conditions, or nothing when it has none. */
   readonly filterType: string | undefined;
@@ -30,6 +34,8 @@ export interface ShownColumn extends Column, FormatColumn {
 
 /** What the grid knows. */
 export interface ShownColumnSources extends ColumnSources {
+  /** What the reader has pinned. */
+  readonly pinned: GridState["pinned"];
   readonly timeZone: string;
   readonly language: string;
   readonly yes: string;
@@ -112,6 +118,7 @@ export const shownColumnsOf = (sources: ShownColumnSources): readonly ShownColum
         ? widgets.tagOf(sources.headerWidgets, settings.header, "headerWidgets")
         : widgets.ready(sources.defaultHeader),
       isNumeric: type === "number" || type === "integer",
+      side: pinnedSide(column, sources.pinned),
       sort: settings.sort,
     };
   });

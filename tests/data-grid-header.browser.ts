@@ -8,6 +8,7 @@ import { setStyleTheme } from "../src/theme.js";
 import { material2 } from "../src/themes/material-2.js";
 import { loadGridParts } from "./data-grid-parts.js";
 import { inside, mount, rendered } from "./helpers.js";
+import { THEMES } from "./themes.js";
 
 beforeAll(loadGridParts);
 beforeEach(() => setStyleTheme(material2));
@@ -93,13 +94,17 @@ describe("our own header", () => {
       );
     }
   });
-  it("lines its title up with the cells under it, until it has an arrow", async () => {
+  it("lines its title up with the cells under it, or leaves only the room of its filter", async () => {
     const element = await grid();
     const first = inside(element, '[part~="row"]').children;
     const title = box(inside(own(element, 1), '[part="title"]'));
     expect(title.left).toBeCloseTo(box(first[1]!.querySelector(".text")!).left, 0);
     const number = box(inside(own(element, 2), '[part="title"]'));
-    expect(number.right).toBeCloseTo(box(first[2]!.querySelector(".text")!).right, 0);
+    const end = box(first[2]!.querySelector(".text")!).right;
+    expect(end - number.right).toBeCloseTo(24 + 4, 0);
+    element.uiSchema = { age: { filter: false } };
+    await settle(element);
+    expect(box(inside(own(element, 2), '[part="title"]')).right).toBeCloseTo(end, 0);
   });
   it("shows the arrow of an order, and faintly under the mouse beside the title", async () => {
     const element = await grid({ state: { sort: { name: 1, age: -1 } } });
@@ -120,6 +125,36 @@ describe("our own header", () => {
       expect(Math.abs(gap)).toBeLessThan(6);
     }
   });
+  it.each(THEMES.map((theme) => [theme.name, theme] as const))(
+    "does not move or shorten its title under the mouse, with the focus or with a filter, in %s",
+    async (_, theme) => {
+      setStyleTheme(theme);
+      const rows = [{ name: "Ada", age: 36, nameThatIsMuchTooLong: "Bo", amountThatIsTooLong: 7 }];
+      const element = await grid({ rows, state: { sort: { age: 1 } } });
+      element.style.width = "520px";
+      await settle(element);
+      const places = (): readonly (readonly number[])[] =>
+        [0, 1, 2, 3].map((at) => {
+          const { left, width } = box(inside(own(element, at), '[part="title"]'));
+          // In its header, because the grid scrolls to the one under the mouse.
+          return [left - box(cellAt(element, at)).left, width].map((one) => Math.round(one * 10));
+        });
+      const before = places();
+      for (const at of [0, 1, 2, 3]) {
+        await userEvent.hover(cellAt(element, at));
+        await settle(element);
+        const filter = inside(own(element, at), '[part="filter"]');
+        expect(getComputedStyle(filter).opacity).toBe("1");
+        expect(places()).toEqual(before);
+      }
+      element.focus();
+      await settle(element);
+      expect(places()).toEqual(before);
+      element.state = { sort: { age: 1 }, filters: { name: { $ne: "x" }, age: { $gt: 1 } } };
+      await settle(element);
+      expect(places()).toEqual(before);
+    },
+  );
   it("has its filter at the end, so that a press in the middle sorts", async () => {
     const element = await grid({}, `default-header="test-star-header"`);
     for (const at of [0, 1]) {

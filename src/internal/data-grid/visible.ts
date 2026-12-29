@@ -39,11 +39,11 @@ export const withVisible = (
 };
 
 /** Whether the reader has changed the columns. */
-export const isArranged = ({ visible, columnOrder, widths }: GridState): boolean =>
-  Boolean(visible ?? columnOrder ?? widths);
+export const isArranged = ({ visible, pinned, columnOrder, widths }: GridState): boolean =>
+  Boolean(visible ?? pinned ?? columnOrder ?? widths);
 
 /** The state with the columns as the app has set them. */
 export const withoutArrangement = (state: GridState): GridState => {
-  const { visible: _, columnOrder: _order, widths: _widths, ...others } = state;
+  const { visible: _, pinned: _pinned, columnOrder: _order, widths: _widths, ...others } = state;
   return others;
 };

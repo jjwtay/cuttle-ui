@@ -445,7 +445,7 @@ export const dataGrid = {
     },
     {
       title: "Widths, and columns that stay in view",
-      text: "Drag the edge of a header, or press it, move and press again. With the keyboard: Alt and an arrow on the header. The app hides a column with state, and a menu for the reader comes with the toolbar.",
+      text: "Drag the edge of a header, or press it, move and press again. With the keyboard: Alt and an arrow on the header. To keep a column in view, open Columns and press the pin beside it: once for the start, again for the end, and again to let it go. Name and Total start that way, because the app says so.",
       code: `${GRID(' choose="several" striped')}
 <cuttle-switch id="team" checked>Team</cuttle-switch>
 <pre id="saved">{}</pre>
@@ -453,6 +453,7 @@ export const dataGrid = {
 <script type="module">
   const grid = document.querySelector("cuttle-data-grid");
   const months = ["jan", "feb", "mar", "apr", "may", "jun"];
+  grid.toolbar = ["columns"];
   grid.uiSchema = {
     name: { pinned: "start", width: 130, rowHeader: true },
     total: { derived: true, pinned: "end", width: 90, format: "total" },
@@ -480,7 +481,7 @@ export const dataGrid = {
     },
     {
       title: "Choosing several rows",
-      text: "Space chooses a row, with shift all from the last one, and Ctrl + A all rows.",
+      text: "Press a checkbox, and with shift all from the last one. The one in the header is for all rows. With the keyboard: space, shift with space, and Ctrl + A.",
       code: `${GRID(' choose="several"')}
 <p id="chosen">2 chosen</p>
 

@@ -122,7 +122,7 @@ They win over `size`. All rows have the same height, so choose one that fits you
 
 ## What the reader changes
 
-The order, the filters, the hidden columns, the widths and the size of a page are in `state`, as plain JSON. So one event saves a session, and one property brings it back:
+The order, the filters, the hidden and the pinned columns, the widths and the size of a page are in `state`, as plain JSON. So one event saves a session, and one property brings it back:
 
 ```js
 grid.state = JSON.parse(localStorage.getItem("people") ?? "{}");
@@ -130,6 +130,13 @@ grid.addEventListener("cuttle-state", ({ detail }) => {
   localStorage.setItem("people", JSON.stringify(detail.state));
 });
 ```
+
+### Columns that stay in view
+
+A column with `pinned: "start"` or `pinned: "end"` in `uiSchema` stays at that edge while the others scroll sideways. The reader changes it in the menu of the toolbar, with the pin beside each column: the start, the end, and not at all. What the reader has chosen is `pinned` in `state`.
+
+- **`pinnable: false`** in `uiSchema` takes that button away for a column.
+- **In a narrow grid only as many stay as there is room for,** so that 100 pixels are left for the others. What the reader has pinned goes first.
 
 The chosen rows are in `values`, with `change` for another choice.
 

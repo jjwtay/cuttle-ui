@@ -39,7 +39,8 @@ export const dataGridBase = `
   [part="toolbar"][hidden] { display: none; }
   [part="pages"] { border-top: var(--_line); font-size: 0.875rem; }
   [part="grid"] { flex: 1 1 auto; min-height: 0; overflow: auto; outline: none; }
-  .body { position: relative; }
+  /* What is above something else in a row is still under the headers. */
+  .body { position: relative; z-index: 0; }
   .head { position: sticky; z-index: 2; top: 0; }
   .head, .body { min-width: var(--_width); }
   [part="header-row"], [part~="row"] {
@@ -62,14 +63,10 @@ export const dataGridBase = `
   [part~="header"] ::slotted(*) { flex: 1 1 auto; }
   [part~="header"][data-numeric] { text-align: end; }
   [part~="header"]:is(:hover, :focus-within) { --_active: 1; }
-  [data-pinning] [data-pinned] {
-    position: sticky;
-    z-index: 1;
-    background-color: inherit;
-  }
-  [data-pinning] [part~="header"][data-pinned] { z-index: 2; }
-  [data-pinning] [data-pinned="start"][data-last] { border-inline-end: var(--_line); }
-  [data-pinning] [data-pinned="end"][data-last] { border-inline-start: var(--_line); }
+  /* Above those that scroll. Without room to stay, its distance is not set, and it scrolls too. */
+  .cell[data-pinned] { position: sticky; z-index: var(--_level, 1); background-color: inherit; }
+  [data-pinned="start"] { border-inline-end: var(--_edge, 0); }
+  [data-pinned="end"] { border-inline-start: var(--_edge, 0); }
   /* It is on both sides of the line between two headers, and above the next one. */
   [part="resizer"] {
     position: absolute;
