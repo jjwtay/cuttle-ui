@@ -130,7 +130,9 @@ describe("a drawer", () => {
     drawer.show();
     await rendered(drawer);
     const part = inside(drawer, '[part="panel"]');
-    await vi.waitFor(() => expect(isThere(part.getBoundingClientRect())).toBe(true));
+    // Until it has slid in, however slow the computer is.
+    await Promise.all(part.getAnimations().map((animation) => animation.finished));
+    expect(isThere(part.getBoundingClientRect())).toBe(true);
     const closed = new Promise((resolve) => drawer.addEventListener("cuttle-closed", resolve));
     await userEvent.keyboard("{Escape}");
     await closed;
