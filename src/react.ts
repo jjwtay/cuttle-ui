@@ -174,7 +174,15 @@ declare module "react" {
       "cuttle-badge": Props<CuttleBadge, "intent" | "variant" | "size">;
       "cuttle-button": Props<
         CuttleButton,
-        "intent" | "variant" | "size" | "type" | "disabled" | "iconOnly" | "name" | "value"
+        | "intent"
+        | "variant"
+        | "size"
+        | "type"
+        | "active"
+        | "disabled"
+        | "iconOnly"
+        | "name"
+        | "value"
       >;
       "cuttle-card": Props<CuttleCard>;
       "cuttle-checkbox": Props<CuttleCheckbox, ToggleName | "indeterminate">;

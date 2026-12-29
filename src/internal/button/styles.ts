@@ -2,6 +2,9 @@
 import { strong } from "../css.js";
 import { intentStylesFor } from "../intents.js";
 
+/** Pressed now, or kept pressed with `active`. */
+const HELD = ":is(:active, [data-active])";
+
 /** Before the theme. */
 export const base = `
   ${intentStylesFor("neutral")}
@@ -71,8 +74,8 @@ export const forcedColors = `
     background: Highlight;
     color: HighlightText;
   }
-  [part="base"]:active { forced-color-adjust: none; background: Highlight; color: HighlightText; }
-  [part="base"][data-variant="solid"]:not([data-intent="neutral"]):active {
+  [part="base"]${HELD}:where(:enabled) { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  [part="base"][data-variant="solid"]:not([data-intent="neutral"])${HELD}:where(:enabled) {
     background: ButtonFace;
     color: ButtonText;
   }

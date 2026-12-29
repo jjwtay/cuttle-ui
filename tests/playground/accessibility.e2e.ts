@@ -286,6 +286,37 @@ describe.concurrent.each(
   });
 });
 
+it.concurrent.each(
+  Object.keys(THEMES).flatMap((theme) => COLORS.map((color) => [theme, color] as const)),
+)("an active button in %s, %s looks like a pressed one", async (theme, color) => {
+  const kinds = INTENTS.flatMap((intent) =>
+    ["solid", "soft", "outline", "text"].map(
+      (variant) => `intent="${intent}" variant="${variant}"`,
+    ),
+  );
+  const html = kinds.map(
+    (kind) =>
+      `<cuttle-button ${kind}>Save</cuttle-button><cuttle-button ${kind} active>Save</cuttle-button>`,
+  );
+  const page = await show(html.join(" "), { theme, color });
+  const found: string[] = [];
+  for (const [index, kind] of kinds.entries()) {
+    const button = page.locator("cuttle-button button").nth(index * 2);
+    const active = page.locator("cuttle-button button").nth(index * 2 + 1);
+    const [rest] = await colorsOf(button);
+    const [fill, text] = await colorsOf(active);
+    await button.hover();
+    await page.mouse.down();
+    const [pressed] = await colorsOf(button);
+    await page.mouse.up();
+    if (distance(fill, pressed) > 1) found.push(`${kind}: not like a pressed one`);
+    if (distance(fill, rest) < 20) found.push(`${kind}: ${distance(fill, rest)} from rest`);
+    if (contrast(fill, text) < 4.5) found.push(`${kind}: contrast ${contrast(fill, text)}`);
+  }
+  await page.close();
+  expect(found).toEqual([]);
+});
+
 it.concurrent.each(Object.keys(THEMES))(
   "what else is pressed like a button shows it in %s",
   async (theme) => {

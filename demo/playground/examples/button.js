@@ -56,6 +56,24 @@ ${INTENTS.map((intent) =>
 </cuttle-button>`,
     },
     {
+      title: "Active",
+      text: "A button with active stays pressed, for something that is on. Your page sets and removes it. Try the theme 3D (custom), where it stays down.",
+      code: `${VARIANTS.map(
+        (variant) =>
+          `<cuttle-button intent="primary" variant="${variant}" active>${variant}</cuttle-button>`,
+      ).join("\n")}
+
+<p>Click to turn it on and off:</p>
+<cuttle-button id="mute" intent="primary">Mute</cuttle-button>
+
+<script type="module">
+  const mute = document.querySelector("#mute");
+  mute.addEventListener("click", () => {
+    mute.active = !mute.active;
+  });
+</script>`,
+    },
+    {
       title: "Disabled",
       original: "button-disabled",
       code: VARIANTS.map(

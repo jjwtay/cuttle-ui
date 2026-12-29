@@ -118,6 +118,7 @@ const FIELD_PARTS = parts("base, label, required, control, input, outline, statu
 
 /** When a state is on. */
 const STATES = {
+  active: "It stays pressed",
   checked: "It is on",
   current: "It is the page that is shown",
   disabled: "It cannot be used, also because of a <fieldset> around it",
@@ -151,6 +152,10 @@ export const REFERENCE = {
       variant: ["solid, soft, outline, text", "Default: solid"],
       ...intent("neutral"),
       ...size,
+      active: [
+        YES,
+        "Whether it stays pressed, for something that is on. Your page sets and removes it",
+      ],
       "icon-only": [YES, "For a button with only an icon. Add an aria-label"],
       ...disabled,
       type: ["button, submit, reset", "Default: button"],
@@ -158,7 +163,7 @@ export const REFERENCE = {
       value: ["text", "Sent with the form when this button sends it"],
     },
     slots: { ...LABEL, start: "An icon before the label", end: "An icon after the label" },
-    states: states("disabled"),
+    states: states("active, disabled"),
     parts: parts("base, label, effects"),
   },
   "cuttle-text-field": {

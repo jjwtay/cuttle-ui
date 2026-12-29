@@ -1,6 +1,7 @@
 /**
  * An example of a theme of your own: another theme, with other variables and with buttons that look
- * like real ones. They sink when they are pressed.
+ * like real ones. They sink when they are pressed, and stay down while they are
+ * `active`.
  */
 import { shadcn } from "cuttle-ui/themes/shadcn.js";
 
@@ -34,7 +35,7 @@ export const threeD = {
       [data-variant="soft"] { --_color: var(--cuttle-intent-soft); }
       :is([data-variant="solid"], [data-variant="soft"]):hover { ${deep} filter: brightness(1.06); }
       [data-variant="soft"]:hover { --_color: var(--cuttle-intent-soft); }
-      :is([data-variant="solid"], [data-variant="soft"]):active {
+      :is([data-variant="solid"], [data-variant="soft"]):is(:active, [data-active]) {
         translate: 0 4px;
         filter: brightness(0.96);
         box-shadow: inset 0 2px 4px rgb(0 0 0 / 30%), 0 0 0 ${EDGE};

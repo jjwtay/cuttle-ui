@@ -5,6 +5,7 @@ import { CuttleButton } from "../src/button.js";
 import { setStyleTheme } from "../src/theme.js";
 import { material2 } from "../src/themes/material-2.js";
 import { shadcn } from "../src/themes/shadcn.js";
+import { THEMES } from "./themes.js";
 
 const mount = async (html: string): Promise<CuttleButton> => {
   document.body.innerHTML = html;
@@ -118,6 +119,42 @@ describe("a button", () => {
     await button.updateComplete;
     expect(inner(button).getAttribute("aria-expanded")).toBe("true");
     expect(inner(button).hasAttribute("aria-label")).toBe(false);
+  });
+
+  it("stays pressed while it is active, and says so", async () => {
+    const host = await mount("<cuttle-button active>Mute</cuttle-button>");
+    const button = inner(host);
+    expect(button.hasAttribute("data-active")).toBe(true);
+    expect(button.getAttribute("aria-pressed")).toBe("true");
+    expect(host.matches(":state(active)")).toBe(true);
+    // The page decides, not the click.
+    host.click();
+    await host.updateComplete;
+    expect(host.hasAttribute("active")).toBe(true);
+    host.active = false;
+    await host.updateComplete;
+    expect(host.hasAttribute("active")).toBe(false);
+    expect(button.hasAttribute("data-active")).toBe(false);
+    expect(button.getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it.each(THEMES)("can be read when it is active and disabled in $name", async (theme) => {
+    setStyleTheme(theme);
+    const looks: string[] = [];
+    for (const state of ["active", "active disabled"]) {
+      const host = await mount(`<cuttle-button intent="primary" ${state}>Mute</cuttle-button>`);
+      const { backgroundColor, opacity } = getComputedStyle(inner(host));
+      looks.push(`${backgroundColor} ${opacity}`);
+    }
+    // Either the whole button fades, or its fill does, but never only its text.
+    expect(looks[1]).not.toBe(looks[0]);
+  });
+
+  it("does not say that it is pressed when it never was, or when it is something else", async () => {
+    const plain = await mount("<cuttle-button>Save</cuttle-button>");
+    expect(inner(plain).hasAttribute("aria-pressed")).toBe(false);
+    const page = await mount(`<cuttle-button active aria-current="page">Home</cuttle-button>`);
+    expect(inner(page).hasAttribute("aria-pressed")).toBe(false);
   });
 
   it("knows whether it has something at its start and end", async () => {

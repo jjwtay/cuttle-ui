@@ -1,7 +1,7 @@
 /** The button of Material UI, from `Button.js`, `IconButton.js` and `TouchRipple.js`. */
 
 import { space } from "../../internal/css.js";
-import { pressedCss } from "../pressed.js";
+import { HELD, pressedCss } from "../pressed.js";
 import { rippleCss } from "./ripple-css.js";
 
 /** The CSS of the button. */
@@ -61,7 +61,7 @@ export const button = `
   }
   [data-variant="solid"]:focus-visible { box-shadow: var(--cuttle-shadow-3); }
   ${pressedCss({ solid: "30%", soft: "22%", tint: "18%" })}
-  [data-variant="solid"]:active { box-shadow: var(--cuttle-shadow-3); }
+  [data-variant="solid"]${HELD} { box-shadow: var(--cuttle-shadow-3); }
 
   [data-icon-only] {
     --_x: ${space(7)};
@@ -81,7 +81,8 @@ export const button = `
     color: color-mix(in srgb, var(--cuttle-color-on-surface) 30%, transparent);
     box-shadow: none;
   }
-  [data-variant="solid"]:disabled, [data-variant="soft"]:disabled {
+  /* Twice, to win from an active one. */
+  [part="base"]:is([data-variant="solid"], [data-variant="soft"]):disabled:disabled {
     background-color: color-mix(in srgb, var(--cuttle-color-on-surface) 13%, transparent);
   }
   [data-variant="outline"]:disabled {

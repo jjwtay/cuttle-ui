@@ -113,7 +113,13 @@ export const mine = {
 };
 ```
 
-[`demo/playground/three-d.js`](../demo/playground/three-d.js) is a complete example: buttons that look raised, and sink when they are pressed. Choose **3D (custom)** in the playground to see it.
+[`demo/playground/three-d.js`](../demo/playground/three-d.js) is a complete example: buttons that look raised, and sink when they are pressed. Choose **3D (custom)** in the playground to see it. A page can also keep a button pressed, with `active`. Style both together, so that it stays down:
+
+```css
+[part="base"]:is(:active, [data-active]) {
+  translate: 0 4px;
+}
+```
 
 What to know:
 
