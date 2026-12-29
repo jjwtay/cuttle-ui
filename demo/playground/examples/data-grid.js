@@ -12,7 +12,7 @@ export const dataGrid = {
   name: "data-grid",
   title: "Data grid",
   category: "Content",
-  text: "A table for many rows. It is being built: filters, a toolbar and changing columns come next.",
+  text: "A table for many rows. It is being built: filters, a toolbar and rows from a server come next.",
   examples: [
     {
       title: "Basic",
@@ -167,6 +167,41 @@ export const dataGrid = {
   saved.textContent = JSON.stringify(grid.state);
   grid.addEventListener("cuttle-state", ({ detail }) => {
     saved.textContent = JSON.stringify(detail.state);
+  });
+</script>`,
+    },
+    {
+      title: "Widths, and columns that stay in view",
+      text: "Drag the edge of a header, or press it, move and press again. With the keyboard: Alt and an arrow on the header. The app hides a column with state, and a menu for the reader comes with the toolbar.",
+      code: `${GRID(' choose="several" striped')}
+<cuttle-switch id="team" checked>Team</cuttle-switch>
+<pre id="saved">{}</pre>
+
+<script type="module">
+  const grid = document.querySelector("cuttle-data-grid");
+  const months = ["jan", "feb", "mar", "apr", "may", "jun"];
+  grid.uiSchema = {
+    name: { pinned: "start", width: 130, rowHeader: true },
+    total: { derived: true, pinned: "end", width: 90, format: "total" },
+    id: { hide: true },
+  };
+  grid.formatters = {
+    total: (value, row) => String(months.reduce((sum, month) => sum + row[month], 0)),
+  };
+  grid.rows = Array.from({ length: 30 }, (_, index) => ({
+    id: index,
+    name: "Person " + (index + 1),
+    team: ["Design", "Sales"][index % 2],
+    ...Object.fromEntries(months.map((month, at) => [month, (index * 37 + at * 11) % 90])),
+  }));
+
+  const show = () => {
+    document.querySelector("#saved").textContent = JSON.stringify(grid.state);
+  };
+  grid.addEventListener("cuttle-state", show);
+  document.querySelector("#team").addEventListener("change", ({ target }) => {
+    grid.state = { ...grid.state, visible: { team: target.checked } };
+    show();
   });
 </script>`,
     },

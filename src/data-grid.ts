@@ -13,7 +13,12 @@ export type {
   UiSchema,
 } from "./internal/data-grid/settings.js";
 export type { Comparator, Sort, SortTypes } from "./internal/data-grid/sorting.js";
-export type { GridSortDetail, GridState, GridStateDetail } from "./internal/data-grid/state.js";
+export type {
+  GridResizeDetail,
+  GridSortDetail,
+  GridState,
+  GridStateDetail,
+} from "./internal/data-grid/state.js";
 export type { Collation } from "./internal/mingo.js";
 export type { CellInfo, HeaderInfo, Widgets } from "./internal/data-grid/widgets.js";
 

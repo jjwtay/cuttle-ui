@@ -680,6 +680,235 @@ describe("choosing rows", () => {
   });
 });
 
+const FIVE = ["a", "b", "c", "d", "e"];
+const wideRows = Array.from({ length: 40 }, (_, id) => ({
+  id,
+  ...Object.fromEntries(FIVE.map((key) => [key, `${key}${id}`])),
+}));
+const fixed = (more: UiSchema = {}): UiSchema => ({
+  id: { hide: true },
+  ...Object.fromEntries(FIVE.map((key) => [key, { width: 200, ...more[key] }])),
+});
+const titles = (element: Element): string[] =>
+  texts(element, '[role="columnheader"]').map((text) => text.trim());
+const widthOf = (element: Element, index: number): number =>
+  headerAt(element, index).getBoundingClientRect().width;
+const NARROW = `<cuttle-data-grid lang="en" style="width: 600px; height: 300px"></cuttle-data-grid>`;
+const pointer = (type: string, target: EventTarget, clientX: number): void => {
+  target.dispatchEvent(
+    new PointerEvent(type, {
+      clientX,
+      pointerId: 1,
+      bubbles: true,
+      composed: true,
+      cancelable: true,
+    }),
+  );
+};
+const edgeOf = (element: Element, index: number): HTMLElement => {
+  const found = headerAt(element, index).querySelector<HTMLElement>('[part="resizer"]');
+  if (!found) throw new Error("There is no edge");
+  return found;
+};
+
+const listenToWidths = (element: CuttleDataGrid): unknown[] => {
+  const told: unknown[] = [];
+  for (const type of ["cuttle-resize", "cuttle-state"])
+    element.addEventListener(type, (event) => told.push((event as CustomEvent<unknown>).detail));
+  return told;
+};
+
+const sides = (element: Element, index: number): [number, number] => {
+  const box = headerAt(element, index).getBoundingClientRect();
+  const around = scroller(element).getBoundingClientRect();
+  const { clientWidth } = scroller(element);
+  return [Math.round(box.left - around.left), Math.round(around.left + clientWidth - box.right)];
+};
+
+describe("the width of a column", () => {
+  const rows = PEOPLE;
+  const uiSchema: UiSchema = { name: { width: 200 } };
+
+  it("follows the pointer, and is told when it is let go", async () => {
+    const element = await grid({ rows, uiSchema }, NARROW);
+    const told = listenToWidths(element);
+    pointer("pointerdown", edgeOf(element, 1), 300);
+    pointer("pointermove", document, 350);
+    expect(widthOf(element, 1)).toBe(250);
+    const cells = all(element, '[role="gridcell"]');
+    expect(cells[1]?.getBoundingClientRect().width).toBe(250);
+    expect(told).toEqual([]);
+    pointer("pointerup", document, 350);
+    expect(told).toEqual([{ key: "name", width: 250 }, { state: { widths: { name: 250 } } }]);
+    pointer("pointermove", document, 390);
+    await settle(element);
+    expect(widthOf(element, 1)).toBe(250);
+    expect(uiSchema).toEqual({ name: { width: 200 } });
+  });
+  it("can be changed without dragging: press, move, and press again", async () => {
+    const element = await grid({ rows, uiSchema }, NARROW);
+    pointer("pointerdown", edgeOf(element, 1), 300);
+    pointer("pointerup", document, 300);
+    pointer("pointerdown", document.body, 260);
+    pointer("pointerup", document.body, 260);
+    expect(element.state).toEqual({ widths: { name: 160 } });
+  });
+  it("goes back with Escape, or when the page stops it", async () => {
+    const element = await grid({ rows, uiSchema }, NARROW);
+    pointer("pointerdown", edgeOf(element, 1), 300);
+    pointer("pointermove", document, 350);
+    await userEvent.keyboard("{Escape}");
+    expect(widthOf(element, 1)).toBe(200);
+    pointer("pointerup", document, 350);
+    element.addEventListener("cuttle-resize", (event) => event.preventDefault());
+    pointer("pointerdown", edgeOf(element, 1), 300);
+    pointer("pointermove", document, 350);
+    pointer("pointerup", document, 350);
+    expect(widthOf(element, 1)).toBe(200);
+    expect(element.state).toEqual({});
+  });
+  it("does not sort when the edge is dragged with a real mouse", async () => {
+    const element = await grid({ rows, uiSchema }, NARROW);
+    await userEvent.dragAndDrop(edgeOf(element, 1), headerAt(element, 1), {
+      targetPosition: { x: 100, y: 10 },
+    });
+    await settle(element);
+    expect(element.state.sort).toBeUndefined();
+    expect(element.state.widths?.["name"]).toBeLessThan(150);
+  });
+  it("changes with the keyboard, and has a least width", async () => {
+    const element = await grid({ rows, uiSchema }, NARROW);
+    element.focus();
+    await userEvent.keyboard("{ArrowRight}{Alt>}{ArrowRight}{ArrowRight}{ArrowLeft}{/Alt}");
+    expect(element.state).toEqual({ widths: { name: 210 } });
+    await settle(element);
+    expect(inside(element, ".status").textContent.trim()).toBe("Name: 210 px");
+    pointer("pointerdown", edgeOf(element, 1), 300);
+    pointer("pointermove", document, -500);
+    pointer("pointerup", document, -500);
+    expect(element.state).toEqual({ widths: { name: 50 } });
+  });
+  it("turns around from right to left", async () => {
+    const element = await grid(
+      { rows, uiSchema },
+      `<div dir="rtl"><cuttle-data-grid style="width: 600px"></cuttle-data-grid></div>`,
+    );
+    pointer("pointerdown", edgeOf(element, 1), 300);
+    pointer("pointermove", document, 250);
+    pointer("pointerup", document, 250);
+    expect(element.state).toEqual({ widths: { name: 250 } });
+  });
+  it("comes from the state of the app", async () => {
+    const element = await grid(
+      { rows, uiSchema, state: { widths: { name: 140, gone: 5 } } },
+      NARROW,
+    );
+    expect(widthOf(element, 1)).toBe(140);
+  });
+});
+
+describe("what the reader sees of the columns", () => {
+  it("follows the order and the choice in the state", async () => {
+    const element = await grid({
+      rows: PEOPLE,
+      columnOrder: ["name"],
+      state: { visible: { id: false }, columnOrder: ["age"] },
+    });
+    expect(titles(element)).toEqual(["Age", "Name"]);
+    element.state = {};
+    await settle(element);
+    expect(titles(element)).toEqual(["Name", "Id", "Age"]);
+  });
+  it("keeps the focus in its column", async () => {
+    const element = await grid({ rows: PEOPLE });
+    await start(element);
+    await userEvent.keyboard("{ArrowRight}{ArrowRight}");
+    expect(place(element)).toBe("2 3");
+    element.state = { visible: { id: false } };
+    await settle(element);
+    expect(place(element)).toBe("2 2");
+    expect(element.shadowRoot?.activeElement?.textContent.trim()).toBe("36");
+  });
+});
+
+describe("columns that stay in view", () => {
+  const PINNED = { d: { pinned: "start" }, a: { pinned: "end" } } as const;
+
+  it("are at their edge, also while the others scroll", async () => {
+    const uiSchema = fixed({ d: { ...PINNED.d, width: 120 }, a: { ...PINNED.a, width: 120 } });
+    const element = await grid({ rows: wideRows, uiSchema }, NARROW);
+    expect(titles(element)).toEqual(["D", "B", "C", "E", "A"]);
+    for (const left of [0, 150, 1000]) {
+      scroller(element).scrollLeft = left;
+      await frame();
+      expect([sides(element, 0)[0], sides(element, 4)[1]]).toEqual([0, 0]);
+      const cells = all(element, '[part="row"]')[0]?.children;
+      const cell = cells?.[0]?.getBoundingClientRect().left;
+      expect(cell).toBe(headerAt(element, 0).getBoundingClientRect().left);
+    }
+  });
+  it("lie beside each other, after the checkboxes, also without a width", async () => {
+    const uiSchema = fixed({ d: PINNED.d, b: PINNED.d });
+    const { width: _, ...automatic } = uiSchema["d"] ?? {};
+    const element = await grid(
+      { rows: wideRows, choose: "several", uiSchema: { ...uiSchema, d: automatic } },
+      `<cuttle-data-grid style="width: 800px"></cuttle-data-grid>`,
+    );
+    scroller(element).scrollLeft = 1000;
+    await frame();
+    expect(sides(element, 0)[0]).toBe(0);
+    expect(sides(element, 1)[0]).toBe(48);
+    expect(sides(element, 2)[0]).toBe(48 + Math.round(widthOf(element, 1)));
+  });
+  it("do not cover the cell with the focus", async () => {
+    const uiSchema = fixed({ d: { ...PINNED.d, width: 120 }, a: { ...PINNED.a, width: 120 } });
+    for (const direction of ["ltr", "rtl"]) {
+      const element = await grid(
+        { rows: wideRows, uiSchema },
+        `<div dir="${direction}"><cuttle-data-grid style="width: 600px"></cuttle-data-grid></div>`,
+      );
+      await start(element);
+      const [to, back] =
+        direction === "ltr" ? ["ArrowRight", "ArrowLeft"] : ["ArrowLeft", "ArrowRight"];
+      for (const key of [to, to, to, back, back, to]) {
+        await userEvent.keyboard(`{${key}}`);
+        const cell = element.shadowRoot?.activeElement?.getBoundingClientRect();
+        const around = scroller(element).getBoundingClientRect();
+        expect(cell?.left).toBeGreaterThanOrEqual(around.left + 119);
+        expect(cell?.right).toBeLessThanOrEqual(around.left + scroller(element).offsetWidth - 119);
+      }
+    }
+  });
+  it("scroll with the others when they would take more than half of the room", async () => {
+    const uiSchema = fixed({ d: PINNED.d, a: PINNED.a });
+    const element = await grid({ rows: wideRows, uiSchema }, NARROW);
+    scroller(element).scrollLeft = 1000;
+    await frame();
+    expect(sides(element, 0)[0]).toBeLessThan(0);
+    element.style.width = "900px";
+    await frame();
+    await frame();
+    scroller(element).scrollLeft = 50;
+    await frame();
+    expect(sides(element, 0)[0]).toBe(0);
+  });
+  it.each(THEMES.map((theme) => [theme.name, theme] as const))(
+    "hide what scrolls under them in %s",
+    async (_, theme) => {
+      setStyleTheme(theme);
+      const uiSchema = fixed({ d: { ...PINNED.d, width: 120 } });
+      const element = await grid(
+        { rows: wideRows, uiSchema, striped: true, choose: "one", values: [1] },
+        NARROW,
+      );
+      for (const row of all(element, '[part="row"]').slice(0, 3)) {
+        const color = getComputedStyle(row.children[0] as Element).backgroundColor;
+        expect(color).not.toMatch(/^(?:transparent|rgba\(.*, 0(?:\.\d+)?\)|.*\/ 0(?:\.\d+)?\))$/);
+      }
+    },
+  );
+});
+
 describe("every theme", () => {
   it.each(THEMES.map((theme) => [theme.name, theme] as const))(
     "has rows, headers and lines in %s",

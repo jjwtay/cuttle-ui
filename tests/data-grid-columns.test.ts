@@ -12,6 +12,7 @@ const make = (sources: Partial<ColumnSources>, warnings: string[] = []) =>
     schema: undefined,
     uiSchema: {},
     columnOrder: [],
+    visible: {},
     rowKey: "id",
     warn: (text) => warnings.push(text),
     ...sources,
@@ -79,6 +80,13 @@ describe("columns", () => {
   });
   it("hides a column only when it says so", () => {
     expect(keys({ rows: [{ a: 1, b: 2 }], uiSchema: { a: { hide: true }, b: {} } })).toEqual(["b"]);
+  });
+  it("lets the reader show and hide columns, and wins from the settings", () => {
+    const rows = [{ a: 1, b: 2, c: { x: 1 } }];
+    const uiSchema = { a: { hide: true } };
+    expect(keys({ rows, uiSchema, visible: { a: true, b: false, c: true, gone: true } })).toEqual([
+      "a",
+    ]);
   });
   it("still knows a column that is hidden, because it can be sorted", () => {
     expect(make({ rows: [{ a: 1 }], uiSchema: { a: { hide: true } } })).toMatchObject([

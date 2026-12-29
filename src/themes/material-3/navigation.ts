@@ -90,9 +90,9 @@ export const dataGrid = `
   [data-size="small"] { --_row: 36px; --_head: 40px; }
   [data-size="large"] { --_row: 64px; --_head: 64px; }
   [part="header"] { color: var(--cuttle-color-on-surface-muted); font-weight: 500; }
-  [data-striped] [data-odd] { background-color: ${ink("4%")}; }
-  @media (hover: hover) { [part="row"]:hover { background-color: ${ink("8%")}; } }
-  [part="row"][aria-selected="true"] { ${chosen} }
+  [data-striped] [part="row"][data-odd] { --_tint: ${ink("4%")}; }
+  @media (hover: hover) { [part="row"]:hover { --_tint: ${ink("8%")}; } }
+  [part="row"][aria-selected="true"] { --_tint: var(--cuttle-color-secondary-soft); color: var(--cuttle-color-on-secondary-soft); }
 `;
 
 /** For the tree. */

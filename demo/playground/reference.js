@@ -992,7 +992,7 @@ export const REFERENCE = {
       ],
       uiSchema: [
         "object",
-        "For each key, or path such as address.city: title, humanize, type, unit, format, cell, header, sort, derived, hide, width and rowHeader",
+        "For each key, or path such as address.city: title, humanize, type, unit, format, cell, header, sort, derived, hide, width, pinned and rowHeader",
       ],
       schema: ["JSON Schema", "What the data of one row is. uiSchema wins over it"],
       columnOrder: ["list of keys", "The columns that come first"],
@@ -1002,7 +1002,10 @@ export const REFERENCE = {
         "tag names by name",
         "Web components for a header. They get the property header",
       ],
-      state: ["object", "What the reader has changed, as JSON: sort. To read, to set and to save"],
+      state: [
+        "object",
+        "What the reader has changed, as JSON: sort, visible, columnOrder and widths. To read, to set and to save",
+      ],
       values: ["list of keys", "The chosen rows"],
       view: ["list of objects", "The rows in the order of the reader. Only to read"],
       sortTypes: [
@@ -1020,6 +1023,8 @@ export const REFERENCE = {
     },
     events: {
       "input, change": "The reader has chosen other rows. values has them",
+      "cuttle-resize":
+        "The reader changes a width. detail has the key and the width. Can be stopped",
       "cuttle-sort": "The reader sorts. detail.sort is the new order. Can be stopped",
       "cuttle-state": "The reader has changed something. detail.state has all of it",
     },
@@ -1031,6 +1036,7 @@ export const REFERENCE = {
       header: "One header",
       "sort-icon": "The arrow of the order",
       "sort-number": "Its place, when there are several",
+      resizer: "The edge that changes the width",
       row: "One row",
       cell: "One cell",
       checkbox: "A checkbox to choose rows",

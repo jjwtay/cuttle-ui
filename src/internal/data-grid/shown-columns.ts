@@ -75,12 +75,15 @@ export const shownColumnsOf = (sources: ShownColumnSources): readonly ShownColum
   });
 };
 
-/** The widths for CSS, and what they need together. The first one can be for the checkboxes. */
+/** The widths for CSS, with those that the reader has chosen, and what they need together. The first one can be for the checkboxes. */
 export const widthsOf = (
   columns: readonly ShownColumn[],
   hasChoice: boolean,
+  chosen: Readonly<Record<string, number>>,
 ): { columns: string; atLeast: string } => {
-  const widths = columns.map(({ settings }) => settings.width);
+  const widths = columns.map(({ key, settings }) =>
+    Object.hasOwn(chosen, key) ? chosen[key] : settings.width,
+  );
   const sizes = widths.map((width) => (width ? `${width}px` : `minmax(${NARROWEST}px, 1fr)`));
   const start = hasChoice ? CHOOSE : 0;
   const sum = widths.reduce<number>((all, one) => all + (one ?? NARROWEST), start);

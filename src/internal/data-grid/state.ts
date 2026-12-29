@@ -5,6 +5,12 @@ import type { Sort } from "./sorting.js";
 export interface GridState {
   /** The order of the rows. */
   readonly sort?: Sort;
+  /** The columns that were hidden or shown. */
+  readonly visible?: Readonly<Record<string, boolean>>;
+  /** The columns that come first. */
+  readonly columnOrder?: readonly string[];
+  /** The widths of columns in pixels. */
+  readonly widths?: Readonly<Record<string, number>>;
 }
 
 /** What `cuttle-state` of a data grid says. */
@@ -18,6 +24,20 @@ export interface GridSortDetail {
   /** The new order. Empty when the rows are not sorted any longer. */
   readonly sort: Sort;
 }
+
+/** What `cuttle-resize` of a data grid says. */
+export interface GridResizeDetail {
+  /** The key of the column. */
+  readonly key: string;
+  /** Its new width in pixels. */
+  readonly width: number;
+}
+
+/** The state with another width for a column. */
+export const withWidth = (state: GridState, { key, width }: GridResizeDetail): GridState => ({
+  ...state,
+  widths: { ...state.widths, [key]: width },
+});
 
 /** The state with another order. Without one, it does not have the key. */
 export const withSort = (state: GridState, sort: Sort): GridState => {

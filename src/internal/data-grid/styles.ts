@@ -39,7 +39,38 @@ export const dataGridBase = `
     border-bottom: var(--_line);
   }
   [part="header-row"] { height: var(--_head); background-color: var(--cuttle-color-surface); }
-  [part="row"] { position: absolute; height: var(--_row); }
+  [part="row"] { --_tint: transparent; position: absolute; height: var(--_row); background-color: var(--_tint); }
+  [part="header"] { position: relative; }
+  /* Opaque, with the same tint as the row, so that nothing shows through. */
+  [data-pinning] [data-pinned] {
+    position: sticky;
+    z-index: 1;
+    background: linear-gradient(var(--_tint, transparent) 0 0) var(--cuttle-color-surface);
+  }
+  [data-pinning] [data-pinned="start"][data-last] { border-inline-end: var(--_line); }
+  [data-pinning] [data-pinned="end"][data-last] { border-inline-start: var(--_line); }
+  [part="resizer"] {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    width: 10px;
+    cursor: col-resize;
+    touch-action: none;
+    user-select: none;
+  }
+  [part="resizer"]::after {
+    width: 2px;
+    height: 50%;
+    background-color: var(--cuttle-border-control);
+    content: "";
+    opacity: 0;
+  }
+  [data-resizing] > [part="resizer"]::after { height: 100%; background-color: var(--cuttle-color-primary-text); opacity: 1; }
+  @media (hover: hover) { [part="header"]:hover > [part="resizer"]::after { opacity: 1; } }
+  @media (hover: none) { [part="resizer"] { width: 24px; } [part="resizer"]::after { opacity: 1; } }
   .cell {
     box-sizing: border-box;
     display: flex;
@@ -119,6 +150,8 @@ export const dataGridForcedColors = `
   [part="base"] { --_line: 1px solid CanvasText; }
   .cell:focus-visible, [part="checkbox"]:focus-visible { outline-color: Highlight; }
   [part="row"][aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  [part="resizer"]::after { background-color: ButtonText; }
+  [data-pinning] [aria-selected="true"] > [data-pinned] { background: Highlight; }
   [aria-selected="true"] .cell:focus-visible { outline-color: HighlightText; }
   [part="checkbox"] { border-color: ButtonText; }
   [part="checkbox"]:is([aria-checked="true"], [aria-checked="mixed"]) {

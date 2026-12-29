@@ -17,7 +17,12 @@ import type { CuttleCard } from "./card.js";
 import type { CuttleCheckbox } from "./checkbox.js";
 import type { CuttleChip } from "./chip.js";
 import type { ComboboxSearchDetail, CuttleCombobox } from "./combobox.js";
-import type { CuttleDataGrid, GridSortDetail, GridStateDetail } from "./data-grid.js";
+import type {
+  CuttleDataGrid,
+  GridResizeDetail,
+  GridSortDetail,
+  GridStateDetail,
+} from "./data-grid.js";
 import type { CuttleDatePicker } from "./date-picker.js";
 import type { CuttleDateRangePicker, CuttleDateShortcut } from "./date-range-picker.js";
 import type { CuttleDialog, DialogCloseReason } from "./dialog.js";
@@ -76,6 +81,7 @@ interface TreeEvents extends Closing<TreeToggleDetail> {
   "oncuttle-load": (event: CustomEvent<TreeLoadDetail>) => void;
 }
 interface GridEvents {
+  "oncuttle-resize": (event: CustomEvent<GridResizeDetail>) => void;
   "oncuttle-sort": (event: CustomEvent<GridSortDetail>) => void;
   "oncuttle-state": (event: CustomEvent<GridStateDetail>) => void;
 }

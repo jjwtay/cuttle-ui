@@ -1,6 +1,6 @@
 # Plan: data grid
 
-Status: **decided**, and steps 1 and 2 are built. The decisions are at the end.
+Status: **decided**, and steps 1 to 3 are built. The decisions are at the end.
 
 Many rows of data in columns, to sort, filter, choose from and go through with the keyboard. The rows are data, and not elements. A short table that is only read still goes in `<cuttle-table>`, which stays as it is.
 
@@ -458,6 +458,16 @@ In Chromium, Firefox and WebKit, in small trials without themes:
 - The arrow in a header has a part but no slot. A slot only takes one element, and there is an arrow in every header. An app that wants another one uses a header widget.
 - With `choose="one"` a press on a row chooses it. With `several`, only its checkbox and the keyboard do, so that a reader can select text.
 - A column that is hidden can still be sorted.
+
+### What step 3 showed
+
+- WCAG 2.2 asks for a way to change a width without dragging. So a press on the edge of a header takes hold of it, and the next press lets go. Escape puts it back.
+- With `Alt` and an arrow, a width changes by 10 pixels. A column is at least 50 pixels wide.
+- The columns without a width share what is left, also while the reader drags. So an edge moves less than the pointer when columns before it get narrower.
+- The checkboxes stay in view when a column at the start does.
+- A theme gives a row its background with `--_tint`. A page that changes the background of `::part(row)` does not change the columns that stay in view, which are opaque.
+- The files of the grid are 25.8 KB zipped as we publish them, with their comments, so just over the limit of 25 KB. Bundled and minified by an app, they are 12.9 KB. Both are without mingo.
+- The reader hides columns in the menu of the toolbar, in step 5. Until then an app does it with `visible` in `state`.
 
 ## Keyboard
 

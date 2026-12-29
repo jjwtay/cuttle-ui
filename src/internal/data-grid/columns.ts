@@ -26,6 +26,8 @@ export interface ColumnSources {
   readonly schema: object | undefined;
   readonly uiSchema: UiSchema;
   readonly columnOrder: readonly string[];
+  /** What the reader has shown or hidden. It wins from the settings. */
+  readonly visible: Readonly<Record<string, boolean>>;
   /** The key that tells rows apart. It is a name, and not an amount. */
   readonly rowKey: string;
   readonly warn: (text: string) => void;
@@ -48,7 +50,7 @@ const firstValue = (rows: readonly object[], key: string): unknown => {
 
 /** All columns, from the first to the last. */
 export const columnsOf = (sources: ColumnSources): readonly Column[] => {
-  const { rows, schema, uiSchema, columnOrder, rowKey, warn } = sources;
+  const { rows, schema, uiSchema, columnOrder, visible, rowKey, warn } = sources;
   const inData = keysOfRows(rows);
   const settingsOf = (key: string): PropertySchema =>
     (Object.hasOwn(uiSchema, key) ? uiSchema[key] : undefined) ?? {};
@@ -62,6 +64,7 @@ export const columnsOf = (sources: ColumnSources): readonly Column[] => {
       warn(`No row has "${key}", which is in uiSchema. Set derived when that is right.`);
     const type = settings.type ?? described?.type ?? typeOfValue(value);
     const isReadable = type !== "object" || Boolean(settings.format ?? settings.cell);
+    const isWanted = (Object.hasOwn(visible, key) ? visible[key] : undefined) ?? !settings.hide;
     return {
       key,
       title: settings.title ?? described?.title ?? titleOf(key, settings.humanize ?? true),
@@ -71,7 +74,7 @@ export const columnsOf = (sources: ColumnSources): readonly Column[] => {
       format: settings.format ?? (key === rowKey && type !== "timestamp" ? "text" : undefined),
       unit: settings.unit ?? "milliseconds",
       derived,
-      isShown: isReadable && !settings.hide,
+      isShown: isReadable && isWanted,
       settings,
     };
   };

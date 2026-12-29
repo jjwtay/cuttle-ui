@@ -69,6 +69,7 @@ const CHOICE = `<cuttle-data-grid label="Tasks" choose="several" style="height: 
       rows: [{ id: 1, name: "Ada", age: 36 }, { id: 2, name: "Bo", age: 41 }, { name: "Cy", age: 2 }],
       values: [1],
       state: { sort: { name: 1, age: -1 } },
+      uiSchema: { id: { pinned: "start", width: 80 } },
     });
   </script>`;
 /** The components that show and order things. */

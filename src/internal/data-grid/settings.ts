@@ -36,6 +36,8 @@ export interface PropertySchema {
   readonly hide?: boolean;
   /** Its width in pixels. Default: it shares the free room. */
   readonly width?: number;
+  /** The edge where the column stays in view while the others scroll sideways. */
+  readonly pinned?: "start" | "end";
   /** Whether the column is the name of the row for a screen reader. */
   readonly rowHeader?: boolean;
 }
