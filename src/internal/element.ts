@@ -60,7 +60,7 @@ export abstract class CuttleElement extends LitElement implements Themed {
       on ? states.add(state) : states.delete(state);
     const shown = this.shadowRoot?.querySelector('[part="base"]');
     for (const state of STATES) set(state, shown?.matches(`[data-${state}], [${state}]`) ?? false);
-    set("open", Reflect.get(this, "open") === true);
+    for (const state of ["open", "loading"]) set(state, Reflect.get(this, state) === true);
   }
 
   /** Called when the style theme of the page has changed. */

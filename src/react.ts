@@ -16,6 +16,7 @@ import type { CuttleCalendar } from "./calendar.js";
 import type { CuttleCard } from "./card.js";
 import type { CuttleCheckbox } from "./checkbox.js";
 import type { CuttleChip } from "./chip.js";
+import type { ComboboxSearchDetail, CuttleCombobox } from "./combobox.js";
 import type { CuttleDatePicker } from "./date-picker.js";
 import type { CuttleDialog, DialogCloseReason } from "./dialog.js";
 import type { CuttleDivider } from "./divider.js";
@@ -67,6 +68,9 @@ interface MenuEvents extends OpenEvents {
 interface OpenEvents extends Closing {
   "oncuttle-open": (event: CustomEvent) => void;
 }
+interface SearchEvents extends OpenEvents {
+  "oncuttle-search": (event: CustomEvent<ComboboxSearchDetail>) => void;
+}
 interface FileEvents {
   "oncuttle-reject": (event: CustomEvent<FileRejectDetail>) => void;
 }
@@ -77,6 +81,14 @@ interface ChipEvents {
 type FormName = "name" | "disabled" | "required" | "help" | "error";
 type FieldName = FormName | "label" | "size" | "placeholder";
 type TextName = FieldName | "value" | "readOnly" | "minLength" | "maxLength" | "autocomplete";
+type ComboboxLabel =
+  | "emptyLabel"
+  | "loadingLabel"
+  | "clearLabel"
+  | "removeLabel"
+  | "resultsLabel"
+  | "addedLabel"
+  | "removedLabel";
 type MonthName = "previousLabel" | "nextLabel" | "yearLabel";
 type PickerName = FieldName | "value" | "min" | "max" | "locale" | "openLabel" | "formatError";
 type ToggleName = FormName | "checked" | "value" | "size" | "intent";
@@ -110,6 +122,18 @@ declare module "react" {
         | "removeLabel"
         | "disabled",
         ChipEvents
+      >;
+      "cuttle-combobox": Props<
+        CuttleCombobox,
+        | FieldName
+        | "value"
+        | "values"
+        | "multiple"
+        | "clearable"
+        | "filter"
+        | "loading"
+        | ComboboxLabel,
+        SearchEvents
       >;
       "cuttle-date-picker": Props<CuttleDatePicker, PickerName | MonthName, OpenEvents>;
       "cuttle-divider": Props<CuttleDivider, "orientation">;

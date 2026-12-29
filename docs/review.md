@@ -18,7 +18,7 @@ One report for each problem is easiest to follow. Small things are welcome.
 
 ## Splitting the work
 
-One framework for each person works best: someone who uses it every day sees what others miss. A framework takes the 36 components in two colors.
+One framework for each person works best: someone who uses it every day sees what others miss. A framework takes the 37 components in two colors.
 
 These need only one person each, in any theme:
 
@@ -47,6 +47,7 @@ Automatic tests cover contrast, names and roles, but they do not replace a perso
 **With a screen reader,** such as NVDA, Narrator or VoiceOver:
 
 - Is every form field read with its label, its help text and its error?
+- Does a combobox say how many it found, and which option is current?
 - Does a select say which option is chosen, and does a menu say that it has a submenu?
 - Is the title read when a dialog opens, and does the focus go back when it closes?
 - Are toasts read when they appear?

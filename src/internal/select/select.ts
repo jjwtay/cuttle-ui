@@ -1,15 +1,12 @@
 /** The select: one choice, or several, from a list that opens. */
 import { icon } from "../icon.js";
-import { Field } from "../form/field.js";
-import type { Problem } from "../form/form-control.js";
-import { missing } from "../form/required.js";
 import { fieldBase, fieldForcedColors } from "../form/styles.js";
 import { html } from "../lit.js";
-import type { PropertyOptions } from "../lit.js";
 import { indexAfter, Typeahead } from "../popup/list-keys.js";
 import { Popup } from "../popup/popup.js";
 import { popupBase, popupForcedColors } from "../popup/styles.js";
-import { CuttleOption } from "./option.js";
+import { ChoiceField } from "./choice-field.js";
+import type { CuttleOption } from "./option.js";
 
 const base = `
   ${fieldBase}
@@ -31,28 +28,13 @@ const base = `
  * `cuttle-open` and `cuttle-close` for its list.
  * Parts: those of the text field, and `popup` and `arrow`.
  */
-export class CuttleSelect extends Field {
-  static override properties: Readonly<Record<string, PropertyOptions>> = {
-    multiple: { type: Boolean, reflect: true },
-    values: { state: true },
-    open: { state: true },
-  };
-
-  /** Whether several can be chosen. */
-  declare multiple: boolean;
-  /** The values of the chosen ones. */
-  declare values: readonly string[];
-  /** Whether the list is open. */
-  declare open: boolean;
-
+export class CuttleSelect extends ChoiceField {
   protected override readonly component = "select";
   protected override readonly componentStyles = {
     base,
     forcedColors: fieldForcedColors + popupForcedColors,
   };
   readonly #typeahead = new Typeahead();
-  readonly #changes = new MutationObserver(() => this.requestUpdate());
-  #touched = false;
   readonly #popup = new Popup({
     host: this,
     element: () => this.shadowRoot?.querySelector<HTMLElement>('[part="popup"]') ?? null,
@@ -62,78 +44,17 @@ export class CuttleSelect extends Field {
     dismiss: (reason) => this.#close(reason === "escape"),
   });
 
-  constructor() {
-    super();
-    this.multiple = false;
-    this.values = [];
-    this.open = false;
-  }
-
-  static override get observedAttributes(): string[] {
-    return [...super.observedAttributes, "value"];
-  }
-  override attributeChangedCallback(name: string, old: string | null, value: string | null): void {
-    super.attributeChangedCallback(name, old, value);
-    if (name === "value" && old !== value) this.value = value ?? "";
-  }
-
-  /** The value of the chosen one, or of the first one. Empty when there is none. */
-  get value(): string {
-    return this.values[0] ?? "";
-  }
-  set value(value: string) {
-    this.#touched = true;
-    this.values = value === "" ? [] : [value];
-  }
-
-  get #options(): readonly CuttleOption[] {
-    return [...this.querySelectorAll("*")].filter((element) => element instanceof CuttleOption);
-  }
-  get #chosen(): readonly CuttleOption[] {
-    return this.#options.filter(({ value }) => this.values.includes(value));
-  }
   protected override get filled(): boolean {
-    return this.#chosen.length > 0 || this.open;
-  }
-  protected override formValue(): FormData | string | null {
-    const chosen = this.#chosen.map(({ value }) => value);
-    if (!this.multiple) return chosen[0] ?? null;
-    if (!this.name || chosen.length === 0) return null;
-    const data = new FormData();
-    for (const value of chosen) data.append(this.name, value);
-    return data;
-  }
-  protected override problem(): Problem | undefined {
-    return this.required && this.#chosen.length === 0 ? missing("select") : undefined;
-  }
-  protected override resetValue(): void {
-    const value = this.getAttribute("value");
-    this.values = value === null ? this.#marked : [value];
-  }
-  /** The ones with the attribute `selected`. */
-  get #marked(): readonly string[] {
-    const marked = this.#options.filter((option) => option.hasAttribute("selected"));
-    return (this.multiple ? marked : marked.slice(-1)).map(({ value }) => value);
-  }
-  /** Called by the browser to bring back the value, for example after going back. */
-  formStateRestoreCallback(state: unknown): void {
-    if (typeof state === "string") this.value = state;
-    else if (state instanceof FormData) this.values = state.getAll(this.name).map(String);
-  }
-
-  override connectedCallback(): void {
-    super.connectedCallback();
-    this.#changes.observe(this, { childList: true, subtree: true, characterData: true });
+    return this.chosen.length > 0 || this.open;
   }
   override disconnectedCallback(): void {
     super.disconnectedCallback();
-    this.#changes.disconnect();
     this.open = false;
     void this.#popup.close();
   }
 
   protected override control(): unknown {
-    const text = this.#chosen.map(({ label }) => label).join(", ");
+    const text = this.chosen.map(({ label }) => label).join(", ");
     return html`<button
       part="input"
       id="input"
@@ -166,24 +87,19 @@ export class CuttleSelect extends Field {
         @click=${this.#optionClicked}
         @keydown=${this.#listKey}
       >
-        <slot @slotchange=${this.#optionsChanged}></slot>
+        <slot @slotchange=${this.optionsChanged}></slot>
       </div>`;
   }
 
   protected override updated(changed: ReadonlyMap<PropertyKey, unknown>): void {
     super.updated(changed);
-    for (const option of this.#options) {
+    for (const option of this.options) {
       option.selected = this.values.includes(option.value);
       option.multiple = this.multiple;
       option.tabIndex = -1;
     }
     if (this.open) this.#popup.open();
   }
-
-  readonly #optionsChanged = (): void => {
-    if (!this.#touched && this.values.length === 0) this.values = this.#marked;
-    this.requestUpdate();
-  };
 
   readonly #toggle = (): void => {
     if (this.open) this.#close(true);
@@ -197,7 +113,7 @@ export class CuttleSelect extends Field {
     }
     const usable = this.#usable;
     void this.updateComplete.then(() =>
-      (focus ?? this.#chosen.find(({ disabled }) => !disabled) ?? usable[0])?.focus(),
+      (focus ?? this.chosen.find(({ disabled }) => !disabled) ?? usable[0])?.focus(),
     );
   }
   #close(focus: boolean): void {
@@ -209,13 +125,13 @@ export class CuttleSelect extends Field {
     this.dispatchEvent(new CustomEvent("cuttle-close"));
   }
   get #usable(): readonly CuttleOption[] {
-    return this.#options.filter(({ disabled }) => !disabled);
+    return this.options.filter(({ disabled }) => !disabled);
   }
 
   #choose(option: CuttleOption): void {
     const { value } = option;
     const chosen = this.values.includes(value);
-    this.#touched = true;
+    this.isTouched = true;
     if (!this.multiple) {
       this.#close(true);
       if (chosen) return;
@@ -225,13 +141,13 @@ export class CuttleSelect extends Field {
       const next = new Set(this.values);
       if (chosen) next.delete(value);
       else next.add(value);
-      this.values = this.#options.filter((one) => next.has(one.value)).map((one) => one.value);
+      this.values = this.options.filter((one) => next.has(one.value)).map((one) => one.value);
     }
     this.announce("input", "change");
   }
 
   readonly #optionClicked = (event: Event): void => {
-    const option = this.#options.find((one) => event.composedPath().includes(one));
+    const option = this.options.find((one) => event.composedPath().includes(one));
     if (option && !option.disabled) this.#choose(option);
   };
   /** The one that starts with what is typed. */

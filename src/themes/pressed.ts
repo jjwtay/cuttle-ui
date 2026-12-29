@@ -45,6 +45,7 @@ const PRESSED: Readonly<Partial<Record<ComponentName, string>>> = {
   calendar:
     ':is([part~="step"], [part="title"], [part~="day"], [part~="year"]):not(:disabled, [aria-disabled="true"]):active',
   "date-picker": '[part="toggle"]:not(:disabled):active',
+  combobox: '[part="clear"]:active',
   "time-picker":
     ':is([part="toggle"], [part~="cell"]):not(:disabled, [aria-disabled="true"]):active',
   chip: '[part="remove"]:active, [part="base"]:has([part="action"]:active) [part="effects"]',

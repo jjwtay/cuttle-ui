@@ -5,6 +5,7 @@ import { alert, badge, progress, skeleton, toast } from "./examples/feedback.js"
 import {
   calendar,
   checkbox,
+  combobox,
   datePicker,
   fileField,
   radioGroup,
@@ -26,6 +27,7 @@ export const COMPONENTS = [
   textField,
   textarea,
   select,
+  combobox,
   checkbox,
   radioGroup,
   switchComponent,

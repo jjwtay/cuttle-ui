@@ -11,6 +11,7 @@ export const COMPONENT_NAMES = [
   "textarea",
   "select",
   "option",
+  "combobox",
   "checkbox",
   "radio-group",
   "radio",

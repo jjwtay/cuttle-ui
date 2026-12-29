@@ -128,6 +128,7 @@ const STATES = {
   focused: "It has the focus, also with the mouse",
   indeterminate: "It is neither on nor off",
   invalid: "It shows an error",
+  loading: "The page is still getting choices",
   open: "It is open",
   selected: "It is chosen",
 };
@@ -207,6 +208,57 @@ export const REFERENCE = {
     states: states(`${FIELD_STATES}, open`),
     parts: { ...FIELD_PARTS, ...parts("popup, arrow") },
   },
+  "cuttle-combobox": {
+    attributes: {
+      value: ["text", "The value of the chosen option"],
+      multiple: [
+        YES,
+        "Several can be chosen, each shown as a chip. The property values has all of them",
+      ],
+      clearable: [YES, "Whether it has a button that takes away what is chosen"],
+      filter: ["text, none", "none shows all options, for a page that searches. Default: text"],
+      loading: [YES, "Whether your page is still getting options"],
+      "empty-label": ["text", "When nothing is found. Default: Nothing found"],
+      "loading-label": ["text", "While it is loading. Default: Loading"],
+      "clear-label": ["text", "The button that clears it, for a screen reader. Default: Clear"],
+      "remove-label": ["text", "The button of a chip, for a screen reader. Default: Remove"],
+      "results-label": [
+        "text",
+        "Before how many were found, for a screen reader. Default: Results",
+      ],
+      "added-label": ["text", "Before what was chosen, for a screen reader. Default: Added"],
+      "removed-label": [
+        "text",
+        "Before what was taken away, for a screen reader. Default: Removed",
+      ],
+      ...field,
+    },
+    events: {
+      input: "Another choice. Not for each letter",
+      change: "Another choice",
+      "cuttle-search":
+        "There is another text to search for, after a short pause. detail.text has it",
+      "cuttle-open": "When its popup opens",
+      "cuttle-close": "When its popup closes",
+    },
+    slots: {
+      default: "The options",
+      ...FIELD_SLOTS,
+      empty: "What it says when nothing is found, when it has markup",
+      ...icons("arrow, clear-icon, remove-icon"),
+    },
+    states: states(`${FIELD_STATES}, loading, open`),
+    parts: {
+      ...FIELD_PARTS,
+      chips: "Around the chips and the text",
+      chip: "Every chip. Its own parts are here too, such as chip-label and chip-remove",
+      clear: "The button that clears it",
+      "clear-icon": "The cross in that button",
+      ...parts("arrow, popup"),
+      empty: "What it says when nothing is found",
+      loading: "What it says while it is loading",
+    },
+  },
   "cuttle-option": {
     attributes: {
       value: ["text", "Its value"],
@@ -214,7 +266,10 @@ export const REFERENCE = {
       selected: [YES, "Chosen at the start"],
     },
     slots: { ...LABEL, ...ICON, ...icons("mark") },
-    states: states("disabled, selected"),
+    states: {
+      current: "The keyboard is on it, in a combobox",
+      ...states("disabled, selected"),
+    },
     parts: parts("base, label, mark, effects"),
   },
   "cuttle-checkbox": {

@@ -1,6 +1,6 @@
 # Plan: searchable select
 
-Status: **approved**.
+Status: **built**. Still to do: somebody has to try it with a real screen reader.
 
 A field to type in that finds choices from a list, for one or several choices. It is for lists that are too long to read, or that come from a server. A short list still goes in `<cuttle-select>`, which stays as it is.
 
@@ -24,6 +24,7 @@ It uses the same `<cuttle-option>` as the select, so a page can change from one 
 - **Several choices** (`multiple`): each one is a chip with a button to remove it, before the text field. The chips continue on a new line. The list stays open while choosing.
 - **Clears** everything with one button (`clearable`).
 - **Choices from a server:** the page listens to `cuttle-search`, and puts other `<cuttle-option>` elements in it. `loading` shows that it is busy. What is chosen stays chosen, with its text, when its option is gone.
+- **Without a choice again:** leaving the field with no text at all takes the choice away.
 - **Says when nothing is found.**
 - **Works in forms** like the select: `required`, `error`, `reset`, a disabled `<fieldset>`, and one value or several under the same name.
 
@@ -38,14 +39,14 @@ It uses the same `<cuttle-option>` as the select, so a page can change from one 
 
 It has everything that the other fields have, such as `label`, `help`, `error`, `size` and `placeholder`, with their slots, parts and states. New are:
 
-| Attribute     | What it does                                                                             |
-| ------------- | ---------------------------------------------------------------------------------------- |
-| `value`       | The choice at the start. The property `values` has all of them                           |
-| `multiple`    | Whether several can be chosen                                                            |
-| `clearable`   | Whether there is a button to clear it                                                    |
-| `filter`      | `text` (default) finds choices itself. `none` shows all, for a page that asks a server   |
-| `loading`     | Whether the page is getting choices                                                      |
-| `empty-label` | What it says when nothing is found. There is one for `loading`, `clear` and `remove` too |
+| Attribute     | What it does                                                                                                            |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `value`       | The choice at the start. The property `values` has all of them                                                          |
+| `multiple`    | Whether several can be chosen                                                                                           |
+| `clearable`   | Whether there is a button to clear it                                                                                   |
+| `filter`      | `text` (default) finds choices itself. `none` shows all, for a page that asks a server                                  |
+| `loading`     | Whether the page is getting choices                                                                                     |
+| `empty-label` | What it says when nothing is found. There is one for `loading`, `clear`, `remove`, `results`, `added` and `removed` too |
 
 | Event                         | When                                                                          |
 | ----------------------------- | ----------------------------------------------------------------------------- |

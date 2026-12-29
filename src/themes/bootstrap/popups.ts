@@ -1,5 +1,6 @@
 /** The popups of Bootstrap: `dropdown-menu`, `tooltip` and `modal`. */
 import { ink, mix, space, strong } from "../../internal/css.js";
+import { comboboxCss } from "../combobox.js";
 import { field } from "./forms.js";
 
 const LINE = "var(--cuttle-border-width) solid var(--cuttle-color-border)";
@@ -40,11 +41,22 @@ export const select = `
   ${surface}
   [part="arrow"] { width: 1em; height: 1em; }
 `;
+/** For the combobox. */
+export const combobox = comboboxCss({
+  // Its neutral color is almost that of the field.
+  select: `${select} [part="chip"]::part(base) { background-color: ${ink("10%")}; color: inherit; }`,
+  around: { small: "1.5px", medium: "5px", large: "7px" },
+  radius: "4px",
+  text: `${space(4)} ${space(16)}`,
+});
 /** For a choice in the select. */
 export const option = `
   ${item}
+  [part="base"][data-current] { background-color: ${HOVER}; outline-width: 2px; outline-offset: -2px; }
   ${strong("[data-selected]:not([data-multiple])")} { background-color: var(--cuttle-color-primary); }
   [data-selected]:not([data-multiple]) { color: var(--cuttle-color-on-primary); }
+  /* The usual ring has the color of the fill, so this one is inside it. */
+  :host(:focus-visible) [data-selected]:not([data-multiple]), ${strong("[data-current][data-selected]:not([data-multiple])")} { outline-color: var(--cuttle-color-on-primary); outline-offset: -4px; }
   [data-selected]:not([data-multiple]) [part="mark"], [part="base"]:not([data-multiple]) [part="mark"] { display: none; }
 `;
 /** For the menu. */

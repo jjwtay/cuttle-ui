@@ -8,6 +8,7 @@ import "../src/dialog.js";
 import "../src/drawer.js";
 import type { CuttleFileField, FileRejectDetail } from "../src/file-field.js";
 import "../src/file-field.js";
+import "../src/combobox.js";
 import "../src/select.js";
 import { setStyleTheme } from "../src/theme.js";
 import { material2 } from "../src/themes/material-2.js";
@@ -31,6 +32,7 @@ const png = (name: string): File => new File(["x"], name, { type: "image/png" })
 
 it.each([
   ["select", "#input", "<cuttle-option>One</cuttle-option>"],
+  ["combobox", "#input", "<cuttle-option>One</cuttle-option>"],
   ["date-picker", '[part="toggle"]', ""],
   ["time-picker", '[part="toggle"]', ""],
 ])("a %s says when it opens and closes, and only there", async (name, button, content) => {

@@ -24,6 +24,7 @@ import "../src/pagination.js";
 import "../src/popover.js";
 import "../src/progress.js";
 import "../src/radio-group.js";
+import "../src/combobox.js";
 import "../src/select.js";
 import "../src/skeleton.js";
 import "../src/slider.js";

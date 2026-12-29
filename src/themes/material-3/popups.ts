@@ -1,5 +1,6 @@
 /** The popups of Material 3, from the tokens of `menu`, `plain-tooltip` and `dialog`. */
 import { ink, mix, space } from "../../internal/css.js";
+import { comboboxCss } from "../combobox.js";
 import { select as olderSelect } from "../material-2/popups.js";
 import { field } from "./forms.js";
 import { rippleCss } from "./ripple-css.js";
@@ -41,9 +42,21 @@ const item = `
 
 /** For the select. */
 export const select = `${olderSelect} ${field} ${surface}`;
+/** For the combobox. */
+export const combobox = comboboxCss({
+  select: `${select} [part="chips"][data-open] ~ [part="arrow"] { rotate: 180deg; }`,
+  around: {
+    small: "calc(var(--_y) - 0.5px)",
+    medium: "calc(var(--_y) - 0.5px)",
+    large: "calc(var(--_y) - 4.5px)",
+  },
+  radius: "50%",
+  text: `${space(12)} ${space(16)}`,
+});
 /** For a choice in the select. */
 export const option = `
   ${item}
+  [part="base"][data-current]:not([data-selected]) { background-color: ${ink("12%")}; }
   [data-selected] { background-color: var(--cuttle-color-secondary-soft); color: var(--cuttle-color-on-secondary-soft); }
   [part="base"]:not([data-multiple]) [part="mark"] { display: none; }
 `;
