@@ -453,6 +453,7 @@ describe.concurrent.each(BROWSERS)("the playground in %s", (_, type) => {
       "Bootstrap",
       "Tailwind (shadcn/ui)",
       "Fluent",
+      "iOS",
     ]) {
       await choose(page, "Theme", theme);
       const found = await problems();

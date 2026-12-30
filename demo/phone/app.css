@@ -1,0 +1,51 @@
+/* The styles of the small app itself. Colors come from the theme. */
+:root {
+  background: var(--cuttle-color-surface);
+  color: var(--cuttle-color-on-surface);
+  font: 1rem/1.4 var(--cuttle-font-family);
+  scrollbar-width: none;
+}
+body {
+  margin: 0;
+}
+cuttle-app-bar svg,
+cuttle-menu svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+main {
+  display: grid;
+  gap: 24px;
+  padding: 4px 16px calc(24px + var(--cuttle-safe-bottom, env(safe-area-inset-bottom)));
+}
+h1 {
+  margin: 0 0 -8px;
+  font-size: 2.125rem;
+  font-weight: 700;
+}
+.picture {
+  display: block;
+  width: 100%;
+  height: 190px;
+}
+.quiet {
+  color: var(--cuttle-color-on-surface-muted);
+}
+.buttons {
+  display: grid;
+  gap: 12px;
+}
+.group {
+  display: grid;
+  gap: 4px;
+  padding: 12px 16px;
+  border-radius: var(--cuttle-radius-container);
+  background: var(--cuttle-color-surface-raised);
+}
+.days {
+  justify-content: center;
+  padding: 0;
+}

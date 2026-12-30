@@ -1,6 +1,6 @@
 # Cuttle Theme Contract (draft)
 
-Status: built, and waiting for review. All 40 components exist in all five themes, and what building them changed is part of this document. The paper tests in sections 7 to 9 and 12 are kept for their reasons; where a number differs, the code in `src/themes/` is right. See [PLAN.md](PLAN.md).
+Status: built, and waiting for review. All 40 components exist in all six themes, and what building them changed is part of this document. The paper tests in sections 7 to 9 and 12 are kept for their reasons; where a number differs, the code in `src/themes/` is right. See [PLAN.md](PLAN.md).
 
 The project is called **Cuttle**. Its npm package is `cuttle-ui`, and `cuttle-` is the prefix for tags and CSS variables.
 
@@ -8,7 +8,7 @@ Reference versions for sections 4 to 10: **@mui/material 9.6.0** and **Bootstrap
 
 ## 1. The contract in short
 
-There is **one complete theme per framework** (Material 2, Material 3, Bootstrap, Tailwind and Fluent). Each consists of a style theme and its color themes:
+There is **one complete theme per framework** (Material 2, Material 3, Bootstrap, Tailwind, Fluent and iOS). Each consists of a style theme and its color themes:
 
 - `light` (the default) and `dark`, in that framework's own colors
 - `vibrant`, one palette of our own shared by all framework themes
@@ -157,12 +157,12 @@ An icon is a `<span part="arrow" class="icon">` with a slot of the same name. A 
 
 **Variants.** Every theme supports the same four, in every intent:
 
-| Ours      | Material 2 | Material 3 | Bootstrap            | Fluent                              | shadcn/ui            |
-| --------- | ---------- | ---------- | -------------------- | ----------------------------------- | -------------------- |
-| `solid`   | contained  | filled     | `btn-*`              | primary, or secondary for `neutral` | default, destructive |
-| `soft`    | _ours_     | tonal      | _ours_               | _ours_                              | secondary            |
-| `outline` | outlined   | outlined   | `btn-outline-*`      | outline                             | outline              |
-| `text`    | text       | text       | `btn-link` (closest) | subtle                              | ghost                |
+| Ours      | Material 2 | Material 3 | Bootstrap            | Fluent                              | shadcn/ui            | iOS    |
+| --------- | ---------- | ---------- | -------------------- | ----------------------------------- | -------------------- | ------ |
+| `solid`   | contained  | filled     | `btn-*`              | primary, or secondary for `neutral` | default, destructive | filled |
+| `soft`    | _ours_     | tonal      | _ours_               | _ours_                              | secondary            | tinted |
+| `outline` | outlined   | outlined   | `btn-outline-*`      | outline                             | outline              | _ours_ |
+| `text`    | text       | text       | `btn-link` (closest) | subtle                              | ghost                | plain  |
 
 _ours_ means the library has no equivalent, so we design it. Extras such as Material 3's elevated button are left out.
 
@@ -470,6 +470,24 @@ Material 3 animates the box, title, content and actions separately. When closing
 | Fluent field, bottom line | 6.19 / 6.48                     | Unchanged; the other three sides stay faint (1.53 / 2.53)                                            |
 | shadcn/ui field border    | 1.26 / 1.47                     | 45% of `on-surface`: 3.16 / 4.36                                                                     |
 | shadcn/ui focus ring      | 1.54 / 1.87                     | 50% of `on-surface`: 3.71 / 5.15. Its own ring color reaches only 2.59 in light mode even when solid |
+
+### iOS
+
+It came later, and was not tested on paper but with a trial of ten components. References: **iOS 26**, from Apple's guidelines, and **framework7 9.4.0** for what a web page needs. It fits the markup and the variables without a new one.
+
+- **The page is gray and its groups are white,** or black and dark gray. These are `surface` and `surface-raised`. So a list, card, table or accordion needs no border and no shadow.
+- **What floats is glass:** the buttons of an app bar, menus, lists of options, popovers, tooltips, toasts and dialogs. It is `surface-raised`, of which 70% to 85% is left, with what is behind it blurred. Text on it has the color `on-surface`, and reaches 4.5:1 on black and on white behind it.
+- **One variable is for a page, and not for a theme:** `--cuttle-glass` says how much of the color is left, and `100%` turns glass off. It is also off for a reader who asks for more contrast.
+- **The switch is green,** unless it has an `intent`. The endless circle of progress is gray, for the same reason.
+- **Today in a calendar is solid only when it is chosen.** Another chosen day is soft, as in iOS.
+- **A drawer is lighter than the page in the dark,** and the groups in it are lighter still, or black would be on black. It gives what is in it another `surface-raised`.
+
+| What              | iOS      | Our value                                                                            |
+| ----------------- | -------- | ------------------------------------------------------------------------------------ |
+| White on the blue | 3.5 to 1 | A darker blue, `#1e6ef4`, which Apple has for more contrast: 4.6                     |
+| White on green    | 2.2 to 1 | Black on `success` and `warning`                                                     |
+| Edge of a field   | None     | `border-control`, 3:1. In iOS a field is a row in a group, and ours stands by itself |
+| Edge of a switch  | None     | The same                                                                             |
 
 ## 13. Limits to accept
 

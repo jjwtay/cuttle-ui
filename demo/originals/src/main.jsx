@@ -7,10 +7,12 @@ const LOADERS = {
   bootstrap: () => import("./bootstrap.jsx"),
   shadcn: () => import("./shadcn.jsx"),
   fluent: () => import("./fluent.jsx"),
+  ios: () => import("./ios.jsx"),
 };
 const STYLES = {
   shadcn: "./dist/shadcn.css",
   bootstrap: "./node_modules/bootstrap/dist/css/bootstrap.min.css",
+  ios: "./node_modules/framework7/framework7-bundle.min.css",
 };
 
 const query = new URLSearchParams(location.search);

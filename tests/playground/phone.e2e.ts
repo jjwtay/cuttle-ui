@@ -14,6 +14,7 @@ const THEMES = {
   bootstrap: "bootstrap",
   shadcn: "shadcn",
   fluent: "fluent",
+  ios: "ios",
 };
 const FIELDS =
   "text-field textarea combobox date-picker time-picker date-range-picker data-grid".split(" ");

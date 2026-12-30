@@ -38,6 +38,7 @@ Please do not report these, unless they look bad:
 - **Icons in alerts** are our own.
 - **Many components have no original** in some frameworks. Then **Show original** says so, and ours is made from the parts that the framework does have. Material 3 has the most of these, because its library for the web is small.
 - **Our calendar** has its month on the left, with the arrows beside each other on the right, in every theme. The month is a button that opens a list of years.
+- **iOS has switches and fields with an edge,** and a blue that is a bit darker. Its own have too little contrast. Our time picker is a list there too, and not a wheel.
 - **Letters in a gray avatar** are dark in Material 2, where the original has white ones that are hard to read.
 
 ## Accessibility
@@ -64,6 +65,7 @@ Automatic tests cover contrast, names and roles, but they do not replace a perso
 - Does the page stay as it is when you press a field, without zooming in?
 - Is anything under the clock, or under the line at the bottom, such as a drawer, a toast or an open list?
 - Does it still fit when the keyboard is open, and when you turn the phone on its side?
+- With the theme iOS: does it look like the other apps on your phone, and does it scroll smoothly with a menu or a dialog of glass open?
 
 **With high contrast on Windows** (Settings > Accessibility > Contrast themes):
 

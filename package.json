@@ -253,6 +253,10 @@
       "types": "./dist/themes/fluent.d.ts",
       "import": "./dist/themes/fluent.js"
     },
+    "./themes/ios.js": {
+      "types": "./dist/themes/ios.d.ts",
+      "import": "./dist/themes/ios.js"
+    },
     "./themes/material-2.js": {
       "types": "./dist/themes/material-2.d.ts",
       "import": "./dist/themes/material-2.js"

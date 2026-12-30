@@ -1,6 +1,6 @@
 # Plan: a theme for the iPhone
 
-Status: **decided**. Step 1 is built. The decisions are at the end.
+Status: **decided**. Step 1 is built, and the trial of step 2 waits for a look by the maintainer. The decisions are at the end.
 
 A sixth framework theme, `ios`, with the look of the iPhone. An app that is installed from the browser then looks at home there, as it does on Android with Material. A theme alone is not enough for that, so this plan also has the few other things that such an app needs.
 
@@ -43,7 +43,7 @@ Read in the published packages in December 2026.
 - **Glass is only for what floats:** bars, menus, popovers, sheets and toasts. Apple says so too. Fields, cards, lists and tables are solid.
 - **Safari cannot bend the light** at the edge of the glass, as iOS itself does. [Its bug](https://bugs.webkit.org/show_bug.cgi?id=245510) is open since 2022. We use blur, a light edge and a shadow, as Framework7 does. It is close, and not the same.
 - **Buttons are capsules,** 44 pixels high, and text is 17 pixels. Both are the defaults of Apple.
-- **Groups are white cards on a gray page.** This needs a color for the page behind them. We only have `surface`, so we add one, which is the same as `surface` in the other themes.
+- **Groups are white cards on a gray page.** We have both colors already: `surface` is the gray page, and `surface-raised` the white groups. In dark they are black and dark gray.
 
 ## Accessibility
 
@@ -87,7 +87,7 @@ Measured in Safari's engine at the size of an iPhone, and read in our source. Th
 Each step ends with something that works, with tests, and is its own pull request.
 
 1. **Two faults on an iPhone, in all themes.** Fields have at least 16 pixels of text on a touch screen, and the app bar, drawer, toast and dialog keep away from the edges with `env(safe-area-inset-*)`. This is worth doing without the rest of this plan.
-2. **A trial of the look:** button, text field, switch, list, dialog, menu and app bar, light and dark, in the playground. It decides how strong the glass is, the color of the page behind the groups, and whether the contract needs more variables. **The maintainer looks at it before the rest is built,** on a computer. So the playground shows it in a frame with the size of an iPhone, its clock and the line at its bottom.
+2. **A trial of the look:** button, text field, switch, list, dialog, menu and app bar, light and dark, in the playground. It decides how strong the glass is, and whether the contract needs more variables. **The maintainer looks at it before the rest is built,** on a computer. So `demo/phone/` shows a small app in a drawing of an iPhone, with its clock and the line at its bottom, beside the same app in Material 3.
 3. **All other components,** the color themes light, dark and vibrant, Framework7 beside ours in the playground, and the theme in every test that runs through all themes. The guides and `THEME-CONTRACT.md` follow.
 4. **The bar with tabs,** `<cuttle-tab-bar>`, in all six themes. It gets its own short plan first, because it is a new component: what it does with a badge, with more than five tabs, and on a wide screen.
 5. **For installed apps:** a guide, and a small example app on the site to add to the home screen. It has the iOS theme on an iPhone and Material 3 on Android, from the same code. A page only loads the theme that it shows.
@@ -123,6 +123,23 @@ It is done when it passes the completion gate in `AGENTS.md`, and also:
 - The app bar and the drawer go up to the edge, and only what is in them keeps away. So there is no strip in another color behind the clock.
 - Popups keep away too, not only the four components that we expected: a menu near the bottom would be under the line there.
 - The larger text in fields is for every touch screen, and not only for an iPhone. CSS cannot tell them apart in a way that our tests can check, and it helps there too.
+
+## What the trial showed
+
+- **The contract needs no new variable for a theme.** The two colors for the page and its groups were there. One variable is for a page: `--cuttle-glass` says how much of the color is left in glass, and `100%` turns it off.
+- **Glass is a little less clear than in Framework7:** 70% of the color is left in a button of the app bar, 80% in a menu and 85% in a dialog. Their text is then readable on top of black and of white, which a test checks.
+- **The switch is green, also with another main color,** as in iOS. With an `intent` it has that color.
+- **A field stands by itself,** with an edge. In iOS it is a row in a group. Without an edge nobody could see where it is with a contrast of 3:1.
+- **Buttons in a colored app bar are that color, a bit darker.** White glass made their white text unreadable.
+- **Not decided yet:** whether the switches and fields should have a lighter edge, closer to an iPhone, and less contrast than WCAG AA asks for. Proposed: no.
+
+## What the other components showed
+
+- **Tabs and toggle buttons are the segmented control.** The tabs are as wide as the screen on a phone. Of toggle buttons several can be chosen, which iOS does not have. Each then gets its own white shape.
+- **The table and the data grid have smaller corners than a list,** 16px, because their rows can be low.
+- **The spinner has the eight spokes of iOS.** A reader who asks for less motion gets the ring of the other themes.
+- **What scrolls under an app bar is hidden up to its lower edge.** It faded out earlier at first, and then a title could be seen behind the text of the bar.
+- **Framework7 has no alert, navigation, pagination or file field.** Those are made from the rows, colors and corners of the others.
 
 ## Decided
 

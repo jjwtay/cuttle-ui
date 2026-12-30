@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>A small app</title>
+    <link rel="stylesheet" href="./app.css" />
+    <script type="importmap">
+      { "imports": { "cuttle-ui/": "../../dist/" } }
+    </script>
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <cuttle-app-bar sticky>
+      <cuttle-button slot="start" variant="text" icon-only aria-label="Back">
+        <svg viewBox="0 0 24 24"><path d="M15 4.5 7.5 12l7.5 7.5" /></svg>
+      </cuttle-button>
+      <span slot="title">Trip</span>
+      <cuttle-menu slot="end">
+        <cuttle-button slot="trigger" variant="text" icon-only aria-label="More">
+          <svg viewBox="0 0 24 24">
+            <path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5" />
+          </svg>
+        </cuttle-button>
+        <cuttle-menu-item>
+          <svg slot="start" viewBox="0 0 24 24">
+            <path d="M12 15V3.5m-4 4 4-4 4 4M7 11H5v9.5h14V11h-2" />
+          </svg>
+          Share
+        </cuttle-menu-item>
+        <cuttle-menu-item>
+          <svg slot="start" viewBox="0 0 24 24"><path d="M9 9h11v11H9zM5 15H4V4h11v1" /></svg>
+          Duplicate
+        </cuttle-menu-item>
+        <cuttle-menu-divider></cuttle-menu-divider>
+        <cuttle-menu-item type="checkbox" checked>Show on the map</cuttle-menu-item>
+        <cuttle-menu-divider></cuttle-menu-divider>
+        <cuttle-menu-item id="delete" intent="danger">
+          <svg slot="start" viewBox="0 0 24 24">
+            <path d="M4 6.5h16M9 6V4h6v2M6.5 7l1 13h9l1-13M10 11v5M14 11v5" />
+          </svg>
+          Delete
+        </cuttle-menu-item>
+      </cuttle-menu>
+    </cuttle-app-bar>
+
+    <main>
+      <h1>Lofoten</h1>
+      <cuttle-card>
+        <svg
+          slot="media"
+          class="picture"
+          viewBox="0 0 360 190"
+          preserveAspectRatio="xMidYMid slice"
+          role="img"
+          aria-label="Mountains by the sea"
+        >
+          <rect width="360" height="190" fill="#ffb37a" />
+          <rect width="360" height="90" fill="#ff8e72" opacity=".6" />
+          <circle cx="262" cy="74" r="24" fill="#fff3d6" />
+          <path d="M0 130 60 58l42 44 48-70 74 92 40-38 96 62v60H0z" fill="#5a4a8a" />
+          <path d="M0 146 50 98l60 50 62-44 80 48 60-30 48 28v50H0z" fill="#35306b" />
+          <rect y="142" width="360" height="48" fill="#1f5f8b" />
+          <path d="M0 156h360M20 168h300M60 180h250" stroke="#fff" opacity=".25" />
+          <path d="m150 140 14-12 14 12v14h-28z" fill="#e5383b" />
+        </svg>
+        <span slot="title">Five days by the sea</span>
+        <span slot="description">June 12 to 17, two travelers</span>
+      </cuttle-card>
+
+      <cuttle-tabs label="Trip" value="plan">
+        <cuttle-tab value="plan">Plan</cuttle-tab>
+        <cuttle-tab value="pack">Pack</cuttle-tab>
+        <cuttle-tab value="days">Days</cuttle-tab>
+        <cuttle-tab-panel value="plan">
+          <cuttle-list label="Plan">
+            <cuttle-list-item href="#stay">
+              Where we stay
+              <span slot="end" class="quiet">Reine</span>
+            </cuttle-list-item>
+            <cuttle-list-item href="#boat">
+              Boat
+              <span slot="end" class="quiet">June 14</span>
+            </cuttle-list-item>
+            <cuttle-list-item href="#weather">
+              Weather
+              <span slot="description">14 degrees, some rain</span>
+            </cuttle-list-item>
+          </cuttle-list>
+        </cuttle-tab-panel>
+        <cuttle-tab-panel value="pack">
+          <div class="group">
+            <cuttle-checkbox checked>Rain jacket</cuttle-checkbox>
+            <cuttle-checkbox checked>Boots</cuttle-checkbox>
+            <cuttle-checkbox>Camera</cuttle-checkbox>
+            <cuttle-progress value="67" label="Packed"></cuttle-progress>
+          </div>
+        </cuttle-tab-panel>
+        <cuttle-tab-panel value="days">
+          <div class="group days">
+            <cuttle-calendar value="2027-06-12" label="First day"></cuttle-calendar>
+          </div>
+        </cuttle-tab-panel>
+      </cuttle-tabs>
+
+      <div class="group">
+        <cuttle-slider label="Money for each day" value="120" max="300" step="10"></cuttle-slider>
+      </div>
+
+      <cuttle-list label="Settings">
+        <cuttle-list-item>
+          Notifications
+          <cuttle-switch slot="end" aria-label="Notifications" checked></cuttle-switch>
+        </cuttle-list-item>
+        <cuttle-list-item>
+          Maps without internet
+          <cuttle-switch slot="end" aria-label="Maps without internet"></cuttle-switch>
+        </cuttle-list-item>
+      </cuttle-list>
+
+      <cuttle-text-field label="Name of the trip" value="Summer in Norway"></cuttle-text-field>
+      <cuttle-select label="We travel by" value="train">
+        <cuttle-option value="train">Train</cuttle-option>
+        <cuttle-option value="car">Car</cuttle-option>
+        <cuttle-option value="boat">Boat</cuttle-option>
+      </cuttle-select>
+
+      <div class="buttons">
+        <cuttle-button id="book" intent="primary" size="large">Book the boat</cuttle-button>
+        <cuttle-button intent="primary" variant="soft" size="large">Invite somebody</cuttle-button>
+        <cuttle-button id="cancel" intent="danger" variant="text">Cancel the trip</cuttle-button>
+      </div>
+    </main>
+
+    <cuttle-dialog>
+      <span slot="title">Cancel this trip?</span>
+      <span slot="description">You get the money for the boat back until June 1.</span>
+      <cuttle-button slot="actions" data-close>Keep it</cuttle-button>
+      <cuttle-button slot="actions" intent="danger" data-close>Cancel it</cuttle-button>
+    </cuttle-dialog>
+  </body>
+</html>

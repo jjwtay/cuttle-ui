@@ -18,6 +18,7 @@ const THEMES = {
   bootstrap: "bootstrap",
   shadcn: "shadcn",
   fluent: "fluent",
+  ios: "ios",
 };
 const COLORS = ["light", "dark", "vibrant"];
 const MODULES =

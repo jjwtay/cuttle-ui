@@ -91,7 +91,7 @@ it("leads from the start page to the playground, and back", async () => {
   await page.close();
 });
 
-it.concurrent.for(["material-2", "material-3", "bootstrap", "shadcn", "fluent"])(
+it.concurrent.for(["material-2", "material-3", "bootstrap", "shadcn", "fluent", "ios"])(
   "has all files that the playground needs in %s, with the originals",
   async (theme, context) => {
     const { page, problems, pending } = await open(`demo/playground/index.html?theme=${theme}`);
@@ -128,6 +128,7 @@ it("has the licenses of what it contains", async () => {
     "@codemirror/view",
     "@fluentui/react-components",
     "bootstrap",
+    "framework7",
     "@fontsource/roboto",
   ])
     expect(text).toContain(name);

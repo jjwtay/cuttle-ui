@@ -36,7 +36,7 @@ Build our own web component library, rather than forcing one existing framework 
 
 1. **Framework neutral.** Components work in React 19, Angular, Vue and Svelte. Thin per-framework adapters are allowed where needed, such as Angular's `ControlValueAccessor` for forms.
 2. **Themeable through CSS variables.** No hardcoded visual values in components.
-3. **One complete theme per framework.** A team picks Material 2, Material 3, Bootstrap, Tailwind or Fluent and gets that framework's look. Frameworks are never mixed. Within each theme, style and color are separate layers, so a team can switch between light, dark, vibrant and any color themes added later, or use its own brand colors.
+3. **One complete theme per framework.** A team picks Material 2, Material 3, Bootstrap, Tailwind, Fluent or iOS and gets that framework's look. Frameworks are never mixed. Within each theme, style and color are separate layers, so a team can switch between light, dark, vibrant and any color themes added later, or use its own brand colors.
    - Style: shape, spacing, typography, borders, shadows, motion.
    - Color: palette and semantic roles such as primary, surface and danger.
    - Style themes decide how states such as hover, pressed and elevation derive from the color roles.
@@ -108,7 +108,7 @@ Done when reviewers who know Material and Tailwind well accept the result as "ve
   - Bootstrap
   - Tailwind (matching shadcn/ui, since Tailwind has no component look of its own)
   - Fluent (Microsoft)
-  - iOS (Apple), for apps on the home screen of an iPhone. It was overlooked at first, and is being built. See [its plan](plans/ios-theme.md), which also has the bar with tabs at the bottom, for all themes
+  - iOS (Apple), for apps on the home screen of an iPhone. It was overlooked at first, and is built now. [Its plan](plans/ios-theme.md) also has the bar with tabs at the bottom, for all themes, which comes next
 - A custom 3D example theme with gradient buttons that look pressed when active
 - Color themes within every framework theme: light and dark in the framework's own colors, plus one shared vibrant palette of our own. These are the starting set; more can be added at any time
 - Verified in React 19, Angular, Vue and Svelte
