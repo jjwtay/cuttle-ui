@@ -1,8 +1,8 @@
 # Plan: a theme for the iPhone
 
-Status: **decided**. Steps 1 to 4 are built, and step 5 comes next. The decisions are at the end.
+Status: **built**. The decisions are at the end.
 
-A sixth framework theme, `ios`, with the look of the iPhone. An app that is installed from the browser then looks at home there, as it does on Android with Material. A theme alone is not enough for that, so this plan also has the few other things that such an app needs.
+A sixth framework theme, `ios`, with the look of the iPhone. An app that is installed from the browser then looks at home there, as it does on Android with Material. A theme alone is not enough for that, so this plan also has the few other things that our components need for it.
 
 ## Is it missing?
 
@@ -68,7 +68,6 @@ Measured in Safari's engine at the size of an iPhone, and read in our source. Th
 1. **The page zooms in when a field gets the focus,** when its text is smaller than 16 pixels. This happens in Fluent, and with small fields in Bootstrap. Both have 14 pixels.
 2. **Nothing keeps away from the edges of the screen.** An installed app can use the whole screen, and then our app bar is under the clock, and a drawer, a toast or a dialog can be under the line at the bottom.
 3. **There is no bar with tabs at the bottom.** It is how nearly every app on a phone is used. `PLAN.md` has it under "Only when someone asks", as bottom navigation. Material 2 and 3 have it too.
-4. **Nothing chooses a theme by device,** or explains how to make an installed app.
 
 ## The components
 
@@ -90,11 +89,10 @@ Each step ends with something that works, with tests, and is its own pull reques
 2. **A trial of the look:** button, text field, switch, list, dialog, menu and app bar, light and dark, in the playground. It decides how strong the glass is, and whether the contract needs more variables. **The maintainer looks at it before the rest is built,** on a computer. So `demo/phone/` shows a small app in a drawing of an iPhone, with its clock and the line at its bottom, beside the same app in Material 3.
 3. **All other components,** the color themes light, dark and vibrant, Framework7 beside ours in the playground, and the theme in every test that runs through all themes. The guides and `THEME-CONTRACT.md` follow.
 4. **The bar with tabs,** `<cuttle-tab-bar>`, in all six themes. It has [its own short plan](tab-bar.md), because it is a new component: what it does with a badge, with more than five tabs, and on a wide screen.
-5. **For installed apps:** a guide, and a small example app on the site to add to the home screen. It has the iOS theme on an iPhone and Material 3 on Android, from the same code. A page only loads the theme that it shows.
 
 It is done when it passes the completion gate in `AGENTS.md`, and also:
 
-- The example app works in the frame of an iPhone in the playground, in light and dark
+- The small app in `demo/phone/` works in the drawing of an iPhone, in light and dark
 - Nothing in it is under the clock or the line at the bottom, and no field makes it zoom
 
 **Nobody here has an iPhone to try it on.** So the documentation says that it was only tried in the engine of Safari on a computer, and `docs/review.md` asks somebody who has one to look at the edges, the keyboard, zooming, and how smoothly it scrolls with glass.
@@ -105,6 +103,7 @@ It is done when it passes the completion gate in `AGENTS.md`, and also:
 - **The font and the symbols of Apple.** The font is on every iPhone, and a page only has to ask for it with `system-ui`. Its license does not let us ship it, so other devices show their own font. We have no icon set in any theme, and do not use SF Symbols
 - **The older look,** as a second theme. Somebody can make it from ours, with other corners and solid bars
 - **macOS.** It has the same design, but other sizes
+- **Making an app for the home screen.** This was step 5: a guide, and an example app on the site. Cuttle is a library of components, and how somebody makes an app of them is not part of it. Choosing a theme by device is for the app too
 
 ## Risks
 

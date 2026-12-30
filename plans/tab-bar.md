@@ -91,7 +91,7 @@ It is done when it passes the completion gate in `AGENTS.md`, and also:
 - **Getting smaller while the reader scrolls,** as some apps in iOS 26 do. It needs a script that follows the scrolling
 - **A round search button beside the bar,** as in iOS 26
 - **A button in the middle that does something,** such as a plus. Apple advises against it
-- **Going to the top when the current tab is pressed.** The small app does it, with one line in the page. The guide for installed apps shows it
+- **Going to the top when the current tab is pressed.** The small app in `demo/phone/` does it, with one line in the page
 
 ## Decided by the maintainer
 
