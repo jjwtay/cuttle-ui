@@ -100,7 +100,7 @@ Done when reviewers who know Material and Tailwind well accept the result as "ve
   - Surfaces: divider, accordion, popover, drawer, chip, button group (also as a split button), toggle group, avatar, skeleton
   - Finding the way: list, breadcrumb, pagination, app bar, navigation, table (only the look; the data grid is an enterprise widget)
   - Input: slider with one or two handles, file field, calendar, date picker, time picker
-- Only when someone asks: stepper, rating, carousel, floating action button, bottom navigation, color picker, one-time code field, command palette
+- Only when someone asks: stepper, rating, carousel, floating action button, color picker, one-time code field, command palette
 - Not planned, because CSS or another component does it: grid, container, typography, transitions, aspect ratio, scroll area, and autocomplete, which is the searchable select of phase 2
 - Required framework themes:
   - Material 2 (Material UI's default look)
@@ -108,6 +108,7 @@ Done when reviewers who know Material and Tailwind well accept the result as "ve
   - Bootstrap
   - Tailwind (matching shadcn/ui, since Tailwind has no component look of its own)
   - Fluent (Microsoft)
+  - iOS (Apple), for apps on the home screen of an iPhone. It was overlooked at first, and is being built. See [its plan](plans/ios-theme.md), which also has the bar with tabs at the bottom, for all themes
 - A custom 3D example theme with gradient buttons that look pressed when active
 - Color themes within every framework theme: light and dark in the framework's own colors, plus one shared vibrant palette of our own. These are the starting set; more can be added at any time
 - Verified in React 19, Angular, Vue and Svelte

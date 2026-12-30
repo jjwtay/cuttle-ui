@@ -59,6 +59,12 @@ Automatic tests cover contrast, names and roles, but they do not replace a perso
 - Does Alt with the left arrow on a header of a data grid make a column narrower, without the browser going back a page?
 - Does Alt with Shift and an arrow on a header move the column, and do you hear its new place?
 
+**On an iPhone,** which nobody here has. Open the playground in Safari, and add it to the home screen:
+
+- Does the page stay as it is when you press a field, without zooming in?
+- Is anything under the clock, or under the line at the bottom, such as a drawer, a toast or an open list?
+- Does it still fit when the keyboard is open, and when you turn the phone on its side?
+
 **With high contrast on Windows** (Settings > Accessibility > Contrast themes):
 
 - Can you see the edges of every control?

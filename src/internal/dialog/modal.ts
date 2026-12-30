@@ -4,6 +4,7 @@ import { closeButton, closeButtonBase } from "../close-button.js";
 import { CuttleElement } from "../element.js";
 import { html, nothing } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
+import { SAFE } from "../safe-area.js";
 import { flagSlot } from "../slots.js";
 import { dialogLeft, dialogOpened } from "./open-dialogs.js";
 import { lockScroll, unlockScroll } from "./scroll-lock.js";
@@ -15,7 +16,7 @@ export const modalBase = `
   dialog {
     box-sizing: border-box;
     position: fixed;
-    inset: 0;
+    inset: ${SAFE.top} ${SAFE.inline} ${SAFE.bottom};
     width: auto;
     max-width: none;
     height: auto;

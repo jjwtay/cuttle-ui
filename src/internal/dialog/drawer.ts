@@ -1,12 +1,25 @@
 /** The drawer: a panel at one side of the window. */
 import type { PropertyOptions } from "../lit.js";
+import { SAFE } from "../safe-area.js";
 import { Modal, modalBase, modalForcedColors } from "./modal.js";
 
 const base = `
   ${modalBase}
-  dialog { padding: 0; overflow: hidden; }
-  [part="panel"] { position: absolute; margin: 0; }
+  dialog { inset: 0; padding: 0; overflow: hidden; }
+  /* It goes up to the edges of the screen, and what is in it does not. */
+  [part="panel"] {
+    position: absolute;
+    margin: 0;
+    padding-block: ${SAFE.top} ${SAFE.bottom};
+    padding-inline: ${SAFE.inline};
+  }
+  [data-side="start"] [part="panel"] { padding-inline-end: 0; }
+  [data-side="end"] [part="panel"] { padding-inline-start: 0; }
+  [data-side="top"] [part="panel"] { padding-bottom: 0; }
+  [data-side="bottom"] [part="panel"] { padding-top: 0; }
   [part="header"], [part="actions"] { flex: none; }
+  /* So that a button in its corner keeps away too. */
+  [part="header"] { position: relative; }
   [part="content"] { flex: 1 1 auto; overflow-y: auto; }
   [data-side="start"], [data-side="end"] { --_from: var(--_away) 0; }
   [data-side="start"] { --_away: -100%; }
@@ -14,7 +27,7 @@ const base = `
   [data-side="end"]:dir(rtl) { --_away: -100%; }
   [data-side="start"] [part="panel"] { inset-block: 0; inset-inline-start: 0; }
   [data-side="end"] [part="panel"] { inset-block: 0; inset-inline-end: 0; }
-  :is([data-side="start"], [data-side="end"]) [part="panel"] { width: min(var(--_width, 320px), 100vw - 48px); }
+  :is([data-side="start"], [data-side="end"]) [part="panel"] { width: min(var(--_width, 320px) + ${SAFE.inline}, 100vw - 48px); }
   [data-side="top"] { --_from: 0 -100%; }
   [data-side="bottom"] { --_from: 0 100%; }
   [data-side="top"] [part="panel"] { inset: 0 0 auto; }

@@ -124,7 +124,7 @@ export const dialog = `
     width: fit-content;
     min-width: min(280px, 100%);
     max-width: min(600px, 100%);
-    max-height: calc(100dvh - 64px);
+    max-height: 100%;
     border-radius: var(--cuttle-radius-container);
     background-color: ${mix("white", "16.5%", "var(--cuttle-color-surface)")};
     box-shadow: var(--cuttle-shadow-4);

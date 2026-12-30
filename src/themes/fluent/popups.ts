@@ -82,7 +82,7 @@ export const tooltip = `
 export const dialog = `
   [part="panel"] {
     max-width: 600px;
-    max-height: calc(100dvh - 32px);
+    max-height: 100%;
     gap: ${space(8)};
     padding: ${space(24)};
     border-radius: 8px;

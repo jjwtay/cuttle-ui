@@ -39,6 +39,16 @@ describe("the place of a popup", () => {
     const tall = place({ ...PLACEMENT, popup: { width: 80, height: 900 } });
     expect(tall).toMatchObject({ side: "bottom", maxHeight: 168 });
   });
+
+  it("keeps away from the edges that a phone needs for itself", () => {
+    const safe = { top: 50, bottom: 30, inline: 20 };
+    const tall = place({ ...PLACEMENT, safe, popup: { width: 80, height: 900 } });
+    expect(tall).toMatchObject({ side: "bottom", maxHeight: 138 });
+    const edge = { ...PLACEMENT, safe, anchor: { ...PLACEMENT.anchor, left: 380 } };
+    expect(place(edge).left).toBe(292);
+    const beside = place({ ...PLACEMENT, safe, side: "right", popup: { width: 80, height: 900 } });
+    expect(beside).toMatchObject({ top: 58, maxHeight: 204 });
+  });
 });
 
 describe("the keys of a list", () => {

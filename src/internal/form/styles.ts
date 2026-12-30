@@ -1,4 +1,5 @@
 /** The styles of all fields that are the same in every theme. */
+import { strong } from "../css.js";
 
 /** Before the theme: layout, and hiding what only some themes use. */
 export const fieldBase = `
@@ -32,6 +33,8 @@ export const fieldBase = `
     text-align: start;
     cursor: text;
   }
+  /* Safari on an iPhone zooms in on a field with smaller text, and does not zoom out again. */
+  @media (pointer: coarse) { ${strong('[part~="input"]')} { font-size: max(16px, 1em); } }
   [part~="input"]::placeholder { color: var(--cuttle-color-on-surface-muted); opacity: 1; }
   [part~="input"]:disabled { cursor: default; }
   [part~="input"]:autofill { -webkit-text-fill-color: currentColor; }
