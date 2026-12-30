@@ -102,6 +102,7 @@ Done when reviewers who know Material and Tailwind well accept the result as "ve
   - Input: slider with one or two handles, file field, calendar, date picker, time picker
 - The tab bar: the main pages of an app at the bottom of a phone, in every theme. [Its plan](plans/tab-bar.md) says what it does, and what it leaves to the page
 - Only when someone asks: stepper, rating, carousel, floating action button, color picker, one-time code field, command palette
+- Not planned, because it is about making apps, and not about components: a guide or an example for apps on the home screen of a phone. Our components only keep working well in them
 - Not planned, because CSS or another component does it: grid, container, typography, transitions, aspect ratio, scroll area, and autocomplete, which is the searchable select of phase 2
 - Required framework themes:
   - Material 2 (Material UI's default look)
@@ -109,7 +110,7 @@ Done when reviewers who know Material and Tailwind well accept the result as "ve
   - Bootstrap
   - Tailwind (matching shadcn/ui, since Tailwind has no component look of its own)
   - Fluent (Microsoft)
-  - iOS (Apple), for apps on the home screen of an iPhone. It was overlooked at first, and is built now. [Its plan](plans/ios-theme.md) also has a guide for such apps, which comes next
+  - iOS (Apple), for apps on the home screen of an iPhone. It was overlooked at first, and is built now. [Its plan](plans/ios-theme.md) says how
 - A custom 3D example theme with gradient buttons that look pressed when active
 - Color themes within every framework theme: light and dark in the framework's own colors, plus one shared vibrant palette of our own. These are the starting set; more can be added at any time
 - Verified in React 19, Angular, Vue and Svelte
