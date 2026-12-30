@@ -89,7 +89,7 @@ Each step ends with something that works, with tests, and is its own pull reques
 1. **Two faults on an iPhone, in all themes.** Fields have at least 16 pixels of text on a touch screen, and the app bar, drawer, toast and dialog keep away from the edges with `env(safe-area-inset-*)`. This is worth doing without the rest of this plan.
 2. **A trial of the look:** button, text field, switch, list, dialog, menu and app bar, light and dark, in the playground. It decides how strong the glass is, and whether the contract needs more variables. **The maintainer looks at it before the rest is built,** on a computer. So `demo/phone/` shows a small app in a drawing of an iPhone, with its clock and the line at its bottom, beside the same app in Material 3.
 3. **All other components,** the color themes light, dark and vibrant, Framework7 beside ours in the playground, and the theme in every test that runs through all themes. The guides and `THEME-CONTRACT.md` follow.
-4. **The bar with tabs,** `<cuttle-tab-bar>`, in all six themes. It gets its own short plan first, because it is a new component: what it does with a badge, with more than five tabs, and on a wide screen.
+4. **The bar with tabs,** `<cuttle-tab-bar>`, in all six themes. It has [its own short plan](tab-bar.md), because it is a new component: what it does with a badge, with more than five tabs, and on a wide screen.
 5. **For installed apps:** a guide, and a small example app on the site to add to the home screen. It has the iOS theme on an iPhone and Material 3 on Android, from the same code. A page only loads the theme that it shows.
 
 It is done when it passes the completion gate in `AGENTS.md`, and also:
