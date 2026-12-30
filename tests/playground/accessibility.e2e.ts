@@ -22,7 +22,7 @@ const THEMES = {
 };
 const COLORS = ["light", "dark", "vibrant"];
 const MODULES =
-  "accordion alert app-bar avatar badge breadcrumb button button-group calendar card checkbox chip combobox data-grid date-picker date-range-picker date-time-picker dialog divider drawer file-field list menu nav pagination popover progress radio-group select skeleton slider switch tab-bar table tabs text-field textarea time-picker toast toggle-group toolbar tooltip tree";
+  "accordion alert app-bar avatar badge breadcrumb button button-group calendar card checkbox chip combobox data-grid date-picker date-range-picker date-time-picker dialog divider drawer file-field list menu nav pagination player popover progress radio-group select skeleton slider switch tab-bar table tabs text-field textarea time-picker toast toggle-group toolbar tooltip tree";
 const INTENTS = ["neutral", "primary", "secondary", "success", "warning", "danger", "info"];
 const AXE = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 
@@ -184,6 +184,25 @@ const PERIOD = `<cuttle-date-range-picker label="Holiday" value="2026-12-24" end
   <cuttle-date-shortcut value="0" end="6">A week</cuttle-date-shortcut></cuttle-date-range-picker>`;
 const TIMES = `<cuttle-time-picker label="Time" value="14:30" locale="en-US"></cuttle-time-picker>`;
 const DATE_TIMES = `<cuttle-date-time-picker label="Starts" value="2026-12-30T14:30:15" min="2026-12-05T10:00" locale="en-US" seconds></cuttle-date-time-picker>`;
+/** Players: closed, skinny, waiting, and open with everything in it. */
+const PLAYER = `
+  <cuttle-player></cuttle-player>
+  <cuttle-player size="small" label="Skinny"><cuttle-button slot="end" variant="text">Report</cuttle-button></cuttle-player>
+  <cuttle-player label="Waiting" waiting loop></cuttle-player>
+  <cuttle-player label="Open" open>
+    <cuttle-menu slot="tools"><cuttle-button slot="trigger" variant="outline" size="small">Stations</cuttle-button>
+      <cuttle-menu-item type="radio" checked>All</cuttle-menu-item></cuttle-menu>
+    <cuttle-switch slot="content">Compare</cuttle-switch></cuttle-player>
+  <script>
+    const [min, hour] = [Date.parse("2026-12-29T00:00Z"), 3600000];
+    for (const one of document.querySelectorAll("cuttle-player"))
+      Object.assign(one, {
+        min, max: min + 24 * hour, start: min + 4 * hour, end: min + 20 * hour, time: min + 9 * hour,
+        timeZone: "UTC", locale: "en-US", spans: [0, hour], bars: [3, 9, 4, 7, 2, 8],
+        marks: ["neutral", "primary", "secondary", "success", "warning", "danger", "info"].map(
+          (intent, index) => ({ time: min + (2 + index * 3) * hour, label: intent, intent })),
+      });
+  </script>`;
 const COMBOBOX = `<cuttle-combobox label="Fruit" multiple clearable>
   <cuttle-option value="a" selected>Apple</cuttle-option><cuttle-option value="b">Banana</cuttle-option>
   <cuttle-option value="c">Cherry</cuttle-option></cuttle-combobox>`;
@@ -288,6 +307,8 @@ describe.concurrent.each(
     ["open days", DATES],
     ["open times", TIMES],
     ["open days and times", DATE_TIMES],
+    ["the player", PLAYER],
+    ["the player on a phone", PLAYER],
     ["an open period", PERIOD],
     ["an open combobox", COMBOBOX],
     ["an open filter", FILTER],
@@ -553,6 +574,7 @@ describe("what a screen reader gets", () => {
     ["tablist", EVERYTHING, ["tab A", "tab B"]],
     ["group", MENU, ["menuitemcheckbox Grid"]],
     ["menu", MENU, ["group Group", "separator ", "menuitem Delete"]],
+    ["group", MENU.replace("checkbox", "radio"), ["menuitemradio Grid"]],
     [
       "listbox",
       `<cuttle-select label="Fruit"><cuttle-option value="a">Apple</cuttle-option></cuttle-select>`,
@@ -742,7 +764,7 @@ describe.concurrent.each(Object.keys(THEMES))("high contrast mode in %s", (theme
   });
 
   it("shows the keyboard focus on every control", async ({ expect: check }) => {
-    const page = await show(EVERYTHING + CONTROLS + CONTENT + TAB_BAR, {
+    const page = await show(EVERYTHING + CONTROLS + CONTENT + TAB_BAR + PLAYER, {
       theme,
       forced: true,
     });
@@ -768,6 +790,24 @@ describe.concurrent.each(Object.keys(THEMES))("high contrast mode in %s", (theme
     check(missing).toEqual([]);
     await page.close();
   });
+
+  it("shows on every slider of a player", async ({ expect: check }) => {
+    const page = await show(PLAYER, { theme, forced: true });
+    const sliders = page.locator("cuttle-player[label=Open] [data-handle] > input");
+    await check.poll(() => sliders.count()).toBe(3);
+    for (const slider of await sliders.all()) {
+      await slider.press("ArrowRight");
+      // The slider itself is invisible, and the handle around it has the ring.
+      const widest = await slider.evaluate((element) => {
+        const drawn = [element, element.parentElement ?? element]
+          .map((one) => getComputedStyle(one))
+          .filter(({ outlineStyle }) => outlineStyle !== "none");
+        return Math.max(0, ...drawn.map(({ outlineWidth }) => Number.parseFloat(outlineWidth)));
+      });
+      check(widest).toBeGreaterThanOrEqual(2);
+    }
+    await page.close();
+  });
 });
 
 /** Text that is cut off, although there is no "..." for it. */
@@ -789,11 +829,24 @@ const cutOff = (page: Page): Promise<readonly string[]> =>
   });
 
 describe("the spacing of a theme", () => {
+  const pages = {
+    everything: EVERYTHING,
+    "the controls": CONTENT + CONTROLS,
+    "a drawer": DRAWER,
+    "a dialog": DIALOG,
+    "a menu": MENU,
+    "a tab bar": TAB_BAR,
+    "the player": PLAYER,
+  };
+  // A test for each page, so that none comes near its limit on a busy computer.
   const cases = Object.keys(THEMES).flatMap((theme) =>
-    [0.75, 1.5].map((spacing) => [theme, spacing] as const),
+    [0.75, 1.5].flatMap((spacing) =>
+      Object.entries(pages).map(([name, html]) => [theme, spacing, name, html] as const),
+    ),
   );
-  it.concurrent.for(cases)("in %s can be %f times as large", async ([theme, spacing], context) => {
-    for (const html of [EVERYTHING, CONTENT + CONTROLS, DRAWER, DIALOG, MENU, TAB_BAR]) {
+  it.concurrent.for(cases)(
+    "in %s can be %f times as large, with %s",
+    async ([theme, spacing, , html], context) => {
       const usual = await show(html, { theme });
       const before = await cutOff(usual);
       await usual.close();
@@ -801,6 +854,6 @@ describe("the spacing of a theme", () => {
       context.expect(await problems(page)).toEqual([]);
       context.expect(await cutOff(page)).toEqual(before);
       await page.close();
-    }
-  });
+    },
+  );
 });

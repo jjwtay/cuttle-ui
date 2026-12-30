@@ -142,7 +142,9 @@ const STATES = {
   invalid: "It shows an error",
   loading: "The page is still getting choices",
   open: "It is open",
+  playing: "It plays, also while it waits for data",
   selected: "It is chosen",
+  waiting: "The page is still getting data",
 };
 const states = (names) => Object.fromEntries(names.split(", ").map((name) => [name, STATES[name]]));
 const FIELD_STATES = "disabled, filled, focused, invalid";
@@ -1064,6 +1066,115 @@ export const REFERENCE = {
     },
     states: states("disabled, selected"),
     parts: parts("base, action, text, description, effects"),
+  },
+  "cuttle-player": {
+    attributes: {
+      min: ["timestamp", "The first moment that there is data for, in milliseconds since 1970"],
+      max: ["timestamp", "The last one"],
+      start: ["timestamp", "Where the period starts. Default: min"],
+      end: ["timestamp", "Where the period ends. Default: max"],
+      time: ["timestamp", "Where the clock is. Default: the start of the period"],
+      speed: [
+        "number",
+        "How much faster than real time it plays. 3600 is one hour in a second. Default: 60",
+      ],
+      step: [
+        "milliseconds",
+        "How far one step goes, and the shortest period. Default: a round time that fits",
+      ],
+      span: ["milliseconds", "How much before the clock shows. Default: 0, for all from the start"],
+      waiting: [YES, "Set it while you load data. The clock stands still until it is off"],
+      loop: [YES, "Starts again at the end"],
+      open: [YES, "Shows the period and the timeline"],
+      size: ["small or medium", "small is 32px high, with extra small buttons. Default: medium"],
+      "time-zone": ["Europe/Oslo, UTC+3…", "Of all times. Default: that of the reader"],
+      locale: LOCALE,
+      label: ["text", "Its name for a screen reader. Default: Player"],
+    },
+    properties: {
+      speeds: ["list of numbers", "The speeds to choose from. Default: [1, 60, 600, 1800, 3600]"],
+      spans: [
+        "list of milliseconds",
+        "What the reader can choose for span, such as [0, 3600000]. Without two of them there is no menu",
+      ],
+      bars: [
+        "list of numbers",
+        "How much data there is, for equal parts of all the time. Any number of them",
+      ],
+      marks: [
+        "list of objects",
+        "What happened: time, label and intent. A press on one brings the clock there",
+      ],
+      labels: ["object", 'The texts, for another language, such as { play: "Spill av" }'],
+      from: ["timestamp", "Where what shows begins, as in cuttle-time. Only to read"],
+      playing: [YES, "Whether it plays. Only to read: use the methods play() and pause()"],
+    },
+    events: {
+      "cuttle-time":
+        "When the clock has moved, by itself or by the reader. While it plays that is once for each frame. detail has time, and from, where what shows begins",
+      "cuttle-period":
+        "When the reader has chosen another period, and let go. detail has start and end",
+      "cuttle-play": "Before it plays. preventDefault() stops it",
+      "cuttle-pause": "When it stops, also at the end",
+      "cuttle-open": "When the reader opens it",
+      "cuttle-close": "When the reader closes it",
+    },
+    slots: {
+      tools:
+        "Menus, buttons and other controls of your app, at the end of the period. When it is open",
+      content: "A line of its own above the timeline, for anything. When it is open",
+      end: "In the bar, before the speed. Always. A button there gets the size of the others",
+      ...icons(
+        "play-icon, pause-icon, to-start-icon, to-end-icon, back-icon, forward-icon, loop-icon, open-icon, close-icon",
+      ),
+    },
+    states: states("open, playing, waiting"),
+    parts: {
+      base: PARTS.base,
+      bar: "The bar with the buttons",
+      buttons: "Around the buttons that move the clock",
+      button: "Every button, except for that to play. Its base is button-base",
+      play: "The button to play and to pause. Its base is play-base",
+      "to-start": "Also on the button to the start",
+      "to-end": "Also on the button to the end",
+      back: "Also on the button for one step back",
+      forward: "Also on the button for one step on",
+      loop: "Also on the button that lets it start again",
+      span: "Also on the button for what shows",
+      speed: "Also on the button for the speed",
+      toggle: "Also on the button that opens it",
+      "menu-item": "A choice in those two menus. The menu itself is menu",
+      loading: "What turns in the button to play while it waits",
+      time: "The day and the time",
+      line: "The line in the bar, around the next three",
+      ...parts("track, thumb"),
+      fill: "The line up to the handle",
+      form: "What is above the bar when it is open",
+      period: "Around the fields and the tools",
+      fields: "Around the two fields",
+      field:
+        "The fields for the period. Their own parts are field-label, field-control, field-input, field-toggle and field-popup",
+      "field-start": "Also on the first field",
+      "field-end": "Also on the second one",
+      tools: "Around what is in the slot tools",
+      timeline: "The timeline, with the times under it",
+      plot: "Its background",
+      bars: "The bars",
+      "bars-chosen": "The same once more, for the part in the period",
+      chosen: "The lines above and under the period",
+      shown: "What shows, up to the clock",
+      mark: "Something that happened. Its color is that of its intent",
+      tick: "A time under the timeline",
+      edge: "The two handles of the period",
+      "edge-start": "Also on the first one",
+      "edge-end": "Also on the second one",
+      head: "The line of the clock",
+      ...Object.fromEntries(
+        "play, pause, to-start, to-end, back, forward, loop, open, close"
+          .split(", ")
+          .map((name) => [`${name}-icon`, "The icon in that button"]),
+      ),
+    },
   },
   "cuttle-data-grid": {
     attributes: {

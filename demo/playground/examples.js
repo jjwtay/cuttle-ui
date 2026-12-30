@@ -3,6 +3,7 @@ import { button, buttonGroup } from "./examples/button.js";
 import { accordion, avatar, card, chip, divider, list, table } from "./examples/content.js";
 import { dataGrid } from "./examples/data-grid.js";
 import { alert, badge, progress, skeleton, toast } from "./examples/feedback.js";
+import { player } from "./examples/player.js";
 import {
   calendar,
   checkbox,
@@ -58,6 +59,7 @@ export const COMPONENTS = [
   table,
   list,
   tree,
+  player,
   accordion,
   avatar,
   badge,

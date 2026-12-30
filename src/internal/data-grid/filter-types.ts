@@ -1,5 +1,5 @@
 /** The conditions that each type of data has, with the queries that they make. */
-import { dayOf, nextDay, startOfDay } from "./days.js";
+import { dayOf, nextDay, startOfDay } from "../time/days.js";
 import type { DataType } from "./settings.js";
 
 /** A query of MongoDB for one key, such as `{ $gte: 30 }`. */

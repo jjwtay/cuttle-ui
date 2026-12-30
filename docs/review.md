@@ -18,7 +18,7 @@ One report for each problem is easiest to follow. Small things are welcome.
 
 ## Splitting the work
 
-One framework for each person works best: someone who uses it every day sees what others miss. A framework takes the 43 components in two colors.
+One framework for each person works best: someone who uses it every day sees what others miss. A framework takes the 44 components in two colors.
 
 These need only one person each, in any theme:
 
@@ -41,6 +41,7 @@ Please do not report these, unless they look bad:
 - **iOS has switches and fields with an edge,** and a blue that is a bit darker. Its own have too little contrast. Our time picker is a list there too, and not a wheel.
 - **The tab bar** always shows the text of every tab. In Material 2 only the current one has it, unless the app asks for all.
 - **The toolbar at a side** is our own in Bootstrap and iOS. In Material 3 it is the floating one, which the library for the web does not have.
+- **The player** has no original anywhere. It is made from the buttons, the fields, the menus and the slider of each framework.
 - **Letters in a gray avatar** are dark in Material 2, where the original has white ones that are hard to read.
 
 ## Accessibility
@@ -59,6 +60,7 @@ Automatic tests cover contrast, names and roles, but they do not replace a perso
 - Does a row of a tree say its level, whether it is open and whether it is checked? Do you hear when its rows are loading, have come or could not be loaded?
 - Does a cell of a data grid say its column, its row and its text when you go through it with the arrow keys? Do you hear how many rows there are?
 - Does a toolbar say its name and that it is one, and do the arrow keys go through it?
+- Does a player say its time in words on its three sliders, is it quiet while it plays, and do you hear the time when it pauses?
 - Does a tab bar say which page you are on, and what its numbers and dots mean?
 - Do you hear when a data grid is loading rows from a server, how many there are, and what went wrong?
 - Does Alt with the left arrow on a header of a data grid make a column narrower, without the browser going back a page?

@@ -1,5 +1,6 @@
 /** From the styles of its list, breadcrumb, nav and table. The pagination and the app bar are ours. */
-import { ink, space, strong } from "../../internal/css.js";
+import { ink, mix, space, strong } from "../../internal/css.js";
+import { attachedPlayer } from "../player.js";
 import { skinnyBar } from "../skinny.js";
 import { innerLine, skinnyToolbar } from "../toolbar.js";
 import { WIDE } from "../../internal/tab-bar/wide.js";
@@ -58,6 +59,15 @@ export const toolbar = `
   [data-size="small"]:is([data-side="top"], [data-side="bottom"]) ::slotted(cuttle-divider) { margin: 0 ${space(4)}; }
   ${skinnyToolbar}
   ${innerLine("1px solid var(--cuttle-color-border)")}
+`;
+/** For the player. The framework has none: its toolbar, with its slider in it. */
+export const player = `
+  [part="base"] { --_ring: 3px; ${text} }
+  [part="track"] { background-color: var(--cuttle-border-control); }
+  [part="thumb"] { border: 1px solid var(--cuttle-border-control); box-shadow: inset 0 0 0 var(--_ring) var(--cuttle-color-surface); }
+  ${attachedPlayer("1px solid var(--cuttle-color-border)")}
+  [data-size="small"] { --_ring: 2px; }
+  [part="loading"]::part(track) { stroke: ${mix("currentColor", "35%")}; }
 `;
 /** For the navigation. */
 export const nav = `[part="base"] { padding: ${space(4)} ${space(8)}; }`;

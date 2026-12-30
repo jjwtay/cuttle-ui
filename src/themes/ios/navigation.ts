@@ -1,5 +1,6 @@
 /** The list and the app bar of iOS 26, and what looks like their parts: navigation, table, grid and tree. */
 import { ink, space, strong } from "../../internal/css.js";
+import { floatingPlayer } from "../player.js";
 import { skinnyBar } from "../skinny.js";
 import { floating, skinnyToolbar } from "../toolbar.js";
 import { SAFE } from "../../internal/safe-area.js";
@@ -76,6 +77,17 @@ export const toolbar = `
   [part="base"] { --_pad: ${space(6)}; --_ends: ${space(6)}; gap: ${space(4)}; ${glass("75%")} }
   ${solidGlass('[part="base"]')}
   ${skinnyToolbar}
+`;
+/** For the player: a card of glass, as the one of Music while something plays. Its slider is of iOS. */
+export const player = `
+  [part="base"] { --_thumb: 28px; --_tall: 18px; ${glass("75%")} font-size: 0.9375rem; line-height: 1.25rem; }
+  ${solidGlass('[part="base"]')}
+  [part="track"] { background-color: ${ink("calc(12% * var(--cuttle-color-tint-scale))")}; }
+  [part="fill"] { background-color: var(--cuttle-color-primary); }
+  [part="thumb"] { border: 1px solid var(--cuttle-border-control); background-color: white; box-shadow: var(--cuttle-shadow-2); }
+  ${floatingPlayer({ away: 12, round: 28 })}
+  [data-size="small"] { --_thumb: 20px; --_tall: 14px; }
+  @container (max-width: 400px) { [part="line"] { --_thumb: 20px; --_tall: 14px; } }
 `;
 
 /** For the breadcrumb. */

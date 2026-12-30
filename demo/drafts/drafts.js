@@ -40,7 +40,7 @@ for (const control of [theme, color])
 
 const only = query.get("only");
 if (only) root.dataset.only = only;
-const drafts = ["player", "ribbon"].filter((name) => !only || name === only);
+const drafts = ["ribbon"].filter((name) => !only || name === only);
 for (const section of document.querySelectorAll("section"))
   section.hidden = !drafts.includes(section.id);
 await Promise.all(

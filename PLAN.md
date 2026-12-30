@@ -157,7 +157,7 @@ Each widget is its own feature, starting from a written plan and reference image
 4. More, for apps that show much data. Each is planned, and what is not built waits for the maintainer. `demo/drafts/` has a draft of those to look at. In this order, because the later ones use the earlier ones:
    1. Extra small buttons, skinny bars, and a toolbar for the sides of a page. They are built. See [the plan](plans/bars.md)
    2. A field for a date and a time together, `<cuttle-date-time-picker>`. It is built. See [the plan](plans/date-time-picker.md)
-   3. A player, that goes through a period of data. See [the plan](plans/player.md)
+   3. A player, that goes through a period of data, `<cuttle-player>`. It is built. Live data comes later. See [the plan](plans/player.md)
    4. A ribbon, that takes the place of the app bar. See [the plan](plans/ribbon.md)
 5. WYSIWYG editor, last
 

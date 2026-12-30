@@ -28,7 +28,9 @@ const STATES = [
   "focused",
   "indeterminate",
   "invalid",
+  "playing",
   "selected",
+  "waiting",
 ] as const;
 
 /** The base of every component. */

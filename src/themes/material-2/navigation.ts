@@ -1,5 +1,6 @@
 /** From `ListItemButton.js`, `Breadcrumbs.js`, `PaginationItem.js`, `AppBar.js` and `TableCell.js`. */
 import { ink, mix, space, strong, tint } from "../../internal/css.js";
+import { attachedPlayer } from "../player.js";
 import { skinnyBar } from "../skinny.js";
 import { skinnyToolbar } from "../toolbar.js";
 import { WIDE } from "../../internal/tab-bar/wide.js";
@@ -79,6 +80,14 @@ export const toolbar = `
     box-shadow: var(--cuttle-shadow-1);
   }
   ${skinnyToolbar}
+`;
+/** For the player. The framework has none: the bar of its toolbar, with its slider in it. */
+export const player = `
+  [part="base"] { background-color: ${mix("white", "5%", "var(--cuttle-color-surface)")}; box-shadow: var(--cuttle-shadow-3); ${text} font-size: 0.875rem; }
+  [part="track"] { background-color: ${mix(PRIMARY, "38%", "var(--cuttle-color-surface)")}; }
+  [part="thumb"] { box-shadow: var(--cuttle-shadow-1); }
+  ${attachedPlayer("0 solid")}
+  [part="base"] { --_edge: 0px; }
 `;
 /** For the navigation. */
 export const nav = `[part="base"] { padding: ${space(8)} 0; }`;

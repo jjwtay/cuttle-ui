@@ -1,5 +1,6 @@
 /** From `list-group`, `breadcrumb`, `pagination`, `navbar`, `nav-pills` and `table`. */
 import { ink, mix, space, strong } from "../../internal/css.js";
+import { attachedPlayer } from "../player.js";
 import { skinnyBar } from "../skinny.js";
 import { innerLine, skinnyToolbar } from "../toolbar.js";
 import { WIDE } from "../../internal/tab-bar/wide.js";
@@ -75,6 +76,14 @@ export const toolbar = `
   }
   ${skinnyToolbar}
   ${innerLine(LINE)}
+`;
+/** For the player. The framework has none: its navbar, with its range and the bar of its progress. */
+export const player = `
+  [part="base"] { --_track: 6px; background-color: ${ink("3%", "var(--cuttle-color-surface)")}; font-size: 0.875rem; }
+  [part="bar"] { --_bar-decoration: none; }
+  [part="track"] { background-color: ${ink("10%", "var(--cuttle-color-surface)")}; }
+  :is([part="fill"], [part="thumb"]) { background-color: var(--cuttle-color-primary); }
+  ${attachedPlayer(LINE)}
 `;
 /** For the navigation: `nav-pills` that lie under each other. */
 export const nav = "";

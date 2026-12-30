@@ -1,5 +1,6 @@
 /** From the tokens of `list`, `navigation-drawer`, `top-app-bar` and others. The rest is made of those. */
 import { ink, mix, space, strong } from "../../internal/css.js";
+import { floatingPlayer } from "../player.js";
 import { skinnyBar } from "../skinny.js";
 import { floating, skinnyToolbar } from "../toolbar.js";
 import { WIDE } from "../../internal/tab-bar/wide.js";
@@ -71,6 +72,12 @@ export const toolbar = `
     box-shadow: var(--cuttle-shadow-3);
   }
   ${skinnyToolbar}
+`;
+/** For the player. The framework has none: a card as its floating toolbar, with its slider in it. */
+export const player = `
+  [part="base"] { background-color: ${MENU}; box-shadow: var(--cuttle-shadow-2); ${body} }
+  [part="track"] { background-color: ${mix("var(--cuttle-color-primary-text)", "24%", "var(--cuttle-color-surface)")}; }
+  ${floatingPlayer({ away: 12, round: 28 })}
 `;
 /** For the navigation. */
 export const nav = `[part="base"] { padding: ${space(12)}; }`;

@@ -23,6 +23,7 @@ import "../src/list.js";
 import "../src/menu.js";
 import "../src/nav.js";
 import "../src/pagination.js";
+import "../src/player.js";
 import "../src/popover.js";
 import "../src/progress.js";
 import "../src/radio-group.js";

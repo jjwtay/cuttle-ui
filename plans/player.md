@@ -1,6 +1,6 @@
 # Plan: a player for data
 
-Status: **proposed, and waits for the maintainer.** A working draft is in `demo/drafts/`, under "Player".
+Status: **built,** as `<cuttle-player>`. The [guide](../docs/player.md) says how to use it. Live data is left for later.
 
 A clock that goes through a period, and the charts, maps and tables of an app follow it. The reader chooses the start and the end, presses play, and sees how the data changes. It is not for video.
 
@@ -70,7 +70,7 @@ What is in `tools` goes on to the next line when there is no room.
 
 ### The clock
 
-- **`speed`** is how much faster than real time it goes: `3600` is one hour in a second. The player writes it as "1 h/s", and in full in its menu. `speeds` is the list to choose from.
+- **`speed`** is how much faster than real time it goes: `3600` is one hour in a second. The player writes it as the language does, such as "1 hr/s", and in full in its menu. `speeds` is the list to choose from.
 - **It counts the time that has gone by,** and not the frames. So it is as fast on every screen, and a slow app skips something and does not fall behind.
 - **It rests while its tab is hidden,** and goes on where it was.
 - **It waits for data:** while the app sets `waiting`, the clock stands still and shows that it loads. It goes on by itself.
@@ -87,7 +87,8 @@ What is in `tools` goes on to the next line when there is no room.
 | `speed`, `speeds`      | See above                                                                      |
 | `step`                 | How far one step goes, and an arrow key                                        |
 | `span`, `spans`        | How much before the clock shows: `0` for all of it, or a time such as one hour |
-| `playing`, `waiting`   | Whether it plays, and whether it waits for data                                |
+| `playing`, `waiting`   | Whether it plays, only to read, and whether it waits for data                  |
+| `from`                 | Where what shows begins, only to read                                          |
 | `loop`, `open`, `size` | Whether it starts again, whether it is open, and `small` for skinny            |
 | `bars`, `marks`        | What to draw on the timeline                                                   |
 | `time-zone`, `locale`  | As in the data grid                                                            |
@@ -95,7 +96,7 @@ What is in `tools` goes on to the next line when there is no room.
 | Event                         | When                                                                                                                                    |
 | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | `cuttle-time`                 | The clock has moved, by playing or by the reader. Once for a frame at most. `detail` has `time`, and `from` for where what shows begins |
-| `change`                      | The reader has chosen another period, and let go                                                                                        |
+| `cuttle-period`               | The reader has chosen another period, and let go. `detail` has `start` and `end`                                                        |
 | `cuttle-play`, `cuttle-pause` | It starts or stops. An app can stop `cuttle-play`, for example to load something first                                                  |
 | `cuttle-open`, `cuttle-close` | It opens or closes                                                                                                                      |
 
@@ -122,6 +123,19 @@ No framework has one, so it is made from the parts of each: its buttons, fields,
 
 It needs [the date and time field](date-time-picker.md) and [the extra small buttons](bars.md) first.
 
+All of it is built.
+
+## What building it showed
+
+- **`cuttle-period` and not `change`.** An app puts its own controls in the slots, and the `change` of a switch there also reaches a listener on the player. An event of its own cannot be mistaken for that.
+- **What shows has no menu until the app gives `spans`.** It only does something when the app uses `from`, and a menu that does nothing is worse than none.
+- **A menu needed items of which one is chosen.** `<cuttle-menu-item type="radio">` is new, for every menu.
+- **A step has a default that fits the data,** a round time that is about a 300th of it. Five minutes, as in the draft, is one for a day.
+- **The edges stop at round times** while they are dragged, on the clock of the time zone. Otherwise the fields would show something else than what is chosen.
+- **On a phone** the time breaks between the day and the hour, and the buttons for a step are gone. The arrow keys and the timeline do the same.
+- **A button of an app in the bar** gets the size of ours without saying so.
+- **The line of the clock** in the timeline can only be taken at its top. It starts on the first edge, and would cover it. A press anywhere else brings it there.
+
 ## Not in this plan
 
 - **Live data,** that goes on while new data comes in. It only adds to the API, as another end for the period
@@ -129,9 +143,9 @@ It needs [the date and time field](date-time-picker.md) and [the extra small but
 - **Playing backwards**
 - **The charts and maps themselves**
 
-## For the maintainer to decide
+## Decided by the maintainer
 
-1. **Where the menus of an app go:** in the open form, at the right of the period. The switch in the draft shows the place.
-2. **"Users who add their own menus"** are the developers who make an app with it. A reader who puts together their own menu while using the app would be something else, and much larger.
+1. **Where the menus of an app go:** in the open form, at the right of the period.
+2. **The developer who makes an app adds them.** Readers do not put together menus of their own.
 3. **What shows** is everything since the start, unless the reader chooses otherwise.
 4. **Live data** comes later.

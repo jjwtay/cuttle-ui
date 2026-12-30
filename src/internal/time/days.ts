@@ -20,7 +20,8 @@ const formatOf = (zone: string): Intl.DateTimeFormat => {
 };
 
 /** What a clock in the time zone shows, as if it were UTC. */
-const clockAt = (time: number, zone: string): number => {
+export const clockAt = (time: number, zone: string): number => {
+  if (Number.isNaN(time)) return time;
   const parts = Object.fromEntries(
     formatOf(zone)
       .formatToParts(time)

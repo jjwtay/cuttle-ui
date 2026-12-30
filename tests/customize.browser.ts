@@ -4,6 +4,7 @@ import { page } from "vitest/browser";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { COMPONENT_NAMES } from "../src/internal/theme-registry.js";
+import type { CuttlePlayer } from "../src/player.js";
 import { setStyleTheme } from "../src/theme.js";
 import { inside, mount, rendered } from "./helpers.js";
 import { THEMES } from "./themes.js";
@@ -101,6 +102,26 @@ const collect = async (name: string): Promise<Record<"parts" | "slots" | "states
   for (const html of markupOf(name)) {
     const element = await mount(html, `cuttle-${name}`);
     look(element);
+    if (name === "player") {
+      // Lists are not attributes.
+      Object.assign(element, {
+        min: 1,
+        max: 9e7,
+        time: 2,
+        open: true,
+        waiting: false,
+        spans: [0, 1],
+        bars: [1],
+        marks: [{ time: 3, label: "A" }],
+      });
+      await vi.waitFor(() => inside(element, '[part="timeline"]'));
+      await rendered(element);
+      look(element);
+      (element as CuttlePlayer).play();
+      await rendered(element);
+      look(element);
+      element.remove();
+    }
     if (name === "grid-header") {
       // The grid gives it this.
       Reflect.set(element, "header", {
@@ -200,7 +221,7 @@ const collect = async (name: string): Promise<Record<"parts" | "slots" | "states
   };
 };
 const STATES =
-  "active checked current disabled endless expanded filled focused indeterminate invalid loading open selected".split(
+  "active checked current disabled endless expanded filled focused indeterminate invalid loading open playing selected waiting".split(
     " ",
   );
 

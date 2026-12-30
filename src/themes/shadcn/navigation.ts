@@ -1,5 +1,6 @@
 /** From `item.tsx`, `breadcrumb.tsx`, `pagination.tsx`, `sidebar.tsx` and `table.tsx`. */
 import { ink, space, tint } from "../../internal/css.js";
+import { attachedPlayer } from "../player.js";
 import { skinnyBar } from "../skinny.js";
 import { innerLine, skinnyToolbar } from "../toolbar.js";
 import { WIDE } from "../../internal/tab-bar/wide.js";
@@ -54,6 +55,13 @@ export const toolbar = `
   [part="base"] { --_pad: ${space(6)}; --_ends: ${space(8)}; gap: ${space(4)}; }
   ${skinnyToolbar}
   ${innerLine("1px solid var(--cuttle-color-border)")}
+`;
+/** For the player. The framework has none: its slider, in a bar with its line. */
+export const player = `
+  [part="base"] { --_track: 6px; ${text} }
+  [part="track"] { background-color: ${ink("10%", "var(--cuttle-color-surface)")}; }
+  [part="thumb"] { border: 1px solid var(--cuttle-color-primary-text); background-color: white; box-shadow: var(--cuttle-shadow-2); }
+  ${attachedPlayer("1px solid var(--cuttle-color-border)")}
 `;
 /** For the navigation: the sidebar. */
 export const nav = `[part="base"] { padding: ${space(8)}; }`;

@@ -40,6 +40,7 @@
     "./dist/menu.js",
     "./dist/nav.js",
     "./dist/pagination.js",
+    "./dist/player.js",
     "./dist/popover.js",
     "./dist/progress.js",
     "./dist/radio-group.js",
@@ -83,6 +84,7 @@
     "./src/menu.ts",
     "./src/nav.ts",
     "./src/pagination.ts",
+    "./src/player.ts",
     "./src/popover.ts",
     "./src/progress.ts",
     "./src/radio-group.ts",
@@ -202,6 +204,10 @@
     "./pagination.js": {
       "types": "./dist/pagination.d.ts",
       "import": "./dist/pagination.js"
+    },
+    "./player.js": {
+      "types": "./dist/player.d.ts",
+      "import": "./dist/player.js"
     },
     "./popover.js": {
       "types": "./dist/popover.d.ts",

@@ -41,6 +41,7 @@ import type { CuttleList, CuttleListItem } from "./list.js";
 import type { CuttleMenu, CuttleMenuDivider, CuttleMenuGroup, CuttleMenuItem } from "./menu.js";
 import type { CuttleNav, CuttleNavGroup, CuttleNavItem } from "./nav.js";
 import type { CuttlePagination } from "./pagination.js";
+import type { CuttlePlayer, PlayerPeriodDetail, PlayerTimeDetail } from "./player.js";
 import type { CuttlePopover } from "./popover.js";
 import type { CuttleProgress } from "./progress.js";
 import type { CuttleRadio, CuttleRadioGroup } from "./radio-group.js";
@@ -85,6 +86,12 @@ interface MenuEvents extends OpenEvents {
 
 interface OpenEvents extends Closing {
   "oncuttle-open": (event: CustomEvent) => void;
+}
+interface PlayerEvents extends OpenEvents {
+  "oncuttle-play": (event: CustomEvent) => void;
+  "oncuttle-pause": (event: CustomEvent) => void;
+  "oncuttle-time": (event: CustomEvent<PlayerTimeDetail>) => void;
+  "oncuttle-period": (event: CustomEvent<PlayerPeriodDetail>) => void;
 }
 interface TreeEvents extends Closing<TreeToggleDetail> {
   "oncuttle-open": (event: CustomEvent<TreeToggleDetail>) => void;
@@ -228,6 +235,30 @@ declare module "react" {
         | "pageLabel"
         | "previousLabel"
         | "nextLabel"
+      >;
+      "cuttle-player": Props<
+        CuttlePlayer,
+        | "min"
+        | "max"
+        | "start"
+        | "end"
+        | "time"
+        | "speed"
+        | "speeds"
+        | "step"
+        | "span"
+        | "spans"
+        | "waiting"
+        | "loop"
+        | "open"
+        | "size"
+        | "bars"
+        | "marks"
+        | "timeZone"
+        | "locale"
+        | "label"
+        | "labels",
+        PlayerEvents
       >;
       "cuttle-popover": Props<CuttlePopover, "open" | "side" | "align" | "label", OpenEvents>;
       "cuttle-skeleton": Props<CuttleSkeleton, "shape">;

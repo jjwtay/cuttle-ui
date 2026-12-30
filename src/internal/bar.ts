@@ -8,7 +8,9 @@ export type BarSize = "small" | "medium";
 export type ToolbarSide = "start" | "end" | "top" | "bottom";
 
 const TOOLBAR = "cuttle-toolbar";
-const BARS = `cuttle-app-bar, ${TOOLBAR}`;
+/** Only what is in its slot `end` is in the bar. The rest shows above it. */
+const PLAYER = "cuttle-player";
+const BARS = `cuttle-app-bar, ${TOOLBAR}, ${PLAYER}`;
 const FOLLOWERS = "cuttle-button, cuttle-toggle-group";
 /** What opens has room of its own. Only the button that opens it is in the bar. */
 const OPENING = "cuttle-dialog, cuttle-drawer, cuttle-menu, cuttle-popover";
@@ -18,6 +20,7 @@ export const showsIn = (bar: Element, element: Element): boolean => {
   let inner = element;
   for (let outer = inner.parentElement; outer && inner !== bar; outer = inner.parentElement) {
     if (outer.matches(OPENING) && inner.slot !== "trigger") return false;
+    if (outer.matches(PLAYER) && inner.slot !== "end") return false;
     inner = outer;
   }
   return true;
@@ -30,14 +33,16 @@ const barOf = (element: Element, bars: string): Element | undefined => {
 
 /**
  * The size that a button in a bar is drawn with. One with the standard size does not fit in a
- * skinny bar. With another size, the page has chosen it.
+ * skinny bar, and the buttons of a player are small. With another size, the page has chosen it.
  */
 export const sizeInBar = <Size extends string>(
   element: Element,
   size: Size,
-): Size | "extra-small" => {
+): Size | "small" | "extra-small" => {
   if (size !== "medium") return size;
-  return barOf(element, BARS)?.getAttribute("size") === "small" ? "extra-small" : size;
+  const bar = barOf(element, BARS);
+  if (bar?.getAttribute("size") === "small") return "extra-small";
+  return bar?.matches(PLAYER) ? "small" : size;
 };
 
 /** The side of the toolbar that an element is in. */
