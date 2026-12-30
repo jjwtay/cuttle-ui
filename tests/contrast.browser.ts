@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { INTENTS } from "../src/internal/variables.js";
 import { setStyleTheme } from "../src/theme.js";
+import { ios } from "../src/themes/ios.js";
 import { THEMES } from "./themes.js";
 
 type Color = readonly [number, number, number, number];
@@ -55,7 +56,7 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-describe.each(THEMES)("the contrast in $name", (theme) => {
+describe.each([...THEMES, ios])("the contrast in $name", (theme) => {
   it.each(Object.keys(theme.colors))("is enough everywhere in %s", (color) => {
     setStyleTheme(theme);
     document.body.innerHTML = `<div data-cuttle-color="${color}"></div>`;

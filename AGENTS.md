@@ -40,6 +40,7 @@ One package at the root of the repository. It is not a monorepo.
 ├── tests/                    # Unit, type-level and browser tests mirroring src/
 ├── demo/                     # Not published
 │   ├── playground/           # Live, editable examples of every component, with dropdowns for the themes. No build step
+│   ├── phone/                # A small app in two drawn phones: the theme for iOS beside Material 3
 │   ├── originals/            # The original components of the frameworks, to compare with. Has its own package.json
 │   └── react/, angular/, vue/, svelte/  # The same small app in each. Each has its own package.json
 ├── docs/                     # The documentation site, in VitePress: guides for users. The playground is put into it
