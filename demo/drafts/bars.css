@@ -1,0 +1,123 @@
+/* A draft of `<cuttle-toolbar>` at a side, and of the skinny bars. */
+#bars .window {
+  height: 480px;
+}
+#bars .middle {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.toolbar {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 4px;
+  align-items: stretch;
+  box-sizing: border-box;
+  padding: 6px;
+  overflow: auto;
+  background: var(--cuttle-color-surface);
+  scrollbar-width: none;
+}
+.toolbar[data-side="start"] {
+  border-inline-end: 1px solid var(--cuttle-color-border);
+}
+.toolbar[data-side="end"] {
+  border-inline-start: 1px solid var(--cuttle-color-border);
+}
+.toolbar .end {
+  display: contents;
+}
+.toolbar .end > :first-child {
+  margin-top: auto;
+}
+.toolbar cuttle-divider {
+  align-self: stretch;
+  margin: 2px;
+}
+.toolbar cuttle-button::part(base) {
+  width: 100%;
+}
+.toolbar:not([data-text]) .word {
+  display: none;
+}
+.toolbar[data-text] cuttle-button::part(base) {
+  justify-content: flex-start;
+}
+[data-skinny] .toolbar {
+  gap: 2px;
+  padding: 4px;
+}
+[data-skinny] cuttle-app-bar::part(base) {
+  gap: 4px;
+  min-height: 32px;
+  padding: 0 6px;
+}
+[data-skinny] cuttle-app-bar::part(title) {
+  margin-inline-end: 8px;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+[data-skinny] cuttle-app-bar::part(content),
+[data-skinny] cuttle-app-bar::part(end) {
+  gap: 2px;
+}
+.panel {
+  box-sizing: border-box;
+  flex: none;
+  width: 220px;
+  padding: 12px;
+  border-inline-start: 1px solid var(--cuttle-color-border);
+  background: var(--cuttle-color-surface);
+}
+.panel[hidden] {
+  display: none;
+}
+.panel h3,
+.panel p {
+  margin: 0 0 8px;
+  font-size: 0.875rem;
+}
+#bars .page {
+  display: grid;
+  place-content: center;
+  color: var(--cuttle-color-on-surface-muted);
+  text-align: center;
+}
+
+/* Material 2 has paper with a shadow, and not a line. */
+[data-theme="material-2"] .toolbar {
+  z-index: 1;
+  border: 0;
+  box-shadow: var(--cuttle-shadow-1);
+}
+/* Material 3 and iOS have bars that float. */
+:is([data-theme="material-3"], [data-theme="ios"]) .middle {
+  background: color-mix(in srgb, var(--cuttle-color-on-surface) 4%, var(--cuttle-color-surface));
+}
+:is([data-theme="material-3"], [data-theme="ios"]) .toolbar {
+  align-self: center;
+  max-height: calc(100% - 24px);
+  margin: 12px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--cuttle-color-surface-raised);
+  box-shadow: var(--cuttle-shadow-2);
+}
+:is([data-theme="material-3"], [data-theme="ios"]) .toolbar[data-text] {
+  border-radius: 24px;
+}
+:is([data-theme="material-3"], [data-theme="ios"]) .toolbar .end > :first-child {
+  margin-top: 0;
+}
+:is([data-theme="material-3"], [data-theme="ios"]) .panel {
+  align-self: stretch;
+  margin: 12px 0;
+  border: 0;
+  border-radius: 20px;
+  background: var(--cuttle-color-surface-raised);
+}
+[data-theme="bootstrap"] .toolbar cuttle-button::part(base) {
+  text-decoration: none;
+}

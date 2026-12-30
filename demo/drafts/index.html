@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cuttle: drafts to look at</title>
+    <link rel="icon" type="image/svg+xml" href="../../docs/public/logo.svg" />
+    <link rel="stylesheet" href="./drafts.css" />
+    <link rel="stylesheet" href="./bars.css" />
+    <link rel="stylesheet" href="./date-time.css" />
+    <link rel="stylesheet" href="./ribbon.css" />
+    <link rel="stylesheet" href="./player.css" />
+    <script type="importmap">
+      { "imports": { "cuttle-ui/": "../../dist/" } }
+    </script>
+    <script type="module" src="./drafts.js"></script>
+  </head>
+  <body>
+    <header class="page-bar">
+      <strong>Drafts</strong>
+      <nav aria-label="Drafts">
+        <a href="#bars">Skinny and side bars</a>
+        <a href="#date-time">Date and time</a>
+        <a href="#player">Player</a>
+        <a href="#ribbon">Ribbon</a>
+      </nav>
+      <cuttle-select id="theme" aria-label="Theme" size="small">
+        <cuttle-option value="material-2">Material 2</cuttle-option>
+        <cuttle-option value="material-3">Material 3</cuttle-option>
+        <cuttle-option value="bootstrap">Bootstrap</cuttle-option>
+        <cuttle-option value="shadcn">Tailwind (shadcn/ui)</cuttle-option>
+        <cuttle-option value="fluent">Fluent</cuttle-option>
+        <cuttle-option value="ios">iOS</cuttle-option>
+      </cuttle-select>
+      <cuttle-toggle-group id="color" aria-label="Colors" size="small">
+        <cuttle-toggle value="light">Light</cuttle-toggle>
+        <cuttle-toggle value="dark">Dark</cuttle-toggle>
+      </cuttle-toggle-group>
+    </header>
+    <main>
+      <section id="bars">
+        <h2>Skinny bars, extra small buttons, and toolbars at the sides</h2>
+        <p>Press the tools. The buttons at the right open a panel beside them.</p>
+        <div class="options"></div>
+        <div class="stage"></div>
+      </section>
+      <section id="date-time">
+        <h2>Date and time in one field</h2>
+        <p>
+          Press the field. Days and times are in one popup, and it stays open until you are done.
+        </p>
+        <div class="stage"></div>
+      </section>
+      <section id="player">
+        <h2>Player</h2>
+        <p>
+          Press play: the chart and the numbers follow. Then open it with the arrow at its end, drag
+          on the timeline, and drag the two edges of the period.
+        </p>
+        <div class="options"></div>
+        <div class="stage"></div>
+      </section>
+      <section id="ribbon">
+        <h2>Ribbon</h2>
+        <p>
+          Try the three heights and the widths. Groups on the right get smaller first, and end as
+          one button. The tab "Chart" only shows while a chart is chosen: press the chart.
+        </p>
+        <div class="options"></div>
+        <div class="stage"></div>
+      </section>
+    </main>
+  </body>
+</html>

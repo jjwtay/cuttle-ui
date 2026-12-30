@@ -152,8 +152,13 @@ Each widget is its own feature, starting from a written plan and reference image
 
 1. Searchable select, for one or several choices, with several shown as removable chips. It goes first, because later widgets such as the data grid can use it. It is built, as `<cuttle-combobox>`. See [its plan](plans/searchable-select.md)
 2. Date range picker, because it can use our calendar. It is built. See [its plan](plans/date-range-picker.md). Then the tree view, as `<cuttle-tree>`: it is built. See [its plan](plans/tree-view.md)
-3. Further widgets, in increasing difficulty (TBD), starting with the data grid, `<cuttle-data-grid>`: our own, without an engine. The first version is built: it shows data, sorts, lets a reader choose rows and change widths, keeps columns in view, filters, and has a toolbar, an export and pages. It takes rows from a server too. The reader can move its columns. Editing cells comes later. See [its plan](plans/data-grid.md)
-4. WYSIWYG editor, last
+3. The data grid, `<cuttle-data-grid>`: our own, without an engine. The first version is built: it shows data, sorts, lets a reader choose rows and change widths, keeps columns in view, filters, and has a toolbar, an export and pages. It takes rows from a server too. The reader can move its columns. Editing cells comes later. See [its plan](plans/data-grid.md)
+4. More, for apps that show much data. Each is planned, and waits for the maintainer. `demo/drafts/` has a draft of all of them to look at. In this order, because the later ones use the earlier ones:
+   1. Extra small buttons and skinny bars, and then a toolbar for the sides of a page. See [the plan](plans/bars.md)
+   2. A field for a date and a time together. See [the plan](plans/date-time-picker.md)
+   3. A player, that goes through a period of data. See [the plan](plans/player.md)
+   4. A ribbon, that takes the place of the app bar. See [the plan](plans/ribbon.md)
+5. WYSIWYG editor, last
 
 ### 3. Widget platform (separate library)
 
@@ -176,4 +181,3 @@ Loads components into one UI from a configuration file, with each `src` pointing
 ## Open questions
 
 - Which shadcn/ui style should we match? The paper test used `new-york`.
-- Besides the data grid, which enterprise widgets come between the searchable select and the WYSIWYG editor?

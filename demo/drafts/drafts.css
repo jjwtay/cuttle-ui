@@ -1,0 +1,125 @@
+/* The page around the drafts, and the drawn windows that they are in. */
+:root {
+  background: var(--cuttle-color-surface);
+  color: var(--cuttle-color-on-surface);
+  font: 16px/1.5 var(--cuttle-font-family);
+  scroll-padding-top: 72px;
+}
+body {
+  margin: 0;
+}
+.page-bar {
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  align-items: center;
+  padding: 8px 24px;
+  border-bottom: 1px solid var(--cuttle-color-border);
+  background: var(--cuttle-color-surface);
+}
+.page-bar nav {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.page-bar a {
+  color: var(--cuttle-color-primary-text);
+}
+#theme {
+  width: 210px;
+}
+main {
+  display: grid;
+  gap: 72px;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 32px 24px 120px;
+}
+section {
+  min-width: 0;
+}
+h2 {
+  margin: 0;
+  font-size: 1.375rem;
+  line-height: 1.3;
+}
+section > p {
+  max-width: 70ch;
+  margin: 4px 0 16px;
+  color: var(--cuttle-color-on-surface-muted);
+}
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+/* Only one draft, for the page with all themes. */
+[data-only] .page-bar,
+[data-only] section > :not(.stage),
+[data-only] section[hidden] {
+  display: none;
+}
+[data-only] main {
+  padding: 12px;
+}
+
+/* A window with a small app in it. */
+.window {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow: clip;
+  border: 1px solid var(--cuttle-color-border);
+  border-radius: 10px;
+  background: var(--cuttle-color-surface);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 14%);
+  font-size: 0.875rem;
+}
+.window .page {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 16px;
+  background: color-mix(in srgb, var(--cuttle-color-on-surface) 4%, var(--cuttle-color-surface));
+}
+svg:not([class]) {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The extra small button: 24px high in every theme, the smallest that WCAG 2.2 AA allows. */
+cuttle-button.xs::part(base) {
+  gap: 4px;
+  min-width: 0;
+  height: 24px;
+  min-height: 0;
+  padding: 0 7px;
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+cuttle-button.xs[icon-only]::part(base) {
+  width: 24px;
+  padding: 0;
+}
+cuttle-button.xs svg {
+  width: 16px;
+  height: 16px;
+  margin-inline: 0;
+}
+[data-theme="bootstrap"] cuttle-button.xs::part(base),
+[data-theme="shadcn"] cuttle-button.xs::part(base) {
+  border-radius: 4px;
+}
+[data-theme="bootstrap"] cuttle-button.xs::part(base) {
+  text-decoration: none;
+}
