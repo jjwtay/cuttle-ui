@@ -69,6 +69,9 @@ const REFRESH = 30_000;
 const PAUSE = 100;
 /** Firefox does not make anything much higher, in pixels. */
 const HIGHEST = 16_000_000;
+/** How far a pointer moves before it selects text, in pixels. */
+const DRAG = 4;
+
 /** How many rows a reader can choose. */
 export type GridChoose = "none" | "one" | "several";
 
@@ -1197,7 +1200,7 @@ export class CuttleDataGrid extends CuttleElement {
     const names = `cell cell-${turn}${isChosen ? " cell-selected" : ""}`;
     if (this.choose === "none") element.removeAttribute("aria-selected");
     else element.setAttribute("aria-selected", String(isChosen));
-    element.toggleAttribute("data-choosable", this.choose === "one" && canChoose);
+    element.toggleAttribute("data-choosable", this.choose !== "none" && canChoose);
     if (this.choose !== "none" && !canChoose)
       this.#warn(
         `A row without "${this.rowKey}" cannot be chosen. Set row-key to a key that has it.`,
@@ -1330,6 +1333,8 @@ export class CuttleDataGrid extends CuttleElement {
 
   readonly #pressed = (event: PointerEvent): void => {
     this.#isPressed = true;
+    // A finger scrolls instead of selecting text.
+    this.#pressedAt = event.pointerType === "touch" ? undefined : event;
     this.#filterPopup.pressed(event);
     // Only the button looks pressed then, and not the header around it.
     const isOnFilter = isForFilter(event);
@@ -1427,7 +1432,7 @@ export class CuttleDataGrid extends CuttleElement {
       void this.#filterPopup.open(key);
     } else if (event.key === " ") {
       event.preventDefault();
-      // In another cell it chooses, which a click there does not always do.
+      // In another cell it only chooses, and is not a press.
       if (place.row === 0 || this.#isBox(place)) this.#press(place, event);
       else this.#act(place, event);
     } else if (event.key === "a" && (event.ctrlKey || event.metaKey) && this.#lead) {
@@ -1451,6 +1456,15 @@ export class CuttleDataGrid extends CuttleElement {
     if (event.type === "dblclick") this.#tell(place, event);
     else this.#press(place, event);
   };
+  /** Where the pointer went down. */
+  #pressedAt: { readonly clientX: number; readonly clientY: number } | undefined;
+  /** Whether the pointer moved since it went down, to select text. */
+  #isDrag({ clientX, clientY, detail }: MouseEvent): boolean {
+    const from = this.#pressedAt;
+    // The click of a script has no place.
+    if (!from || detail === 0) return false;
+    return Math.hypot(clientX - from.clientX, clientY - from.clientY) > DRAG;
+  }
   /** Whether it is the place of a checkbox. */
   #isBox({ column }: Place): boolean {
     return this.#lead === 1 && column === 0;
@@ -1464,7 +1478,13 @@ export class CuttleDataGrid extends CuttleElement {
   /** Tells the page about a press, and does what it is for, unless the page stops it. */
   #press(place: Place, event: MouseEvent | KeyboardEvent): void {
     if (!this.#tell(place, event)) return;
-    if (place.row === 0 || this.#isBox(place) || this.choose === "one") this.#act(place, event);
+    const isOnText = this.choose === "several" && place.row > 0 && !this.#isBox(place);
+    if (isOnText && event instanceof MouseEvent) {
+      if (this.#isDrag(event)) return;
+      // With shift, the browser has selected the text up to here.
+      if (event.shiftKey) getSelection()?.removeAllRanges();
+    }
+    this.#act(place, event);
   }
   /** Whether the page lets it go on. */
   #tell(place: Place, event: MouseEvent | KeyboardEvent): boolean {

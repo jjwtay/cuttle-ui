@@ -490,7 +490,7 @@ export const dataGrid = {
     },
     {
       title: "Choosing several rows",
-      text: "Press a checkbox, and with shift all from the last one. The one in the header is for all rows. With the keyboard: space, shift with space, and Ctrl + A.",
+      text: "Press a row or its checkbox, and with shift all from the last one. Dragging over text still selects it. The one in the header is for all rows. With the keyboard: space, shift with space, and Ctrl + A.",
       code: `${GRID(' choose="several"')}
 <p id="chosen">2 chosen</p>
 

@@ -1,5 +1,5 @@
 /** The styles of a data grid that are the same in every theme. */
-import { space } from "../css.js";
+import { mix, space } from "../css.js";
 import { popupBase, popupForcedColors } from "../popup/styles.js";
 
 /**
@@ -52,9 +52,12 @@ export const dataGridBase = `
   }
   [part="header-row"] { height: var(--cuttle-grid-header-height, var(--_head)); }
   [part~="row"] { --_tint: transparent; position: absolute; height: var(--cuttle-grid-row-height, var(--_row)); }
-  /* The tint is over the background of a cell, which can be that of the page, and behind its text. */
-  [part~="row"] > .cell { position: relative; isolation: isolate; }
-  [part~="row"] > .cell::before { position: absolute; z-index: -1; inset: 0; background-color: var(--_tint); content: ""; }
+  /* The tint is over the background of a cell, which can be that of the page, and behind its text.
+     Not a pseudo-element: with one, text cannot be selected up to its end. */
+  [part~="row"] > .cell {
+    box-shadow: inset 0 0 0 100vmax var(--_press, transparent), inset 0 0 0 100vmax var(--_tint);
+  }
+  [data-choosable]:active { --_press: ${mix("currentColor", "18%")}; }
   /* The room beside the last column, when all have a width. */
   [part~="row"]::after { display: var(--_rest, none); background-color: var(--_tint); content: ""; }
   /* Its edge is partly outside it. What is in it can use the room beside it, and no more. */
@@ -203,7 +206,7 @@ export const dataGridForcedColors = `
   .cell:focus-visible, [part="checkbox"]:focus-visible { outline-color: Highlight; }
   [part~="row"][aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   [part="resizer"]::after { background-color: ButtonText; }
-  [aria-selected="true"] > .cell::before, [part~="row"][aria-selected="true"]::after { background: Highlight; }
+  [part~="row"][aria-selected="true"] { --_tint: Highlight; }
   [aria-selected="true"] > .cell > * { color: HighlightText; }
   [aria-selected="true"] .cell:focus-visible { outline-color: HighlightText; }
   [part="checkbox"] { border-color: ButtonText; }

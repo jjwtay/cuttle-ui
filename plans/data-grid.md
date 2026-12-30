@@ -457,7 +457,7 @@ In Chromium, Firefox and WebKit, in small trials without themes:
 - The order is only calculated again when something that it depends on changes. So choosing a row does not sort 100,000 rows.
 - The focus follows its row when the order changes.
 - A checkbox has the focus itself, and not the cell around it. Then a screen reader says whether it is checked.
-- With `choose="one"` a press on a row chooses it. With `several`, only its checkbox and the keyboard do, so that a reader can select text.
+- A press anywhere on a row chooses it, and with `several` also lets it go again, as its checkbox does. Dragging over text only selects the text. A page that does something else with a press stops `cuttle-click` when it has a `key`, and then only the checkbox chooses. Until December 2026 a press on a row with a checkbox did nothing, which looked broken.
 - A column that is hidden can still be sorted.
 
 ### What step 3 showed
@@ -522,7 +522,7 @@ In Chromium, Firefox and WebKit, in small trials without themes:
 - The toolbar and the pages divide their room between what is in them. `toolbar-content` and `pages-content` are parts, so CSS can change it.
 - The guide says what a filter looks like, and not which database it comes from: that does not matter to a reader of it.
 - **A page can style even and odd rows, chosen rows and single columns,** because rows, cells and headers have more than one part name: `cell-even`, `row-selected`, `column-price`. The names of the columns come from their keys.
-- The color of a hovered or chosen row is a layer in each cell, over its background and behind its text. So it also shows over the colors of a page. What stays in view inherits the background of its row.
+- The color of a hovered or chosen row is an inset shadow in each cell, over its background and behind its text. It is not a pseudo-element: with one, a reader could not select a text up to its end. So it also shows over the colors of a page. What stays in view inherits the background of its row.
 - **A page sets the height of the rows and the headers, and the room in a cell, with variables:** `--cuttle-grid-row-height`, `--cuttle-grid-header-height` and `--cuttle-grid-cell-padding`. All rows keep the same height. Rows that grow with their text would make a long grid slower.
 - **`cuttle-click` and `cuttle-dblclick`** say what the reader presses: a cell or a header, with its row, key and value. One event is for cells and rows, because both would always come together. `cuttle-click` comes before the grid sorts or chooses, and can stop that. Enter in a cell sends it too. What is in a cell and can have the focus keeps its own events.
 - **The reader pins a column in the menu with the columns.** A button beside each goes from nowhere to the start, to the end, and back. A third control in the header would be too much there. `pinned` in `state` only has what is different from the settings of the app, with `none` for a column that the reader has let go.

@@ -166,6 +166,115 @@ describe("a press in a data grid", () => {
   });
 });
 
+describe("a press on a row with checkboxes", () => {
+  const FOUR = [1, 2, 3, 4].map((id) => ({ id, name: `Person number ${id}`, price: id }));
+  const several = (properties: Partial<CuttleDataGrid> = {}): ReturnType<typeof grid> =>
+    grid({ choose: "several", rows: FOUR, ...properties });
+
+  it("chooses it, and lets it go again, and tells the page in order", async () => {
+    const { element } = await several();
+    const order: string[] = [];
+    for (const type of ["cuttle-click", "input", "change"])
+      element.addEventListener(type, () => order.push(type));
+    await userEvent.click(cellAt(element, 2, 3));
+    expect(element.values).toEqual([2]);
+    expect(order).toEqual(["cuttle-click", "input", "change"]);
+    await userEvent.click(cellAt(element, 1, 2));
+    expect(element.values).toEqual([2, 1]);
+    await userEvent.click(cellAt(element, 2, 2));
+    expect(element.values).toEqual([1]);
+  });
+  it("chooses all from the last one with shift, and selects no text", async () => {
+    const { element } = await several();
+    await userEvent.click(cellAt(element, 1, 3));
+    await userEvent.click(cellAt(element, 3, 3), { modifiers: ["Shift"] });
+    expect(element.values).toEqual([1, 2, 3]);
+    expect(getSelection()?.toString()).toBe("");
+  });
+  it("does not choose when the reader drags over text, in one cell or more", async () => {
+    const { element } = await several();
+    const cell = cellAt(element, 2, 3);
+    const y = 15;
+    await userEvent.dragAndDrop(cell, cell, {
+      sourcePosition: { x: 12, y },
+      targetPosition: { x: 80, y },
+    });
+    await userEvent.dragAndDrop(cell, cellAt(element, 2, 4), {
+      sourcePosition: { x: 12, y },
+      targetPosition: { x: 20, y },
+    });
+    expect(element.values).toEqual([]);
+    getSelection()?.removeAllRanges();
+    await userEvent.click(cell);
+    expect(element.values).toEqual([2]);
+  });
+  it.each(["none", "one", "several"] as const)(
+    "lets the reader select the text of a cell, also past its end and its start, with %s",
+    async (choose) => {
+      const { element } = await several({ choose });
+      const cell = cellAt(element, 2, choose === "several" ? 3 : 2);
+      const text = inside(element, '[aria-rowindex="3"] [aria-colindex="2"] .text');
+      const at = choose === "several" ? cell.querySelector<HTMLElement>(".text") : text;
+      const { left } = cell.getBoundingClientRect();
+      const words = at?.getBoundingClientRect();
+      if (!words) throw new Error("There is no text");
+      const y = cell.offsetHeight / 2;
+      const [start, end] = [words.left - left, words.right - left];
+      for (const [from, to] of [
+        [start + 1, end + 8],
+        [end - 1, start - 5],
+      ] as const) {
+        getSelection()?.removeAllRanges();
+        await userEvent.dragAndDrop(cell, cell, {
+          sourcePosition: { x: from, y },
+          targetPosition: { x: to, y },
+          steps: 8,
+        });
+        expect(getSelection()?.toString().trim()).toBe(at?.textContent);
+      }
+    },
+  );
+  it("only chooses with the checkbox when the page stops the others", async () => {
+    const { element } = await several();
+    element.addEventListener("cuttle-click", (event) => {
+      if ((event as CustomEvent<GridClickDetail>).detail.key) event.preventDefault();
+    });
+    await userEvent.click(cellAt(element, 1, 3));
+    expect(element.values).toEqual([]);
+    await userEvent.click(cellAt(element, 1, 1));
+    expect(element.values).toEqual([1]);
+  });
+  it("leaves a link in a cell alone", async () => {
+    const { element } = await several({ defaultCell: "test-link-cell" });
+    const link = element.querySelector("a");
+    if (!link) throw new Error("There is no widget");
+    await userEvent.click(link);
+    expect(element.values).toEqual([]);
+  });
+  it("shows a hand where a press chooses, and only there", async () => {
+    const { element } = await several();
+    const cursor = (): string => getComputedStyle(cellAt(element, 1, 3)).cursor;
+    expect(cursor()).toBe("pointer");
+    for (const [choose, expected] of [
+      ["one", "pointer"],
+      ["none", "auto"],
+    ] as const) {
+      element.choose = choose;
+      await settle(element);
+      expect(getComputedStyle(inside(element, '[aria-rowindex="2"]')).cursor).toBe(expected);
+    }
+  });
+  it("chooses nothing without a choice, but still tells the page", async () => {
+    const { element, told } = await several({ choose: "none" });
+    const changes: Event[] = [];
+    element.addEventListener("change", (event) => changes.push(event));
+    await userEvent.click(cellAt(element, 1, 2));
+    expect(told).toHaveLength(1);
+    expect(element.values).toEqual([]);
+    expect(changes).toEqual([]);
+  });
+});
+
 describe("the keyboard in a data grid", () => {
   it("presses a cell with Enter, once, and a header with Enter and space", async () => {
     const { element, told } = await grid();

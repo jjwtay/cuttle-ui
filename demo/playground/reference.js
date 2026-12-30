@@ -975,7 +975,7 @@ export const REFERENCE = {
       striped: [YES, "Every other row has a background"],
       choose: [
         "none, one, several",
-        "How many rows can be chosen. Several have checkboxes. Default: none",
+        "How many rows can be chosen, with a press on the row. Several have checkboxes too. Default: none",
       ],
       "row-key": ["text", "The key that tells rows apart. Default: id"],
       "time-zone": ["Europe/Oslo, UTC+3…", "Of all times. Default: that of the reader"],

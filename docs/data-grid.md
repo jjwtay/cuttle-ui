@@ -157,6 +157,8 @@ grid.addEventListener("cuttle-click", ({ detail }) => {
 - **Without a `key`** it was on a checkbox, or beside the last column.
 - **Enter in a cell counts as a press,** so what you do works with a keyboard. In a cell with a link or a button, Enter goes to that instead. Space chooses the row.
 - **`preventDefault()` stops what the grid does:** sorting, or choosing a row.
+- **It comes with every `choose`.** With `none` the grid does nothing with a press on a row, so it is all yours. With `one` and `several` the press also chooses the row, and `input` and `change` come after it, when the choice is another one.
+- **To open a row and choose with the checkbox,** stop the event when it has a `key`.
 - **A button or a link in a cell** does its own thing, and the grid says nothing.
 - **`detail.event`** is the event of the browser, such as for `ctrlKey`.
 

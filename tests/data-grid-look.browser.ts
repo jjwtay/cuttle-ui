@@ -55,8 +55,13 @@ const cellAt = (element: Element, row: number, column: number): HTMLElement => {
   if (!cell) throw new Error("There is no cell");
   return cell;
 };
-const fill = (element: Element, pseudo?: string): string =>
-  getComputedStyle(element, pseudo).backgroundColor;
+/** The color of a row in a cell: the last of its inset shadows, over its background. */
+const tint = (cell: Element): string =>
+  getComputedStyle(cell)
+    .boxShadow.split(/(?<=inset), /)
+    .at(-1)
+    ?.replace(/ 0px 0px 0px .*$/, "") ?? "";
+const fill = (element: Element): string => getComputedStyle(element).backgroundColor;
 
 describe("the look of one table", () => {
   it("has other colors for even and odd rows, and leaves other tables alone", async () => {
@@ -148,11 +153,8 @@ describe("the look of one table", () => {
       for (const column of [1, 2, 3]) {
         const cell = cellAt(element, 2, column);
         expect(fill(cell)).toBe(RED);
-        expect(fill(cell, "::before")).not.toBe(NONE);
-        expect(fill(cellAt(element, 1, column), "::before")).toBe(NONE);
-        // Behind the text, and over the background.
-        expect(getComputedStyle(cell, "::before").zIndex).toBe("-1");
-        expect(getComputedStyle(cell).isolation).toBe("isolate");
+        expect(tint(cell)).not.toBe(NONE);
+        expect(tint(cellAt(element, 1, column))).toBe(NONE);
       }
     },
   );
@@ -169,12 +171,12 @@ describe("the look of one table", () => {
     async (_, theme) => {
       setStyleTheme(theme);
       const element = await grid("", { choose: "one", values: [3] });
-      const plain = fill(cellAt(element, 3, 1), "::before");
+      const plain = tint(cellAt(element, 3, 1));
       element.striped = true;
       await settle(element);
-      expect(fill(cellAt(element, 3, 1), "::before")).toBe(plain);
-      expect(fill(cellAt(element, 1, 1), "::before")).not.toBe(plain);
-      expect(fill(cellAt(element, 1, 1), "::before")).not.toBe(NONE);
+      expect(tint(cellAt(element, 3, 1))).toBe(plain);
+      expect(tint(cellAt(element, 1, 1))).not.toBe(plain);
+      expect(tint(cellAt(element, 1, 1))).not.toBe(NONE);
     },
   );
   it("has a title in the middle of its bar", async () => {
@@ -196,7 +198,7 @@ describe("the look of one table", () => {
     });
     const rest = getComputedStyle(rowAt(element, 2), "::after");
     expect(Number.parseFloat(rest.width)).toBeGreaterThan(300);
-    expect(rest.backgroundColor).toBe(fill(cellAt(element, 2, 2), "::before"));
+    expect(rest.backgroundColor).toBe(tint(cellAt(element, 2, 2)));
     expect(cellAt(element, 2, 2).getBoundingClientRect().width).toBe(100);
   });
 });
