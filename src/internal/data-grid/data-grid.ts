@@ -1453,6 +1453,8 @@ export class CuttleDataGrid extends CuttleElement {
     const inside = cell ? path.slice(0, path.indexOf(cell)) : [];
     const isOther = inside.some((one) => one instanceof Element && isFocusable(one));
     if (isOther && !isBox) return;
+    // Selecting text is not a press.
+    if (place.row > 0 && !isBox && this.#isDrag(event)) return;
     if (event.type === "dblclick") this.#tell(place, event);
     else this.#press(place, event);
   };
@@ -1479,11 +1481,9 @@ export class CuttleDataGrid extends CuttleElement {
   #press(place: Place, event: MouseEvent | KeyboardEvent): void {
     if (!this.#tell(place, event)) return;
     const isOnText = this.choose === "several" && place.row > 0 && !this.#isBox(place);
-    if (isOnText && event instanceof MouseEvent) {
-      if (this.#isDrag(event)) return;
-      // With shift, the browser has selected the text up to here.
-      if (event.shiftKey) getSelection()?.removeAllRanges();
-    }
+    // With shift, the browser has selected the text up to here.
+    if (isOnText && event instanceof MouseEvent && event.shiftKey)
+      getSelection()?.removeAllRanges();
     this.#act(place, event);
   }
   /** Whether the page lets it go on. */

@@ -159,6 +159,7 @@ grid.addEventListener("cuttle-click", ({ detail }) => {
 - **`preventDefault()` stops what the grid does:** sorting, or choosing a row.
 - **It comes with every `choose`.** With `none` the grid does nothing with a press on a row, so it is all yours. With `one` and `several` the press also chooses the row, and `input` and `change` come after it, when the choice is another one.
 - **To open a row and choose with the checkbox,** stop the event when it has a `key`.
+- **Dragging over text** selects it, and is not a press.
 - **A button or a link in a cell** does its own thing, and the grid says nothing.
 - **`detail.event`** is the event of the browser, such as for `ctrlKey`.
 

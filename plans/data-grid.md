@@ -457,7 +457,7 @@ In Chromium, Firefox and WebKit, in small trials without themes:
 - The order is only calculated again when something that it depends on changes. So choosing a row does not sort 100,000 rows.
 - The focus follows its row when the order changes.
 - A checkbox has the focus itself, and not the cell around it. Then a screen reader says whether it is checked.
-- A press anywhere on a row chooses it, and with `several` also lets it go again, as its checkbox does. Dragging over text only selects the text. A page that does something else with a press stops `cuttle-click` when it has a `key`, and then only the checkbox chooses. Until December 2026 a press on a row with a checkbox did nothing, which looked broken.
+- A press anywhere on a row chooses it, and with `several` also lets it go again, as its checkbox does. Dragging over text only selects the text, and sends no `cuttle-click`, with every `choose`. A page that does something else with a press stops `cuttle-click` when it has a `key`, and then only the checkbox chooses. Until December 2026 a press on a row with a checkbox did nothing, which looked broken.
 - A column that is hidden can still be sorted.
 
 ### What step 3 showed

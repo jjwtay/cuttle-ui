@@ -234,6 +234,32 @@ describe("a press on a row with checkboxes", () => {
       }
     },
   );
+  it.each(["none", "one", "several"] as const)(
+    "tells the page nothing when the reader drags over text, with %s",
+    async (choose) => {
+      const { element, told } = await several({ choose });
+      const at = choose === "several" ? 3 : 2;
+      const cell = cellAt(element, 2, at);
+      const sourcePosition = { x: 12, y: 15 };
+      for (const to of [cell, cellAt(element, 2, at + 1)])
+        await userEvent.dragAndDrop(cell, to, { sourcePosition, targetPosition: { x: 80, y: 15 } });
+      expect(told).toEqual([]);
+      expect(element.values).toEqual([]);
+      // A hand is never quite still.
+      await userEvent.dragAndDrop(cell, cell, { sourcePosition, targetPosition: { x: 14, y: 16 } });
+      expect(told).toHaveLength(1);
+    },
+  );
+  it("still sorts when the mouse moves on a header", async () => {
+    const { element, told } = await several();
+    const header = cellAt(element, 0, 3);
+    await userEvent.dragAndDrop(header, header, {
+      sourcePosition: { x: 40, y: 15 },
+      targetPosition: { x: 60, y: 15 },
+    });
+    expect(told).toHaveLength(1);
+    expect(element.state.sort).toEqual({ name: 1 });
+  });
   it("only chooses with the checkbox when the page stops the others", async () => {
     const { element } = await several();
     element.addEventListener("cuttle-click", (event) => {
