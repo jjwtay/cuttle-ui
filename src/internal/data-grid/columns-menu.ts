@@ -56,8 +56,13 @@ export class GridColumns extends GridPart {
   #pressed: { readonly key: string; readonly parts: readonly string[] } | undefined;
   protected override readonly css = `${iconStyles}
     :host { display: inline-block; }
-    .menu { display: flex; flex-direction: column; gap: ${space(8)}; min-width: 200px; }
-    .list { display: flex; flex-direction: column; gap: ${space(8)}; max-height: 320px; padding: ${space(4)}; overflow: auto; }
+    /* Only what is under the search scrolls. With hardly any room all of it does, or nothing is left for the list. */
+    cuttle-popover::part(content) { display: flex; flex-direction: column; }
+    .menu { display: flex; flex-direction: column; gap: ${space(8)}; min-width: 200px; min-height: 160px; }
+    [part="search"] { flex: none; }
+    .rest { display: flex; flex-direction: column; gap: ${space(8)}; min-height: 0; max-height: 360px; padding: ${space(4)}; overflow: auto; }
+    .rest > * { flex: none; }
+    .list { display: flex; flex-direction: column; gap: ${space(8)}; }
     [part="still"] { display: flex; flex-wrap: wrap; align-items: center; gap: ${space(4)}; padding-inline-start: ${space(28)}; color: var(--cuttle-color-on-surface-muted); font-size: 0.875em; }
     .row { display: flex; align-items: center; justify-content: space-between; gap: ${space(8)}; }
     .buttons { display: flex; flex: none; }
@@ -121,29 +126,33 @@ export class GridColumns extends GridPart {
           .value=${this.search}
           @input=${this.#searched}
         ></cuttle-text-field>
-        <div class="list" role="group" aria-label=${labels.columns}>
-          <cuttle-checkbox
-            part="all"
+        <div class="rest">
+          <div class="list" role="group" aria-label=${labels.columns}>
+            <cuttle-checkbox
+              part="all"
+              size="small"
+              .checked=${isAll}
+              .indeterminate=${on > 0 && !isAll}
+              ?disabled=${found.length === 0}
+              @change=${all}
+              >${labels.allColumns}</cuttle-checkbox
+            >
+            ${found.map((column, at) => [
+              at > 0 && column.side !== found[at - 1]?.side
+                ? html`<div part="line"></div>`
+                : nothing,
+              this.#choice(column, labels),
+            ])}
+          </div>
+          <cuttle-button
+            part="reset"
             size="small"
-            .checked=${isAll}
-            .indeterminate=${on > 0 && !isAll}
-            ?disabled=${found.length === 0}
-            @change=${all}
-            >${labels.allColumns}</cuttle-checkbox
+            variant="text"
+            ?disabled=${!isArranged(state)}
+            @click=${this.#reset}
+            >${labels.reset}</cuttle-button
           >
-          ${found.map((column, at) => [
-            at > 0 && column.side !== found[at - 1]?.side ? html`<div part="line"></div>` : nothing,
-            this.#choice(column, labels),
-          ])}
         </div>
-        <cuttle-button
-          part="reset"
-          size="small"
-          variant="text"
-          ?disabled=${!isArranged(state)}
-          @click=${this.#reset}
-          >${labels.reset}</cuttle-button
-        >
         <span class="said" role="status">${this.said}</span>
       </div>
     </cuttle-popover>`;

@@ -1,5 +1,15 @@
-import { afterEach, beforeAll, beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  expectTypeOf,
+  it,
+  onTestFinished,
+  vi,
+} from "vitest";
+import { page as browserPage, userEvent } from "vitest/browser";
 
 import type {
   CellInfo,
@@ -1451,6 +1461,36 @@ describe("the menu with the columns", () => {
     await settle(menu);
     expect(moveOf(menu, "Team", "up")).toHaveProperty("disabled", true);
     expect(moveOf(menu, "Team", "down")).toHaveProperty("disabled", true);
+  });
+  it.each([
+    ["much", 900],
+    ["little", 400],
+  ])("has one scrollbar with %s room, and the field to search in stays", async (_, height) => {
+    await browserPage.viewport(500, height);
+    onTestFinished(() => browserPage.viewport(414, 896));
+    const row = Object.fromEntries(Array.from({ length: 30 }, (__, at) => [`key${at}`, at]));
+    const element = await grid({ rows: [row], toolbar: ["columns"] });
+    const menu = await openColumns(element);
+    const popover = inside(menu, "cuttle-popover");
+    const popup = inside(popover, '[part="popup"]');
+    const search = inside(menu, '[part="search"]');
+    const within = (one: Element): void => {
+      const [box, around] = [one, popup].map((each) => each.getBoundingClientRect());
+      expect(box?.top).toBeGreaterThanOrEqual(around?.top ?? 0);
+      expect(box?.bottom).toBeLessThanOrEqual(around?.bottom ?? 0);
+    };
+    await vi.waitFor(() => within(search));
+    const scrollers = [popup, inside(popover, '[part="content"]'), ...all(menu, "div")].filter(
+      (one) =>
+        /auto|scroll/.test(getComputedStyle(one).overflowY) && one.scrollHeight > one.clientHeight,
+    );
+    expect(scrollers).toHaveLength(1);
+    const { top } = search.getBoundingClientRect();
+    scrollers[0]?.scrollTo(0, 10_000);
+    expect(search.getBoundingClientRect().top).toBe(top);
+    // The rest scrolls, also the button at the end.
+    within(inside(menu, '[part="reset"]'));
+    expect(inside(menu, '[part="all"]').getBoundingClientRect().bottom).toBeLessThan(top);
   });
   it("says that a hidden column still filters", async () => {
     const state = { visible: { team: false }, filters: { team: { $in: ["a"] } } } as const;
