@@ -31,6 +31,7 @@ import { pageAt, pageSizeOf } from "./pages.js";
 import type { GridPage } from "./pages.js";
 import type { GridPaging } from "./pages-bar.js";
 import type { GridTools } from "./tools.js";
+import { orderOf } from "./order.js";
 import { inPlace, pinsOf, pinStyle, placePins } from "./pins.js";
 import type { Covered, Pin } from "./pins.js";
 import { Resizer, usableWidth } from "./resizer.js";
@@ -42,7 +43,7 @@ import { partOf, shownColumnsOf, widthsOf } from "./shown-columns.js";
 import type { ShownColumn } from "./shown-columns.js";
 import { nextSort, sortedRows, withDirection } from "./sorting.js";
 import type { Sort, SortTypes } from "./sorting.js";
-import { withSort, withWidth } from "./state.js";
+import { withoutOrder, withSort, withWidth } from "./state.js";
 import type {
   GridClickDetail,
   GridFilterDetail,
@@ -50,6 +51,7 @@ import type {
   GridPageDetail,
   GridResizeDetail,
   GridSortDetail,
+  GridReorderDetail,
   GridState,
   GridStateDetail,
 } from "./state.js";
@@ -137,7 +139,7 @@ const isOnEdge = (event: Event): boolean =>
  * `checkbox`, `mark`, `skeleton`, `error`, `error-text`, `retry` and `empty`.
  * Events: `cuttle-click` when the reader presses a cell or a header, which can be stopped, and
  * `cuttle-dblclick` for a double click. `input` and `change` when the reader chooses other rows, `cuttle-sort` when the reader
- * sorts, `cuttle-filter` when the reader filters and `cuttle-resize` when the reader changes a width, which can all be stopped. `cuttle-export` comes before the grid makes a file, and can be stopped too. `cuttle-load` when `server` is set and rows are needed. `cuttle-page` when the reader goes to another page, and `cuttle-state` when the reader has changed something in `state`.
+ * sorts, `cuttle-filter` when the reader filters and `cuttle-resize` when the reader changes a width, which can all be stopped. `cuttle-export` comes before the grid makes a file, and can be stopped too. `cuttle-load` when `server` is set and rows are needed. `cuttle-page` when the reader goes to another page, `cuttle-reorder` when the reader has put the columns in another order, and `cuttle-state` when the reader has changed something in `state`.
  */
 export class CuttleDataGrid extends CuttleElement {
   static override properties: Readonly<Record<string, PropertyOptions>> = {
@@ -274,8 +276,10 @@ export class CuttleDataGrid extends CuttleElement {
   declare schema: object | undefined;
   /** The settings of the columns, by the key of the data. */
   declare uiSchema: UiSchema;
-  /** The keys of the columns that come first, in this order. */
-  declare columnOrder: readonly string[];
+  /** What the app has set for `columnOrder`. */
+  #columnOrder: readonly string[] = [];
+  /** The state that shows, or that the reader has just made. Another one was set by the app a moment ago. */
+  #used: GridState | undefined;
   /** Functions that make a text of a value, by the name that `format` has. */
   declare formatters: Formatters;
   /** Tag names of web components for a cell, by the name that `cell` has. */
@@ -471,6 +475,15 @@ export class CuttleDataGrid extends CuttleElement {
   get view(): readonly object[] {
     return this.#present;
   }
+  /** The keys of the columns that come first, in this order. Setting it later wins over the order of the reader. */
+  get columnOrder(): readonly string[] {
+    return this.#columnOrder;
+  }
+  set columnOrder(columnOrder: readonly string[]) {
+    this.#columnOrder = columnOrder;
+    // A page can set a saved state together with this. Then the saved order is the one that counts.
+    if (this.#used?.columnOrder && this.#used === this.state) this.state = withoutOrder(this.state);
+  }
 
   /** The rows of the reader that the grid has. */
   get #present(): readonly object[] {
@@ -522,6 +535,7 @@ export class CuttleDataGrid extends CuttleElement {
     super.willUpdate(changed);
     const has = (names: readonly string[]): boolean => names.some((name) => changed.has(name));
     const language = languageOf(this, this.locale);
+    this.#used = this.state;
     const arranged = JSON.stringify([
       this.state.visible,
       this.state.columnOrder,
@@ -881,6 +895,7 @@ export class CuttleDataGrid extends CuttleElement {
         : undefined,
       language: this.#language,
       columns: this.#known,
+      order: this.#keysInOrder(),
       shown: this.#columns.filter((column) => !isChoose(column)),
       rows: this.server ? this.#present : this.rows,
       view: this.#present,
@@ -1390,9 +1405,20 @@ export class CuttleDataGrid extends CuttleElement {
   }
   /** Keeps what the reader has changed, and tells the page. */
   #change(state: GridState): void {
+    const before = this.#keysInOrder();
     this.state = state;
-    const detail: GridStateDetail = { state };
+    this.#used = state;
+    const columnOrder = this.#keysInOrder();
+    if (columnOrder.some((key, at) => key !== before[at])) {
+      const order: GridReorderDetail = { columnOrder };
+      this.dispatchEvent(new CustomEvent("cuttle-reorder", { detail: order }));
+    }
+    // As it is now, because the app can have answered with another order.
+    const detail: GridStateDetail = { state: this.state };
     this.dispatchEvent(new CustomEvent("cuttle-state", { detail }));
+  }
+  #keysInOrder(): readonly string[] {
+    return orderOf(this.#known, [...(this.state.columnOrder ?? []), ...this.columnOrder]);
   }
   readonly #entered = (event: FocusEvent): void => {
     const wasInside = this.#hasFocus;

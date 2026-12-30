@@ -25,6 +25,7 @@ import type {
   GridFilterDetail,
   GridLoadDetail,
   GridPageDetail,
+  GridReorderDetail,
   GridResizeDetail,
   GridSortDetail,
   GridStateDetail,
@@ -93,6 +94,7 @@ interface GridEvents {
   "oncuttle-filter": (event: CustomEvent<GridFilterDetail>) => void;
   "oncuttle-load": (event: CustomEvent<GridLoadDetail>) => void;
   "oncuttle-page": (event: CustomEvent<GridPageDetail>) => void;
+  "oncuttle-reorder": (event: CustomEvent<GridReorderDetail>) => void;
   "oncuttle-resize": (event: CustomEvent<GridResizeDetail>) => void;
   "oncuttle-sort": (event: CustomEvent<GridSortDetail>) => void;
   "oncuttle-state": (event: CustomEvent<GridStateDetail>) => void;

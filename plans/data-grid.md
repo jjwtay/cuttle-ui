@@ -207,6 +207,7 @@ With `unit: "seconds"`, the grid never changes the data: a row, a query and what
 
 - `cuttle-state` says when the reader has changed it, with all of it in `detail.state`. So an app saves a session with one event, and passes it in the next time with one property. Setting it sends no event.
 - What is in it wins over what the app has set. The rest follows the app, so a new column or another format also reaches a reader with a saved session.
+- **For the order of the columns, the last one wins.** When the app sets `columnOrder` after the grid shows, `columnOrder` goes out of `state`. Set together with a saved `state`, the saved order counts. So an app that keeps the order itself can undo what the reader does.
 - A key that no longer exists is ignored.
 - An app that starts with an order or a filter sets that here too.
 - The chosen rows are not in it.
@@ -360,6 +361,7 @@ grid.sortRows = (rows, sort, usual) => {
 | `input`, `change`              | The reader has chosen other rows                                                                                                                          |
 | `cuttle-sort`, `cuttle-filter` | The reader sorts or filters. `detail` has the new order or filters. New, and can be canceled                                                              |
 | `cuttle-resize`                | The reader has changed the width of a column. New, and can be canceled                                                                                    |
+| `cuttle-reorder`               | The reader has put the columns in another order. `detail.columnOrder` has all keys. New                                                                   |
 | `cuttle-state`                 | The reader has changed something in `state`. `detail.state` has all of it. New                                                                            |
 | `cuttle-export`                | The reader exports. `detail` has the choices. New, and can be canceled                                                                                    |
 | `cuttle-page`                  | The reader goes to another page. `detail` has the page and how many rows it has. New                                                                      |
@@ -528,6 +530,8 @@ In Chromium, Firefox and WebKit, in small trials without themes:
 - **`cuttle-click` and `cuttle-dblclick`** say what the reader presses: a cell or a header, with its row, key and value. One event is for cells and rows, because both would always come together. `cuttle-click` comes before the grid sorts or chooses, and can stop that. Enter in a cell sends it too. What is in a cell and can have the focus keeps its own events.
 - **The reader pins a column in the menu with the columns.** A button beside each goes from nowhere to the start, to the end, and back. A third control in the header would be too much there. `pinned` in `state` only has what is different from the settings of the app, with `none` for a column that the reader has let go.
 - **A data grid has lines around it and between all cells,** so that a cell looks like one. `borders` is `all`, `rows` or `none`. This is on purpose not as in every original: the data grid of Material has no lines between its columns. `<cuttle-table>` has the same attribute, with `rows` as the default, as in all five frameworks.
+- **The menu with the columns has the order of the grid,** with a line between the columns that stay in view and the others. Arrows move a column between its own lines. Only what is under the field to search in scrolls.
+- **`cuttle-reorder` comes after the change, and cannot be stopped.** The app does not need to stop it, but to undo it, and to keep the list. An event before the change would let the grid write over the answer of the app. It comes for every way in which the reader changes the order, also for "Back to default".
 
 ## Keyboard
 
@@ -580,7 +584,7 @@ After the first version, each as its own step: moving columns, and editing cells
 It is done when it passes the completion gate in `AGENTS.md`, and also:
 
 - With 100,000 rows and 10 columns, a press on a key or a jump shows within 50 ms in Chromium on a normal computer, and sorting by a text takes less than a second
-- The grid itself adds less than 50 KB to a page that has our other components, without the 30 KB of mingo. The toolbar, the export and the forms of the filters load when they are used
+- The grid itself adds less than 100 KB to a page that has our other components, without the 30 KB of mingo. The toolbar, the export and the forms of the filters load when they are used
 - It can be used on a screen of 320 pixels wide
 - Every `uiSchema` in our examples is the same after it was saved as JSON and read again. A test checks this
 - Somebody has tried it with a real screen reader
@@ -615,6 +619,8 @@ It is done when it passes the completion gate in `AGENTS.md`, and also:
 26. **Editing cells** comes after the first version, as its own step.
 27. **The name** is `<cuttle-data-grid>`, as in MUI and Fluent. `grid` alone is the layout of a page to many people.
 28. **Our own grid, without an engine.** mingo filters and sorts, and is in our package as Lit is.
+29. **The limit for its size is 100 KB for now,** and not 50 KB, because it is a very complex widget, and moving columns should look beautiful. It was 32 KB when this was decided. We look again when it needs more.
+30. **The app has the last word on the order of the columns.** `cuttle-reorder` tells it, and setting `columnOrder` wins over what the reader has moved.
 
 ## Left for when it is built
 

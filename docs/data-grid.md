@@ -133,6 +133,26 @@ grid.addEventListener("cuttle-state", ({ detail }) => {
 });
 ```
 
+### The order of the columns
+
+The reader moves a column with the arrows in the menu with the columns. `cuttle-reorder` then has the keys of all columns in their new order, also of those that are hidden:
+
+```js
+let order = ["id", "name", "team"];
+grid.columnOrder = order;
+grid.addEventListener("cuttle-reorder", ({ detail }) => {
+  if (detail.columnOrder[0] === "id") order = detail.columnOrder;
+  else grid.columnOrder = order; // Undo it: here id always comes first
+});
+```
+
+- **The last one wins.** When your app sets `columnOrder`, the grid uses that at once, and forgets where the reader has moved columns. Setting it sends no event. The same list again also counts, so that your app can undo a move.
+- **In `state` it is the same.** `state.columnOrder` is there while the order of the reader counts. Set `columnOrder` and a saved `state` together, one right after the other, and the saved order counts. When `columnOrder` comes later, such as from a server, it replaces the saved order.
+- **You do not have to set it back** after the event. When you do, it is your order from then on, and "Back to default" goes to that one.
+- **In React, keep the list out of the component, or in its state.** A new list at every render undoes every move.
+- **It comes after the change,** so it cannot be stopped, and before `cuttle-state`. It also comes when the reader goes back to default.
+- **Pinned columns still show at their edge,** wherever they are in the list.
+
 ### Columns that stay in view
 
 A column with `pinned: "start"` or `pinned: "end"` in `uiSchema` stays at that edge while the others scroll sideways. The reader changes it in the menu of the toolbar, with the pin beside each column: the start, the end, and not at all. What the reader has chosen is `pinned` in `state`.

@@ -37,6 +37,7 @@ export type {
   GridFilterDetail,
   GridLoadDetail,
   GridPageDetail,
+  GridReorderDetail,
   GridResizeDetail,
   GridSortDetail,
   GridState,

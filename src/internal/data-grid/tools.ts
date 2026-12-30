@@ -25,6 +25,8 @@ export interface GridTools {
   /** All columns, and those that show. */
   readonly columns: readonly ShownColumn[];
   readonly shown: readonly ShownColumn[];
+  /** The keys of all columns in their order, also of the checkboxes when the app has put them somewhere. */
+  readonly order: readonly string[];
   readonly rows: readonly object[];
   readonly view: readonly object[];
   readonly values: readonly RowKey[];

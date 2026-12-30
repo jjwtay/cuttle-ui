@@ -453,6 +453,45 @@ export const dataGrid = {
 </script>`,
     },
     {
+      title: "The order of the columns",
+      text: "Open Columns, and move a column with its arrows. The page hears it with cuttle-reorder, and keeps every order in a list of its own. Undo and Team first set columnOrder, and the grid follows: the page always has the last word.",
+      code: `${GRID()}
+<cuttle-button id="undo" size="small" disabled>Undo</cuttle-button>
+<cuttle-button id="team" size="small" variant="outline">Team first</cuttle-button>
+<pre id="order"></pre>
+
+<script type="module">
+  const grid = document.querySelector("cuttle-data-grid");
+  const [undo, team] = ["#undo", "#team"].map((id) => document.querySelector(id));
+  // Every order until now. The last one is what the grid shows.
+  const orders = [["id", "name", "team", "hours", "active", "seen"]];
+
+  const show = () => {
+    document.querySelector("#order").textContent = orders.at(-1).join(", ");
+    undo.disabled = orders.length === 1;
+  };
+  grid.addEventListener("cuttle-reorder", ({ detail }) => {
+    orders.push(detail.columnOrder);
+    show();
+  });
+  undo.addEventListener("click", () => {
+    orders.pop();
+    grid.columnOrder = orders.at(-1);
+    show();
+  });
+  team.addEventListener("click", () => {
+    orders.push(["team", ...orders.at(-1).filter((key) => key !== "team")]);
+    grid.columnOrder = orders.at(-1);
+    show();
+  });
+
+  grid.toolbar = ["columns"];
+  grid.columnOrder = orders[0];
+  grid.rows = ${PEOPLE};
+  show();
+</script>`,
+    },
+    {
       title: "Widths, and columns that stay in view",
       text: "Drag the edge of a header, or press it, move and press again. With the keyboard: Alt and an arrow on the header. To keep a column in view, open Columns and press the pin beside it: once for the start, again for the end, and again to let it go. Name and Total start that way, because the app says so. The arrows there move a column. The list has the order of the grid, with a line between the columns that stay in view and the others, and a column only moves between its own lines.",
       code: `${GRID(' choose="several" striped')}

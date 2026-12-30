@@ -114,6 +114,19 @@ describe("the place of the checkboxes", () => {
     await userEvent.click(boxes(element)[0] ?? element);
     expect(element.values).toHaveLength(3);
   });
+  it("stays where the page has put it when the reader moves a column", async () => {
+    const element = await grid({ columnOrder: ["id", "a", "$choose"], toolbar: ["columns"] });
+    const up = await vi.waitFor(() =>
+      inside(
+        inside(inside(element, "cuttle-grid-toolbar"), "cuttle-grid-columns"),
+        '[part="up"][aria-label="Move up: B"]',
+      ),
+    );
+    up.click();
+    await settle(element);
+    expect(order(element)).toBe("1 b1 [] a1 c1");
+    expect(element.state.columnOrder).toEqual(["id", "b", "$choose", "a", "c"]);
+  });
   it("can be hidden, and the rows can still be chosen", async () => {
     const element = await grid({ uiSchema: { $choose: { hide: true } } });
     expect(boxes(element)).toEqual([]);

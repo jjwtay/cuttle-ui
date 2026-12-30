@@ -1050,7 +1050,10 @@ export const REFERENCE = {
         "For each key, or path such as address.city: title, humanize, type, unit, format, cell, header, sort, filter, filterMenu, derived, hide, width, pinned, pinnable and rowHeader. $choose is the column with the checkboxes",
       ],
       schema: ["JSON Schema", "What the data of one row is. uiSchema wins over it"],
-      columnOrder: ["list of keys", "The columns that come first"],
+      columnOrder: [
+        "list of keys",
+        "The columns that come first. When the page sets it later, it wins over what the reader has moved",
+      ],
       formatters: ["functions by name", "Make a text of the value, the row and the column"],
       cellWidgets: ["tag names by name", "Web components for a cell. They get the property cell"],
       headerWidgets: [
@@ -1115,6 +1118,8 @@ export const REFERENCE = {
       "cuttle-load":
         "With server: rows are needed. detail has the first and the last, from 0, the sort, the filters, a signal for fetch, and show(rows, total) to give them. The method reload() asks for all again",
       "cuttle-page": "The reader goes to another page. detail has the page and the pageSize",
+      "cuttle-reorder":
+        "The reader has put the columns in another order. detail.columnOrder has all keys. Set columnOrder to undo it, or to have another order",
       "cuttle-resize":
         "The reader changes a width. detail has the key and the width. Can be stopped",
       "cuttle-sort": "The reader sorts. detail.sort is the new order. Can be stopped",

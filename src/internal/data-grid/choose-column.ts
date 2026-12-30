@@ -55,6 +55,7 @@ export const withChoose = (
   const side = sideOf(columns, sources);
   const column: ShownColumn = {
     key: CHOOSE_KEY,
+    place: -1,
     title: "",
     description: undefined,
     type: "boolean",

@@ -90,6 +90,13 @@ export class GridColumns extends GridPart {
     if (!this.#pressed) return;
     const { key, parts } = this.#pressed;
     this.#pressed = undefined;
+    const { columns, language, labels } = this.tools;
+    const count = this.#listed.length;
+    const place = this.#listed.findIndex((column) => column.key === key) + 1;
+    const text = fillIn({ ...DEFAULT_LABELS, ...labels }.place, { place, count }, language);
+    // Where it is now, because the app can have put it somewhere else.
+    if (!parts.includes("pin"))
+      this.said = `${columns.find((column) => column.key === key)?.title}: ${text}`;
     const row = this.shadowRoot?.querySelector(`[data-key="${CSS.escape(key)}"]`);
     // At an end one of the two does nothing any longer, and then the other one gets it.
     const [button] = parts
@@ -208,17 +215,14 @@ export class GridColumns extends GridPart {
       aria-label=${name}
       title=${name}
       ?disabled=${isOff}
-      @click=${() => this.#move(key, title, step, labels)}
+      @click=${() => this.#move(key, step)}
       ><span class="icon">${svg(path)}</span></cuttle-button
     >`;
   }
-  #move(key: string, title: string, step: Step, labels: GridLabels): void {
-    const { columns, language, change } = this.tools;
-    const place = this.#listed.findIndex((column) => column.key === key) + 1 + step;
-    const numbers = { place, count: this.#listed.length };
+  #move(key: string, step: Step): void {
+    const { columns, order, change } = this.tools;
     this.#pressed = { key, parts: step === -1 ? ["up", "down"] : ["down", "up"] };
-    this.said = `${title}: ${fillIn(labels.place, numbers, language)}`;
-    change((state) => moved(state, columns, key, step));
+    change((state) => ({ ...state, columnOrder: moved(order, columns, key, step) }));
   }
   #pin(column: ShownColumn, labels: GridLabels): unknown {
     const { side, isShown } = column;
