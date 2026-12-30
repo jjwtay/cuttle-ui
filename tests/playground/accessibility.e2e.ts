@@ -22,7 +22,7 @@ const THEMES = {
 };
 const COLORS = ["light", "dark", "vibrant"];
 const MODULES =
-  "accordion alert app-bar avatar badge breadcrumb button button-group calendar card checkbox chip combobox data-grid date-picker date-range-picker dialog divider drawer file-field list menu nav pagination popover progress radio-group select skeleton slider switch table tabs text-field textarea time-picker toast toggle-group tooltip tree";
+  "accordion alert app-bar avatar badge breadcrumb button button-group calendar card checkbox chip combobox data-grid date-picker date-range-picker dialog divider drawer file-field list menu nav pagination popover progress radio-group select skeleton slider switch tab-bar table tabs text-field textarea time-picker toast toggle-group tooltip tree";
 const INTENTS = ["neutral", "primary", "secondary", "success", "warning", "danger", "info"];
 const AXE = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 
@@ -166,6 +166,11 @@ const DRAWER = `<cuttle-drawer open closable><span slot="title">Title</span>
   <span slot="description">Description</span><cuttle-nav label="Main">
     <cuttle-nav-item href="#a" current>Home</cuttle-nav-item><cuttle-nav-item href="#b">Mail</cuttle-nav-item>
   </cuttle-nav><cuttle-button slot="actions" intent="primary">Save</cuttle-button></cuttle-drawer>`;
+const TAB_BAR = `<p>Text</p><cuttle-tab-bar label="My app">
+  <cuttle-tab-bar-item href="#a" current>${ICON}Home</cuttle-tab-bar-item>
+  <cuttle-tab-bar-item href="#b">${ICON}Mail<cuttle-badge slot="end" size="small" intent="danger" aria-label="3 new">3</cuttle-badge></cuttle-tab-bar-item>
+  <cuttle-tab-bar-item>${ICON}Me<cuttle-badge slot="end" intent="danger" aria-label="New"></cuttle-badge></cuttle-tab-bar-item>
+  <cuttle-tab-bar-item disabled>${ICON}Later</cuttle-tab-bar-item></cuttle-tab-bar>`;
 const DATES = `<cuttle-date-picker label="Day" value="2026-12-24" min="2026-12-05"></cuttle-date-picker>`;
 const PERIOD = `<cuttle-date-range-picker label="Holiday" value="2026-12-24" end="2027-01-03" min="2026-12-05">
   <cuttle-date-shortcut value="2026-12-24" end="2027-01-03">Christmas</cuttle-date-shortcut>
@@ -281,8 +286,14 @@ describe.concurrent.each(
     ["a grid that is loading", SERVER.replace('error="No connection"', "")],
     ["the columns of a grid", COLUMNS],
     ["the export of a grid", EXPORT],
-  ])("finds nothing wrong with %s", async (_, html) => {
+    ["a tab bar", TAB_BAR],
+    ["a tab bar on a phone", TAB_BAR],
+  ])("finds nothing wrong with %s", async (name, html) => {
     const page = await show(html, { theme, color });
+    if (name.endsWith("on a phone")) {
+      await page.setViewportSize({ width: 390, height: 700 });
+      await page.waitForTimeout(400);
+    }
     if (html === COMBOBOX) {
       await page.locator("#input").click();
       await page.keyboard.press("ArrowDown");
@@ -452,6 +463,24 @@ it.concurrent.each(Object.keys(THEMES))(
       await page.mouse.move(0, 0);
       await page.mouse.up();
     }
+    await page.close();
+  },
+);
+
+it.concurrent.each(Object.keys(THEMES))(
+  "a pressed tab of a tab bar shows it in %s",
+  async (theme) => {
+    const page = await show(TAB_BAR, { theme });
+    const tab = page.locator("cuttle-tab-bar-item").nth(1);
+    const shadow = (): Promise<string> =>
+      tab.locator("[part=effects]").evaluate((element) => getComputedStyle(element).boxShadow);
+    await tab.hover();
+    expect(await shadow()).toBe("none");
+    await page.mouse.down();
+    expect(await shadow()).toContain("inset");
+    await page.mouse.move(0, 0);
+    await page.mouse.up();
+    expect(await shadow()).toBe("none");
     await page.close();
   },
 );
@@ -657,6 +686,10 @@ const PAIRS = {
     `<cuttle-nav-item href="#a">A</cuttle-nav-item>`,
     `<cuttle-nav-item href="#a" current>A</cuttle-nav-item>`,
   ],
+  "the current tab of a tab bar": [
+    `<cuttle-tab-bar-item href="#a">A</cuttle-tab-bar-item>`,
+    `<cuttle-tab-bar-item href="#a" current>A</cuttle-tab-bar-item>`,
+  ],
   "the current page": [
     `<cuttle-pagination page="2" pages="3"></cuttle-pagination>`,
     `<cuttle-pagination page="3" pages="4"></cuttle-pagination>`,
@@ -684,6 +717,8 @@ describe.concurrent.each(Object.keys(THEMES))("high contrast mode in %s", (theme
         .join(""),
       { theme, forced: true },
     );
+    // Every pair has to be in the window for its picture.
+    await page.setViewportSize({ width: 800, height: (all.length / 2) * 66 });
     const same: string[] = [];
     for (const [index, name] of Object.keys(PAIRS).entries()) {
       const pictures = [0, 220].map((x) =>
@@ -698,10 +733,13 @@ describe.concurrent.each(Object.keys(THEMES))("high contrast mode in %s", (theme
   });
 
   it("shows the keyboard focus on every control", async ({ expect: check }) => {
-    const page = await show(EVERYTHING + CONTROLS + CONTENT, { theme, forced: true });
+    const page = await show(EVERYTHING + CONTROLS + CONTENT + TAB_BAR, {
+      theme,
+      forced: true,
+    });
     const missing = await page.evaluate(async () => {
       const names =
-        "button checkbox switch text-field textarea select combobox tab toggle slider file-field date-picker date-range-picker time-picker calendar pagination breadcrumb-item nav-item accordion-item tree-item data-grid chip[selectable] list-item[href]".split(
+        "button checkbox switch text-field textarea select combobox tab toggle slider file-field date-picker date-range-picker time-picker calendar pagination breadcrumb-item nav-item tab-bar-item accordion-item tree-item data-grid chip[selectable] list-item[href]".split(
           " ",
         );
       const without: string[] = [];
@@ -746,7 +784,7 @@ describe("the spacing of a theme", () => {
     [0.75, 1.5].map((spacing) => [theme, spacing] as const),
   );
   it.concurrent.for(cases)("in %s can be %f times as large", async ([theme, spacing], context) => {
-    for (const html of [EVERYTHING, CONTENT + CONTROLS, DRAWER, DIALOG, MENU]) {
+    for (const html of [EVERYTHING, CONTENT + CONTROLS, DRAWER, DIALOG, MENU, TAB_BAR]) {
       const usual = await show(html, { theme });
       const before = await cutOff(usual);
       await usual.close();

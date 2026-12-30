@@ -1,5 +1,5 @@
 /** What shows information in Fluent, from the styles of its message bar, toast, badge and others. */
-import { ink, mix, space } from "../../internal/css.js";
+import { dot, ink, mix, space } from "../../internal/css.js";
 
 const text = "font-size: var(--cuttle-font-size-md); line-height: 1.25rem;";
 
@@ -70,6 +70,7 @@ export const badge = `
     color: var(--cuttle-on-intent-soft);
   }
   [data-variant="outline"] { border-color: currentColor; color: var(--cuttle-intent-text); }
+  ${dot(10)}
 `;
 /** For progress. */
 export const progress = `

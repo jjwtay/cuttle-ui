@@ -1,5 +1,6 @@
 /** From `list-group`, `breadcrumb`, `pagination`, `navbar`, `nav-pills` and `table`. */
 import { ink, mix, space, strong } from "../../internal/css.js";
+import { WIDE } from "../../internal/tab-bar/wide.js";
 import { surface } from "./popups.js";
 
 const LINE = "var(--cuttle-border-width) solid var(--cuttle-color-border)";
@@ -78,6 +79,18 @@ export const navGroup = `
   button[part="label"] { gap: ${space(12)}; padding: ${space(8)} ${space(16)}; border-radius: 6px; color: ${LINK}; ${text} }
   @media (hover: hover) { button[part="label"]:hover { background-color: ${HOVER}; } }
   [data-collapsible] [part="items"] { padding-inline-start: ${space(16)}; }
+`;
+/** For the tab bar. Bootstrap has none, so it is made of `navbar` and `nav`. */
+export const tabBar = `[part="base"] { border-top: ${LINE}; background-color: ${ink("3%", "var(--cuttle-color-surface)")}; }`;
+/** For a tab of it. */
+export const tabBarItem = `
+  [part="base"] { --_icon: 24px; min-height: 60px; color: var(--cuttle-color-on-surface-muted); font-size: 0.75rem; line-height: 1.5; transition: color 150ms ease-in-out; }
+  [part="action"] { padding: ${space(4)}; }
+  @media (hover: hover) { [data-usable]:not([data-current]):hover { color: var(--cuttle-color-on-surface); } }
+  [data-current] { color: ${LINK}; font-weight: 700; }
+  [data-disabled] [part="action"] { opacity: 0.5; }
+  ${WIDE} { [part="action"] { column-gap: ${space(8)}; padding: 0 ${space(24)}; font-size: 0.875rem; } }
+  @media (prefers-reduced-motion: reduce) { [part="base"] { transition: none; } }
 `;
 /** For the table. It is in the page, so its rules have the name of the component. */
 export const table = `

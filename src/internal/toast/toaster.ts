@@ -3,6 +3,10 @@ import { CuttleElement } from "../element.js";
 import { html } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
 import { SAFE } from "../safe-area.js";
+import { BAR_BOTTOM } from "../tab-bar/room.js";
+
+/** A bar with tabs has the line at the bottom of a phone behind it. */
+const BOTTOM = `max(${SAFE.bottom}, ${BAR_BOTTOM})`;
 
 const base = `
   :host { display: contents; }
@@ -15,7 +19,7 @@ const base = `
     gap: 8px;
     width: max-content;
     max-width: min(420px, 100vw - 32px - 2 * ${SAFE.inline});
-    max-height: calc(100dvh - 32px - ${SAFE.top} - ${SAFE.bottom});
+    max-height: calc(100dvh - 32px - ${SAFE.top} - ${BOTTOM});
     margin: 0;
     padding: 0;
     overflow: visible;
@@ -25,7 +29,7 @@ const base = `
   }
   [part="base"]:popover-open { display: flex; }
   [data-placement^="top"] { top: calc(16px + ${SAFE.top}); }
-  [data-placement^="bottom"] { bottom: calc(16px + ${SAFE.bottom}); }
+  [data-placement^="bottom"] { bottom: calc(16px + ${BOTTOM}); }
   [data-placement$="start"] { inset-inline-start: calc(16px + ${SAFE.inline}); }
   [data-placement$="end"] { inset-inline-end: calc(16px + ${SAFE.inline}); }
   [data-placement="top"], [data-placement="bottom"] { left: 50%; transform: translateX(-50%); }

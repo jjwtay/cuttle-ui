@@ -1,6 +1,7 @@
 /** From the tokens of `list`, `navigation-drawer`, `top-app-bar` and others. The rest is made of those. */
 import { ink, mix, space, strong } from "../../internal/css.js";
-import { surface } from "./popups.js";
+import { WIDE } from "../../internal/tab-bar/wide.js";
+import { MENU, surface } from "./popups.js";
 import { rippleCss } from "./ripple-css.js";
 
 const LOW = mix("var(--cuttle-color-surface-raised)", "40%", "var(--cuttle-color-surface)");
@@ -72,6 +73,32 @@ export const navGroup = `
   button[part="label"] { border-radius: 99px; }
   @media (hover: hover) { button[part="label"]:hover { background-color: ${ink("8%")}; } }
   [data-collapsible] [part="items"] { padding-inline-start: ${space(12)}; }
+`;
+/** For the tab bar: the tokens of `navigation-bar`. */
+export const tabBar = `[part="base"] { background-color: ${MENU}; }`;
+/** For a tab of it. Beside its text, the shape is around both, as in the newer bar of Android. */
+export const tabBarItem = `
+  [part="base"] { --_icon: 24px; min-height: 80px; color: var(--cuttle-color-on-surface-muted); font-size: 0.75rem; font-weight: 500; line-height: 1rem; }
+  [part="action"] { row-gap: ${space(4)}; padding: ${space(8)} 0 ${space(12)}; }
+  [part="icon"] { width: 64px; height: 32px; border-radius: 99px; transition: background-color var(--cuttle-duration-fast) var(--cuttle-easing); }
+  [data-current] { color: var(--cuttle-color-on-surface); }
+  [data-current] [part="icon"] { ${chosen} }
+  ${WIDE} {
+    [part="action"] { isolation: isolate; position: relative; column-gap: ${space(4)}; padding: 0 ${space(16)}; }
+    [part="icon"] { width: auto; height: auto; }
+    [data-current] [part="icon"] { background-color: transparent; }
+    [data-current] [part="action"] { color: var(--cuttle-color-on-secondary-soft); }
+    [data-current] [part="action"]::before {
+      position: absolute;
+      z-index: -1;
+      inset: calc(50% - 20px) 0;
+      border-radius: 99px;
+      background-color: var(--cuttle-color-secondary-soft);
+      content: "";
+    }
+  }
+  @media (prefers-reduced-motion: reduce) { [part="icon"] { transition: none; } }
+  ${states}
 `;
 /** For the table. It is in the page, so its rules have the name of the component. */
 export const table = `

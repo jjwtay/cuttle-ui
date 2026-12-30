@@ -9,6 +9,7 @@ import "../src/drawer.js";
 import "../src/file-field.js";
 import "../src/menu.js";
 import "../src/switch.js";
+import "../src/tab-bar.js";
 import "../src/table.js";
 import { setStyleTheme } from "../src/theme.js";
 import { ios } from "../src/themes/ios.js";
@@ -44,6 +45,7 @@ const add = async (markup: string): Promise<HTMLElement> => {
 };
 const trackOf = async (markup: string): Promise<string> =>
   getComputedStyle(inside(await add(markup), '[part="track"]')).backgroundColor;
+const textOf = (tab: Element): string => getComputedStyle(inside(tab, '[part="text"]')).color;
 const fillOf = (element: Element): string =>
   layers(getComputedStyle(element).backgroundColor).join();
 const button = (slot: string): string => `<cuttle-button slot="${slot}">A button</cuttle-button>`;
@@ -80,6 +82,26 @@ describe.each(["light", "dark"])("glass in %s", (color) => {
     document.documentElement.style.setProperty("--cuttle-glass", "100%");
     const { backgroundColor } = getComputedStyle(inside(await add(markup), `[part="${part}"]`));
     expect(layers("black", backgroundColor)).toEqual(layers("white", backgroundColor));
+  });
+});
+
+describe.each(["light", "dark", "vibrant"])("the tab bar in %s", (color) => {
+  beforeEach(() => {
+    document.documentElement.dataset["cuttleColor"] = color;
+  });
+
+  it("keeps its text readable on top of anything", async () => {
+    const bar = await add(`<cuttle-tab-bar label="My app">
+      <cuttle-tab-bar-item current>Home</cuttle-tab-bar-item>
+      <cuttle-tab-bar-item>Mail</cuttle-tab-bar-item></cuttle-tab-bar>`);
+    const [current, other] = [...bar.children] as [HTMLElement, HTMLElement];
+    await Promise.all([rendered(current), rendered(other)]);
+    const glass = getComputedStyle(inside(bar, '[part="list"]')).backgroundColor;
+    const shape = getComputedStyle(inside(bar, '[part="indicator"]')).backgroundColor;
+    for (const under of ["black", "white"]) {
+      expect(contrast(layers(textOf(other)), layers(under, glass))).toBeGreaterThan(4.5);
+      expect(contrast(layers(textOf(current)), layers(under, glass, shape))).toBeGreaterThan(4.5);
+    }
   });
 });
 

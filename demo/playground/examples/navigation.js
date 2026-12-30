@@ -331,3 +331,141 @@ export const tree = {
     },
   ],
 };
+
+/** A few lines that stand in for the router of an app. */
+const ROUTER = `<script>
+  // In your app, the router says which page is shown.
+  const bar = document.querySelector("cuttle-tab-bar");
+  bar.addEventListener("click", (event) => {
+    const pressed = event.target.closest("cuttle-tab-bar-item");
+    for (const tab of bar.children) tab.current = tab === pressed;
+  });
+</script>`;
+/** The same icon, but filled. */
+const filled = (name) => icon(name, "current").replace('fill="none"', 'fill="currentColor"');
+
+export const tabBar = {
+  name: "tab-bar",
+  tags: ["cuttle-tab-bar-item"],
+  title: "Tab bar",
+  category: "Navigation",
+  examples: [
+    {
+      title: "Basic",
+      text: "The main pages of an app on a phone. It is always at the bottom of the window, and keeps its own place free at the end of the page. Three to five tabs work best.",
+      original: "tab-bar-basic",
+      width: 390,
+      height: 220,
+      code: `<p>The end of a page is never behind it.</p>
+
+<cuttle-tab-bar label="My app">
+  <cuttle-tab-bar-item href="#home" current>
+    ${icon("home", "start")}
+    Home
+  </cuttle-tab-bar-item>
+  <cuttle-tab-bar-item href="#search">
+    ${icon("search", "start")}
+    Search
+  </cuttle-tab-bar-item>
+  <cuttle-tab-bar-item href="#mail">
+    ${icon("mail", "start")}
+    Mail
+    <cuttle-badge slot="end" size="small" intent="danger" aria-label="3 new">3</cuttle-badge>
+  </cuttle-tab-bar-item>
+  <cuttle-tab-bar-item href="#me">
+    ${icon("person", "start")}
+    Me
+  </cuttle-tab-bar-item>
+</cuttle-tab-bar>
+
+${ROUTER}`,
+    },
+    {
+      title: "Another icon for the current tab",
+      text: "Put a second icon in the slot current, such as a filled one. An empty badge is a dot.",
+      width: 390,
+      height: 180,
+      code: `<cuttle-tab-bar label="My app">
+  <cuttle-tab-bar-item href="#home" current>
+    ${icon("home", "start")}
+    ${filled("home")}
+    Home
+  </cuttle-tab-bar-item>
+  <cuttle-tab-bar-item href="#mail">
+    ${icon("mail", "start")}
+    ${filled("mail")}
+    Mail
+  </cuttle-tab-bar-item>
+  <cuttle-tab-bar-item href="#me">
+    ${icon("person", "start")}
+    ${filled("person")}
+    Me
+    <cuttle-badge slot="end" size="small" intent="danger" aria-label="New"></cuttle-badge>
+  </cuttle-tab-bar-item>
+</cuttle-tab-bar>
+
+${ROUTER}`,
+    },
+    {
+      title: "Buttons",
+      text: "Without an address a tab is a button, and your app listens to click.",
+      width: 390,
+      height: 180,
+      code: `<cuttle-tab-bar label="My app">
+  <cuttle-tab-bar-item current>
+    ${icon("home", "start")}
+    Home
+  </cuttle-tab-bar-item>
+  <cuttle-tab-bar-item>
+    ${icon("mail", "start")}
+    Mail
+  </cuttle-tab-bar-item>
+  <cuttle-tab-bar-item disabled>
+    ${icon("person", "start")}
+    Me
+  </cuttle-tab-bar-item>
+</cuttle-tab-bar>
+
+${ROUTER}`,
+    },
+    {
+      title: "A navigation on a wide window",
+      text: "From 600 pixels on, the tabs are in the middle and the text is beside the icon. Your page can also hide the bar then, and show a navigation. Make the window wider to see it.",
+      height: 260,
+      code: `<style>
+  body { padding: 0; }
+  main { padding: 24px; }
+  cuttle-nav { display: none; }
+  @media (min-width: 600px) {
+    body { display: grid; grid-template-columns: 200px 1fr; }
+    cuttle-nav { display: block; }
+    cuttle-tab-bar { display: none; }
+  }
+</style>
+
+<cuttle-nav label="My app">
+  <cuttle-nav-item href="#home" current>
+    ${icon("home", "start")}
+    Home
+  </cuttle-nav-item>
+  <cuttle-nav-item href="#mail">
+    ${icon("mail", "start")}
+    Mail
+  </cuttle-nav-item>
+</cuttle-nav>
+
+<main>The page.</main>
+
+<cuttle-tab-bar label="My app">
+  <cuttle-tab-bar-item href="#home" current>
+    ${icon("home", "start")}
+    Home
+  </cuttle-tab-bar-item>
+  <cuttle-tab-bar-item href="#mail">
+    ${icon("mail", "start")}
+    Mail
+  </cuttle-tab-bar-item>
+</cuttle-tab-bar>`,
+    },
+  ],
+};

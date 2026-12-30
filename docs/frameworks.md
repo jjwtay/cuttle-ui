@@ -138,9 +138,50 @@ A site that is opened from the home screen can use the whole screen, also behind
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 ```
 
-Our app bar, drawer, dialog, toasts and popups then keep away from the edges that the phone needs for itself. The color of an app bar goes on behind the clock. For your own parts of the page, use `env(safe-area-inset-bottom)` and the others.
+Our app bar, tab bar, drawer, dialog, toasts and popups then keep away from the edges that the phone needs for itself. The color of an app bar goes on behind the clock. For your own parts of the page, use `env(safe-area-inset-bottom)` and the others.
 
 An app bar expects to be at the top of the window. Has your page one somewhere else, then set `--cuttle-safe-top: 0px` on it. The other two are `--cuttle-safe-bottom` and `--cuttle-safe-inline`, for both sides. They need a unit.
+
+## The main pages of an app on a phone
+
+`<cuttle-tab-bar>` puts them at the bottom of the window, one press away. Write it as the last element in `<body>`, or in the outermost element of your app:
+
+```html
+<cuttle-tab-bar label="My app">
+  <cuttle-tab-bar-item href="/" current>
+    <svg slot="start">…</svg>
+    <svg slot="current">…</svg>
+    Home
+  </cuttle-tab-bar-item>
+  <cuttle-tab-bar-item href="/mail">
+    <svg slot="start">…</svg>
+    Mail
+    <cuttle-badge slot="end" size="small" intent="danger" aria-label="3 new">3</cuttle-badge>
+  </cuttle-tab-bar-item>
+</cuttle-tab-bar>
+```
+
+- **Your router says which tab is `current`,** as with `<cuttle-nav>`. To go to the page without loading it again, listen to `click`, call `event.preventDefault()` and tell the router. There are no events of its own.
+- **Three to five tabs** work best, each with an icon and one short word. A tab goes to a page. For something to do, such as adding, use a button in the page.
+- **The end of a page is never behind it.** It keeps its own place free, and toasts appear above it. For something of your own that floats, use `bottom: calc(16px + var(--cuttle-bar-bottom, 0px))`.
+- **A badge says how many.** Give it an `aria-label` that says of what. Without a text it is a dot.
+- **It does not work in an element with `transform`, `filter` or `contain`,** because the browser then places it in that element, and not in the window.
+
+On a wide window the tabs are in the middle, with the text beside the icon. To show a navigation at the side there instead, write both from the same data, and hide one with CSS:
+
+```css
+cuttle-nav {
+  display: none;
+}
+@media (min-width: 600px) {
+  cuttle-nav {
+    display: block;
+  }
+  cuttle-tab-bar {
+    display: none;
+  }
+}
+```
 
 ## Events
 

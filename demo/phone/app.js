@@ -5,6 +5,10 @@ const query = new URLSearchParams(location.search);
 const THEMES = {
   ios: async () => (await import("cuttle-ui/themes/ios.js")).ios,
   "material-3": async () => (await import("cuttle-ui/themes/material-3.js")).material3,
+  "material-2": async () => (await import("cuttle-ui/themes/material-2.js")).material2,
+  bootstrap: async () => (await import("cuttle-ui/themes/bootstrap.js")).bootstrap,
+  shadcn: async () => (await import("cuttle-ui/themes/shadcn.js")).shadcn,
+  fluent: async () => (await import("cuttle-ui/themes/fluent.js")).fluent,
 };
 for (const edge of ["top", "bottom"])
   if (query.has(edge))
@@ -14,10 +18,9 @@ for (const edge of ["top", "bottom"])
     );
 
 const theme = query.get("theme") in THEMES ? query.get("theme") : "ios";
-document.documentElement.dataset.theme = theme;
 setStyleTheme(await THEMES[theme]());
 const NAMES =
-  "app-bar badge button calendar card checkbox dialog list menu progress select slider switch tabs text-field toast";
+  "app-bar badge button calendar card checkbox dialog list menu progress select slider switch tab-bar tabs text-field toast";
 await Promise.all(NAMES.split(" ").map((name) => import(`cuttle-ui/${name}.js`)));
 
 const dialog = document.querySelector("cuttle-dialog");
@@ -35,8 +38,8 @@ document.querySelector("#book").addEventListener("click", () =>
   }),
 );
 
-// The draft of the bar with tabs. Each page keeps how far it was scrolled.
-const tabs = Array.from(document.querySelectorAll(".tab-bar button"));
+// The bar with tabs. Each page keeps how far it was scrolled.
+const tabs = document.querySelectorAll("cuttle-tab-bar-item");
 const pages = document.querySelectorAll("main");
 const scrolled = new Map();
 const title = document.querySelector("cuttle-app-bar [slot=title]");
@@ -46,13 +49,7 @@ const go = (to) => {
   if (from === to) return scrollTo({ top: 0, behavior: "smooth" });
   scrolled.set(from, scrollY);
   for (const page of pages) page.hidden = page.dataset.page !== to;
-  for (const [index, tab] of tabs.entries()) {
-    if (tab.dataset.to !== to) tab.removeAttribute("aria-current");
-    else {
-      tab.setAttribute("aria-current", "page");
-      tab.parentElement.style.setProperty("--current", index);
-    }
-  }
+  for (const tab of tabs) tab.current = tab.dataset.to === to;
   const first = to === "trips";
   title.textContent = first ? "Trip" : "";
   title.previousElementSibling.hidden = !first;

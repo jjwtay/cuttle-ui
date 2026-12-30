@@ -47,6 +47,7 @@ import type { CuttleOption, CuttleSelect } from "./select.js";
 import type { CuttleSkeleton } from "./skeleton.js";
 import type { CuttleSlider } from "./slider.js";
 import type { CuttleSwitch } from "./switch.js";
+import type { CuttleTabBar, CuttleTabBarItem } from "./tab-bar.js";
 import type { CuttleTable } from "./table.js";
 import type { CuttleTab, CuttleTabPanel, CuttleTabs } from "./tabs.js";
 import type { CuttleTextField } from "./text-field.js";
@@ -287,6 +288,8 @@ declare module "react" {
         | "values",
         GridEvents
       >;
+      "cuttle-tab-bar": Props<CuttleTabBar, "label">;
+      "cuttle-tab-bar-item": Props<CuttleTabBarItem, "href" | "current" | "disabled">;
       "cuttle-table": Props<CuttleTable, "size" | "borders" | "striped" | "hover" | "label">;
       "cuttle-time-picker": Props<
         CuttleTimePicker,

@@ -1,6 +1,6 @@
 # Plan: a theme for the iPhone
 
-Status: **decided**. Step 1 is built, and the trial of step 2 waits for a look by the maintainer. The decisions are at the end.
+Status: **decided**. Steps 1 to 4 are built, and step 5 comes next. The decisions are at the end.
 
 A sixth framework theme, `ios`, with the look of the iPhone. An app that is installed from the browser then looks at home there, as it does on Android with Material. A theme alone is not enough for that, so this plan also has the few other things that such an app needs.
 

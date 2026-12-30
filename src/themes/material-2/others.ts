@@ -1,5 +1,5 @@
 /** What shows information in Material UI, from `Alert.js`, `Chip.js`, `Tabs.js`, `Card.js` and others. */
-import { ink, mix, space } from "../../internal/css.js";
+import { dot, ink, mix, space } from "../../internal/css.js";
 import { rippleCss } from "./ripple-css.js";
 
 const SURFACE = "var(--cuttle-color-surface)";
@@ -74,6 +74,7 @@ export const badge = `
   [data-variant="solid"] { background-color: var(--cuttle-intent); color: var(--cuttle-on-intent); }
   [data-variant="soft"] { background-color: var(--cuttle-intent-soft); color: var(--cuttle-on-intent-soft); }
   [data-variant="outline"] { border-color: ${mix("var(--cuttle-intent-text)", "70%")}; color: var(--cuttle-intent-text); }
+  ${dot(8)}
 `;
 
 /** For progress: `LinearProgress.js` and `CircularProgress.js`. */

@@ -1,6 +1,6 @@
 # Plan: the bar with tabs
 
-Status: **waits for the maintainer**. There is a draft to look at in `demo/phone/`, made without a component. This is step 4 of [the plan for iOS](ios-theme.md), and for all six themes.
+Status: **decided and built**, in all six themes. The small app in `demo/phone/` uses it. This is step 4 of [the plan for iOS](ios-theme.md), and for all six themes.
 
 The bar at the bottom of an app on a phone, with an icon and a word for each main page. The reader always sees where they are, and is one press away from the others.
 
@@ -47,8 +47,8 @@ Read in the published packages in December 2026.
 - **Each tab is a link,** or a button without `href`. The page says which one is `current`, as in `<cuttle-nav>`. A router of React, Angular, Vue or Svelte does that already.
 - **It is always at the bottom of the window,** also when the page is short. It keeps its own place free at the end of the page, so that nothing stays hidden behind it. It keeps away from the line at the bottom of a phone.
 - **The icon of the current tab** can be another one, such as a filled one, in the slot `current`. Without it, the same icon stays.
-- **A number or a dot** goes in the slot `end`, and sits on the corner of the icon. An empty badge becomes a dot.
-- **Toasts appear above it,** without anything from the page.
+- **A number or a dot** goes in the slot `end`, and sits on the corner of the icon. An empty badge becomes a dot. Beside the icon it would cover the text, so on a wide window it is after the text.
+- **Toasts appear above it,** without anything from the page. What gets the focus with the keyboard is not behind it either.
 - **On a wide window** the tabs are in the middle, with the text beside the icon. A page that wants a `<cuttle-nav>` there hides the bar with one line of CSS, and we show how.
 - **More than five tabs** get narrower. There is no tab "More": Apple advises against it, because nobody finds what is in it. The guide says to use three to five.
 
@@ -91,9 +91,9 @@ It is done when it passes the completion gate in `AGENTS.md`, and also:
 - **Getting smaller while the reader scrolls,** as some apps in iOS 26 do. It needs a script that follows the scrolling
 - **A round search button beside the bar,** as in iOS 26
 - **A button in the middle that does something,** such as a plus. Apple advises against it
-- **Going to the top when the current tab is pressed.** The draft does it, with one line in the page. The guide for installed apps shows it
+- **Going to the top when the current tab is pressed.** The small app does it, with one line in the page. The guide for installed apps shows it
 
-## Proposed, for the maintainer to decide
+## Decided by the maintainer
 
 1. **No tab "More",** and no limit: with more than five they only get narrower.
 2. **On a wide window the bar stays at the bottom,** and does not turn into something at the side by itself. The page decides.

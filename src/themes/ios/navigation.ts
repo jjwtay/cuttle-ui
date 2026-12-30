@@ -1,6 +1,8 @@
 /** The list and the app bar of iOS 26, and what looks like their parts: navigation, table, grid and tree. */
 import { ink, space, strong } from "../../internal/css.js";
-import { fadeUnderBar, glassButtons } from "./glass.js";
+import { SAFE } from "../../internal/safe-area.js";
+import { WIDE } from "../../internal/tab-bar/wide.js";
+import { fadeUnderBar, glass, glassButtons, solidGlass } from "./glass.js";
 import { surface } from "./popups.js";
 
 const text = "font-size: var(--cuttle-font-size-md); line-height: 1.375rem;";
@@ -11,6 +13,8 @@ const DISABLED = ink("30%");
 /** What is chosen, with a color that its text can be read on. */
 const CHOSEN =
   "background-color: var(--cuttle-color-primary-soft); color: var(--cuttle-color-on-primary-soft);";
+/** Behind the current tab: solid, so that its blue text can be read on any page. */
+const TAB = ink("11%", "var(--cuttle-color-surface-raised)");
 /** The names of the columns of a table. */
 const HEADERS = `color: var(--cuttle-color-on-surface-muted); font-size: 0.8125rem; ${STRONG}`;
 
@@ -110,6 +114,35 @@ export const navGroup = `
   [part="arrow"]:dir(rtl) { rotate: 90deg; }
   [data-open] [part="arrow"] { rotate: 0deg; }
   [data-collapsible] [part="items"] { padding-inline-start: ${space(24)}; }
+`;
+/** For the tab bar: a piece of glass that floats above the page, which fades out at the edge under it. */
+export const tabBar = `
+  [part="base"] { padding: 0 calc(20px + ${SAFE.inline}) max(${SAFE.bottom} - 12px, 12px); pointer-events: none; }
+  [part="base"]::before {
+    position: absolute;
+    z-index: -1;
+    inset: auto 0 0;
+    height: calc(${SAFE.bottom} + 30px);
+    background-image: linear-gradient(transparent, var(--cuttle-color-surface) 80%);
+    content: "";
+  }
+  [part="list"] { padding: ${space(4)}; border-radius: 99px; pointer-events: auto; ${glass("75%")} }
+  ${solidGlass('[part="list"]')}
+  [part="indicator"] {
+    inset-block: ${space(4)};
+    border-radius: 99px;
+    background-color: ${TAB};
+    transition: translate 350ms cubic-bezier(0.32, 0.72, 0, 1), width 350ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  @media (prefers-reduced-motion: reduce) { [part="indicator"] { transition: none; } }
+`;
+/** For a tab of it. Those that are not current are not gray, because they are on glass. */
+export const tabBarItem = `
+  [part="base"] { --_icon: 28px; min-height: 54px; border-radius: 99px; font-size: 0.6875rem; ${STRONG} line-height: 0.875rem; }
+  @media (hover: hover) { [data-usable]:not([data-current]):hover [part="effects"] { background-color: ${HOVER}; } }
+  [data-current] { color: ${ink("14%", "var(--cuttle-color-primary-text)")}; }
+  [data-disabled] [part="action"] { color: ${DISABLED}; }
+  ${WIDE} { [part="action"] { column-gap: ${space(6)}; padding: 0 ${space(20)}; font-size: 0.8125rem; line-height: 1.125rem; } }
 `;
 /** For the table: a white group, with smaller corners, because its rows can be low. It is in the page, so its rules have the name of the component. */
 export const table = `

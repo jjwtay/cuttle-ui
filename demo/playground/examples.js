@@ -19,7 +19,7 @@ import {
   timePicker,
   toggleGroup,
 } from "./examples/forms.js";
-import { appBar, breadcrumb, nav, pagination, tabs, tree } from "./examples/navigation.js";
+import { appBar, breadcrumb, nav, pagination, tabBar, tabs, tree } from "./examples/navigation.js";
 import { dialog, drawer, menu, popover, tooltip } from "./examples/popups.js";
 
 /** The groups of the menu. Keep each at seven or less: only that of the shown component is open. */
@@ -66,6 +66,7 @@ export const COMPONENTS = [
   breadcrumb,
   pagination,
   tabs,
+  tabBar,
   dialog,
   drawer,
   menu,

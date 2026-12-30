@@ -77,6 +77,28 @@ export const more = (start) => ({
       <div style={{ fontSize: 17 }}>{TABS[0].text}</div>
     </Column>
   ),
+  "tab-bar-basic": () => (
+    <div className="toolbar tabbar tabbar-icons toolbar-bottom" style={{ margin: "0 -24px -24px" }}>
+      <div className="toolbar-inner">
+        <div className="toolbar-pane">
+          {["Home", "Search", "Mail", "Me"].map((name, index) => (
+            <a
+              key={name}
+              href={`#${name}`}
+              className={`tab-link ${index === 0 ? "tab-link-active" : ""}`}
+            >
+              <i className="icon">
+                <Icon name={name === "Me" ? "person" : name.toLowerCase()} width="28" />
+                {name === "Mail" && <Badge color="red">3</Badge>}
+              </i>
+              <span className="tabbar-label">{name}</span>
+            </a>
+          ))}
+          <span className="tab-link-highlight" style={{ width: "25%" }} />
+        </div>
+      </div>
+    </div>
+  ),
   "toggle-group-basic": () => (
     <Column width={300}>
       <Segments

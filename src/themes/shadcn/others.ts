@@ -1,5 +1,5 @@
 /** What shows information in shadcn/ui, from `alert.tsx`, `badge.tsx`, `tabs.tsx`, `card.tsx` and others. */
-import { ink, mix, space } from "../../internal/css.js";
+import { dot, ink, mix, space } from "../../internal/css.js";
 
 const text = "font-size: var(--cuttle-font-size-md); line-height: 1.25rem;";
 const RAISED = "var(--cuttle-color-surface-raised)";
@@ -65,6 +65,7 @@ export const badge = `
   [data-variant="solid"] { background-color: var(--cuttle-intent); color: var(--cuttle-on-intent); }
   [data-variant="soft"] { background-color: var(--cuttle-intent-soft); color: var(--cuttle-on-intent-soft); }
   [data-variant="outline"] { border-color: var(--cuttle-color-border); color: var(--cuttle-intent-text); }
+  ${dot(8)}
 `;
 
 /** For progress. The circle is the `Loader2` icon of `spinner.tsx`. */

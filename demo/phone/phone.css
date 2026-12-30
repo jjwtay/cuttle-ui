@@ -27,6 +27,10 @@ h1 {
 p {
   color: var(--cuttle-color-on-surface-muted);
 }
+#theme {
+  flex: none;
+  width: 220px;
+}
 main {
   display: flex;
   flex-wrap: wrap;

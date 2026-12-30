@@ -24,6 +24,17 @@ export const chosenChip = `
   [data-selected][data-intent="neutral"] { background-color: var(--cuttle-color-primary); color: var(--cuttle-color-on-primary); }
 `;
 
+/** An empty badge is a dot of this size, in pixels. */
+export const dot = (size: number): string => `
+  [part="base"]:not([data-has-content], [data-has-start]) {
+    width: ${size}px;
+    min-width: 0;
+    height: ${size}px;
+    padding: 0;
+    border-radius: 99px;
+  }
+`;
+
 /** The sizes of `--cuttle-space-1` to `--cuttle-space-6` in all of our themes. */
 const STEPS = [4, 8, 12, 16, 24, 32];
 /** The steps that together are a size, starting with the largest. */

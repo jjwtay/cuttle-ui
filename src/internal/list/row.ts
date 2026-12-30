@@ -1,4 +1,4 @@
-/** The base of a row that can be a link, a button, or neither: in a list, or in a navigation. */
+/** The base of a row that can be a link, a button, or neither: in a list, or in a navigation. A tab of a tab bar is one too. */
 import { CuttleElement } from "../element.js";
 import { html, nothing } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
@@ -73,14 +73,22 @@ export abstract class Row extends CuttleElement {
   protected abstract readonly chosenAs: "selected" | "current";
   protected abstract get isChosen(): boolean;
 
-  protected override render(): unknown {
-    const { disabled, isChosen } = this;
-    const content = html`<slot name="start"></slot>
+  /** What is in the link or the button. */
+  protected renderContent(): unknown {
+    return html`<slot name="start"></slot>
       <span part="text"
         ><slot></slot
         ><span part="description"
-          ><slot name="description" @slotchange=${this.#slotChanged}></slot></span
+          ><slot name="description" @slotchange=${this.slotChanged}></slot></span
       ></span>`;
+  }
+  /** What is beside it. */
+  protected renderEnd(): unknown {
+    return html`<slot name="end"></slot>`;
+  }
+  protected override render(): unknown {
+    const { disabled, isChosen } = this;
+    const content = this.renderContent();
     const current = isChosen ? (this.chosenAs === "current" ? "page" : "true") : nothing;
     const action =
       this.href && !disabled
@@ -98,10 +106,10 @@ export abstract class Row extends CuttleElement {
       ?data-disabled=${disabled}
     >
       <span part="effects" aria-hidden="true"></span>
-      ${action}
-      <slot name="end"></slot>
+      ${action} ${this.renderEnd()}
     </div>`;
   }
-  readonly #slotChanged = (event: Event): void =>
+  /** Tells the theme which slots are used. */
+  protected readonly slotChanged = (event: Event): void =>
     flagSlot(event, this.shadowRoot?.querySelector('[part="base"]'));
 }

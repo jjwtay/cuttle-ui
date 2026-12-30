@@ -446,7 +446,7 @@ export const REFERENCE = {
       ...intent("neutral"),
       ...size,
     },
-    slots: { default: "The text", ...ICON },
+    slots: { default: "The text. A badge with nothing in it is a dot", ...ICON },
     parts: parts("base"),
   },
   "cuttle-progress": {
@@ -748,6 +748,29 @@ export const REFERENCE = {
     },
     states: states("open"),
     parts: parts("base, arrow, items", { label: "The heading" }),
+  },
+  "cuttle-tab-bar": {
+    attributes: { label: ["text", "Its name for a screen reader"] },
+    slots: { default: "The tabs" },
+    parts: parts("base", {
+      list: "Around the tabs",
+      indicator: "The shape or the line of the current tab, in iOS and Fluent",
+    }),
+  },
+  "cuttle-tab-bar-item": {
+    attributes: {
+      href: ["address", "Where it leads. Without it, it is a button"],
+      current: [YES, "Whether it is the page that is shown"],
+      ...disabled,
+    },
+    slots: {
+      ...LABEL,
+      ...ICON,
+      current: "Another icon while it is the current tab, such as a filled one",
+      end: "A badge: on the corner of the icon, or after the text on a wide window",
+    },
+    states: states("current, disabled"),
+    parts: parts("base, action, text, effects", { icon: "Around the icon" }),
   },
   "cuttle-tree": {
     attributes: {

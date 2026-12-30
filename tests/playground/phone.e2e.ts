@@ -1,4 +1,4 @@
-/** What only shows on a phone: Safari on an iPhone zooms in on a field with small text. */
+/** What only shows on a phone: the size of the text in a field, and the small app with its tab bar. */
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 
@@ -83,5 +83,43 @@ it("has the size of the framework with a mouse", async () => {
     "text-field small": 12,
     "text-field medium": 14,
     "text-field large": 16,
+  });
+});
+
+describe.each(["ios", "material-3"])("the small app in %s", (theme) => {
+  it("goes to its other pages, and shows a message above the tab bar", async () => {
+    if (!browser || !server) throw new Error("The browser has not started");
+    const context = await browser.newContext(devices["iPhone 15"]);
+    const page = await context.newPage();
+    const problems: string[] = [];
+    page.on("pageerror", (error) => problems.push(String(error)));
+    const { port } = server.address() as AddressInfo;
+    await page.goto(`http://127.0.0.1:${port}/demo/phone/app.html?theme=${theme}&bottom=34`);
+    const bar = page.locator("cuttle-tab-bar [part=list]");
+    const topOf = async (locator: typeof bar): Promise<number> =>
+      (await locator.boundingBox())?.y ?? NaN;
+
+    // The last button of the page can be pressed, so it is not behind the bar.
+    await page.locator("#cancel").scrollIntoViewIfNeeded();
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    const last = await page.locator("#cancel").boundingBox();
+    expect((last?.y ?? 0) + (last?.height ?? 0)).toBeLessThanOrEqual(await topOf(bar));
+
+    await page.locator("#book").click();
+    const message = page.locator("cuttle-toast");
+    await message.waitFor();
+    await page.waitForTimeout(600);
+    const box = await message.boundingBox();
+    expect((box?.y ?? NaN) + (box?.height ?? NaN)).toBeLessThan(await topOf(bar));
+
+    const scrolled = await page.evaluate(() => scrollY);
+    await page.locator("cuttle-tab-bar-item", { hasText: "Messages" }).tap();
+    await page.getByRole("heading", { name: "Messages" }).waitFor();
+    expect(await page.locator("cuttle-tab-bar-item[current]").innerText()).toContain("Messages");
+    // Each page keeps its place.
+    await page.locator("cuttle-tab-bar-item", { hasText: "Trips" }).tap();
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(scrolled);
+    expect(problems).toEqual([]);
+    await context.close();
   });
 });

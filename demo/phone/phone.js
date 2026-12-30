@@ -4,20 +4,26 @@ import { shadcn } from "cuttle-ui/themes/shadcn.js";
 
 /** How far an app has to stay away from the edges, as each phone says it. */
 const PHONES = [
-  { kind: "iphone", label: "iPhone: the new theme for iOS", theme: "ios", top: 59, bottom: 34 },
-  { kind: "android", label: "Android: Material 3", theme: "material-3", top: 40, bottom: 24 },
+  { kind: "iphone", label: "iPhone: iOS", theme: "ios", top: 59, bottom: 34 },
+  { kind: "android", label: "Android", theme: "material-3", top: 40, bottom: 24 },
 ];
 const make = (tag, className) => Object.assign(document.createElement(tag), { className });
 
 setStyleTheme(shadcn);
-await import("cuttle-ui/toggle-group.js");
+await Promise.all([import("cuttle-ui/select.js"), import("cuttle-ui/toggle-group.js")]);
+
+const query = new URLSearchParams(location.search);
+const picker = document.querySelector("#theme");
+if (query.has("theme")) picker.value = query.get("theme");
+const addressOf = ({ theme, top, bottom }) =>
+  `./app.html?${new URLSearchParams({ theme, top, bottom })}`;
 
 const phones = PHONES.map(({ kind, label, theme, top, bottom }) => {
   const phone = make("div", "phone");
   phone.dataset.kind = kind;
   const app = make("iframe", "");
   app.title = label;
-  app.src = `./app.html?${new URLSearchParams({ theme, top, bottom })}`;
+  app.src = addressOf({ theme: kind === "android" ? picker.value : theme, top, bottom });
   const system = make("div", "system");
   system.ariaHidden = "true";
   const clock = make("span", "clock");
@@ -38,10 +44,13 @@ const show = (color) => {
     phone.dataset.color = color;
     app.contentDocument.documentElement.dataset.cuttleColor = color;
   }
-  history.replaceState(null, "", `?color=${color}`);
+  history.replaceState(null, "", `?${new URLSearchParams({ color, theme: picker.value })}`);
 };
 const group = document.querySelector("#color");
-group.value = new URLSearchParams(location.search).get("color") === "dark" ? "dark" : "light";
+group.value = query.get("color") === "dark" ? "dark" : "light";
 group.addEventListener("change", () => show(group.value || "light"));
+picker.addEventListener("change", () => {
+  phones[1].app.src = addressOf({ ...PHONES[1], theme: picker.value });
+});
 for (const { app } of phones) app.addEventListener("load", () => show(group.value));
 show(group.value);

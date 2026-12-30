@@ -9,17 +9,25 @@ body {
   margin: 0;
 }
 cuttle-app-bar svg,
-cuttle-menu svg {
+cuttle-menu svg,
+cuttle-tab-bar svg {
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* The icon of the current tab is filled. */
+cuttle-tab-bar-item[current] svg {
+  fill: currentColor;
+}
 main {
   display: grid;
   gap: 24px;
-  padding: 4px 16px calc(24px + var(--cuttle-safe-bottom, env(safe-area-inset-bottom)));
+  padding: 4px 16px 24px;
+}
+main[hidden] {
+  display: none;
 }
 h1 {
   margin: 0 0 -8px;
