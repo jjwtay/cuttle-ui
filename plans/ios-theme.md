@@ -133,6 +133,14 @@ It is done when it passes the completion gate in `AGENTS.md`, and also:
 - **Buttons in a colored app bar are that color, a bit darker.** White glass made their white text unreadable.
 - **Not decided yet:** whether the switches and fields should have a lighter edge, closer to an iPhone, and less contrast than WCAG AA asks for. Proposed: no.
 
+## What the other components showed
+
+- **Tabs and toggle buttons are the segmented control.** The tabs are as wide as the screen on a phone. Of toggle buttons several can be chosen, which iOS does not have. Each then gets its own white shape.
+- **The table and the data grid have smaller corners than a list,** 16px, because their rows can be low.
+- **The spinner has the eight spokes of iOS.** A reader who asks for less motion gets the ring of the other themes.
+- **What scrolls under an app bar is hidden up to its lower edge.** It faded out earlier at first, and then a title could be seen behind the text of the bar.
+- **Framework7 has no alert, navigation, pagination or file field.** Those are made from the rows, colors and corners of the others.
+
 ## Decided
 
 1. **The look is the current one, with glass.**

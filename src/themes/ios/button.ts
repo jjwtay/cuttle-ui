@@ -42,7 +42,7 @@ export const button = `
     [data-variant="soft"]:hover { background-color: ${mix("var(--cuttle-on-intent-soft)", "6%", "var(--cuttle-intent-soft)")}; }
     :is([data-variant="outline"], [data-variant="text"]):hover { background-color: ${mix("var(--cuttle-intent-text)", "calc(5% * var(--cuttle-color-tint-scale))", "var(--_float, transparent)")}; }
   }
-  ${pressedCss({ solid: "22%", soft: "18%", tint: "16%" })}
+  ${pressedCss({ solid: "36%", soft: "18%", tint: "16%" })}
   /* It swells a little under the finger. */
   [part="base"]:enabled${HELD} { scale: 1.03; }
   [data-icon-only]:enabled${HELD} { scale: 1.1; }

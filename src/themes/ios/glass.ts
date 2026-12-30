@@ -48,14 +48,14 @@ export const glassButtons = `
   }
 `;
 
-/** What scrolls under a bar fades out before it reaches the title, so that there is no hard edge. */
+/** What scrolls under a bar fades out at its lower edge, so that no text is behind that of the bar. */
 export const fadeUnderBar = `
   position: absolute;
   z-index: -1;
   inset: calc(-1 * ${SAFE.top}) calc(-1 * ${SAFE.inline}) -12px;
   background-image: linear-gradient(
-    var(--cuttle-color-surface) calc(100% - 44px),
-    ${mix("var(--cuttle-color-surface)", "80%")} calc(100% - 28px),
+    var(--cuttle-color-surface) calc(100% - 20px),
+    ${mix("var(--cuttle-color-surface)", "80%")} calc(100% - 12px),
     transparent
   );
   content: "";

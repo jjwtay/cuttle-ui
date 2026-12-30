@@ -2,6 +2,7 @@
 import Framework7 from "framework7/lite-bundle";
 import { useEffect, useRef } from "react";
 
+import { more } from "./ios-more.jsx";
 import { Column, Icon, OSLO, Plus, Row } from "./shared.jsx";
 
 const Button = ({ kind = "tonal", className = "", ...rest }) => (
@@ -233,6 +234,7 @@ export const EXAMPLES = {
     </div>
   ),
   "menu-basic": MenuExample,
+  ...more(start),
 };
 
 export const Page = ({ color, children }) => {

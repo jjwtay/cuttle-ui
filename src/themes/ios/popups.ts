@@ -1,5 +1,6 @@
 /** The popups of iOS 26: menus and dialogs made of glass. */
 import { ink, space } from "../../internal/css.js";
+import { comboboxCss } from "../combobox.js";
 import { field } from "./forms.js";
 import { glass, solidGlass } from "./glass.js";
 
@@ -36,6 +37,13 @@ const item = `
 
 /** For the select. */
 export const select = `${field} ${surface} [part="arrow"] { width: 20px; height: 20px; color: var(--cuttle-color-on-surface-muted); }`;
+/** For the combobox. */
+export const combobox = comboboxCss({
+  select,
+  around: { small: "3px", medium: "7px", large: "7px" },
+  radius: "50%",
+  text: `${space(8)} ${space(14)}`,
+});
 /** For a choice in the select. The mark is before the text. */
 export const option = `${item} [part="base"][data-current] { background-color: ${HOVER}; }`;
 /** For the menu. */
@@ -52,6 +60,26 @@ export const menuGroup = `
 `;
 /** For a line in a menu. */
 export const menuDivider = `[part="base"] { margin: ${space(8)} ${space(14)}; border-color: ${ink("16%")}; }`;
+
+/** For the tooltip. iOS has none, so it is a small piece of the same glass. */
+export const tooltip = `
+  [part="popup"] {
+    --_gap: 6px;
+    max-width: min(260px, 100vw - 16px);
+    padding: ${space(8)} ${space(12)};
+    border-radius: 16px;
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+    ${glass("85%", "var(--cuttle-shadow-2)")}
+  }
+  ${solidGlass('[part="popup"]')}
+`;
+
+/** The button with a cross of a dialog and a drawer: a gray circle. */
+export const closeButton = `
+  [part="close"] { width: 44px; height: 44px; border-radius: 50%; background-color: ${ink("calc(8% * var(--cuttle-color-tint-scale))")}; font-size: 1.25rem; }
+  @media (hover: hover) { [part="close"]:hover { background-color: ${ink("calc(12% * var(--cuttle-color-tint-scale))")}; } }
+`;
 
 /** For the dialog. Its buttons are beside each other, and equally wide. */
 export const dialog = `
@@ -74,8 +102,8 @@ export const dialog = `
   [part="actions"] { flex: none; gap: ${space(8)}; margin-top: ${space(8)}; }
   /* All of them are capsules, also a quiet one. */
   [part="actions"] ::slotted(cuttle-button) { --_float: ${ink("calc(8% * var(--cuttle-color-tint-scale))")}; flex: 1 1 0; }
-  [part="close"] { position: absolute; top: ${space(12)}; inset-inline-end: ${space(12)}; width: 44px; height: 44px; border-radius: 50%; font-size: 1.25rem; }
-  @media (hover: hover) { [part="close"]:hover { background-color: ${HOVER}; } }
+  ${closeButton}
+  [part="close"] { position: absolute; top: ${space(12)}; inset-inline-end: ${space(12)}; }
   ${solidGlass('[part="panel"]')}
   [data-state="open"] [part="scrim"] { animation: fade 250ms linear; }
   [data-state="open"] [part="panel"] { animation: zoom var(--cuttle-duration-normal) var(--cuttle-easing); }

@@ -25,6 +25,6 @@ export const THEMES = [
     export: "shadcn",
   },
   { name: "fluent", label: "Fluent", module: "cuttle-ui/themes/fluent.js", export: "fluent" },
-  { name: "ios", label: "iOS (trial)", module: "cuttle-ui/themes/ios.js", export: "ios" },
+  { name: "ios", label: "iOS", module: "cuttle-ui/themes/ios.js", export: "ios" },
   { name: "three-d", label: "3D (custom)", module: "./three-d.js", export: "threeD" },
 ];

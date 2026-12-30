@@ -1,8 +1,18 @@
-/** The list, the card and the app bar of iOS 26. */
+/** The list and the app bar of iOS 26, and what looks like their parts: navigation, table, grid and tree. */
 import { ink, space, strong } from "../../internal/css.js";
 import { fadeUnderBar, glassButtons } from "./glass.js";
+import { surface } from "./popups.js";
 
 const text = "font-size: var(--cuttle-font-size-md); line-height: 1.375rem;";
+const small = "font-size: var(--cuttle-font-size-sm); line-height: 1.25rem;";
+const STRONG = "font-weight: var(--cuttle-font-weight-strong);";
+const HOVER = ink("calc(3% * var(--cuttle-color-tint-scale))");
+const DISABLED = ink("30%");
+/** What is chosen, with a color that its text can be read on. */
+const CHOSEN =
+  "background-color: var(--cuttle-color-primary-soft); color: var(--cuttle-color-on-primary-soft);";
+/** The names of the columns of a table. */
+const HEADERS = `color: var(--cuttle-color-on-surface-muted); font-size: 0.8125rem; ${STRONG}`;
 
 /** For the list: one white group on the gray page. */
 export const list = `
@@ -35,22 +45,10 @@ export const listItem = `
     rotate: 45deg;
   }
   [part="base"]:has(> a):dir(rtl)::after { rotate: -45deg; }
-  @media (hover: hover) { [data-usable]:hover { background-color: ${ink("calc(3% * var(--cuttle-color-tint-scale))")}; } }
+  @media (hover: hover) { [data-usable]:hover { background-color: ${HOVER}; } }
   [data-usable]:has(> [part="action"]:active) { background-color: ${ink("14%")}; }
-  [data-selected] { background-color: var(--cuttle-color-primary-soft); color: var(--cuttle-color-on-primary-soft); }
+  [data-selected] { ${CHOSEN} }
   [data-disabled] :is([part="action"], [part="description"]) { color: ${ink("30%")}; }
-`;
-
-/** For the card. It looks like a group of a list. */
-export const card = `
-  [part="base"] { gap: ${space(12)}; padding: ${space(16)}; border-radius: var(--cuttle-radius-container); ${text} }
-  [part="media"] { margin: ${space(-16)} ${space(-16)} 0; }
-  [part="header"] { gap: ${space(12)}; }
-  [part="title"] { font-weight: var(--cuttle-font-weight-strong); }
-  [part="description"] { color: var(--cuttle-color-on-surface-muted); font-size: var(--cuttle-font-size-sm); line-height: 1.25rem; }
-  [part="actions"] { gap: ${space(8)}; }
-  /* Its text is below the other text. */
-  [part="actions"] ::slotted(cuttle-button[variant="text"]) { margin-block: ${space(-8)}; margin-inline-start: ${space(-20)}; }
 `;
 
 /** For the app bar: only its buttons are glass, and its title is in the middle. */
@@ -64,4 +62,114 @@ export const appBar = `
   [part="base"]:not([data-has-content]) slot[name="start"] { display: flex; flex: 1 1 0; align-items: center; gap: ${space(8)}; }
   [part="base"]:not([data-has-content]) [part="title"] { flex: 0 1 auto; }
   ${strong('[part="base"]:not([data-has-content]) [part="end"]')} { display: flex; flex: 1 1 0; justify-content: flex-end; }
+`;
+
+/** For the breadcrumb. */
+export const breadcrumb = `[part="base"] { ${small} }`;
+/** For a step of it. */
+export const breadcrumbItem = `
+  [part="base"] { min-height: 32px; padding: 0 ${space(4)}; border-radius: 8px; }
+  a[part="base"]:not([data-current]) { color: var(--cuttle-color-primary-text); }
+  @media (hover: hover) { a[part="base"]:not([data-current]):hover { background-color: ${HOVER}; } }
+  [data-current] { color: var(--cuttle-color-on-surface); ${STRONG} }
+  [part="separator"] svg { width: 16px; height: 16px; }
+`;
+/** For the pagination. */
+export const pagination = `
+  [part="base"] { --_size: 44px; gap: ${space(4)}; ${text} }
+  [data-size="small"] { --_size: 32px; ${small} }
+  [data-size="large"] { --_size: 52px; }
+  [part~="page"], [part="gap"] { padding: 0 ${space(8)}; border-radius: 99px; }
+  @media (hover: hover) { [part~="page"]:not(:disabled):hover { background-color: ${ink("calc(6% * var(--cuttle-color-tint-scale))")}; } }
+  [aria-current] { color: var(--cuttle-on-intent); ${STRONG} }
+  ${strong("[aria-current]")} { background-color: var(--cuttle-intent); }
+  [part~="page"]:disabled { color: ${DISABLED}; }
+`;
+/** For the navigation: the sidebar of an iPad. */
+export const nav = `[part="base"] { padding: ${space(8)}; }`;
+/** For a page in it. */
+export const navItem = `
+  [part="base"] { border-radius: 99px; ${text} }
+  [part="action"] { gap: ${space(12)}; min-height: 44px; padding: ${space(11)} ${space(14)}; }
+  ::slotted(svg) { width: 24px; height: 24px; }
+  ::slotted([slot="end"]) { margin-inline-end: ${space(12)}; }
+  @media (hover: hover) { [data-usable]:hover { background-color: ${HOVER}; } }
+  [data-usable]:has(> [part="action"]:active) { background-color: ${ink("14%")}; }
+  ${strong("[data-current]")} { ${CHOSEN} }
+  [data-current] { ${STRONG} }
+  [data-disabled] [part="action"] { color: ${DISABLED}; }
+`;
+/** For pages that belong together. */
+export const navGroup = `
+  div[part="label"] { padding: ${space(16)} ${space(14)} ${space(6)}; color: var(--cuttle-color-on-surface-muted); ${small} ${STRONG} }
+  button[part="label"] { gap: ${space(12)}; min-height: 44px; padding: ${space(11)} ${space(14)}; border-radius: 99px; ${text} }
+  @media (hover: hover) { button[part="label"]:hover { background-color: ${HOVER}; } }
+  button[part="label"]:active { background-color: ${ink("14%")}; }
+  ::slotted(svg) { width: 24px; height: 24px; }
+  [part="arrow"] { width: 20px; height: 20px; color: var(--cuttle-color-primary-text); rotate: -90deg; }
+  [part="arrow"]:dir(rtl) { rotate: 90deg; }
+  [data-open] [part="arrow"] { rotate: 0deg; }
+  [data-collapsible] [part="items"] { padding-inline-start: ${space(24)}; }
+`;
+/** For the table: a white group, with smaller corners, because its rows can be low. It is in the page, so its rules have the name of the component. */
+export const table = `
+  :where(cuttle-table) { overflow: clip; border-radius: 16px; background-color: var(--cuttle-color-surface-raised); }
+  :where(cuttle-table)::part(base) { border-radius: inherit; }
+  /* The line around it follows the corners, and covers the straight one of the cells. */
+  :where(cuttle-table[borders="all"]) { border: 1px solid var(--cuttle-color-border); }
+  :where(cuttle-table[borders="all"])::part(base) { max-width: none; margin: -1px; outline-offset: calc(-1px - var(--cuttle-focus-width)); }
+  :where(cuttle-table table) { ${small} }
+  :where(cuttle-table :is(th, td)) { height: 48px; padding: 0 ${space(16)}; border-bottom: 1px solid var(--cuttle-color-border); }
+  :where(cuttle-table th) { ${HEADERS} }
+  :where(cuttle-table thead th) { height: 44px; }
+  :where(cuttle-table tbody tr:last-child > *) { border-bottom: 0; }
+  :where(cuttle-table[size="small"] :is(th, td)) { height: 36px; }
+  :where(cuttle-table[size="large"] :is(th, td)) { height: 60px; }
+  :where(cuttle-table caption) { padding: ${space(8)} ${space(16)} ${space(12)}; }
+  :where(cuttle-table[striped] tbody tr:nth-of-type(odd)) { background-color: ${HOVER}; }
+  @media (hover: hover) { :where(cuttle-table[hover] tbody tr:hover) { background-color: ${ink("calc(4% * var(--cuttle-color-tint-scale))")}; } }
+  :where(cuttle-table tr[aria-selected="true"]) { ${CHOSEN} }
+`;
+/** For the header of a column in the data grid. */
+export const gridHeader = `
+  [part="filter"] { border-radius: 50%; }
+  @media (hover: hover) { [part="filter"]:hover { background-color: ${ink("8%")}; } }
+`;
+/** For the data grid, which has the look of its table. */
+export const dataGrid = `
+  ${surface}
+  [part="popup"] { padding: ${space(16)}; }
+  [part="base"] {
+    --_box: 22px;
+    --_box-radius: 50%;
+    --_row: 48px;
+    --_head: 44px;
+    --_pad: ${space(16)};
+    border-radius: 16px;
+    background-color: var(--cuttle-color-surface-raised);
+    ${small}
+  }
+  [part="header-row"] { ${HEADERS} }
+  [data-size="small"] { --_row: 36px; --_head: 36px; }
+  [data-size="large"] { --_row: 60px; }
+  /* No stronger than those of a hovered and a chosen row, which come after it. */
+  :where([data-striped]) [part~="row"][data-odd] { --_tint: ${HOVER}; }
+  @media (hover: hover) { [part~="row"]:hover { --_tint: ${ink("calc(4% * var(--cuttle-color-tint-scale))")}; } }
+  [part~="row"][aria-selected="true"] { --_tint: var(--cuttle-color-primary-soft); color: var(--cuttle-color-on-primary-soft); }
+`;
+/** For the tree. */
+export const tree = "";
+/** For a row of it. */
+export const treeItem = `
+  :host { --_indent: ${space(24)}; --_start: ${space(8)}; }
+  [part="base"] { --_box: 22px; --_box-radius: 50%; }
+  [part="checkbox"] { margin-inline: ${space(4)} ${space(12)}; }
+  [part="row"] { min-height: 44px; padding-block: ${space(8)}; padding-inline-end: ${space(12)}; border-radius: 14px; ${text} }
+  [data-size="small"] { --_box: 18px; }
+  [data-size="small"] > [part="row"] { min-height: 32px; padding-block: ${space(4)}; ${small} }
+  [part="arrow"] { color: var(--cuttle-color-primary-text); }
+  ::slotted(svg[slot="start"]) { width: 24px; height: 24px; margin-inline-end: ${space(8)}; }
+  @media (hover: hover) { [part="base"]:not([data-disabled]) > [part="row"]:hover { background-color: ${HOVER}; } }
+  ${strong('[data-selected] > [part="row"]')} { ${CHOSEN} }
+  [data-disabled] > [part="row"] > [part="text"] { color: ${DISABLED}; }
 `;

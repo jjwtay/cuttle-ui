@@ -68,20 +68,44 @@
         <span slot="description">June 12 to 17, two travelers</span>
       </cuttle-card>
 
-      <cuttle-list label="Plan">
-        <cuttle-list-item href="#stay">
-          Where we stay
-          <span slot="end" class="quiet">Reine</span>
-        </cuttle-list-item>
-        <cuttle-list-item href="#boat">
-          Boat
-          <span slot="end" class="quiet">June 14</span>
-        </cuttle-list-item>
-        <cuttle-list-item href="#pack">
-          What to pack
-          <span slot="description">8 of 12 things are ready</span>
-        </cuttle-list-item>
-      </cuttle-list>
+      <cuttle-tabs label="Trip" value="plan">
+        <cuttle-tab value="plan">Plan</cuttle-tab>
+        <cuttle-tab value="pack">Pack</cuttle-tab>
+        <cuttle-tab value="days">Days</cuttle-tab>
+        <cuttle-tab-panel value="plan">
+          <cuttle-list label="Plan">
+            <cuttle-list-item href="#stay">
+              Where we stay
+              <span slot="end" class="quiet">Reine</span>
+            </cuttle-list-item>
+            <cuttle-list-item href="#boat">
+              Boat
+              <span slot="end" class="quiet">June 14</span>
+            </cuttle-list-item>
+            <cuttle-list-item href="#weather">
+              Weather
+              <span slot="description">14 degrees, some rain</span>
+            </cuttle-list-item>
+          </cuttle-list>
+        </cuttle-tab-panel>
+        <cuttle-tab-panel value="pack">
+          <div class="group">
+            <cuttle-checkbox checked>Rain jacket</cuttle-checkbox>
+            <cuttle-checkbox checked>Boots</cuttle-checkbox>
+            <cuttle-checkbox>Camera</cuttle-checkbox>
+            <cuttle-progress value="67" label="Packed"></cuttle-progress>
+          </div>
+        </cuttle-tab-panel>
+        <cuttle-tab-panel value="days">
+          <div class="group days">
+            <cuttle-calendar value="2027-06-12" label="First day"></cuttle-calendar>
+          </div>
+        </cuttle-tab-panel>
+      </cuttle-tabs>
+
+      <div class="group">
+        <cuttle-slider label="Money for each day" value="120" max="300" step="10"></cuttle-slider>
+      </div>
 
       <cuttle-list label="Settings">
         <cuttle-list-item>
@@ -102,7 +126,7 @@
       </cuttle-select>
 
       <div class="buttons">
-        <cuttle-button intent="primary" size="large">Book the boat</cuttle-button>
+        <cuttle-button id="book" intent="primary" size="large">Book the boat</cuttle-button>
         <cuttle-button intent="primary" variant="soft" size="large">Invite somebody</cuttle-button>
         <cuttle-button id="cancel" intent="danger" variant="text">Cancel the trip</cuttle-button>
       </div>

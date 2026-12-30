@@ -14,11 +14,21 @@ for (const edge of ["top", "bottom"])
     );
 
 setStyleTheme(await (THEMES[query.get("theme")] ?? THEMES.ios)());
-const NAMES = ["app-bar", "button", "card", "dialog", "list", "menu", "select", "switch"];
-await Promise.all([...NAMES, "text-field"].map((name) => import(`cuttle-ui/${name}.js`)));
+const NAMES =
+  "app-bar button calendar card checkbox dialog list menu progress select slider switch tabs text-field toast";
+await Promise.all(NAMES.split(" ").map((name) => import(`cuttle-ui/${name}.js`)));
 
 const dialog = document.querySelector("cuttle-dialog");
 for (const id of ["cancel", "delete"])
   document.querySelector(`#${id}`).addEventListener("click", () => dialog.show());
 for (const button of document.querySelectorAll("[data-close]"))
   button.addEventListener("click", () => dialog.close());
+
+const { toast } = await import("cuttle-ui/toast.js");
+document.querySelector("#book").addEventListener("click", () =>
+  toast("The boat leaves at 10:15.", {
+    title: "Booked for June 14",
+    intent: "success",
+    action: { label: "Undo", onClick: () => {} },
+  }),
+);

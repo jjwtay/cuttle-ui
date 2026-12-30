@@ -41,6 +41,7 @@ A page has one theme, which gives the components the look of one framework:
 | Bootstrap            | `cuttle-ui/themes/bootstrap.js`  |
 | Tailwind (shadcn/ui) | `cuttle-ui/themes/shadcn.js`     |
 | Fluent               | `cuttle-ui/themes/fluent.js`     |
+| iOS                  | `cuttle-ui/themes/ios.js`        |
 
 Each has the color themes `light`, `dark` and `vibrant`. Put `data-cuttle-color="dark"` on `<html>`, or on any element for a dark section.
 

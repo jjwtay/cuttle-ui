@@ -1,11 +1,15 @@
-/** What only the theme for iOS does: its glass, its green switch, and a title in the middle. */
+/** What only the theme for iOS does, such as its glass, its green switch, and a title in the middle. */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import "../src/app-bar.js";
 import "../src/button.js";
+import "../src/card.js";
 import "../src/dialog.js";
+import "../src/drawer.js";
+import "../src/file-field.js";
 import "../src/menu.js";
 import "../src/switch.js";
+import "../src/table.js";
 import { setStyleTheme } from "../src/theme.js";
 import { ios } from "../src/themes/ios.js";
 import { INTENTS } from "../src/internal/variables.js";
@@ -40,6 +44,8 @@ const add = async (markup: string): Promise<HTMLElement> => {
 };
 const trackOf = async (markup: string): Promise<string> =>
   getComputedStyle(inside(await add(markup), '[part="track"]')).backgroundColor;
+const fillOf = (element: Element): string =>
+  layers(getComputedStyle(element).backgroundColor).join();
 const button = (slot: string): string => `<cuttle-button slot="${slot}">A button</cuttle-button>`;
 
 beforeEach(() => setStyleTheme(ios));
@@ -119,5 +125,57 @@ describe("the title of an app bar", () => {
     );
     if (!around || !title) throw new Error("There is no title");
     expect(title.x + title.width / 2).toBeCloseTo(around.x + around.width / 2, 0);
+  });
+});
+
+it("has no blue text in a file field that is disabled", async () => {
+  const field = await add(`<cuttle-file-field label="Picture" disabled></cuttle-file-field>`);
+  const colorOf = (part: string): string => getComputedStyle(inside(field, part)).color;
+  expect(colorOf('[part="browse"]')).toBe(colorOf('[part="control"]'));
+});
+
+describe("a table with lines around its cells", () => {
+  const markup = `<cuttle-table borders="all"><table><tr><td>Oslo</td><td>Norway</td></tr></table></cuttle-table>`;
+
+  it("has a line that follows its round corners, and no second one", async () => {
+    const table = await add(markup);
+    const box = table.getBoundingClientRect();
+    // With the lines of its outer cells, which have to lie under the line around it.
+    const inner = (table.querySelector("table") ?? table).getBoundingClientRect();
+    expect(getComputedStyle(table).borderTopWidth).toBe("1px");
+    expect(inner.left).toBeLessThanOrEqual(box.left + 0.5);
+    expect(inner.top).toBeLessThanOrEqual(box.top + 0.5);
+    expect(inner.right).toBeGreaterThanOrEqual(box.right - 0.5);
+    expect(inner.bottom).toBeGreaterThanOrEqual(box.bottom - 0.5);
+  });
+  it("does not scroll when it fits", async () => {
+    const base = inside(await add(markup), '[part="base"]');
+    expect(base.scrollWidth).toBe(base.clientWidth);
+  });
+});
+
+describe("a drawer", () => {
+  const markup = `<cuttle-drawer open closable><cuttle-card>A card</cuttle-card></cuttle-drawer>`;
+
+  it.each(["light", "dark"])(
+    "has other colors than the page or than its groups in %s",
+    async (color) => {
+      document.documentElement.dataset["cuttleColor"] = color;
+      const drawer = await add(markup);
+      const card = drawer.firstElementChild as HTMLElement;
+      const page = document.createElement("div");
+      page.style.backgroundColor = "var(--cuttle-color-surface)";
+      document.body.append(page);
+      const panel = fillOf(inside(drawer, '[part="panel"]'));
+      expect(fillOf(inside(card, '[part="base"]'))).not.toBe(panel);
+      // In the light, its shade on the page around it is enough.
+      if (color === "dark") expect(fillOf(page)).not.toBe(panel);
+    },
+  );
+  it("has nothing under its cross without a title", async () => {
+    const drawer = await add(markup);
+    const cross = inside(drawer, '[part="close"]').getBoundingClientRect();
+    const card = drawer.firstElementChild as HTMLElement;
+    expect(card.getBoundingClientRect().top).toBeGreaterThanOrEqual(cross.bottom);
   });
 });

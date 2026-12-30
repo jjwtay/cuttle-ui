@@ -1,5 +1,5 @@
 /** The form controls of iOS 26, from Apple's guidelines and from Framework7. */
-import { ink, space } from "../../internal/css.js";
+import { ink, space, strong } from "../../internal/css.js";
 
 const DANGER = "var(--cuttle-color-danger-text)";
 const DISABLED = ink("30%");
@@ -39,6 +39,35 @@ export const field = `
 `;
 /** For the textarea. */
 export const textarea = `${field} [part="control"] { padding: ${space(10)} ${space(15)}; }`;
+
+const choice = `
+  [part="base"] { --_box: 22px; gap: ${space(12)}; font-size: var(--cuttle-font-size-md); line-height: 1.375rem; }
+  [data-size="small"] { --_box: 18px; font-size: var(--cuttle-font-size-sm); line-height: 1.25rem; }
+  [data-size="large"] { --_box: 28px; }
+  [part="control"] { margin-block: ${space(11)}; }
+  [data-size="small"] [part="control"] { margin-block: ${space(8)}; }
+  [part="box"] { width: var(--_box); height: var(--_box); border-radius: 50%; background-color: var(--cuttle-color-field-fill); }
+  [data-invalid] [part="box"] { border-color: ${DANGER}; }
+  ${strong(':is([data-checked], [data-indeterminate]) [part="box"]')} {
+    border-color: ${ink("22%", "var(--cuttle-intent)")};
+    background-color: var(--cuttle-intent);
+    color: var(--cuttle-on-intent);
+  }
+  [data-disabled] { color: ${DISABLED}; }
+  [data-disabled] [part="control"] { opacity: 0.45; }
+  ${texts}
+  [part="help"] { margin-top: 0; }
+`;
+/** For the checkbox: the round mark of a list in which someone chooses rows. */
+export const checkbox = `${choice} [part="mark"] { width: 72%; height: 72%; }`;
+/** For a radio button. */
+export const radio = `${choice} [part="mark"] { width: 40%; height: 40%; }`;
+/** For what is around the radio buttons. */
+export const radioGroup = `
+  [part="label"] { color: var(--cuttle-color-on-surface-muted); font-size: var(--cuttle-font-size-sm); line-height: 1.25rem; }
+  [part="items"] { column-gap: ${space(24)}; }
+  ${texts}
+`;
 
 /** For the switch. It is green, whatever the main color, unless the page gives it an \`intent\`. */
 export const switchCss = `
