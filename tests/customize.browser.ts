@@ -124,6 +124,17 @@ const collect = async (name: string): Promise<Record<"parts" | "slots" | "states
       });
       await rendered(element);
       look(element);
+      // The reader drags a column.
+      const dragged = element.shadowRoot?.querySelector('[part~="header"][part~="column-a"]');
+      const send = (type: string, clientX: number): unknown =>
+        dragged?.dispatchEvent(
+          new PointerEvent(type, { clientX, pointerId: 1, bubbles: true, composed: true }),
+        );
+      send("pointerdown", 0);
+      send("pointermove", 20);
+      await rendered(element);
+      look(element);
+      dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", cancelable: true }));
       // A server gives an error, and rows that are still to come.
       Object.assign(element, { server: true, total: 3, pageSizes: [3], error: "No" });
       await rendered(element);

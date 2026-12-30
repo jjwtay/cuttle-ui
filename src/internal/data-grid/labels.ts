@@ -1,5 +1,7 @@
 /** The texts of the menus, the toolbar, the export and the pages. They load with the first of those. */
 
+import { PLACE } from "./order.js";
+
 /** The texts of a data grid that are not in the grid itself. */
 export interface GridLabels {
   /** The filter: over the conditions. */
@@ -90,7 +92,7 @@ export const DEFAULT_LABELS: GridLabels = {
   notPinned: "off",
   moveUp: "Move up",
   moveDown: "Move down",
-  place: "{place} of {count}",
+  place: PLACE,
   reset: "Back to default",
   export: "Export",
   format: "Format",

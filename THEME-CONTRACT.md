@@ -1,6 +1,6 @@
 # Cuttle Theme Contract (draft)
 
-Status: built, and waiting for review. All 37 components exist in all five themes, and what building them changed is part of this document. The paper tests in sections 7 to 9 and 12 are kept for their reasons; where a number differs, the code in `src/themes/` is right. See [PLAN.md](PLAN.md).
+Status: built, and waiting for review. All 40 components exist in all five themes, and what building them changed is part of this document. The paper tests in sections 7 to 9 and 12 are kept for their reasons; where a number differs, the code in `src/themes/` is right. See [PLAN.md](PLAN.md).
 
 The project is called **Cuttle**. Its npm package is `cuttle-ui`, and `cuttle-` is the prefix for tags and CSS variables.
 

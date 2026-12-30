@@ -1,7 +1,7 @@
 /** The order of the columns, and moving one of them. */
 import { describe, expect, it } from "vitest";
 
-import { canMove, moved, orderOf } from "../src/internal/data-grid/order.js";
+import { canMove, moved, movedTo, orderOf } from "../src/internal/data-grid/order.js";
 import type { MovableColumn } from "../src/internal/data-grid/order.js";
 
 const column = (key: string, place: number, more: Partial<MovableColumn> = {}): MovableColumn => ({
@@ -60,5 +60,20 @@ describe("moving a column by one place", () => {
   });
   it("leaves the checkboxes where they are", () => {
     expect(moved(["a", "$choose", "b", "c"], plain, "b", -1)).toEqual(["b", "$choose", "a", "c"]);
+  });
+});
+
+describe("moving a column to any place", () => {
+  const order = ["a", "hidden", "b", "c", "d"];
+  const columns = [column("a", 0), column("b", 2), column("c", 3), column("d", 4)];
+  it("puts it beside the one that it has passed", () => {
+    expect(movedTo(order, columns, "a", 2)).toEqual(["hidden", "b", "c", "a", "d"]);
+    expect(movedTo(order, columns, "d", 1)).toEqual(["a", "hidden", "d", "b", "c"]);
+    expect(movedTo(order, columns, "d", 0)).toEqual(["d", "a", "hidden", "b", "c"]);
+  });
+  it("changes nothing at its own place, or outside", () => {
+    expect(movedTo(order, columns, "b", 1)).toBe(order);
+    expect(movedTo(order, columns, "b", 9)).toBe(order);
+    expect(movedTo(order, columns, "b", -1)).toBe(order);
   });
 });

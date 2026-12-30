@@ -31,7 +31,9 @@ import { pageAt, pageSizeOf } from "./pages.js";
 import type { GridPage } from "./pages.js";
 import type { GridPaging } from "./pages-bar.js";
 import type { GridTools } from "./tools.js";
-import { orderOf } from "./order.js";
+import { ColumnDrag } from "./column-drag.js";
+import { moved, orderOf, PLACE } from "./order.js";
+import type { Step } from "./order.js";
 import { inPlace, pinsOf, pinStyle, placePins } from "./pins.js";
 import type { Covered, Pin } from "./pins.js";
 import { Resizer, usableWidth } from "./resizer.js";
@@ -411,6 +413,18 @@ export class CuttleDataGrid extends CuttleElement {
     update: () => this.requestUpdate(),
     warn: this.#warn,
   });
+  readonly #drag = new ColumnDrag({
+    root: () => this.shadowRoot,
+    columns: () => this.#columns,
+    order: () => this.#keysInOrder(),
+    arranged: (order) => this.#arrange(order),
+    covered: () => this.#covered,
+    isRtl: () => this.matches(":dir(rtl)"),
+    commit: (key, order) => this.#moveTo(key, order),
+    update: () => this.requestUpdate(),
+  });
+  /** Whether the column with the focus has to come into view, after the reader has moved it. */
+  #isAway = false;
   readonly #resizer = new Resizer({
     preview: (key, width) => this.#show(width === undefined ? undefined : { key, width }),
     commit: (key, width) => this.#resize({ key, width }),
@@ -511,6 +525,7 @@ export class CuttleDataGrid extends CuttleElement {
     this.#loader.stop();
     clearTimeout(this.#pause);
     this.#resizer.stop();
+    this.#drag.stop();
     this.#filterPopup.close({ focus: false });
     this.#preview = undefined;
     clearInterval(this.#timer);
@@ -549,10 +564,16 @@ export class CuttleDataGrid extends CuttleElement {
       if (rows.length > 0) this.#sample = rows;
     }
     const isOther = has(FOR_COLUMNS) || language !== this.#language || arranged !== this.#arranged;
+    const isMoved = arranged !== this.#arranged || changed.has("columnOrder");
+    if (this.hasUpdated && isMoved) this.#drag.remember();
     this.#arranged = arranged;
     this.#language = language;
     const active = this.#columns[this.#active.column]?.key;
-    if (isOther) this.#readColumns();
+    if (isOther) {
+      const before = this.#columns.map(({ key }) => key);
+      this.#readColumns();
+      this.#drag.changed(before);
+    }
     this.#pins = pinsOf(this.#columns);
     // The focus stays in its column.
     const at = this.#columns.findIndex(({ key }) => key === active);
@@ -619,15 +640,25 @@ export class CuttleDataGrid extends CuttleElement {
           one.derived && one.sort === undefined ? { ...one, sort: false as const } : one,
         )
       : known;
-    const columns = inPlace(this.#known.filter(({ isShown }) => isShown));
-    this.#columns = this.choose === "several" ? this.#withChoose(columns) : columns;
+    this.#columns = this.#arrange(this.#keysInOrder());
   }
-  #withChoose(columns: readonly ShownColumn[]): readonly ShownColumn[] {
+  /** The columns that show with an order of all keys. */
+  #arrange(order: readonly string[]): readonly ShownColumn[] {
+    const shown = new Map(
+      this.#known.filter(({ isShown }) => isShown).map((column) => [column.key, column]),
+    );
+    const columns = inPlace(order.flatMap((key) => shown.get(key) ?? []));
+    return this.choose === "several" ? this.#withChoose(columns, order) : columns;
+  }
+  #withChoose(
+    columns: readonly ShownColumn[],
+    columnOrder: readonly string[],
+  ): readonly ShownColumn[] {
     const settings = this.uiSchema[CHOOSE_KEY] ?? {};
     const { cell, header } = settings;
     return withChoose(columns, {
       settings,
-      columnOrder: [...(this.state.columnOrder ?? []), ...this.columnOrder],
+      columnOrder,
       cellTag: this.#widgets.tagOf(this.cellWidgets, cell, "cellWidgets"),
       headerTag: this.#widgets.tagOf(this.headerWidgets, header, "headerWidgets"),
       language: this.#language,
@@ -789,7 +820,7 @@ export class CuttleDataGrid extends CuttleElement {
           @dblclick=${this.#clicked}
           @grid-header=${this.#headerReady}
         >
-          <div class="head" role="rowgroup">
+          <div class="head" role="rowgroup" @touchmove=${this.#drag.touchMoved}>
             <div part="header-row" role="row" aria-rowindex="1">
               ${this.#columns.map((column, index) =>
                 isChoose(column)
@@ -802,6 +833,7 @@ export class CuttleDataGrid extends CuttleElement {
                       number: index + 1,
                       pin: this.#pins[index],
                       isResizing: this.#preview?.key === column.key,
+                      isMoving: this.#drag.key === column.key,
                       info: this.#headerInfo(column),
                       filteredLabel: this.filteredLabel,
                     }),
@@ -810,6 +842,8 @@ export class CuttleDataGrid extends CuttleElement {
           </div>
           <div class="body" role="rowgroup"></div>
         </div>
+        <div part="moving-frame" hidden></div>
+        <div part="drop-line" hidden></div>
         <div role="status">${this.#nothing()}</div>
       </div>
       <div class="status" role="status">${this.#status}</div>
@@ -1090,6 +1124,9 @@ export class CuttleDataGrid extends CuttleElement {
     const isLost =
       !this.#grid?.matches(":focus-within") || this.#grid.matches(":focus") || isElsewhere;
     if (this.#hasFocus && isLost) this.focus();
+    if (this.#isAway) this.#reveal();
+    this.#isAway = false;
+    this.#drag.settle();
   }
   /** Sets the widths of the columns, and where they stay. */
   #layout(): void {
@@ -1265,7 +1302,7 @@ export class CuttleDataGrid extends CuttleElement {
         this.#widgets.show(slot, cellTag, { cell });
       }
       return html`<div
-        part=${`${names} ${partOf(key)}`}
+        part=${`${names} ${partOf(key)}${key === this.#drag.key ? " cell-moving" : ""}`}
         class="cell"
         role=${settings.rowHeader ? "rowheader" : "gridcell"}
         tabindex="-1"
@@ -1291,7 +1328,7 @@ export class CuttleDataGrid extends CuttleElement {
       // After an error nothing is on its way.
       const isComing = !this.error && !isChoose(column);
       return html`<div
-        part=${`${names} ${isChoose(column) ? "column-choose" : partOf(key)}`}
+        part=${`${names} ${isChoose(column) ? "column-choose" : partOf(key)}${key === this.#drag.key ? " cell-moving" : ""}`}
         class="cell"
         role="gridcell"
         tabindex="-1"
@@ -1353,6 +1390,8 @@ export class CuttleDataGrid extends CuttleElement {
   #reveal(): void {
     const grid = this.#grid;
     if (!grid) return;
+    // Not where a column is on its way.
+    this.#drag.finish();
     const { row } = this.#active;
     if (row > 0) {
       const view = this.#view();
@@ -1383,9 +1422,14 @@ export class CuttleDataGrid extends CuttleElement {
     const isOnFilter = isForFilter(event);
     for (const cell of this.#head?.children ?? [])
       cell.toggleAttribute("data-on-filter", isOnFilter);
-    const place = isOnEdge(event) ? this.#placeOf(event) : undefined;
+    const place = this.#placeOf(event);
     const { key } = (place && this.#columnAt(place)) ?? {};
     if (!place || !key || event.button !== 0) return;
+    if (!isOnEdge(event)) {
+      const canDrag = place.row === 0 && !isOnFilter && !this.#isOnOther(event, place);
+      if (canDrag) this.#drag.begin(event, key);
+      return;
+    }
     // No text gets selected.
     event.preventDefault();
     const direction = this.matches(":dir(rtl)") ? -1 : 1;
@@ -1416,6 +1460,24 @@ export class CuttleDataGrid extends CuttleElement {
     // As it is now, because the app can have answered with another order.
     const detail: GridStateDetail = { state: this.state };
     this.dispatchEvent(new CustomEvent("cuttle-state", { detail }));
+  }
+  /** Moves a column one place, over those that are hidden. */
+  #step(key: string, step: Step): void {
+    const order = this.#keysInOrder();
+    const next = moved(order, this.#columns, key, step);
+    if (next === order) return;
+    this.#isAway = true;
+    this.#moveTo(key, next);
+  }
+  #moveTo(key: string, columnOrder: readonly string[]): void {
+    this.#change({ ...this.state, columnOrder });
+    // Where it is now, because the app can have put it somewhere else.
+    const columns = this.#arrange(this.#keysInOrder()).filter((column) => !isChoose(column));
+    const at = columns.findIndex((column) => column.key === key);
+    const text = (this.labels.place ?? PLACE)
+      .replace("{place}", String(at + 1))
+      .replace("{count}", String(columns.length));
+    this.#status = `${columns[at]?.title}: ${text}`;
   }
   #keysInOrder(): readonly string[] {
     return orderOf(this.#known, [...(this.state.columnOrder ?? []), ...this.columnOrder]);
@@ -1477,6 +1539,10 @@ export class CuttleDataGrid extends CuttleElement {
       const { key } = this.#columnAt(place) ?? {};
       if (!key) return;
       const isWider = (event.key === "ArrowRight") !== this.matches(":dir(rtl)");
+      if (event.shiftKey) {
+        this.#step(key, isWider ? 1 : -1);
+        return;
+      }
       const width = this.state.widths?.[key] ?? this.#widthOf(place);
       this.#resize({ key, width: usableWidth(width + (isWider ? STEP : -STEP)) });
     } else if (event.altKey && place.row === 0 && event.key === "ArrowDown") {
@@ -1501,17 +1567,20 @@ export class CuttleDataGrid extends CuttleElement {
     const place = this.#placeOf(event) ?? this.#besideOf(event);
     if (!place || isOnEdge(event)) return;
     const isBox = this.#isBox(place);
-    // Up to the cell: what is around it can have the focus too.
-    const path = event.composedPath();
-    const cell = this.#cellAt(place);
-    const inside = cell ? path.slice(0, path.indexOf(cell)) : [];
-    const isOther = inside.some((one) => one instanceof Element && isFocusable(one));
-    if (isOther && !isBox) return;
+    if (this.#isOnOther(event, place) && !isBox) return;
     // Selecting text is not a press.
     if (place.row > 0 && !isBox && this.#isDrag(event)) return;
     if (event.type === "dblclick") this.#tell(place, event);
     else this.#press(place, event);
   };
+  /** Whether it is for something in the cell that can have the focus, such as a button of the page. */
+  #isOnOther(event: Event, place: Place): boolean {
+    // Up to the cell: what is around it can have the focus too.
+    const path = event.composedPath();
+    const cell = this.#cellAt(place);
+    const inside = cell ? path.slice(0, path.indexOf(cell)) : [];
+    return inside.some((one) => one instanceof Element && isFocusable(one));
+  }
   /** Where the pointer went down. */
   #pressedAt: { readonly clientX: number; readonly clientY: number } | undefined;
   /** Whether the pointer moved since it went down, to select text. */

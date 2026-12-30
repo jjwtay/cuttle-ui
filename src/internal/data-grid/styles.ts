@@ -66,6 +66,8 @@ export const dataGridBase = `
   [part~="header"] ::slotted(*) { flex: 1 1 auto; }
   [part~="header"][data-numeric] { text-align: end; }
   [part~="header"]:is(:hover, :focus-within) { --_active: 1; }
+  /* Holding a finger on it lifts it, and is not for the browser. */
+  [part~="header"].cell { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   /* Above those that scroll. Without room to stay, its distance is not set, and it scrolls too. */
   .cell[data-pinned] { position: sticky; z-index: var(--_level, 1); background-color: inherit; }
   [data-pinned="start"] { border-inline-end: var(--_edge, 0); }
@@ -101,6 +103,33 @@ export const dataGridBase = `
   @media (hover: hover) { [part~="header"]:hover > [part="resizer"]::after { opacity: 1; } }
   @media (hover: none) { [part="resizer"] { inset-inline-end: -16px; width: 24px; } [part="resizer"]::after { opacity: 1; } }
   [data-resizing] > [part="resizer"]::after, [part="resizer"]:hover::after { height: 100%; background-color: var(--cuttle-color-primary-text); opacity: 1; }
+  /* The column that the reader moves is over the others, and has a little of the color of the theme. */
+  .cell:is([part~="header-moving"], [part~="cell-moving"]) {
+    background-color: inherit;
+    background-image: linear-gradient(${mix("var(--cuttle-color-primary)", "8%")}, ${mix("var(--cuttle-color-primary)", "8%")});
+    cursor: grabbing;
+  }
+  /* Its shadow only shows outside it, over the columns beside it. */
+  [part="moving-frame"] {
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    outline: 1px solid var(--cuttle-color-border);
+    box-shadow: var(--cuttle-shadow-4);
+    pointer-events: none;
+  }
+  [part="moving-frame"][hidden] { display: none; }
+  [part~="header-moving"] > [part="resizer"] { display: none; }
+  [part="drop-line"] {
+    position: absolute;
+    z-index: 3;
+    inset-block: 0;
+    width: 2px;
+    margin-left: -1px;
+    background-color: var(--cuttle-color-primary-text);
+    pointer-events: none;
+  }
+  [part="drop-line"][hidden] { display: none; }
   ${popupBase}
   [part="popup"] { width: 280px; max-width: calc(100vw - 16px); }
   .cell {
@@ -202,6 +231,8 @@ export const dataGridForcedColors = `
   .cell:focus-visible, .choice:focus-visible { outline-color: Highlight; }
   [part~="row"][aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   [part="resizer"]::after { background-color: ButtonText; }
+  [part="moving-frame"] { outline: 2px solid Highlight; }
+  [part="drop-line"] { background-color: Highlight; }
   [part~="row"][aria-selected="true"] { --_tint: Highlight; }
   [aria-selected="true"] > .cell > * { color: HighlightText; }
   [aria-selected="true"] .cell:focus-visible { outline-color: HighlightText; }

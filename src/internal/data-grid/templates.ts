@@ -17,6 +17,8 @@ export interface HeaderPlace {
   readonly pin: Pin | undefined;
   /** Whether the reader is changing its width. */
   readonly isResizing: boolean;
+  /** Whether the reader is dragging it, or it is on its way. */
+  readonly isMoving: boolean;
   /** What is in it. */
   readonly info: HeaderInfo;
   /** What a screen reader hears about a header with a filter. */
@@ -26,7 +28,7 @@ export interface HeaderPlace {
 /** The header of a column, which is the one with this number, and the pin when it has one. */
 export const headerCell = (
   column: ShownColumn,
-  { number, pin, isResizing, info, filteredLabel }: HeaderPlace,
+  { number, pin, isResizing, isMoving, info, filteredLabel }: HeaderPlace,
 ): unknown => {
   const { title, description, headerTag, key } = column;
   const { direction, isSortable, canFilter, filter, isFilterOpen } = info;
@@ -40,7 +42,7 @@ export const headerCell = (
     >${text}</cuttle-grid-header
   >`;
   return html`<div
-    part=${`header ${partOf(key)}`}
+    part=${`header ${partOf(key)}${isMoving ? " header-moving" : ""}`}
     class="cell"
     role="columnheader"
     tabindex="-1"

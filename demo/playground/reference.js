@@ -1147,6 +1147,11 @@ export const REFERENCE = {
       popup:
         "The box around that menu. What is in ours is filter-condition, filter-field, filter-clear and filter-apply",
       resizer: "The edge that changes the width",
+      "header-moving": "The header of the column that the reader drags",
+      "cell-moving": "A cell of that column",
+      "moving-frame": "The frame around that column, with its shadow",
+      "drop-line":
+        "The line where it would go, for a reader who has asked for less motion. Nothing moves then",
       row: "One row",
       "row-odd": "The first row, the third and so on",
       "row-even": "The second row, the fourth and so on",

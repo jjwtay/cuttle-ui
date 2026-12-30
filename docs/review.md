@@ -18,7 +18,7 @@ One report for each problem is easiest to follow. Small things are welcome.
 
 ## Splitting the work
 
-One framework for each person works best: someone who uses it every day sees what others miss. A framework takes the 39 components in two colors.
+One framework for each person works best: someone who uses it every day sees what others miss. A framework takes the 40 components in two colors.
 
 These need only one person each, in any theme:
 
@@ -57,6 +57,7 @@ Automatic tests cover contrast, names and roles, but they do not replace a perso
 - Does a cell of a data grid say its column, its row and its text when you go through it with the arrow keys? Do you hear how many rows there are?
 - Do you hear when a data grid is loading rows from a server, how many there are, and what went wrong?
 - Does Alt with the left arrow on a header of a data grid make a column narrower, without the browser going back a page?
+- Does Alt with Shift and an arrow on a header move the column, and do you hear its new place?
 
 **With high contrast on Windows** (Settings > Accessibility > Contrast themes):
 

@@ -12,7 +12,8 @@ import { filterText } from "./filter-text.js";
 import { GridPart } from "./grid-part.js";
 import { DEFAULT_LABELS, fillIn } from "./labels.js";
 import type { GridLabels } from "./labels.js";
-import { canMove, moved } from "./order.js";
+import { ListDrag } from "./list-drag.js";
+import { canMove, groupOf, moved, movedTo } from "./order.js";
 import type { Step } from "./order.js";
 import { inPlace, nextPin, pinnedSide } from "./pins.js";
 import type { ShownColumn } from "./shown-columns.js";
@@ -26,6 +27,8 @@ const PINS = {
   end: "M20 5v14M4 12h11M11 8l4 4-4 4",
   none: "M12 15v6M9 4h6M10 4v6l-3 5h10l-3-5V4",
 } as const;
+/** Six dots, to take a row by. */
+const GRIP = "M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01";
 const WAYS = [
   { part: "up", step: -1, label: "moveUp", path: "M12 19V6M6 11l6-6 6 6" },
   { part: "down", step: 1, label: "moveDown", path: "M12 5v13M6 13l6 6 6-6" },
@@ -54,6 +57,18 @@ export class GridColumns extends GridPart {
   declare said: string;
   /** The button that was pressed. Its column is somewhere else when the grid has answered. */
   #pressed: { readonly key: string; readonly parts: readonly string[] } | undefined;
+  /** The columns that were listed last. */
+  #keys = "";
+  readonly #drag = new ListDrag({
+    rows: () => [...(this.shadowRoot?.querySelectorAll<HTMLElement>("[data-key]") ?? [])],
+    scroller: () => this.shadowRoot?.querySelector<HTMLElement>(".rest") ?? null,
+    line: () => this.shadowRoot?.querySelector<HTMLElement>('[part="drop-line"]') ?? null,
+    commit: (key, place) => {
+      const { columns, order, change } = this.tools;
+      this.#pressed = { key, parts: [] };
+      change((state) => ({ ...state, columnOrder: movedTo(order, columns, key, place) }));
+    },
+  });
   protected override readonly css = `${iconStyles}
     :host { display: inline-block; }
     /* Only what is under the search scrolls. With hardly any room all of it does, or nothing is left for the list. */
@@ -62,7 +77,15 @@ export class GridColumns extends GridPart {
     [part="search"] { flex: none; }
     .rest { display: flex; flex-direction: column; gap: ${space(8)}; min-height: 0; max-height: 360px; padding: ${space(4)}; overflow: auto; }
     .rest > * { flex: none; }
-    .list { display: flex; flex-direction: column; gap: ${space(8)}; }
+    .list { position: relative; display: flex; flex-direction: column; gap: ${space(8)}; }
+    .item { display: flex; flex-direction: column; gap: ${space(8)}; border-radius: var(--cuttle-radius-control); }
+    .item[data-moving] { position: relative; z-index: 1; background-color: var(--cuttle-color-surface-raised); box-shadow: var(--cuttle-shadow-3); }
+    [part="grip"] { color: var(--cuttle-color-on-surface-muted); stroke-linecap: round; stroke-width: 3; cursor: grab; touch-action: none; }
+    .row > [part="column"] { flex: 1 1 auto; }
+    .item[data-moving], .item[data-moving] * { cursor: grabbing; }
+    [part="drop-line"] { position: absolute; z-index: 1; inset-inline: 0; height: 2px; margin-top: -1px; background-color: var(--cuttle-color-primary-text); pointer-events: none; }
+    [part="drop-line"][hidden] { display: none; }
+    @media (forced-colors: active) { .item[data-moving] { outline: 2px solid Highlight; } [part="drop-line"] { background-color: Highlight; } }
     [part="still"] { display: flex; flex-wrap: wrap; align-items: center; gap: ${space(4)}; padding-inline-start: ${space(28)}; color: var(--cuttle-color-on-surface-muted); font-size: 0.875em; }
     .row { display: flex; align-items: center; justify-content: space-between; gap: ${space(8)}; }
     .buttons { display: flex; flex: none; }
@@ -81,9 +104,39 @@ export class GridColumns extends GridPart {
   get #listed(): readonly ShownColumn[] {
     return inPlace(this.tools.columns.filter(({ canShow }) => canShow));
   }
+  protected override willUpdate(changed: ReadonlyMap<PropertyKey, unknown>): void {
+    super.willUpdate(changed);
+    const keys = this.#listed.map(({ key }) => key).join("\n");
+    if (this.hasUpdated && changed.has("tools")) {
+      if (keys !== this.#keys) this.#drag.stop();
+      this.#drag.remember();
+    }
+    this.#keys = keys;
+  }
   protected override updated(changed: ReadonlyMap<PropertyKey, unknown>): void {
     super.updated(changed);
-    if (changed.has("tools")) void this.#follow();
+    if (!changed.has("tools")) return;
+    this.#drag.settle();
+    void this.#follow();
+  }
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.#drag.stop();
+  }
+  /** A press on a row can become a drag, but not one on its buttons. */
+  readonly #taken = (event: PointerEvent): void => {
+    const path = event.composedPath();
+    const on = (selector: string): HTMLElement | undefined =>
+      path.find((one): one is HTMLElement => one instanceof HTMLElement && one.matches(selector));
+    const key = on("[data-key]")?.dataset["key"];
+    if (key === undefined || event.button !== 0 || this.#isSearching || on("cuttle-button")) return;
+    const keys = groupOf(this.#listed, key).map((column) => column.key);
+    const holds = event.pointerType === "touch" && !on('[part="grip"]');
+    this.#drag.begin(event, { key, keys, holds });
+  };
+  /** Then the columns to change places with may not be there. */
+  get #isSearching(): boolean {
+    return this.search.trim() !== "";
   }
   /** Keeps the focus on the button that was pressed, at the new place of its column. */
   async #follow(): Promise<void> {
@@ -134,7 +187,13 @@ export class GridColumns extends GridPart {
           @input=${this.#searched}
         ></cuttle-text-field>
         <div class="rest">
-          <div class="list" role="group" aria-label=${labels.columns}>
+          <div
+            class="list"
+            role="group"
+            aria-label=${labels.columns}
+            @pointerdown=${this.#taken}
+            @touchmove=${this.#drag.touchMoved}
+          >
             <cuttle-checkbox
               part="all"
               size="small"
@@ -150,6 +209,7 @@ export class GridColumns extends GridPart {
                 : nothing,
               this.#choice(column, labels),
             ])}
+            <div part="drop-line" hidden></div>
           </div>
           <cuttle-button
             part="reset"
@@ -168,7 +228,13 @@ export class GridColumns extends GridPart {
     const { shown, state, filterTypes, filterBy } = this.tools;
     const { key, title, isShown } = column;
     const query = Object.hasOwn(state.filters ?? {}, key) ? state.filters?.[key] : undefined;
-    return html`<div class="row" data-key=${key}>
+    return html`<div class="item" data-key=${key}>
+      <div class="row">
+        ${
+          this.#isSearching || groupOf(this.#listed, key).length < 2
+            ? html`<span class="icon"></span>`
+            : html`<span part="grip" class="icon" aria-hidden="true">${svg(GRIP)}</span>`
+        }
         <cuttle-checkbox
           part="column"
           size="small"
@@ -196,7 +262,8 @@ export class GridColumns extends GridPart {
               >
             </div>`
           : nothing
-      }`;
+      }
+    </div>`;
   }
   #mover(
     { key, title }: ShownColumn,
@@ -204,8 +271,7 @@ export class GridColumns extends GridPart {
     labels: GridLabels,
   ): unknown {
     const name = `${labels[label]}: ${title}`;
-    // While the reader searches, the column to change places with may not be there.
-    const isOff = this.search.trim() !== "" || !canMove(this.tools.columns, key, step);
+    const isOff = this.#isSearching || !canMove(this.tools.columns, key, step);
     return html`<cuttle-button
       part=${part}
       size="small"

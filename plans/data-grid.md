@@ -104,11 +104,6 @@ What speaks against it: we maintain it all, and grouping rows or a pivot table w
 
 - **Editing cells.** It is the largest part, and its own step after the first version. Until then, a cell widget can have a field, and the app passes in the changed rows. It has to settle when a change is saved, what happens when a server refuses it or somebody else changed the row, and that a row does not vanish while it is edited. The JSON Schema already says what is allowed, also `readOnly`. The keyboard leaves room for it: Enter and F2 go into a cell. It can follow the same pattern, with `editWidgets` and an `edit` in the `propertySchema`
 - Grouping rows, rows in rows, totals and a pivot table
-- **Moving columns by dragging their header,** and with buttons for up and down in the menu with the columns. Both come together, right after the first version: WCAG 2.2 asks for a way without dragging. It only changes `columnOrder` in `state`, which is there from the start. To try first:
-  - A press sorts, and only moving a few pixels makes it a drag. The edge still changes the width, and a button of a header widget never starts one
-  - On a touch screen the reader holds the header for a moment, because moving scrolls
-  - A line shows where the column goes, Escape puts it back, and the grid scrolls along at its edge
-  - A pinned column moves between the pinned ones at the same edge
 - Moving rows by dragging
 - Choosing a range of cells, and copying it as in a spreadsheet
 - Rows of different heights. A long text ends with "…"
@@ -532,6 +527,11 @@ In Chromium, Firefox and WebKit, in small trials without themes:
 - **A data grid has lines around it and between all cells,** so that a cell looks like one. `borders` is `all`, `rows` or `none`. This is on purpose not as in every original: the data grid of Material has no lines between its columns. `<cuttle-table>` has the same attribute, with `rows` as the default, as in all five frameworks.
 - **The menu with the columns has the order of the grid,** with a line between the columns that stay in view and the others. Arrows move a column between its own lines. Only what is under the field to search in scrolls.
 - **`cuttle-reorder` comes after the change, and cannot be stopped.** The app does not need to stop it, but to undo it, and to keep the list. An event before the change would let the grid write over the answer of the app. It comes for every way in which the reader changes the order, also for "Back to default".
+- **A dragged column lifts and follows the pointer, and the others slide aside.** When it is dropped, the order changes at once, and the column goes to its place from where it was let go. The columns also slide after arrows, a pin, or an order set by the app. A reader who has asked for less motion only sees a line where the column goes.
+- A press on a header sorts. It is a drag after 4 pixels, and with a finger after holding it for 350 milliseconds, because moving at once scrolls. The edge still changes the width, and what can have the focus in a header of the app never starts a drag. Escape puts the column back, and letting go after that does not sort.
+- The grid scrolls along at its edge, as fast in every browser, because it counts the time and not the frames. A pinned column only moves among those at the same edge.
+- **The columns move with one CSS rule each,** in a style sheet that is only there while something moves. So rows that are drawn on the way move too, and no cell has to change. The shadow is that of one frame beside the cells: the shadows of many cells do not become one, and made WebKit slow.
+- WCAG 2.2 asks for a way without dragging. These are the arrows in the menu with the columns, and Alt, Shift and an arrow on a header. So an app should have `columns` in its toolbar.
 
 ## Keyboard
 
@@ -546,7 +546,7 @@ The grid is one stop for Tab, as the [grid pattern of the W3C](https://www.w3.or
 | Ctrl + A                              | Chooses all rows                                                 |
 | Enter on a header                     | Sorts. With shift, by one more column                            |
 | Alt + arrow down on a header          | Opens the filter                                                 |
-| Alt + arrow left or right on a header | Changes the width                                                |
+| Alt + arrow left or right on a header | Changes the width. With shift, moves the column                  |
 | Enter or F2 on a cell                 | Goes to what is in it, such as a link. Escape goes back          |
 | Enter on a cell with only text        | Counts as a press: `cuttle-click`                                |
 
@@ -579,7 +579,7 @@ Each step ends with something that works, with tests.
 5. The toolbar with the columns, the count and the chips, then the export, and pages
 6. Rows from a server, then the examples, documentation and types. One example shows a position from `lat` and `lng`, with a control to write it in another way and its own order
 
-After the first version, each as its own step: moving columns, and editing cells.
+After the first version, each as its own step: moving columns, which is built, and editing cells.
 
 It is done when it passes the completion gate in `AGENTS.md`, and also:
 

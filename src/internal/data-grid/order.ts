@@ -29,33 +29,52 @@ export const orderOf = (
   return [...new Set([...named.filter((key) => known.has(key)), ...usual])];
 };
 
-/** The column to change places with. It is at the same edge, because the grid keeps those together. */
-const neighborOf = (
-  columns: readonly MovableColumn[],
+/** The columns that it can change places with, and itself. The grid keeps those at one edge together. */
+export const groupOf = <Column extends MovableColumn>(
+  columns: readonly Column[],
   key: string,
-  step: Step,
-): MovableColumn | undefined => {
+): readonly Column[] => {
   const own = columns.find((column) => column.key === key);
-  if (!own) return undefined;
-  const group = columns.filter(({ canShow, side }) => canShow && side === own.side);
-  return group[group.indexOf(own) + step];
+  return columns.filter(
+    (column) => own && column.canShow && column.side === own.side && column.key !== CHOOSE_KEY,
+  );
 };
 
 /** Whether there is a place to go to. */
-export const canMove = (columns: readonly MovableColumn[], key: string, step: Step): boolean =>
-  neighborOf(columns, key, step) !== undefined;
+export const canMove = (columns: readonly MovableColumn[], key: string, step: Step): boolean => {
+  const group = groupOf(columns, key);
+  const at = group.findIndex((column) => column.key === key);
+  return at !== -1 && group[at + step] !== undefined;
+};
 
-/** The order with a column one place further. The checkboxes stay where they are. */
+/** The order with a column at another place among those of its group. The checkboxes stay where they are. */
+export const movedTo = (
+  order: readonly string[],
+  columns: readonly MovableColumn[],
+  key: string,
+  place: number,
+): readonly string[] => {
+  const keys = groupOf(columns, key).map((column) => column.key);
+  const from = keys.indexOf(key);
+  const neighbor = keys[place];
+  if (from === -1 || neighbor === undefined || place === from) return order;
+  const others = order.filter((one) => one !== key && one !== CHOOSE_KEY);
+  // Beside the one that it has passed last. What is hidden stays with the others.
+  const next = others.toSpliced(others.indexOf(neighbor) + (place > from ? 1 : 0), 0, key);
+  const choose = order.indexOf(CHOOSE_KEY);
+  return choose === -1 ? next : next.toSpliced(choose, 0, CHOOSE_KEY);
+};
+
+/** The order with a column one place further. */
 export const moved = (
   order: readonly string[],
   columns: readonly MovableColumn[],
   key: string,
   step: Step,
 ): readonly string[] => {
-  const neighbor = neighborOf(columns, key, step);
-  if (!neighbor) return order;
-  const others = order.filter((one) => one !== key && one !== CHOOSE_KEY);
-  const next = others.toSpliced(others.indexOf(neighbor.key) + (step === 1 ? 1 : 0), 0, key);
-  const choose = order.indexOf(CHOOSE_KEY);
-  return choose === -1 ? next : next.toSpliced(choose, 0, CHOOSE_KEY);
+  const at = groupOf(columns, key).findIndex((column) => column.key === key);
+  return at === -1 ? order : movedTo(order, columns, key, at + step);
 };
+
+/** Where a column is after it was moved, for a screen reader. `labels` can have another text. */
+export const PLACE = "{place} of {count}";

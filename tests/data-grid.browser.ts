@@ -24,6 +24,7 @@ import type {
   UiSchema,
 } from "../src/data-grid.js";
 import "../src/data-grid.js";
+import { animationsEnded } from "../src/internal/animations.js";
 import { setStyleTheme } from "../src/theme.js";
 import { bootstrap } from "../src/themes/bootstrap.js";
 import { material2 } from "../src/themes/material-2.js";
@@ -1996,6 +1997,8 @@ describe("columns that stay in view", () => {
       }
       await userEvent.keyboard("{Escape}");
       await settle(element);
+      // The columns slide to their new places.
+      await animationsEnded(scroller(element));
       const now = titles(element).indexOf("C");
       expect(Math.abs(now - at)).toBeLessThan(2);
       const row = inside(element, '[part~="row"]');

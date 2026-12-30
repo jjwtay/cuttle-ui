@@ -454,7 +454,7 @@ export const dataGrid = {
     },
     {
       title: "The order of the columns",
-      text: "Open Columns, and move a column with its arrows. The page hears it with cuttle-reorder, and keeps every order in a list of its own. Undo and Team first set columnOrder, and the grid follows: the page always has the last word.",
+      text: "Drag a header to another place. On a touch screen, hold it for a moment first. With the keyboard: Alt, Shift and an arrow on the header. Or open Columns, and drag a row there, or use its arrows. The page hears all of it with cuttle-reorder, and keeps every order in a list of its own. Undo and Team first set columnOrder, and the grid follows: the page always has the last word.",
       code: `${GRID()}
 <cuttle-button id="undo" size="small" disabled>Undo</cuttle-button>
 <cuttle-button id="team" size="small" variant="outline">Team first</cuttle-button>
@@ -493,7 +493,7 @@ export const dataGrid = {
     },
     {
       title: "Widths, and columns that stay in view",
-      text: "Drag the edge of a header, or press it, move and press again. With the keyboard: Alt and an arrow on the header. To keep a column in view, open Columns and press the pin beside it: once for the start, again for the end, and again to let it go. Name and Total start that way, because the app says so. The arrows there move a column. The list has the order of the grid, with a line between the columns that stay in view and the others, and a column only moves between its own lines.",
+      text: "Drag the edge of a header, or press it, move and press again. With the keyboard: Alt and an arrow on the header. To keep a column in view, open Columns and press the pin beside it: once for the start, again for the end, and again to let it go. Name and Total start that way, because the app says so. To move a column, drag its header, or its row in that menu, or use the arrows there. The list has the order of the grid, with a line between the columns that stay in view and the others, and a column only moves between its own lines.",
       code: `${GRID(' choose="several" striped')}
 <cuttle-switch id="team" checked>Team</cuttle-switch>
 <pre id="saved">{}</pre>
