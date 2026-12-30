@@ -103,6 +103,8 @@ Every piece of the grid is a `part`, so the CSS of a page can change it, on top 
 | `cell-odd`, `cell-even`, `cell-selected`     | The cells of every other row, and of the chosen rows   |
 | `row`, `row-odd`, `row-even`, `row-selected` | The same for a whole row, also beside the last column  |
 | `column-` and a key, such as `column-price`  | The header and the cells of one column                 |
+| `header-moving`, `cell-moving`               | The header and the cells of a column that is dragged   |
+| `moving-frame`                               | The frame around that column, with its shadow          |
 
 The sizes are variables, because the grid has to know how high a row is:
 
@@ -132,6 +134,32 @@ grid.addEventListener("cuttle-state", ({ detail }) => {
   localStorage.setItem("people", JSON.stringify(detail.state));
 });
 ```
+
+### The order of the columns
+
+The reader moves a column in one of these ways:
+
+- **By dragging its header.** With a finger, by holding it for a moment first, because moving at once scrolls. Escape puts it back.
+- **With the keyboard:** Alt, Shift and an arrow to the left or right on the header.
+- **In the menu with the columns,** by dragging its row, or with the arrows in it. Have `columns` in `toolbar`: not everybody can drag, and this is the way for them to move a column with single presses.
+
+A reader who has asked for less motion only sees a line where the column goes. `cuttle-reorder` then has the keys of all columns in their new order, also of those that are hidden:
+
+```js
+let order = ["id", "name", "team"];
+grid.columnOrder = order;
+grid.addEventListener("cuttle-reorder", ({ detail }) => {
+  if (detail.columnOrder[0] === "id") order = detail.columnOrder;
+  else grid.columnOrder = order; // Undo it: here id always comes first
+});
+```
+
+- **The last one wins.** When your app sets `columnOrder`, the grid uses that at once, and forgets where the reader has moved columns. Setting it sends no event. The same list again also counts, so that your app can undo a move.
+- **In `state` it is the same.** `state.columnOrder` is there while the order of the reader counts. Set `columnOrder` and a saved `state` together, one right after the other, and the saved order counts. When `columnOrder` comes later, such as from a server, it replaces the saved order.
+- **You do not have to set it back** after the event. When you do, it is your order from then on, and "Back to default" goes to that one.
+- **In React, keep the list out of the component, or in its state.** A new list at every render undoes every move.
+- **It comes after the change,** so it cannot be stopped, and before `cuttle-state`. It also comes when the reader goes back to default.
+- **Pinned columns still show at their edge,** wherever they are in the list. The reader moves them among those at the same edge.
 
 ### Columns that stay in view
 

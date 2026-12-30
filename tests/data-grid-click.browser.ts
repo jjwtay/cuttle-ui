@@ -250,12 +250,21 @@ describe("a press on a row with checkboxes", () => {
       expect(told).toHaveLength(1);
     },
   );
-  it("still sorts when the mouse moves on a header", async () => {
+  it("still sorts when the mouse moves a little on a header, but not after a drag", async () => {
     const { element, told } = await several();
     const header = cellAt(element, 0, 3);
+    const sourcePosition = { x: 40, y: 15 };
+    // This far it is dragging the column, here back to its own place.
     await userEvent.dragAndDrop(header, header, {
-      sourcePosition: { x: 40, y: 15 },
+      sourcePosition,
       targetPosition: { x: 60, y: 15 },
+    });
+    expect(told).toEqual([]);
+    expect(element.state).toEqual({});
+    // A hand is never quite still.
+    await userEvent.dragAndDrop(header, header, {
+      sourcePosition,
+      targetPosition: { x: 42, y: 16 },
     });
     expect(told).toHaveLength(1);
     expect(element.state.sort).toEqual({ name: 1 });

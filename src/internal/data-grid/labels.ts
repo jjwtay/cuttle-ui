@@ -1,5 +1,7 @@
 /** The texts of the menus, the toolbar, the export and the pages. They load with the first of those. */
 
+import { PLACE } from "./order.js";
+
 /** The texts of a data grid that are not in the grid itself. */
 export interface GridLabels {
   /** The filter: over the conditions. */
@@ -34,6 +36,11 @@ export interface GridLabels {
   readonly pinnedStart: string;
   readonly pinnedEnd: string;
   readonly notPinned: string;
+  /** Before the name of a column, on the buttons that move it. */
+  readonly moveUp: string;
+  readonly moveDown: string;
+  /** Where a column is after that, with `{place}` and `{count}`. */
+  readonly place: string;
   readonly reset: string;
   /** The button of the export, also of its form. */
   readonly export: string;
@@ -83,6 +90,9 @@ export const DEFAULT_LABELS: GridLabels = {
   pinnedStart: "at the start",
   pinnedEnd: "at the end",
   notPinned: "off",
+  moveUp: "Move up",
+  moveDown: "Move down",
+  place: PLACE,
   reset: "Back to default",
   export: "Export",
   format: "Format",

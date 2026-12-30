@@ -46,6 +46,12 @@ export interface GridResizeDetail {
   readonly width: number;
 }
 
+/** What `cuttle-reorder` of a data grid says. */
+export interface GridReorderDetail {
+  /** The keys of all columns in their new order, also of those that are hidden. */
+  readonly columnOrder: readonly string[];
+}
+
 /** What `cuttle-load` of a data grid says. */
 export interface GridLoadDetail {
   /** The first row that is needed, counted from 0, and the last one. */
@@ -84,6 +90,12 @@ export interface GridClickDetail {
   /** What the browser says, such as where it was, and whether Ctrl was held. */
   readonly event: MouseEvent | KeyboardEvent;
 }
+
+/** The state without an order of the columns, so that the one of the app counts. */
+export const withoutOrder = (state: GridState): GridState => {
+  const { columnOrder: _, ...others } = state;
+  return others;
+};
 
 /** The state with another width for a column. */
 export const withWidth = (state: GridState, { key, width }: GridResizeDetail): GridState => ({

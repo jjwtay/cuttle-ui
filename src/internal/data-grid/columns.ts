@@ -8,6 +8,8 @@ import { isEmpty, typeOfValue, valueAt } from "./values.js";
 /** One column, with everything that is known about it. */
 export interface Column {
   readonly key: string;
+  /** Its place in the data, when nobody has said another one. */
+  readonly place: number;
   readonly title: string;
   readonly description: string | undefined;
   readonly type: string;
@@ -77,6 +79,7 @@ export const columnsOf = (sources: ColumnSources): readonly Column[] => {
     const isWanted = (Object.hasOwn(visible, key) ? visible[key] : undefined) ?? !settings.hide;
     return {
       key,
+      place: places.indexOf(key),
       title: settings.title ?? described?.title ?? titleOf(key, settings.humanize ?? true),
       description: described?.description,
       type,
@@ -102,6 +105,7 @@ export const columnsOf = (sources: ColumnSources): readonly Column[] => {
   for (const key of own.filter((one) => !settingsOf(one).derived)) known.add(key);
   for (const key of own) known.add(key);
   known.delete(CHOOSE_KEY);
+  const places = [...known];
   const ordered = new Set([...columnOrder.filter((key) => known.has(key)), ...known]);
   return [...ordered].map(make);
 };

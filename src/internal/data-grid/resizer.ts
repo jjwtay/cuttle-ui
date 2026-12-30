@@ -1,5 +1,7 @@
 /** Lets a reader change a width with a pointer: by dragging, or with one press to start and one to end. */
 
+import { ignoreClick } from "../pointer-drag.js";
+
 /** What the resizer tells. */
 export interface ResizerOptions {
   /** Shows another width, or the one from before when there is none. */
@@ -24,13 +26,6 @@ const STILL = 3;
 /** A width that a reader can choose. */
 export const usableWidth = (width: number): number =>
   Math.round(Math.max(LEAST, Math.min(MOST, width)));
-
-const stop = (event: Event): void => event.stopPropagation();
-/** A press also sends a click, which would sort. It comes right after the press. */
-const ignoreClick = (): void => {
-  addEventListener("click", stop, { capture: true });
-  setTimeout(() => removeEventListener("click", stop, { capture: true }));
-};
 
 /** Follows the pointer while a width changes. */
 export class Resizer {
