@@ -1242,6 +1242,13 @@ const openColumns = async (element: CuttleDataGrid): Promise<HTMLElement> => {
 const pinOf = (menu: Element, title: string): HTMLElement =>
   inside(menu, `[part="pin"][aria-label^="Pin ${title}:"]`);
 
+const moveOf = (menu: Element, title: string, way: "up" | "down"): HTMLElement =>
+  inside(menu, `[part="${way}"][aria-label="Move ${way}: ${title}"]`);
+
+/** The name of the button in the menu that has the focus. */
+const focusedIn = (menu: Element): string | null | undefined =>
+  menu.shadowRoot?.activeElement?.getAttribute("aria-label");
+
 const boxes = (menu: Element): Record<string, boolean> =>
   Object.fromEntries(
     (all(menu, "cuttle-checkbox") as (HTMLElement & { checked: boolean })[]).map((box) => [
@@ -1339,14 +1346,13 @@ describe("the menu with the columns", () => {
     const element = await colors({ toolbar: ["columns"] });
     const told = listenToWidths(element);
     const menu = await openColumns(element);
-    const button = pinOf(menu, "Team");
-    const said = [button.getAttribute("aria-label")];
+    const said = [pinOf(menu, "Team").getAttribute("aria-label")];
     const order = [titles(element).indexOf("Team")];
     for (const _ of [1, 2, 3]) {
-      await userEvent.click(button);
+      await userEvent.click(pinOf(menu, "Team"));
       await settle(element);
       await settle(menu);
-      said.push(button.getAttribute("aria-label"));
+      said.push(pinOf(menu, "Team").getAttribute("aria-label"));
       order.push(titles(element).indexOf("Team"));
     }
     expect(said).toEqual([
@@ -1393,6 +1399,58 @@ describe("the menu with the columns", () => {
     ]);
     expect(pinOf(menu, "Team")).toHaveProperty("disabled", true);
     expect(pinOf(menu, "Name")).toHaveProperty("disabled", false);
+  });
+  it("has the columns in the order of the grid, with a line between those that stay in view and the others", async () => {
+    const element = await colors({
+      toolbar: ["columns"],
+      uiSchema: { seen: { pinned: "start" }, id: { pinned: "end" } },
+    });
+    const menu = await openColumns(element);
+    const listed = (): string[] => Object.keys(boxes(menu)).slice(1);
+    expect(listed()).toEqual(["Seen", "Name", "Team", "Age", "On", "Id"]);
+    expect(listed()).toEqual(titles(element));
+    expect(all(menu, '[part="line"]')).toHaveLength(2);
+    pinOf(menu, "Team").click();
+    await settle(element);
+    await settle(menu);
+    expect(listed()).toEqual(titles(element));
+    await vi.waitFor(() => expect(focusedIn(menu)).toBe("Pin Team: at the start"));
+  });
+  it("moves a column up and down, keeps the focus on it, and tells the page", async () => {
+    const element = await colors({ toolbar: ["columns"] });
+    const told = listenToWidths(element);
+    const menu = await openColumns(element);
+    const move = async (way: "up" | "down"): Promise<void> => {
+      moveOf(menu, "Team", way).click();
+      await settle(element);
+      await settle(menu);
+    };
+    await move("up");
+    expect(titles(element)).toEqual(["Id", "Team", "Name", "Age", "Seen (UTC)", "On"]);
+    expect(told).toEqual([{ state: { columnOrder: ["id", "team", "name", "age", "seen", "on"] } }]);
+    expect(texts(menu, '[role="status"]')).toEqual(["Team: 2 of 6"]);
+    await vi.waitFor(() => expect(focusedIn(menu)).toBe("Move up: Team"));
+    await move("up");
+    expect(titles(element)[0]).toBe("Team");
+    // At the top there is only one way left.
+    expect(moveOf(menu, "Team", "up")).toHaveProperty("disabled", true);
+    await vi.waitFor(() => expect(focusedIn(menu)).toBe("Move down: Team"));
+    await move("down");
+    expect(titles(element).slice(0, 2)).toEqual(["Id", "Team"]);
+    clickText(menu, "cuttle-button", "Back to default");
+    await settle(element);
+    expect(titles(element)).toEqual(["Id", "Name", "Team", "Age", "Seen (UTC)", "On"]);
+    expect(element.state).toEqual({});
+  });
+  it("does not move a column while the reader searches, because the others do not show", async () => {
+    const element = await colors({ toolbar: ["columns"] });
+    const menu = await openColumns(element);
+    const search = inside<HTMLInputElement>(menu, "cuttle-text-field");
+    search.value = "team";
+    search.dispatchEvent(new Event("input", { bubbles: true }));
+    await settle(menu);
+    expect(moveOf(menu, "Team", "up")).toHaveProperty("disabled", true);
+    expect(moveOf(menu, "Team", "down")).toHaveProperty("disabled", true);
   });
   it("says that a hidden column still filters", async () => {
     const state = { visible: { team: false }, filters: { team: { $in: ["a"] } } } as const;

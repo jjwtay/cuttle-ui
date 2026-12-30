@@ -454,7 +454,7 @@ export const dataGrid = {
     },
     {
       title: "Widths, and columns that stay in view",
-      text: "Drag the edge of a header, or press it, move and press again. With the keyboard: Alt and an arrow on the header. To keep a column in view, open Columns and press the pin beside it: once for the start, again for the end, and again to let it go. Name and Total start that way, because the app says so.",
+      text: "Drag the edge of a header, or press it, move and press again. With the keyboard: Alt and an arrow on the header. To keep a column in view, open Columns and press the pin beside it: once for the start, again for the end, and again to let it go. Name and Total start that way, because the app says so. The arrows there move a column. The list has the order of the grid, with a line between the columns that stay in view and the others, and a column only moves between its own lines.",
       code: `${GRID(' choose="several" striped')}
 <cuttle-switch id="team" checked>Team</cuttle-switch>
 <pre id="saved">{}</pre>

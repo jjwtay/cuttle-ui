@@ -1,5 +1,6 @@
 /** The menu that shows and hides columns. It loads with the toolbar. */
 import "../../button.js";
+import type { CuttleButton } from "../../button.js";
 import "../../checkbox.js";
 import "../../popover.js";
 import "../../text-field.js";
@@ -9,11 +10,13 @@ import { html, nothing } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
 import { filterText } from "./filter-text.js";
 import { GridPart } from "./grid-part.js";
-import { DEFAULT_LABELS } from "./labels.js";
+import { DEFAULT_LABELS, fillIn } from "./labels.js";
 import type { GridLabels } from "./labels.js";
+import { canMove, moved } from "./order.js";
+import type { Step } from "./order.js";
+import { inPlace, nextPin, pinnedSide } from "./pins.js";
 import type { ShownColumn } from "./shown-columns.js";
 import type { GridTools } from "./tools.js";
-import { nextPin, pinnedSide } from "./pins.js";
 import { isArranged, withoutArrangement, withVisible } from "./visible.js";
 
 const ICON = "M4 5h16v14H4zM9.3 5v14M14.7 5v14";
@@ -23,6 +26,10 @@ const PINS = {
   end: "M20 5v14M4 12h11M11 8l4 4-4 4",
   none: "M12 15v6M9 4h6M10 4v6l-3 5h10l-3-5V4",
 } as const;
+const WAYS = [
+  { part: "up", step: -1, label: "moveUp", path: "M12 19V6M6 11l6-6 6 6" },
+  { part: "down", step: 1, label: "moveDown", path: "M12 5v13M6 13l6 6 6-6" },
+] as const;
 
 /** What the button to pin a column says: what it does, and where the column is now. */
 const pinName = (
@@ -43,14 +50,18 @@ export class GridColumns extends GridPart {
   };
   declare tools: GridTools;
   declare search: string;
-  /** What a screen reader hears after a press on a pin. */
+  /** What a screen reader hears after a press on a pin, or on a button that moves a column. */
   declare said: string;
+  /** The button that was pressed. Its column is somewhere else when the grid has answered. */
+  #pressed: { readonly key: string; readonly parts: readonly string[] } | undefined;
   protected override readonly css = `${iconStyles}
     :host { display: inline-block; }
     .menu { display: flex; flex-direction: column; gap: ${space(8)}; min-width: 200px; }
     .list { display: flex; flex-direction: column; gap: ${space(8)}; max-height: 320px; padding: ${space(4)}; overflow: auto; }
     [part="still"] { display: flex; flex-wrap: wrap; align-items: center; gap: ${space(4)}; padding-inline-start: ${space(28)}; color: var(--cuttle-color-on-surface-muted); font-size: 0.875em; }
     .row { display: flex; align-items: center; justify-content: space-between; gap: ${space(8)}; }
+    .buttons { display: flex; flex: none; }
+    [part="line"] { flex: none; border-top: var(--cuttle-border-width) solid var(--cuttle-color-border); }
     [part="pin"] .icon:dir(rtl) { transform: scaleX(-1); }
     .said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   `;
@@ -61,12 +72,33 @@ export class GridColumns extends GridPart {
     this.said = "";
   }
 
+  /** The columns that can be here, in the order of the grid. */
+  get #listed(): readonly ShownColumn[] {
+    return inPlace(this.tools.columns.filter(({ canShow }) => canShow));
+  }
+  protected override updated(changed: ReadonlyMap<PropertyKey, unknown>): void {
+    super.updated(changed);
+    if (changed.has("tools")) void this.#follow();
+  }
+  /** Keeps the focus on the button that was pressed, at the new place of its column. */
+  async #follow(): Promise<void> {
+    if (!this.#pressed) return;
+    const { key, parts } = this.#pressed;
+    this.#pressed = undefined;
+    const row = this.shadowRoot?.querySelector(`[data-key="${CSS.escape(key)}"]`);
+    // At an end one of the two does nothing any longer, and then the other one gets it.
+    const [button] = parts
+      .map((part) => row?.querySelector<CuttleButton>(`[part="${part}"]`))
+      .filter((one) => one && !one.disabled);
+    await button?.updateComplete;
+    button?.focus();
+  }
+
   protected override render(): unknown {
-    const { columns, state } = this.tools;
+    const { state } = this.tools;
     const labels = { ...DEFAULT_LABELS, ...this.tools.labels };
-    const usable = columns.filter(({ canShow }) => canShow);
     const wanted = this.search.trim().toLowerCase();
-    const found = usable.filter(({ title }) => title.toLowerCase().includes(wanted));
+    const found = this.#listed.filter(({ title }) => title.toLowerCase().includes(wanted));
     const on = found.filter(({ isShown }) => isShown).length;
     const isAll = on === found.length;
     const all = (event: Event): void => {
@@ -99,7 +131,10 @@ export class GridColumns extends GridPart {
             @change=${all}
             >${labels.allColumns}</cuttle-checkbox
           >
-          ${found.map((column) => this.#choice(column, labels))}
+          ${found.map((column, at) => [
+            at > 0 && column.side !== found[at - 1]?.side ? html`<div part="line"></div>` : nothing,
+            this.#choice(column, labels),
+          ])}
         </div>
         <cuttle-button
           part="reset"
@@ -117,7 +152,7 @@ export class GridColumns extends GridPart {
     const { shown, state, filterTypes, filterBy } = this.tools;
     const { key, title, isShown } = column;
     const query = Object.hasOwn(state.filters ?? {}, key) ? state.filters?.[key] : undefined;
-    return html`<div class="row">
+    return html`<div class="row" data-key=${key}>
         <cuttle-checkbox
           part="column"
           size="small"
@@ -126,7 +161,10 @@ export class GridColumns extends GridPart {
           @change=${() => this.#set([column], !isShown)}
           >${title}</cuttle-checkbox
         >
-        ${column.settings.pinnable === false ? nothing : this.#pin(column, labels)}
+        <span class="buttons">
+          ${WAYS.map((way) => this.#mover(column, way, labels))}
+          ${column.settings.pinnable === false ? nothing : this.#pin(column, labels)}
+        </span>
       </div>
       ${
         query && !isShown
@@ -144,10 +182,40 @@ export class GridColumns extends GridPart {
           : nothing
       }`;
   }
+  #mover(
+    { key, title }: ShownColumn,
+    { part, step, label, path }: (typeof WAYS)[number],
+    labels: GridLabels,
+  ): unknown {
+    const name = `${labels[label]}: ${title}`;
+    // While the reader searches, the column to change places with may not be there.
+    const isOff = this.search.trim() !== "" || !canMove(this.tools.columns, key, step);
+    return html`<cuttle-button
+      part=${part}
+      size="small"
+      variant="text"
+      intent="neutral"
+      icon-only
+      aria-label=${name}
+      title=${name}
+      ?disabled=${isOff}
+      @click=${() => this.#move(key, title, step, labels)}
+      ><span class="icon">${svg(path)}</span></cuttle-button
+    >`;
+  }
+  #move(key: string, title: string, step: Step, labels: GridLabels): void {
+    const { columns, language, change } = this.tools;
+    const place = this.#listed.findIndex((column) => column.key === key) + 1 + step;
+    const numbers = { place, count: this.#listed.length };
+    this.#pressed = { key, parts: step === -1 ? ["up", "down"] : ["down", "up"] };
+    this.said = `${title}: ${fillIn(labels.place, numbers, language)}`;
+    change((state) => moved(state, columns, key, step));
+  }
   #pin(column: ShownColumn, labels: GridLabels): unknown {
     const { side, isShown } = column;
     const name = pinName(column, side, labels);
     const press = (): void => {
+      this.#pressed = { key: column.key, parts: ["pin"] };
       this.tools.change((state) => {
         const next = nextPin(state, column);
         this.said = pinName(column, pinnedSide(column, next.pinned), labels);
