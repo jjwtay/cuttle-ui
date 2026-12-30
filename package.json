@@ -55,6 +55,7 @@
     "./dist/toast.js",
     "./dist/toggle-group.js",
     "./dist/tree.js",
+    "./dist/toolbar.js",
     "./dist/tooltip.js",
     "./src/accordion.ts",
     "./src/alert.ts",
@@ -96,7 +97,8 @@
     "./src/toast.ts",
     "./src/toggle-group.ts",
     "./src/tree.ts",
-    "./src/tooltip.ts"
+    "./src/tooltip.ts",
+    "./src/toolbar.ts"
   ],
   "exports": {
     "./accordion.js": {
@@ -294,6 +296,10 @@
     "./tree.js": {
       "types": "./dist/tree.d.ts",
       "import": "./dist/tree.js"
+    },
+    "./toolbar.js": {
+      "types": "./dist/toolbar.d.ts",
+      "import": "./dist/toolbar.js"
     },
     "./tooltip.js": {
       "types": "./dist/tooltip.d.ts",

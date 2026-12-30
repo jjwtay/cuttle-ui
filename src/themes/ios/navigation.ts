@@ -1,6 +1,7 @@
 /** The list and the app bar of iOS 26, and what looks like their parts: navigation, table, grid and tree. */
 import { ink, space, strong } from "../../internal/css.js";
 import { skinnyBar } from "../skinny.js";
+import { floating, skinnyToolbar } from "../toolbar.js";
 import { SAFE } from "../../internal/safe-area.js";
 import { WIDE } from "../../internal/tab-bar/wide.js";
 import { fadeUnderBar, glass, glassButtons, solidGlass } from "./glass.js";
@@ -68,6 +69,13 @@ export const appBar = `
   [part="base"]:not([data-has-content]) [part="title"] { flex: 0 1 auto; }
   ${strong('[part="base"]:not([data-has-content]) [part="end"]')} { display: flex; flex: 1 1 0; justify-content: flex-end; }
   ${skinnyBar}
+`;
+/** For the toolbar: a capsule of glass, as the tools of an app on an iPad. The buttons have none. */
+export const toolbar = `
+  ${floating({ away: 12, round: 28 })}
+  [part="base"] { --_pad: ${space(6)}; --_ends: ${space(6)}; gap: ${space(4)}; ${glass("75%")} }
+  ${solidGlass('[part="base"]')}
+  ${skinnyToolbar}
 `;
 
 /** For the breadcrumb. */

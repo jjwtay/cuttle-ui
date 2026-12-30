@@ -22,7 +22,7 @@ const THEMES = {
 };
 const COLORS = ["light", "dark", "vibrant"];
 const MODULES =
-  "accordion alert app-bar avatar badge breadcrumb button button-group calendar card checkbox chip combobox data-grid date-picker date-range-picker dialog divider drawer file-field list menu nav pagination popover progress radio-group select skeleton slider switch tab-bar table tabs text-field textarea time-picker toast toggle-group tooltip tree";
+  "accordion alert app-bar avatar badge breadcrumb button button-group calendar card checkbox chip combobox data-grid date-picker date-range-picker dialog divider drawer file-field list menu nav pagination popover progress radio-group select skeleton slider switch tab-bar table tabs text-field textarea time-picker toast toggle-group toolbar tooltip tree";
 const INTENTS = ["neutral", "primary", "secondary", "success", "warning", "danger", "info"];
 const AXE = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 
@@ -124,6 +124,12 @@ const CONTENT = `
   </table></cuttle-table>`;
 /** The components to find the way with, and the newer controls. */
 const CONTROLS = `
+  <cuttle-toolbar side="top" label="Text"><cuttle-button variant="text">Bold</cuttle-button>
+    <cuttle-divider></cuttle-divider><cuttle-button variant="text" active>Italic</cuttle-button></cuttle-toolbar>
+  <cuttle-toolbar label="Tools" size="small"><cuttle-button variant="text" icon-only aria-label="Add">${ICON}</cuttle-button>
+    <cuttle-toggle-group aria-label="Mode" value="a"><cuttle-toggle value="a">A</cuttle-toggle><cuttle-toggle value="b">B</cuttle-toggle></cuttle-toggle-group>
+    <cuttle-menu><cuttle-button slot="trigger" variant="text">More</cuttle-button><cuttle-menu-item>One</cuttle-menu-item></cuttle-menu>
+    <cuttle-button slot="end" variant="text">Help</cuttle-button></cuttle-toolbar>
   <cuttle-app-bar><span slot="title">Notes</span>
     <cuttle-button variant="text">Mine</cuttle-button></cuttle-app-bar>
   <cuttle-app-bar intent="primary"><span slot="title">Notes</span>

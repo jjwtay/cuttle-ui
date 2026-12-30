@@ -1,6 +1,7 @@
 /** From the styles of its list, breadcrumb, nav and table. The pagination and the app bar are ours. */
 import { ink, space, strong } from "../../internal/css.js";
 import { skinnyBar } from "../skinny.js";
+import { innerLine, skinnyToolbar } from "../toolbar.js";
 import { WIDE } from "../../internal/tab-bar/wide.js";
 import { surface } from "./popups.js";
 
@@ -47,6 +48,16 @@ export const appBar = `
   [part="title"] { margin-inline-end: ${space(12)}; font-size: 1rem; line-height: 1.375rem; ${STRONG} }
   [part="content"], [part="end"] { gap: ${space(4)}; }
   ${skinnyBar}
+`;
+/** For the toolbar, from `useToolbarStyles.styles.raw.js` and `useToolbarDividerStyles.styles.raw.js`. */
+export const toolbar = `
+  [part="base"] { --_pad: ${space(8)}; --_ends: ${space(8)}; }
+  ::slotted(cuttle-divider) { margin-block: ${space(4)}; }
+  :is([data-side="top"], [data-side="bottom"]) { --_pad: ${space(4)}; }
+  :is([data-side="top"], [data-side="bottom"]) ::slotted(cuttle-divider) { margin: 0 ${space(12)}; }
+  [data-size="small"]:is([data-side="top"], [data-side="bottom"]) ::slotted(cuttle-divider) { margin: 0 ${space(4)}; }
+  ${skinnyToolbar}
+  ${innerLine("1px solid var(--cuttle-color-border)")}
 `;
 /** For the navigation. */
 export const nav = `[part="base"] { padding: ${space(4)} ${space(8)}; }`;

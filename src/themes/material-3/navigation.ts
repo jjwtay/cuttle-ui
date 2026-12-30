@@ -1,6 +1,7 @@
 /** From the tokens of `list`, `navigation-drawer`, `top-app-bar` and others. The rest is made of those. */
 import { ink, mix, space, strong } from "../../internal/css.js";
 import { skinnyBar } from "../skinny.js";
+import { floating, skinnyToolbar } from "../toolbar.js";
 import { WIDE } from "../../internal/tab-bar/wide.js";
 import { MENU, surface } from "./popups.js";
 import { rippleCss } from "./ripple-css.js";
@@ -58,6 +59,18 @@ export const appBar = `
   [part="content"], [part="end"] { gap: ${space(4)}; }
   :host([sticky]) [data-intent="neutral"] { background-color: ${LOW}; }
   ${skinnyBar}
+`;
+/** For the toolbar: the floating one, from `md-comp-toolbar-floating`. */
+export const toolbar = `
+  ${floating({ away: 16, round: 32 })}
+  [part="base"] {
+    --_pad: ${space(12)};
+    --_ends: ${space(8)};
+    gap: ${space(4)};
+    background-color: ${MENU};
+    box-shadow: var(--cuttle-shadow-3);
+  }
+  ${skinnyToolbar}
 `;
 /** For the navigation. */
 export const nav = `[part="base"] { padding: ${space(12)}; }`;

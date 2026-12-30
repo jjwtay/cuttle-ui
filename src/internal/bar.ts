@@ -1,22 +1,31 @@
-/** The bars of an app: in a skinny one, the buttons are extra small without the page saying so. */
+/** The bars of an app, and what is in them follows without the page saying so. */
 import { CuttleElement } from "./element.js";
+import type { Side } from "./popup/position.js";
 
 /** How high or wide a bar is. `small` is a skinny one. */
 export type BarSize = "small" | "medium";
+/** The side of the page that a toolbar is at. */
+export type ToolbarSide = "start" | "end" | "top" | "bottom";
 
-const BARS = "cuttle-app-bar";
+const TOOLBAR = "cuttle-toolbar";
+const BARS = `cuttle-app-bar, ${TOOLBAR}`;
 const FOLLOWERS = "cuttle-button, cuttle-toggle-group";
 /** What opens has room of its own. Only the button that opens it is in the bar. */
 const OPENING = "cuttle-dialog, cuttle-drawer, cuttle-menu, cuttle-popover";
 
 /** Whether an element shows in the bar itself, and not in something that opens from it. */
-const showsIn = (bar: Element, element: Element): boolean => {
+export const showsIn = (bar: Element, element: Element): boolean => {
   let inner = element;
   for (let outer = inner.parentElement; outer && inner !== bar; outer = inner.parentElement) {
     if (outer.matches(OPENING) && inner.slot !== "trigger") return false;
     inner = outer;
   }
   return true;
+};
+/** The bar that an element is in, of these. */
+const barOf = (element: Element, bars: string): Element | undefined => {
+  const bar = element.closest(bars);
+  return bar && showsIn(bar, element) ? bar : undefined;
 };
 
 /**
@@ -28,12 +37,33 @@ export const sizeInBar = <Size extends string>(
   size: Size,
 ): Size | "extra-small" => {
   if (size !== "medium") return size;
-  const bar = element.closest(BARS);
-  return bar?.getAttribute("size") === "small" && showsIn(bar, element) ? "extra-small" : size;
+  return barOf(element, BARS)?.getAttribute("size") === "small" ? "extra-small" : size;
 };
 
-/** Draws the buttons in a bar again, when its size has changed. */
-export const barResized = (bar: Element): void => {
+/** The side of the toolbar that an element is in. */
+export const toolbarSideOf = (element: Element): ToolbarSide | undefined => {
+  const bar = barOf(element, TOOLBAR);
+  return bar && ((bar.getAttribute("side") ?? "start") as ToolbarSide);
+};
+/** Whether what is in a bar lies under each other. */
+export const isStacked = (element: Element): boolean => {
+  const side = toolbarSideOf(element);
+  return side === "start" || side === "end";
+};
+/**
+ * The side that a popup opens to. From a toolbar that is to the inside of the page. With another
+ * side than the standard one, the page has chosen it.
+ */
+export const sideInBar = (element: Element, side: Side, standard: Side): Side => {
+  const at = side === standard ? toolbarSideOf(element) : undefined;
+  if (at === undefined) return side;
+  if (at === "top") return "bottom";
+  if (at === "bottom") return "top";
+  return (at === "start") === (getComputedStyle(element).direction === "rtl") ? "left" : "right";
+};
+
+/** Draws what is in a bar again, when the bar has changed. */
+export const barChanged = (bar: Element): void => {
   for (const one of bar.querySelectorAll(FOLLOWERS))
     if (one instanceof CuttleElement) one.requestUpdate();
 };

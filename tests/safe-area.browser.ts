@@ -11,6 +11,7 @@ import "../src/select.js";
 import type { CuttleSelect } from "../src/select.js";
 import { setStyleTheme } from "../src/theme.js";
 import "../src/toast.js";
+import "../src/toolbar.js";
 import { inside, mount, rendered } from "./helpers.js";
 import { THEMES } from "./themes.js";
 
@@ -60,6 +61,29 @@ describe.each(THEMES.map((theme) => [theme.name, theme] as const))("in %s", (_, 
     setEdges({ top: 0, inline: 0 });
     expect(boxOf(bar).height).toBe(height);
   });
+
+  it.each(["start", "end", "bottom"] as const)(
+    "a toolbar at the %s goes up to the edge, and what is in it does not",
+    async (side) => {
+      const bar = await mount(
+        `<cuttle-toolbar side="${side}" style="position: fixed; inset: ${side === "bottom" ? "auto 0 0" : side === "end" ? "0 0 0 auto" : "0 auto 0 0"}"><button>A</button></cuttle-toolbar>`,
+      );
+      const [outer, button] = [boxOf(bar), boxOf(bar.children[0] as Element)];
+      if (side === "start") expect(outer.left).toBeCloseTo(0, 1);
+      if (side === "start") expect(button.left).toBeGreaterThanOrEqual(SAFE.inline);
+      if (side === "end") expect(outer.right).toBeCloseTo(innerWidth, 1);
+      if (side === "end") expect(button.right).toBeLessThanOrEqual(innerWidth - SAFE.inline);
+      if (side === "bottom") expect(outer.bottom).toBeCloseTo(innerHeight, 1);
+      if (side === "bottom") expect(button.bottom).toBeLessThanOrEqual(innerHeight - SAFE.bottom);
+      // One that floats does not get wider for it, and moves.
+      const base = inside(bar, '[part="base"]');
+      if (!["material-3", "ios"].includes(theme.name)) return;
+      const thickness = (): number => (side === "bottom" ? boxOf(base).height : boxOf(base).width);
+      const before = thickness();
+      setEdges({ top: 0, bottom: 0, inline: 0 });
+      expect(thickness()).toBe(before);
+    },
+  );
 
   it.each(["start", "end", "top", "bottom"] as const)(
     "a drawer at the %s goes up to the edges, and what is in it does not",

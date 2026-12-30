@@ -1,5 +1,5 @@
 /** The base of the dialog and the drawer: something above the page that has to be dealt with first. */
-import { offColor } from "../bar-color.js";
+import { offBar } from "../bar-variables.js";
 import { animationsEnded } from "../animations.js";
 import { closeButton, closeButtonBase } from "../close-button.js";
 import { CuttleElement } from "../element.js";
@@ -35,7 +35,7 @@ export const modalBase = `
   dialog::backdrop { background: transparent; }
   [part="scrim"] { position: fixed; inset: 0; background: var(--cuttle-color-scrim); }
   [part="panel"] {
-    ${offColor}
+    ${offBar}
     box-sizing: border-box;
     position: relative;
     display: flex;

@@ -1,6 +1,6 @@
 /** The app bar: the name of an app, its main pages and actions, at the top of the window. */
-import { onColor } from "../bar-color.js";
-import { barResized } from "../bar.js";
+import { onColor } from "../bar-variables.js";
+import { barChanged } from "../bar.js";
 import type { BarSize } from "../bar.js";
 import { CuttleElement } from "../element.js";
 import { intentStylesFor } from "../intents.js";
@@ -86,7 +86,7 @@ export class CuttleAppBar extends CuttleElement {
   }
   protected override updated(changed: ReadonlyMap<PropertyKey, unknown>): void {
     super.updated(changed);
-    if (changed.has("size")) barResized(this);
+    if (changed.has("size")) barChanged(this);
   }
   protected override render(): unknown {
     return html`<header

@@ -101,6 +101,7 @@ Done when reviewers who know Material and Tailwind well accept the result as "ve
   - Finding the way: list, breadcrumb, pagination, app bar, navigation, table (only the look; the data grid is an enterprise widget)
   - Input: slider with one or two handles, file field, calendar, date picker, time picker
 - The tab bar: the main pages of an app at the bottom of a phone, in every theme. [Its plan](plans/tab-bar.md) says what it does, and what it leaves to the page
+- The toolbar: tools at any side of a page, also as a skinny one. [Its plan](plans/bars.md) also has the extra small buttons and the skinny app bar
 - Only when someone asks: stepper, rating, carousel, floating action button, color picker, one-time code field, command palette
 - Not planned, because it is about making apps, and not about components: a guide or an example for apps on the home screen of a phone. Our components only keep working well in them
 - Not planned, because CSS or another component does it: grid, container, typography, transitions, aspect ratio, scroll area, and autocomplete, which is the searchable select of phase 2
@@ -153,8 +154,8 @@ Each widget is its own feature, starting from a written plan and reference image
 1. Searchable select, for one or several choices, with several shown as removable chips. It goes first, because later widgets such as the data grid can use it. It is built, as `<cuttle-combobox>`. See [its plan](plans/searchable-select.md)
 2. Date range picker, because it can use our calendar. It is built. See [its plan](plans/date-range-picker.md). Then the tree view, as `<cuttle-tree>`: it is built. See [its plan](plans/tree-view.md)
 3. The data grid, `<cuttle-data-grid>`: our own, without an engine. The first version is built: it shows data, sorts, lets a reader choose rows and change widths, keeps columns in view, filters, and has a toolbar, an export and pages. It takes rows from a server too. The reader can move its columns. Editing cells comes later. See [its plan](plans/data-grid.md)
-4. More, for apps that show much data. Each is planned, and what is not built waits for the maintainer. `demo/drafts/` has a draft of all of them to look at. In this order, because the later ones use the earlier ones:
-   1. Extra small buttons and a skinny app bar, which are built. Then a toolbar for the sides of a page. See [the plan](plans/bars.md)
+4. More, for apps that show much data. Each is planned, and what is not built waits for the maintainer. `demo/drafts/` has a draft of those to look at. In this order, because the later ones use the earlier ones:
+   1. Extra small buttons, skinny bars, and a toolbar for the sides of a page. They are built. See [the plan](plans/bars.md)
    2. A field for a date and a time together. See [the plan](plans/date-time-picker.md)
    3. A player, that goes through a period of data. See [the plan](plans/player.md)
    4. A ribbon, that takes the place of the app bar. See [the plan](plans/ribbon.md)

@@ -1,4 +1,5 @@
 /** The tooltip: a short text about what the mouse is on, or what has the keyboard focus. */
+import { sideInBar } from "../bar.js";
 import { CuttleElement } from "../element.js";
 import { html } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
@@ -49,7 +50,7 @@ export class CuttleTooltip extends CuttleElement {
     host: this,
     element: () => this.shadowRoot?.querySelector<HTMLElement>('[part="popup"]') ?? null,
     anchor: () => this.#subject ?? null,
-    placement: () => ({ side: this.side, align: "center" }),
+    placement: () => ({ side: sideInBar(this, this.side, "top"), align: "center" }),
     dismiss: () => this.hide(),
   });
 

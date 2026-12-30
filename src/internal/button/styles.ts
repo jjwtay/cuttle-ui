@@ -8,7 +8,9 @@ const HELD = ":is(:active, [data-active])";
 /** Before the theme. */
 export const base = `
   ${intentStylesFor("neutral")}
-  :host { display: inline-flex; vertical-align: middle; }
+  /* A toolbar at a side of the page changes these. */
+  :host { display: var(--_bar-display, inline-flex); vertical-align: middle; }
+  :host([icon-only]) { width: var(--_bar-fit, auto); --_bar-justify: center; }
   :host([disabled]) { pointer-events: none; }
   :host(:state(disabled)) { pointer-events: none; }
   [part="base"] {
@@ -18,7 +20,7 @@ export const base = `
     display: inline-flex;
     flex: 1 1 auto;
     align-items: center;
-    justify-content: center;
+    justify-content: var(--_bar-justify, center);
     text-align: center;
     cursor: pointer;
     user-select: none;

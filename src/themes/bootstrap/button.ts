@@ -31,7 +31,7 @@ export const button = `
   }
   [data-variant="soft"] { background-color: var(--cuttle-intent-soft); color: var(--cuttle-on-intent-soft); }
   [data-variant="outline"] { border-color: var(--cuttle-intent-text); color: var(--cuttle-intent-text); }
-  [data-variant="text"] { color: var(--cuttle-intent-text); text-decoration: underline; }
+  [data-variant="text"] { color: var(--cuttle-intent-text); text-decoration: var(--_bar-decoration, underline); }
 
   @media (hover: hover) {
     [data-variant="solid"]:hover {

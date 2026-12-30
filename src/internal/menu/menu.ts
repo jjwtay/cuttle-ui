@@ -1,4 +1,5 @@
 /** The menu: a list of things to do, with submenus of any depth. */
+import { sideInBar } from "../bar.js";
 import { icon } from "../icon.js";
 import { CuttleElement } from "../element.js";
 import { html, nothing } from "../lit.js";
@@ -92,7 +93,8 @@ export class CuttleMenu extends CuttleElement {
     anchor: () =>
       this.#parentItem && this.covers ? this.#parentPanel : (this.#parentItem ?? this.#trigger),
     placement: () => {
-      if (!this.#parentItem) return { side: "bottom", align: this.align };
+      if (!this.#parentItem)
+        return { side: sideInBar(this, "bottom", "bottom"), align: this.align };
       return { side: this.#isRtl ? "left" : "right", align: "start" };
     },
     covers: () => this.covers,

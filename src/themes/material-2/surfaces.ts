@@ -1,5 +1,5 @@
 /** From `Divider.js`, `Accordion.js`, `Popover.js`, `Drawer.js`, `Chip.js`, `ToggleButton.js` and others. */
-import { UNDER } from "../../internal/bar-color.js";
+import { UNDER } from "../../internal/bar-variables.js";
 import { chosenChip, ink, mix, space, tint } from "../../internal/css.js";
 import { extraSmall } from "../skinny.js";
 import { lowShadow } from "./others.js";

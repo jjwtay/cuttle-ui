@@ -720,6 +720,21 @@ export const REFERENCE = {
     },
     parts: parts("base, title, content", { end: "Around the actions" }),
   },
+  "cuttle-toolbar": {
+    attributes: {
+      side: [
+        "start, end, top or bottom",
+        "The side of the page that it is at. What opens from it goes to the other side. Default: start",
+      ],
+      size: ["small or medium", "small is 32px wide, with extra small buttons. Default: medium"],
+      label: ["text", "What the tools are for, for a screen reader"],
+    },
+    slots: {
+      default: "Buttons, toggles, menus and dividers",
+      end: "Those at the other end",
+    },
+    parts: parts("base", { content: "Around the first buttons", end: "Around those at the end" }),
+  },
   "cuttle-nav": {
     attributes: { label: ["text", "Its name for a screen reader"] },
     slots: { default: "The items and groups" },

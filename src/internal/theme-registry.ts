@@ -51,6 +51,7 @@ export const COMPONENT_NAMES = [
   "nav",
   "nav-item",
   "nav-group",
+  "toolbar",
   "tab-bar",
   "tab-bar-item",
   "table",

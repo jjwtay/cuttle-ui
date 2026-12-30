@@ -39,6 +39,7 @@ import "../src/textarea.js";
 import "../src/time-picker.js";
 import "../src/toast.js";
 import "../src/toggle-group.js";
+import "../src/toolbar.js";
 import "../src/tooltip.js";
 import "../src/tree.js";
 import { COMPONENT_NAMES } from "../src/internal/theme-registry.js";

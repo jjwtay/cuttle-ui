@@ -1,6 +1,6 @@
 # Plan: skinny bars, and toolbars at the sides
 
-Status: **step 1 is built:** the extra small buttons and toggles, and the skinny app bar. The toolbar for the sides is next, and has a draft to look at in `demo/drafts/`, under "Skinny and side bars".
+Status: **built,** in all six themes. The [playground](../demo/playground/) has it under "Toolbar", "App bar" and "Button". The maintainer has not looked at the toolbar yet.
 
 Apps with much data want their bars to take little room, and tools at the left and the right of the page.
 
@@ -63,14 +63,23 @@ The select and the text field get it together with [the ribbon](ribbon.md), whic
 
 1. **Extra small buttons and toggles,** and `size` on the app bar, in all six themes
 2. **The toolbar,** with its keyboard, in all six themes
-3. **The playground, the guide, the types for React and a changeset.** The draft goes away
+3. **The playground, the guide, the types for React and a changeset.** The draft is gone
 
 ## What step 1 showed
 
 - **shadcn/ui has icons of 12px in its `xs`,** and ours has them too. In the draft they were 16px, as in the other themes.
 - **The height follows the text.** With larger text in the browser, both get higher and cut nothing off.
 
+## What step 2 showed
+
+- **Google publishes the numbers of the floating toolbar of Material 3,** in the tokens of its library for the web: 64px wide, 8px at its ends, 4px between the buttons. Ours has them. The component itself is not in that library.
+- **Toggles lie under each other** in a bar at a side. In a row they would make it wider.
+- **Dividers turn by themselves,** so that `side` is the only thing to change.
+- **The down arrow does not open a menu** in a bar at a side, because it goes to the next button. Enter and Space do.
+- **A text field or a select** keeps its arrows and its own stop for Tab.
+- **`<cuttle-button-group>`** stays a row. At a side, single buttons or toggles fit better.
+
 ## Proposed, for the maintainer to decide
 
-1. **The names and sizes of step 1,** which are built as in the draft: `extra-small` for a button of 24px, and `small` for a bar of 32px. They can still change, because nothing is released.
+1. **The names and sizes:** `extra-small` for a button of 24px, and `small` for a bar of 32px. They can still change, because nothing is released.
 2. **In Material 3 and iOS the toolbar floats.** In the other four it is attached to the side.

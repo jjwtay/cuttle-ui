@@ -101,9 +101,14 @@ describe.each(["ios", "material-3"])("the small app in %s", (theme) => {
 
     // The last button of the page can be pressed, so it is not behind the bar.
     await page.locator("#cancel").scrollIntoViewIfNeeded();
-    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
-    const last = await page.locator("#cancel").boundingBox();
-    expect((last?.y ?? 0) + (last?.height ?? 0)).toBeLessThanOrEqual(await topOf(bar));
+    // The page still grows while its components load.
+    await expect
+      .poll(async () => {
+        await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+        const last = await page.locator("#cancel").boundingBox();
+        return (last?.y ?? NaN) + (last?.height ?? NaN) - (await topOf(bar));
+      })
+      .toBeLessThanOrEqual(0);
 
     await page.locator("#book").click();
     const message = page.locator("cuttle-toast");

@@ -1,6 +1,7 @@
 /** From `item.tsx`, `breadcrumb.tsx`, `pagination.tsx`, `sidebar.tsx` and `table.tsx`. */
 import { ink, space, tint } from "../../internal/css.js";
 import { skinnyBar } from "../skinny.js";
+import { innerLine, skinnyToolbar } from "../toolbar.js";
 import { WIDE } from "../../internal/tab-bar/wide.js";
 import { surface } from "./popups.js";
 
@@ -47,6 +48,12 @@ export const appBar = `
   [part="title"] { margin-inline-end: ${space(8)}; font-size: 1rem; font-weight: var(--cuttle-font-weight-strong); }
   [part="content"], [part="end"] { gap: ${space(4)}; }
   ${skinnyBar}
+`;
+/** For the toolbar: the sidebar while it only shows icons, 48px. */
+export const toolbar = `
+  [part="base"] { --_pad: ${space(6)}; --_ends: ${space(8)}; gap: ${space(4)}; }
+  ${skinnyToolbar}
+  ${innerLine("1px solid var(--cuttle-color-border)")}
 `;
 /** For the navigation: the sidebar. */
 export const nav = `[part="base"] { padding: ${space(8)}; }`;

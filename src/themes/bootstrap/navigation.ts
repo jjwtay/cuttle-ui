@@ -1,6 +1,7 @@
 /** From `list-group`, `breadcrumb`, `pagination`, `navbar`, `nav-pills` and `table`. */
 import { ink, mix, space, strong } from "../../internal/css.js";
 import { skinnyBar } from "../skinny.js";
+import { innerLine, skinnyToolbar } from "../toolbar.js";
 import { WIDE } from "../../internal/tab-bar/wide.js";
 import { surface } from "./popups.js";
 
@@ -62,6 +63,18 @@ export const appBar = `
   [part="title"] { margin-inline-end: ${space(16)}; font-size: 1.25rem; }
   [part="content"], [part="end"] { gap: ${space(8)}; }
   ${skinnyBar}
+`;
+/** For the toolbar. The framework has none, so it is made from the navbar. */
+export const toolbar = `
+  [part="base"] {
+    --_pad: ${space(8)};
+    --_ends: ${space(8)};
+    --_bar-decoration: none;
+    gap: ${space(4)};
+    background-color: ${ink("3%", "var(--cuttle-color-surface)")};
+  }
+  ${skinnyToolbar}
+  ${innerLine(LINE)}
 `;
 /** For the navigation: `nav-pills` that lie under each other. */
 export const nav = "";

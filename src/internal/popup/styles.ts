@@ -1,11 +1,11 @@
 /** The styles that all popups share. */
-import { offColor } from "../bar-color.js";
+import { offBar } from "../bar-variables.js";
 import { SAFE } from "../safe-area.js";
 
 /** Before the theme: takes away what the browser gives to a popover. */
 export const popupBase = `
   [part="popup"] {
-    ${offColor}
+    ${offBar}
     box-sizing: border-box;
     position: fixed;
     inset: auto;

@@ -1,6 +1,7 @@
 /** From `ListItemButton.js`, `Breadcrumbs.js`, `PaginationItem.js`, `AppBar.js` and `TableCell.js`. */
 import { ink, mix, space, strong, tint } from "../../internal/css.js";
 import { skinnyBar } from "../skinny.js";
+import { skinnyToolbar } from "../toolbar.js";
 import { WIDE } from "../../internal/tab-bar/wide.js";
 import { paper } from "./popups.js";
 import { rippleCss } from "./ripple-css.js";
@@ -66,6 +67,18 @@ export const appBar = `
   [part="title"] { margin-inline-end: ${space(16)}; font-size: 1.25rem; font-weight: 500; line-height: 1.6; letter-spacing: 0.0075em; }
   [part="content"], [part="end"] { gap: ${space(8)}; }
   ${skinnyBar}
+`;
+/** For the toolbar: the dense one at the top, 48px, on a `Paper`. */
+export const toolbar = `
+  :host { position: relative; z-index: 1; }
+  [part="base"] {
+    --_pad: ${space(4)};
+    --_ends: ${space(8)};
+    gap: ${space(4)};
+    background-color: ${mix("white", "5%", "var(--cuttle-color-surface)")};
+    box-shadow: var(--cuttle-shadow-1);
+  }
+  ${skinnyToolbar}
 `;
 /** For the navigation. */
 export const nav = `[part="base"] { padding: ${space(8)} 0; }`;

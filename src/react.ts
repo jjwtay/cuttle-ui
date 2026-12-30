@@ -55,6 +55,7 @@ import type { CuttleTextarea } from "./textarea.js";
 import type { CuttleTimePicker } from "./time-picker.js";
 import type { CuttleToast, CuttleToaster } from "./toast.js";
 import type { CuttleToggle, CuttleToggleGroup } from "./toggle-group.js";
+import type { CuttleToolbar } from "./toolbar.js";
 import type { CuttleTooltip } from "./tooltip.js";
 import type { CuttleTree, CuttleTreeItem, TreeLoadDetail, TreeToggleDetail } from "./tree.js";
 
@@ -380,6 +381,7 @@ declare module "react" {
         Closing
       >;
       "cuttle-toaster": Props<CuttleToaster, "placement" | "label">;
+      "cuttle-toolbar": Props<CuttleToolbar, "side" | "size" | "label">;
       "cuttle-tooltip": Props<CuttleTooltip, "content" | "side" | "delay">;
     }
   }

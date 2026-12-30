@@ -11,7 +11,7 @@ The [documentation](https://jjwtay.github.io/cuttle-ui/) has the guides, and the
 **In development, and not on npm yet.** The baseline is built, and waits for review. [PLAN.md](PLAN.md) says what comes next.
 
 - **Themes:** Material 2 (Material UI), Material 3, Bootstrap, Tailwind (shadcn/ui), Fluent and iOS. Each has the color themes light, dark and vibrant, and you can [make your own](https://jjwtay.github.io/cuttle-ui/custom-theme).
-- **Actions:** button, button group
+- **Actions:** button, button group, toolbar
 - **Forms:** text field, textarea, select, checkbox, radio group, switch, toggle group, slider, file field, calendar, date picker, time picker
 - **Navigation:** app bar, navigation, tab bar, breadcrumb, pagination, tabs
 - **Popups:** dialog, drawer, popover, menu, tooltip

@@ -1,5 +1,5 @@
 /** From `separator.tsx`, `accordion.tsx`, `popover.tsx`, `sheet.tsx`, `toggle.tsx`, `avatar.tsx` and others. */
-import { UNDER } from "../../internal/bar-color.js";
+import { UNDER } from "../../internal/bar-variables.js";
 import { chosenChip, ink, mix, space, strong, tint } from "../../internal/css.js";
 import { extraSmall } from "../skinny.js";
 import { surface } from "./popups.js";

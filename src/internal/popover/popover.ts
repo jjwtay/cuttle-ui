@@ -1,4 +1,5 @@
 /** The popover: a small box with anything in it, beside the button that opens it. */
+import { sideInBar } from "../bar.js";
 import { CuttleElement } from "../element.js";
 import { html, nothing } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
@@ -50,7 +51,7 @@ export class CuttlePopover extends CuttleElement {
     host: this,
     element: () => this.#panel,
     anchor: () => this.#trigger,
-    placement: () => ({ side: this.side, align: this.align }),
+    placement: () => ({ side: sideInBar(this, this.side, "bottom"), align: this.align }),
     dismiss: (reason) => this.close({ focus: reason === "escape" }),
   });
 

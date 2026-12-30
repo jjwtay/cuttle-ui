@@ -1,5 +1,5 @@
 /** Groups, sheets and small pieces, from Apple's guidelines and from Framework7. */
-import { UNDER } from "../../internal/bar-color.js";
+import { UNDER } from "../../internal/bar-variables.js";
 import { chosenChip, ink, mix, space } from "../../internal/css.js";
 import { extraSmall } from "../skinny.js";
 import { closeButton, surface } from "./popups.js";

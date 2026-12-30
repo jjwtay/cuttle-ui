@@ -45,6 +45,7 @@ export class CuttleButton extends CuttleElement {
     iconOnly: { type: Boolean, reflect: true, attribute: "icon-only" },
     name: { reflect: true, useDefault: true },
     value: {},
+    tabStop: { state: true },
   };
 
   static override get observedAttributes(): string[] {
@@ -78,6 +79,8 @@ export class CuttleButton extends CuttleElement {
 
   protected override readonly component = "button";
   protected override readonly componentStyles = { base, forcedColors };
+  /** Set by a toolbar, which Tab only goes into once: whether Tab goes to this one. */
+  declare tabStop: boolean;
   /** Whether it was ever active, because then a screen reader also hears that it is not. */
   #goesOnAndOff = false;
   #disabledByForm = false;
@@ -93,6 +96,7 @@ export class CuttleButton extends CuttleElement {
     this.active = false;
     this.disabled = false;
     this.iconOnly = false;
+    this.tabStop = true;
     this.name = "";
     this.value = "";
     this.addEventListener("click", this.#afterClick);
@@ -150,6 +154,7 @@ export class CuttleButton extends CuttleElement {
     return html`<button
       part="base"
       type="button"
+      tabindex=${this.tabStop ? nothing : "-1"}
       ?disabled=${disabled}
       data-intent=${this.intent}
       data-variant=${this.variant}
