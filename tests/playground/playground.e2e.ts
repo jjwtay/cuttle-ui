@@ -127,6 +127,56 @@ describe.concurrent.each(BROWSERS)("the playground in %s", (_, type) => {
     await page.close();
   });
 
+  it("only opens the group of the component that shows, and keeps those of the reader", async ({
+    expect,
+  }) => {
+    const { page } = await open("?component=menu");
+    const menu = page.locator("#components");
+    const names = (): Promise<string[]> => menu.locator("cuttle-nav-item:visible").allInnerTexts();
+    const opened = (): Promise<unknown[]> =>
+      menu
+        .locator("cuttle-nav-group")
+        .evaluateAll((all) =>
+          all.filter((one) => one.hasAttribute("open")).map((one) => Reflect.get(one, "label")),
+        );
+    expect(await opened()).toEqual(["Popups"]);
+    expect(await names()).toContain("Menu");
+    // The list was 47 rows long before. This one has to stay short with more components.
+    const groups = await menu.locator("cuttle-nav-group").count();
+    expect(groups + (await names()).length).toBeLessThan(20);
+    await menu.getByRole("button", { name: "Data", exact: true }).click();
+    await menu.getByRole("link", { name: "Table", exact: true }).click();
+    await page.locator("h2:visible", { hasText: "Table" }).waitFor();
+    expect(await opened()).toEqual(["Data", "Popups"]);
+    await page.goBack();
+    await expect.poll(() => page.url()).toContain("component=menu");
+    await page.close();
+  });
+
+  it("finds a component by a part of its name, or by its group", async ({ expect }) => {
+    const { page } = await open();
+    const menu = page.locator("#components");
+    const find = page.getByRole("searchbox", { name: "Find a component" });
+    const names = async (): Promise<string[]> =>
+      (await menu.locator("cuttle-nav-item:visible").allInnerTexts()).map((one) => one.trim());
+    const before = await names();
+    await find.fill("PICK");
+    await expect.poll(names).toEqual(["Date picker", "Date range picker", "Time picker"]);
+    await find.fill("feedback");
+    await expect.poll(names).toEqual(["Alert", "Toast", "Progress", "Skeleton"]);
+    await find.fill("nothing like this");
+    await page.getByRole("status").getByText("No component has this name").waitFor();
+    expect(await names()).toEqual([]);
+    await find.fill("");
+    await expect.poll(names).toEqual(before);
+    await find.fill("tree");
+    await find.press("Enter");
+    await page.locator("h2:visible", { hasText: "Tree view" }).waitFor();
+    expect(await valueOf(page, "#find")).toBe("");
+    await expect.poll(names).toContain("Tree view");
+    await page.close();
+  });
+
   it("has both menus in a small window too", async ({ expect }) => {
     const { page } = await open();
     await page.setViewportSize({ width: 500, height: 800 });
@@ -474,6 +524,8 @@ describe("every example of every component", () => {
       const browser = await type.launch();
       try {
         const { page } = await openIn(browser);
+        const closed = page.locator("#components").getByRole("button", { expanded: false });
+        while ((await closed.count()) > 0) await closed.first().click();
         const links = page.locator("#components").getByRole("link");
         const count = await links.count();
         expect(count).toBe(40);

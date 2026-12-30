@@ -169,7 +169,7 @@ export const list = {
   name: "list",
   tags: ["cuttle-list-item"],
   title: "List",
-  category: "Content",
+  category: "Data",
   examples: [
     {
       title: "Basic",
@@ -239,7 +239,7 @@ ${ROWS.map(
 export const table = {
   name: "table",
   title: "Table",
-  category: "Content",
+  category: "Data",
   examples: [
     {
       title: "Basic",

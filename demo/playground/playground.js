@@ -3,7 +3,6 @@ import "cuttle-ui/app-bar.js";
 import "cuttle-ui/button.js";
 import "cuttle-ui/checkbox.js";
 import "cuttle-ui/drawer.js";
-import "cuttle-ui/nav.js";
 import "cuttle-ui/select.js";
 import { setStyleTheme } from "cuttle-ui/theme.js";
 
@@ -12,7 +11,8 @@ import { cssOf } from "./editor/colors.js";
 import { makeEditor } from "./editor/editor.js";
 import { additionsOf, addTo } from "./editor/styles.js";
 import { yourColors, yourStyles } from "./editor/yours.js";
-import { CATEGORIES, COMPONENTS } from "./examples.js";
+import { COMPONENTS } from "./examples.js";
+import { makeMenu, navItem } from "./menu.js";
 import { makePage } from "./page.js";
 import { reportAddress } from "./report.js";
 import { THEMES } from "./themes.js";
@@ -22,6 +22,8 @@ const themeSelect = find("theme");
 const colorSelect = find("color");
 const originalBox = find("original");
 const componentNav = find("components");
+const componentMenu = find("menu");
+const menu = makeMenu({ nav: componentNav, field: find("find"), none: find("none") });
 const sectionNav = find("sections");
 const sectionSelect = find("section");
 const menuButton = find("menu-button");
@@ -50,12 +52,6 @@ const options = (select, entries, value) => {
     }),
   );
   select.value = value;
-};
-const navItem = (text, href) => {
-  const element = document.createElement("cuttle-nav-item");
-  element.textContent = text;
-  element.href = href;
-  return element;
 };
 
 /** The section at the top of what is visible. */
@@ -138,11 +134,7 @@ const show = () => {
   for (const other of pages.values()) other.element.hidden = other !== page;
   for (const box of page.boxes) box.setOriginal(state.original);
 
-  for (const one of componentNav.querySelectorAll("cuttle-nav-item")) {
-    const { name } = one.dataset;
-    one.href = addressOf({ ...state, component: name, section: "" });
-    one.current = name === state.component;
-  }
+  menu.setCurrent(state.component, (component) => addressOf({ ...state, component, section: "" }));
   const entries = page.sections.map((one) => [one.id, one.querySelector("h3").textContent]);
   sectionNav.replaceChildren(
     ...entries.map(([id, title]) => navItem(title, addressOf({ ...state, section: id }))),
@@ -164,7 +156,7 @@ const place = () => {
   root.classList.toggle("small", width <= 1050);
   const target = width <= 1050 ? drawer : find("side");
   if (target !== drawer) drawer.close();
-  if (componentNav.parentElement !== target) target.append(componentNav);
+  if (componentMenu.parentElement !== target) target.append(componentMenu);
 };
 
 let painting = false;
@@ -200,18 +192,6 @@ function showInEditor() {
     element.dataset.cuttleColor = own?.scheme ?? state.color;
 }
 
-for (const category of CATEGORIES) {
-  const components = COMPONENTS.filter((one) => one.category === category);
-  if (components.length === 0) continue;
-  const group = document.createElement("cuttle-nav-group");
-  group.label = category;
-  componentNav.append(group);
-  for (const { name, title: text } of components) {
-    const entry = navItem(text, "");
-    entry.dataset.name = name;
-    group.append(entry);
-  }
-}
 themeSelect.addEventListener("change", () => change({ theme: themeSelect.value }));
 colorSelect.addEventListener("change", () => change({ color: colorSelect.value }));
 originalBox.addEventListener("change", () => change({ original: originalBox.checked }));
@@ -276,9 +256,8 @@ new ResizeObserver(() =>
 ).observe(bar);
 
 show();
-const items = [...componentNav.querySelectorAll("cuttle-nav-item")];
-await Promise.all(items.map((one) => one.updateComplete));
-items.find((one) => one.current)?.scrollIntoView({ block: "nearest" });
+await Promise.all(menu.items.map((one) => one.updateComplete));
+menu.items.find((one) => one.current)?.scrollIntoView({ block: "nearest" });
 if (state.section) {
   // The boxes above it get their height when their frames are ready, so go there again then.
   const until = performance.now() + 2000;

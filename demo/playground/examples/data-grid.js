@@ -11,7 +11,7 @@ const PEOPLE = `[
 export const dataGrid = {
   name: "data-grid",
   title: "Data grid",
-  category: "Content",
+  category: "Data",
   text: "A table for many rows, that sorts, filters, saves and more.",
   examples: [
     {
