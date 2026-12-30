@@ -392,8 +392,11 @@ export const REFERENCE = {
   "cuttle-menu-item": {
     attributes: {
       value: ["text", "Its value, for the event"],
-      type: ["normal, checkbox", "Default: normal"],
-      checked: [YES, "For the type checkbox"],
+      type: [
+        "normal, checkbox, radio",
+        "Of the items with radio in a group, or in the menu, one is chosen. Default: normal",
+      ],
+      checked: [YES, "For the types checkbox and radio"],
       ...disabled,
       ...intent("neutral"),
     },

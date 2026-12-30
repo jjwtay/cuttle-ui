@@ -86,7 +86,7 @@ Done when reviewers who know Material and Tailwind well accept the result as "ve
   - Layout: tabs, card
 - Menu features, in every theme:
   - Grouped and ungrouped items, with optional headings and dividers
-  - Checkable items
+  - Checkable items, and items of which one is chosen
   - Submenus of any depth, opening to the side of their item, or to the other side when there's no room. The usage guide advises stopping at one level
   - On phones, and where a submenu fits on neither side, it replaces the current menu, with a Back item at the top. A phone is a narrow window with a finger as the pointer: a narrow window or frame on a computer keeps submenus at the side. `submenus="replace"` does it everywhere
   - Submenus open on hover, or only on click with `submenu-on="click"`. One that replaces its menu never opens on hover, because it would take away what the mouse is on

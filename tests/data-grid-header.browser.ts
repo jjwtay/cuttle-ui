@@ -258,7 +258,8 @@ describe("a header of the page for all columns", () => {
         if (!this.firstElementChild) this.innerHTML = `<cuttle-grid-header></cuttle-grid-header>`;
         const ours = this.querySelector("cuttle-grid-header")!;
         ours.header = header;
-        ours.textContent = `The ${header.key}`;
+        // A framework leaves comments.
+        ours.innerHTML = `<!--x-->The ${header.key}`;
       }
     }
     customElements.define("test-named-header", NamedHeader);

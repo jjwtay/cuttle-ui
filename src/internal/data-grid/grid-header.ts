@@ -4,6 +4,7 @@ import { CuttleElement } from "../element.js";
 import { svg } from "../icon.js";
 import { html, nothing } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
+import { defaultText } from "../slots.js";
 import type { HeaderInfo } from "./widgets.js";
 
 const FUNNEL = "M4 5h16l-6 7.5V19l-4-2v-4.5z";
@@ -100,9 +101,7 @@ export class CuttleGridHeader extends CuttleElement {
 
   /** What it says: the text of the page, or the title of the column. */
   get name(): string {
-    const own = [...this.childNodes].filter((node) => !(node instanceof Element && node.slot));
-    const text = own.map(({ textContent }) => textContent).join("");
-    return text.trim() || (this.header?.title ?? "");
+    return defaultText(this) || (this.header?.title ?? "");
   }
 
   override connectedCallback(): void {

@@ -33,6 +33,9 @@ const base = `
   }
 `;
 
+/** The items with the type `radio` that belong together are in the same one of these, or in none. */
+const groupOf = (item: CuttleMenuItem): Element | null => item.closest("cuttle-menu-group");
+
 const HOVER_MS = 150;
 const HEADING_MS = 300;
 /** On a phone a submenu takes the place of its menu, also when it fits beside it. */
@@ -273,11 +276,15 @@ export class CuttleMenu extends CuttleElement {
     }
     const checkbox = item.type === "checkbox";
     if (checkbox) item.checked = !item.checked;
+    else if (item.type === "radio")
+      for (const other of this.#items)
+        if (other.type === "radio" && groupOf(other) === groupOf(item))
+          other.checked = other === item;
     const stays = !item.dispatchEvent(
       new CustomEvent("cuttle-select", {
         bubbles: true,
         cancelable: true,
-        detail: { value: item.value, checked: checkbox ? item.checked : undefined },
+        detail: { value: item.value, checked: item.type === "normal" ? undefined : item.checked },
       }),
     );
     // Several checkable items are often changed after each other.
