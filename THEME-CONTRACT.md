@@ -241,6 +241,10 @@ The playground lists the parts of each. What themes need to know besides:
 
 **Three variables of the data grid are for a page, and not for a theme:** `--cuttle-grid-row-height`, `--cuttle-grid-header-height` and `--cuttle-grid-cell-padding`. A theme does not set them. Without them, the sizes of the theme count. They are variables and not a `part`, because the grid has to know the height of a row to find those in view.
 
+**Three variables are for the screen of a phone, and not for a theme:** `--cuttle-safe-top`, `--cuttle-safe-bottom` and `--cuttle-safe-inline` are how far to keep from its edges, where the clock and the line at the bottom are. Without them, the phone says it with `env()`, and in a browser window they are 0. The app bar, the drawer, the dialog, the toaster and all popups follow them (`src/internal/safe-area.ts`). So a theme gives a dialog a `max-height` of 100%, and not one made from `100dvh`.
+
+**The text of a field is at least 16px on a touch screen,** whatever the theme says. Safari on an iPhone zooms in on a field with smaller text.
+
 A checked checkbox or switch with the intent `neutral` uses the text color, because a light gray would not show enough whether it is on.
 
 ### Windows high contrast mode

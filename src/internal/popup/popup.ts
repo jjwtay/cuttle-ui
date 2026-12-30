@@ -1,7 +1,7 @@
 /** Opens an element above everything else, beside its anchor, until the reader leaves it. */
 import { animationsEnded } from "../animations.js";
 import { place } from "./position.js";
-import type { Align, Box, Side } from "./position.js";
+import type { Align, Box, SafeEdges, Side } from "./position.js";
 
 /** Why a popup closes by itself. */
 export type Dismissal = "escape" | "outside";
@@ -38,6 +38,17 @@ const whenKeyPressed = (event: KeyboardEvent): void => {
 /** The theme sets the distance with this variable on the popup. */
 const gapOf = (element: HTMLElement): number =>
   Number.parseFloat(getComputedStyle(element).getPropertyValue("--_gap")) || 0;
+
+/** The edges to keep away from, which `popupBase` has as `scroll-margin`: that is always in pixels. */
+const safeEdgesOf = (element: HTMLElement): SafeEdges => {
+  const { scrollMarginTop, scrollMarginBottom, scrollMarginLeft } = getComputedStyle(element);
+  const [top = 0, bottom = 0, inline = 0] = [
+    scrollMarginTop,
+    scrollMarginBottom,
+    scrollMarginLeft,
+  ].map((size) => Number.parseFloat(size) || 0);
+  return { top, bottom, inline };
+};
 
 /** See `PopupOptions`. */
 export class Popup {
@@ -118,7 +129,7 @@ export class Popup {
     if (covers?.()) {
       style.minWidth = `${around.width}px`;
       style.minHeight = `${around.height}px`;
-      this.#put(popup, around, view.height - around.top - 8);
+      this.#put(popup, around, view.height - around.top - 8 - safeEdgesOf(popup).bottom);
       return;
     }
     // Its own size: without the limits of last time, and before an animation scales it.
@@ -131,6 +142,7 @@ export class Popup {
       anchor: around,
       popup: { width: popup.offsetWidth, height: popup.offsetHeight },
       view,
+      safe: safeEdgesOf(popup),
       side,
       align,
       gap: gapOf(popup),

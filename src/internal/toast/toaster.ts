@@ -2,6 +2,7 @@
 import { CuttleElement } from "../element.js";
 import { html } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
+import { SAFE } from "../safe-area.js";
 
 const base = `
   :host { display: contents; }
@@ -13,8 +14,8 @@ const base = `
     flex-direction: column;
     gap: 8px;
     width: max-content;
-    max-width: min(420px, 100vw - 32px);
-    max-height: calc(100dvh - 32px);
+    max-width: min(420px, 100vw - 32px - 2 * ${SAFE.inline});
+    max-height: calc(100dvh - 32px - ${SAFE.top} - ${SAFE.bottom});
     margin: 0;
     padding: 0;
     overflow: visible;
@@ -23,10 +24,10 @@ const base = `
     pointer-events: none;
   }
   [part="base"]:popover-open { display: flex; }
-  [data-placement^="top"] { top: 16px; }
-  [data-placement^="bottom"] { bottom: 16px; }
-  [data-placement$="start"] { inset-inline-start: 16px; }
-  [data-placement$="end"] { inset-inline-end: 16px; }
+  [data-placement^="top"] { top: calc(16px + ${SAFE.top}); }
+  [data-placement^="bottom"] { bottom: calc(16px + ${SAFE.bottom}); }
+  [data-placement$="start"] { inset-inline-start: calc(16px + ${SAFE.inline}); }
+  [data-placement$="end"] { inset-inline-end: calc(16px + ${SAFE.inline}); }
   [data-placement="top"], [data-placement="bottom"] { left: 50%; transform: translateX(-50%); }
 `;
 

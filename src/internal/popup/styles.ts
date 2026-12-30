@@ -1,4 +1,5 @@
 /** The styles that all popups share. */
+import { SAFE } from "../safe-area.js";
 
 /** Before the theme: takes away what the browser gives to a popover. */
 export const popupBase = `
@@ -7,6 +8,8 @@ export const popupBase = `
     position: fixed;
     inset: auto;
     margin: 0;
+    /* Does nothing by itself. It gives \`popup.ts\` these distances in pixels. */
+    scroll-margin: ${SAFE.top} ${SAFE.inline} ${SAFE.bottom};
     padding: 0;
     overflow: auto;
     border: 0;

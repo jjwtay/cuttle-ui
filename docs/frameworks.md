@@ -130,6 +130,18 @@ While a dialog is open, the browser makes the rest of the page unusable. Many li
 
 Our own select, menu, tooltip and toast work in our dialog without anything. In a dialog of another library, `toast()` does not know that it is open, so its toasts are behind it.
 
+## On the home screen of a phone
+
+A site that is opened from the home screen can use the whole screen, also behind the clock. Ask for it in your page:
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+```
+
+Our app bar, drawer, dialog, toasts and popups then keep away from the edges that the phone needs for itself. The color of an app bar goes on behind the clock. For your own parts of the page, use `env(safe-area-inset-bottom)` and the others.
+
+An app bar expects to be at the top of the window. Has your page one somewhere else, then set `--cuttle-safe-top: 0px` on it. The other two are `--cuttle-safe-bottom` and `--cuttle-safe-inline`, for both sides. They need a unit.
+
 ## Events
 
 The [README](https://github.com/jjwtay/cuttle-ui#events) lists the custom events, and the [playground](https://jjwtay.github.io/cuttle-ui/demo/playground/index.html) shows all events of a component under its examples.

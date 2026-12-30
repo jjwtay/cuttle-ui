@@ -3,21 +3,33 @@ import { CuttleElement } from "../element.js";
 import { intentStylesFor } from "../intents.js";
 import { html } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
+import { SAFE } from "../safe-area.js";
 import { flagSlot } from "../slots.js";
 import type { Intent } from "../variables.js";
 
 const base = `
   ${intentStylesFor("neutral")}
-  :host { display: block; }
+  :host { display: block; padding-top: ${SAFE.top}; }
   :host([sticky]) { position: sticky; top: 0; z-index: 10; }
   [part="base"] {
     box-sizing: border-box;
+    position: relative;
     display: flex;
     align-items: center;
     width: 100%;
+    border-inline: ${SAFE.inline} solid transparent;
     background: var(--cuttle-color-surface);
     color: var(--cuttle-color-on-surface);
     font-family: var(--cuttle-font-family);
+  }
+  /* Its color goes on behind the clock of a phone. */
+  [part="base"]::before {
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    inset-inline: calc(-1 * ${SAFE.inline});
+    height: ${SAFE.top};
+    background: inherit;
   }
   [part="base"]:not([data-intent="neutral"]) { background: var(--cuttle-intent); color: var(--cuttle-on-intent); }
   [part="title"] { flex: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

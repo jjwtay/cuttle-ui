@@ -99,7 +99,7 @@ export const dialog = `
     width: fit-content;
     min-width: min(280px, 100%);
     max-width: min(560px, 100%);
-    max-height: calc(100dvh - 48px);
+    max-height: 100%;
     border-radius: 28px;
     color: var(--cuttle-color-on-surface-muted);
     font-size: 0.875rem;
