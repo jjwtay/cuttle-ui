@@ -1,5 +1,6 @@
 /** Groups, sheets and small pieces, from Apple's guidelines and from Framework7. */
 import { chosenChip, ink, mix, space } from "../../internal/css.js";
+import { extraSmall } from "../skinny.js";
 import { closeButton, surface } from "./popups.js";
 import { pill, segment, TROUGH } from "./segments.js";
 
@@ -102,6 +103,7 @@ export const toggle = `
   [part="base"] { isolation: isolate; border-radius: 99px; background-color: ${TROUGH}; }
   [data-size="small"] { min-height: 32px; padding: ${space(4)} ${space(12)}; font-size: 0.8125rem; }
   [data-size="large"] { min-height: 44px; padding: ${space(10)} ${space(20)}; font-size: var(--cuttle-font-size-md); }
+  ${extraSmall({ side: 9 })}
   [data-selected]::before { position: absolute; z-index: -1; inset: 2px; ${pill} content: ""; }
   @media (hover: hover) { [part="base"]:not([data-disabled], [data-selected]):hover { background-color: ${ink("calc(13% * var(--cuttle-color-tint-scale))")}; } }
 `;

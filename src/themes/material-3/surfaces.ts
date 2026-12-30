@@ -1,5 +1,6 @@
 /** From the tokens of `divider`, `sheet`, `filter-chip`, `segmented-button` and others. It has no accordion. */
 import { chosenChip, ink, mix, space } from "../../internal/css.js";
+import { extraSmall } from "../skinny.js";
 import { popover as olderPopover, skeleton as olderSkeleton } from "../material-2/surfaces.js";
 import { surface } from "./popups.js";
 import { rippleCss } from "./ripple-css.js";
@@ -93,6 +94,7 @@ export const toggle = `
   }
   [data-size="small"] { height: 32px; padding: 0 ${space(12)}; }
   [data-size="large"] { height: 48px; padding: 0 ${space(20)}; font-size: 1rem; }
+  ${extraSmall({ side: 9 })}
   [data-place="middle"], [data-place="end"] { margin-inline-start: calc(-1 * var(--cuttle-border-width)); }
   ::slotted(svg) { width: 18px; height: 18px; }
   @media (hover: hover) { [part="base"]:not([data-disabled]):hover [part="effects"] { background-color: ${mix("currentColor", "8%")}; } }

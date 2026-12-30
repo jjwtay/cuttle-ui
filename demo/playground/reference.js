@@ -5,6 +5,12 @@ const SIZE = "small, medium, large";
 
 const intent = (standard) => ({ intent: [INTENT, `What it is about. Default: ${standard}`] });
 const size = { size: [SIZE, "Default: medium"] };
+const buttonSize = {
+  size: [
+    `extra-small, ${SIZE}`,
+    "extra-small is 24px high. In a skinny bar, medium is too. Default: medium",
+  ],
+};
 const disabled = { disabled: [YES, "Cannot be used"] };
 const close = {
   closable: [YES, "Has a button with a cross"],
@@ -152,7 +158,7 @@ export const REFERENCE = {
     attributes: {
       variant: ["solid, soft, outline, text", "Default: solid"],
       ...intent("neutral"),
-      ...size,
+      ...buttonSize,
       active: [
         YES,
         "Whether it stays pressed, for something that is on. Your page sets and removes it",
@@ -517,7 +523,7 @@ export const REFERENCE = {
       value: ["text", "The value of the chosen one"],
       multiple: [YES, "Several can be chosen. The property values has all of them"],
       ...form,
-      ...size,
+      ...buttonSize,
     },
     events: { change: "When another one is chosen" },
     slots: {
@@ -703,6 +709,7 @@ export const REFERENCE = {
   "cuttle-app-bar": {
     attributes: {
       ...intent("neutral, the color of the page"),
+      size: ["small or medium", "small is 32px high, with extra small buttons. Default: medium"],
       sticky: [YES, "Stays at the top while the page scrolls"],
     },
     slots: {

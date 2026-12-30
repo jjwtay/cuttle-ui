@@ -1,4 +1,5 @@
 /** The button: its attributes, its markup, and what it does in a form. */
+import { sizeInBar } from "../bar.js";
 import { CuttleElement } from "../element.js";
 import { html, nothing } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
@@ -8,7 +9,7 @@ import { base, forcedColors } from "./styles.js";
 /** How much a button stands out. */
 export type ButtonVariant = "solid" | "soft" | "outline" | "text";
 /** The size of a button. */
-export type ButtonSize = "small" | "medium" | "large";
+export type ButtonSize = "extra-small" | "small" | "medium" | "large";
 /** What a button does in a form. */
 export type ButtonType = "button" | "submit" | "reset";
 
@@ -54,7 +55,10 @@ export class CuttleButton extends CuttleElement {
   declare intent: Intent;
   /** How much it stands out. Default: `solid`. */
   declare variant: ButtonVariant;
-  /** Default: `medium`. */
+  /**
+   * Default: `medium`. `extra-small` is 24px high in every theme, for a mouse. In a skinny bar a
+   * medium button looks extra small.
+   */
   declare size: ButtonSize;
   /** Default: `button`, so that a button only submits a form when asked to. */
   declare type: ButtonType;
@@ -110,6 +114,12 @@ export class CuttleButton extends CuttleElement {
     this.requestUpdate();
   }
 
+  override connectedCallback(): void {
+    super.connectedCallback();
+    // It can have moved into a skinny bar, or out of one.
+    this.requestUpdate();
+  }
+
   override attributeChangedCallback(name: string, old: string | null, value: string | null): void {
     super.attributeChangedCallback(name, old, value);
     if ((ARIA_ATTRIBUTES as readonly string[]).includes(name)) this.requestUpdate();
@@ -143,7 +153,7 @@ export class CuttleButton extends CuttleElement {
       ?disabled=${disabled}
       data-intent=${this.intent}
       data-variant=${this.variant}
-      data-size=${this.size}
+      data-size=${sizeInBar(this, this.size)}
       ?data-active=${this.active}
       ?data-icon-only=${this.iconOnly}
       aria-label=${aria("aria-label")}

@@ -1,5 +1,6 @@
 /** From `ListItemButton.js`, `Breadcrumbs.js`, `PaginationItem.js`, `AppBar.js` and `TableCell.js`. */
 import { ink, mix, space, strong, tint } from "../../internal/css.js";
+import { skinnyBar } from "../skinny.js";
 import { WIDE } from "../../internal/tab-bar/wide.js";
 import { paper } from "./popups.js";
 import { rippleCss } from "./ripple-css.js";
@@ -64,6 +65,7 @@ export const appBar = `
   @media (min-width: 600px) { [part="base"] { min-height: 64px; padding: 0 ${space(24)}; } }
   [part="title"] { margin-inline-end: ${space(16)}; font-size: 1.25rem; font-weight: 500; line-height: 1.6; letter-spacing: 0.0075em; }
   [part="content"], [part="end"] { gap: ${space(8)}; }
+  ${skinnyBar}
 `;
 /** For the navigation. */
 export const nav = `[part="base"] { padding: ${space(8)} 0; }`;

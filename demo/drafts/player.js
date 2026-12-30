@@ -335,8 +335,7 @@ export const draw = (stage, options, query) => {
         const skinny = size === "skinny";
         player.toggleAttribute("data-skinny", skinny);
         for (const one of player.querySelectorAll(".bar cuttle-button")) {
-          one.classList.toggle("xs", skinny);
-          one.size = "small";
+          one.size = skinny ? "extra-small" : "small";
         }
       },
     ),

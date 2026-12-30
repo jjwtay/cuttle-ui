@@ -1,5 +1,6 @@
 /** From the styles of its list, breadcrumb, nav and table. The pagination and the app bar are ours. */
 import { ink, space, strong } from "../../internal/css.js";
+import { skinnyBar } from "../skinny.js";
 import { WIDE } from "../../internal/tab-bar/wide.js";
 import { surface } from "./popups.js";
 
@@ -45,6 +46,7 @@ export const appBar = `
   [part="base"] { gap: ${space(8)}; min-height: 48px; padding: 0 ${space(16)}; box-shadow: var(--cuttle-shadow-1); ${text} }
   [part="title"] { margin-inline-end: ${space(12)}; font-size: 1rem; line-height: 1.375rem; ${STRONG} }
   [part="content"], [part="end"] { gap: ${space(4)}; }
+  ${skinnyBar}
 `;
 /** For the navigation. */
 export const nav = `[part="base"] { padding: ${space(4)} ${space(8)}; }`;

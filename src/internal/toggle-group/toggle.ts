@@ -1,7 +1,7 @@
 /** One button of a toggle group. The group does everything but drawing it. */
+import type { ButtonSize } from "../button/button.js";
 import { strong } from "../css.js";
 import { CuttleElement } from "../element.js";
-import type { ControlSize } from "../form/field.js";
 import { html } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
 
@@ -64,7 +64,7 @@ export class CuttleToggle extends CuttleElement {
   /** Set by the group. */
   declare disabledByGroup: boolean;
   /** Set by the group. */
-  declare size: ControlSize;
+  declare size: ButtonSize;
   /** Set by the group. */
   declare place: TogglePlace;
 

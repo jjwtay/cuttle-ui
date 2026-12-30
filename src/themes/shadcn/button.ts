@@ -1,5 +1,6 @@
 /** The button of shadcn/ui, from `button.tsx` in the style `new-york`. */
 import { space } from "../../internal/css.js";
+import { extraSmall } from "../skinny.js";
 import { HELD, pressedCss } from "../pressed.js";
 
 /** The CSS of the button. */
@@ -57,6 +58,9 @@ export const button = `
   ${pressedCss({ solid: "24%", soft: "20%", tint: "16%" })}
   [data-variant="outline"]${HELD} { background-image: none; }
   [part="base"]:focus-visible { border-color: var(--cuttle-focus); }
+  ${extraSmall({ side: 7, icon: 12 })}
+  /* As the original, which has less room at the sides beside an icon. */
+  [data-size="extra-small"][data-size]:is([data-has-start], [data-has-end]) { padding: 0 ${space(5)}; }
   [part="base"]:disabled { opacity: 0.5; }
   @media (prefers-reduced-motion: reduce) {
     [part="base"] { transition: none; }

@@ -1,6 +1,7 @@
 /** The button of Material UI, from `Button.js`, `IconButton.js` and `TouchRipple.js`. */
 
 import { space } from "../../internal/css.js";
+import { extraSmall } from "../skinny.js";
 import { HELD, pressedCss } from "../pressed.js";
 import { rippleCss } from "./ripple-css.js";
 
@@ -77,6 +78,7 @@ export const button = `
   [data-icon-only][data-size="small"] { --_x: ${space(4)}; --_y: ${space(4)}; --_icon: 18px; font-size: 1.125rem; }
   [data-icon-only][data-size="large"] { --_x: ${space(11)}; --_y: ${space(11)}; --_icon: 28px; font-size: 1.75rem; }
 
+  ${extraSmall({ side: 7 })}
   [part="base"]:disabled {
     color: color-mix(in srgb, var(--cuttle-color-on-surface) 30%, transparent);
     box-shadow: none;

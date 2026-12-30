@@ -1,6 +1,6 @@
 # Plan: skinny bars, and toolbars at the sides
 
-Status: **proposed**. A draft to look at is in `demo/drafts/`, under "Skinny and side bars".
+Status: **step 1 is built:** the extra small buttons and toggles, and the skinny app bar. The toolbar for the sides is next, and has a draft to look at in `demo/drafts/`, under "Skinny and side bars".
 
 Apps with much data want their bars to take little room, and tools at the left and the right of the page.
 
@@ -19,7 +19,8 @@ The select and the text field get it together with [the ribbon](ribbon.md), whic
 
 `size="small"` on `<cuttle-app-bar>` and `<cuttle-toolbar>`: **32px high or wide,** where the app bar has 48 to 64px today.
 
-- **Buttons directly in a skinny bar are extra small by themselves,** unless they have their own `size`. So a page changes one attribute, and not every button.
+- **Buttons in a skinny bar are extra small by themselves.** So a page changes one attribute, and not every button. One that the page gives the size `small` or `large` keeps it. `medium` is the standard, does not fit in 32px, and cannot be told from no size at all in React.
+- **What opens from the bar,** such as a popover, has its own room. Only the button that opens it is extra small.
 - The size has the name that the table and the data grid use for theirs.
 
 ## Toolbars at the sides
@@ -64,8 +65,12 @@ The select and the text field get it together with [the ribbon](ribbon.md), whic
 2. **The toolbar,** with its keyboard, in all six themes
 3. **The playground, the guide, the types for React and a changeset.** The draft goes away
 
+## What step 1 showed
+
+- **shadcn/ui has icons of 12px in its `xs`,** and ours has them too. In the draft they were 16px, as in the other themes.
+- **The height follows the text.** With larger text in the browser, both get higher and cut nothing off.
+
 ## Proposed, for the maintainer to decide
 
-1. **The names** `extra-small` for the button, and `small` for a skinny bar.
-2. **Skinny is 32px,** with buttons of 24px in it.
-3. **In Material 3 and iOS the toolbar floats.** In the other four it is attached to the side.
+1. **The names and sizes of step 1,** which are built as in the draft: `extra-small` for a button of 24px, and `small` for a bar of 32px. They can still change, because nothing is released.
+2. **In Material 3 and iOS the toolbar floats.** In the other four it is attached to the side.

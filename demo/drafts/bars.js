@@ -79,9 +79,10 @@ export const draw = (stage, options) => {
   options.append(
     choice("Size", { skinny: "Skinny", medium: "Normal" }, "skinny", (size) => {
       box.toggleAttribute("data-skinny", size === "skinny");
-      for (const one of box.querySelectorAll("cuttle-button")) {
-        one.classList.toggle("xs", size === "skinny");
-        one.size = size === "skinny" ? "small" : "medium";
+      // The app bar is the real one, and changes its own buttons.
+      box.querySelector("cuttle-app-bar").size = size === "skinny" ? "small" : "medium";
+      for (const one of box.querySelectorAll(".toolbar cuttle-button")) {
+        one.size = size === "skinny" ? "extra-small" : "medium";
       }
     }),
     choice("Text", { icons: "Only icons", text: "With text" }, "icons", (value) => {

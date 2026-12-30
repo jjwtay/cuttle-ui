@@ -1,5 +1,6 @@
 /** From the tokens of `list`, `navigation-drawer`, `top-app-bar` and others. The rest is made of those. */
 import { ink, mix, space, strong } from "../../internal/css.js";
+import { skinnyBar } from "../skinny.js";
 import { WIDE } from "../../internal/tab-bar/wide.js";
 import { MENU, surface } from "./popups.js";
 import { rippleCss } from "./ripple-css.js";
@@ -56,6 +57,7 @@ export const appBar = `
   [part="title"] { margin-inline-end: ${space(16)}; font-size: 1.375rem; line-height: 1.75rem; letter-spacing: 0; }
   [part="content"], [part="end"] { gap: ${space(4)}; }
   :host([sticky]) [data-intent="neutral"] { background-color: ${LOW}; }
+  ${skinnyBar}
 `;
 /** For the navigation. */
 export const nav = `[part="base"] { padding: ${space(12)}; }`;

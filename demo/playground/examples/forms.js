@@ -398,6 +398,17 @@ export const toggleGroup = {
 </cuttle-toggle-group>`,
     },
     {
+      title: "Sizes",
+      code: `${COLUMN}${["extra-small", "small", "medium", "large"]
+        .map(
+          (size) => `<cuttle-toggle-group size="${size}" aria-label="${size}" value="day">
+  <cuttle-toggle value="day">Day</cuttle-toggle>
+  <cuttle-toggle value="week">Week</cuttle-toggle>
+</cuttle-toggle-group>`,
+        )
+        .join("\n")}`,
+    },
+    {
       title: "Several, with a label",
       code: `<cuttle-toggle-group label="Toppings" multiple help="As many as you like.">
   <cuttle-toggle value="cheese" selected>Cheese</cuttle-toggle>

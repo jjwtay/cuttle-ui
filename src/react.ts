@@ -145,7 +145,7 @@ declare module "react" {
         "open" | "disabled" | "level",
         OpenEvents
       >;
-      "cuttle-app-bar": Props<CuttleAppBar, "intent" | "sticky">;
+      "cuttle-app-bar": Props<CuttleAppBar, "intent" | "size" | "sticky">;
       "cuttle-avatar": Props<CuttleAvatar, "src" | "name" | "size" | "shape" | "intent">;
       "cuttle-breadcrumb": Props<CuttleBreadcrumb, "label">;
       "cuttle-breadcrumb-item": Props<CuttleBreadcrumbItem, "href">;

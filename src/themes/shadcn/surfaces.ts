@@ -1,5 +1,6 @@
 /** From `separator.tsx`, `accordion.tsx`, `popover.tsx`, `sheet.tsx`, `toggle.tsx`, `avatar.tsx` and others. */
 import { chosenChip, ink, mix, space, strong, tint } from "../../internal/css.js";
+import { extraSmall } from "../skinny.js";
 import { surface } from "./popups.js";
 
 const ACCENT = tint("var(--cuttle-color-on-surface)", 4);
@@ -85,6 +86,7 @@ export const toggle = `
   }
   [data-size="small"] { height: 32px; padding: 0 ${space(9)}; }
   [data-size="large"] { height: 40px; padding: 0 ${space(13)}; }
+  ${extraSmall({ side: 7, icon: 12 })}
   [data-place="middle"], [data-place="end"] { margin-inline-start: calc(-1 * var(--cuttle-border-width)); }
   ::slotted(svg) { width: 16px; height: 16px; }
   @media (hover: hover) { [part="base"]:not([data-disabled]):hover { background-color: ${ACCENT}; } }

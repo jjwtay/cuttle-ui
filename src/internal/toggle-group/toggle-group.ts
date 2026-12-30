@@ -1,6 +1,7 @@
 /** The toggle group: joined buttons that show what is chosen, also known as a segmented button. */
+import { sizeInBar } from "../bar.js";
+import type { ButtonSize } from "../button/button.js";
 import { space } from "../css.js";
-import type { ControlSize } from "../form/field.js";
 import { FormControl } from "../form/form-control.js";
 import type { Problem } from "../form/form-control.js";
 import { missing } from "../form/required.js";
@@ -42,8 +43,8 @@ export class CuttleToggleGroup extends FormControl {
 
   /** What the choice is about. */
   declare label: string;
-  /** Default: `medium`. */
-  declare size: ControlSize;
+  /** Default: `medium`. In a skinny bar that looks extra small. */
+  declare size: ButtonSize;
   /** Whether several can be chosen. */
   declare multiple: boolean;
   /** The values of the chosen ones. */
@@ -66,6 +67,11 @@ export class CuttleToggleGroup extends FormControl {
 
   static override get observedAttributes(): string[] {
     return [...super.observedAttributes, "value"];
+  }
+  override connectedCallback(): void {
+    super.connectedCallback();
+    // It can have moved into a skinny bar, or out of one.
+    this.requestUpdate();
   }
   override attributeChangedCallback(name: string, old: string | null, value: string | null): void {
     super.attributeChangedCallback(name, old, value);
@@ -123,7 +129,7 @@ export class CuttleToggleGroup extends FormControl {
     internals.ariaDescription = this.helpText;
     return html`<div
       part="base"
-      data-size=${this.size}
+      data-size=${sizeInBar(this, this.size)}
       ?data-invalid=${error !== ""}
       ?data-disabled=${this.isDisabled}
     >
@@ -145,10 +151,11 @@ export class CuttleToggleGroup extends FormControl {
   #sync(): void {
     const toggles = this.#toggles;
     const last = toggles.length - 1;
+    const size = sizeInBar(this, this.size);
     for (const [index, toggle] of toggles.entries()) {
       toggle.selected = this.values.includes(toggle.value);
       toggle.disabledByGroup = this.isDisabled;
-      toggle.size = this.size;
+      toggle.size = size;
       toggle.place =
         last === 0 ? "only" : index === 0 ? "start" : index === last ? "end" : "middle";
     }

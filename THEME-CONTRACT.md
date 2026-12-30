@@ -155,6 +155,10 @@ An icon is a `<span part="arrow" class="icon">` with a slot of the same name. A 
 
 `icon-only` makes it an icon button: round in Material 2, square in shadcn/ui. It needs an `aria-label`.
 
+**Sizes.** `data-size` is `extra-small`, `small`, `medium` or `large`, also in a toggle. The last three are those of the framework. **Extra small is 24px high in every theme,** the smallest that WCAG 2.2 AA allows for something to press. `extraSmall()` in `src/themes/skinny.ts` makes it, and a theme only says how much room there is at the sides, and how large an icon is. shadcn/ui has this size itself, as `xs`, and ours follows it.
+
+**A skinny bar** has `size="small"`, and `data-size` on its `base`. It is 32px high, with `skinnyBar` from the same file. A medium button in it gets the `data-size` of an extra small one, and a theme does nothing for that (`src/internal/bar.ts`).
+
 **Variants.** Every theme supports the same four, in every intent:
 
 | Ours      | Material 2 | Material 3 | Bootstrap            | Fluent                              | shadcn/ui            | iOS    |

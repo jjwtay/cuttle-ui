@@ -109,6 +109,22 @@ export const appBar = {
   <cuttle-avatar slot="end" name="Ada Lovelace"></cuttle-avatar>
 </cuttle-app-bar>`,
     },
+    {
+      title: "Skinny",
+      text: "With the size small it is 32px high. The buttons in it are extra small then, without saying so.",
+      code: `<cuttle-app-bar size="small">
+  <cuttle-button slot="start" variant="text" icon-only aria-label="Menu">
+    ${icon("menu")}
+  </cuttle-button>
+  <span slot="title">Notes</span>
+  <cuttle-button variant="text">File</cuttle-button>
+  <cuttle-button variant="text">Edit</cuttle-button>
+  <cuttle-button slot="end" variant="text" icon-only aria-label="Search">
+    ${icon("search")}
+  </cuttle-button>
+  <cuttle-button slot="end" intent="primary">Share</cuttle-button>
+</cuttle-app-bar>`,
+    },
   ],
 };
 

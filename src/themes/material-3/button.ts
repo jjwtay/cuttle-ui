@@ -1,5 +1,6 @@
 /** The buttons of Material 3, from the tokens of `filled-button` and the others. */
 import { ink, mix, space } from "../../internal/css.js";
+import { extraSmall } from "../skinny.js";
 import { HELD, pressedCss } from "../pressed.js";
 import { rippleCss } from "./ripple-css.js";
 
@@ -47,6 +48,7 @@ export const button = `
   [data-icon-only] ::slotted(svg) { width: 24px; height: 24px; }
   [data-icon-only][data-size="small"] ::slotted(svg) { width: 18px; height: 18px; }
 
+  ${extraSmall({ side: 9 })}
   [part="base"]:disabled { color: ${ink("38%")}; box-shadow: none; }
   /* Twice, to win from an active one. */
   [part="base"]:is([data-variant="solid"], [data-variant="soft"]):disabled:disabled { background-color: ${ink("12%")}; }

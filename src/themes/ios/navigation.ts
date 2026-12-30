@@ -1,5 +1,6 @@
 /** The list and the app bar of iOS 26, and what looks like their parts: navigation, table, grid and tree. */
 import { ink, space, strong } from "../../internal/css.js";
+import { skinnyBar } from "../skinny.js";
 import { SAFE } from "../../internal/safe-area.js";
 import { WIDE } from "../../internal/tab-bar/wide.js";
 import { fadeUnderBar, glass, glassButtons, solidGlass } from "./glass.js";
@@ -66,6 +67,7 @@ export const appBar = `
   [part="base"]:not([data-has-content]) slot[name="start"] { display: flex; flex: 1 1 0; align-items: center; gap: ${space(8)}; }
   [part="base"]:not([data-has-content]) [part="title"] { flex: 0 1 auto; }
   ${strong('[part="base"]:not([data-has-content]) [part="end"]')} { display: flex; flex: 1 1 0; justify-content: flex-end; }
+  ${skinnyBar}
 `;
 
 /** For the breadcrumb. */

@@ -1,5 +1,6 @@
 /** The button of Bootstrap. */
 import { mix, space } from "../../internal/css.js";
+import { extraSmall } from "../skinny.js";
 import { HELD, pressedCss } from "../pressed.js";
 
 const SHIFT = "var(--cuttle-intent-shift)";
@@ -53,6 +54,7 @@ export const button = `
     background-color: ${mix(SHIFT, "20%", "var(--cuttle-intent)")};
     color: var(--cuttle-on-intent);
   }
+  ${extraSmall({ side: 7 })}
   [part="base"]:disabled { opacity: 0.65; }
   @media (prefers-reduced-motion: reduce) { [part="base"] { transition: none; } }
 `;

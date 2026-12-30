@@ -1,5 +1,6 @@
 /** From the styles of its divider, accordion, popover, drawer, tag, toggle button, avatar and skeleton. */
 import { chosenChip, ink, mix, space } from "../../internal/css.js";
+import { extraSmall } from "../skinny.js";
 import { surface } from "./popups.js";
 
 const HOVER = "var(--cuttle-color-neutral-hover)";
@@ -81,6 +82,7 @@ export const toggle = `
   }
   [data-size="small"] { min-height: 24px; padding: 3px ${space(7)}; font-size: 0.75rem; font-weight: 400; line-height: 1rem; }
   [data-size="large"] { min-height: 40px; padding: ${space(8)} ${space(15)}; font-size: 1rem; line-height: 1.375rem; }
+  ${extraSmall({ side: 5, weight: 400 })}
   [data-place="middle"], [data-place="end"] { margin-inline-start: calc(-1 * var(--cuttle-border-width)); }
   ::slotted(svg) { width: 20px; height: 20px; }
   @media (hover: hover) { [part="base"]:not([data-disabled]):hover { background-color: ${HOVER}; } }

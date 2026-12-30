@@ -1,4 +1,4 @@
-/* A draft of `<cuttle-toolbar>` at a side, and of the skinny bars. */
+/* A draft of `<cuttle-toolbar>` at a side. */
 #bars .window {
   height: 480px;
 }
@@ -48,20 +48,6 @@
 [data-skinny] .toolbar {
   gap: 2px;
   padding: 4px;
-}
-[data-skinny] cuttle-app-bar::part(base) {
-  gap: 4px;
-  min-height: 32px;
-  padding: 0 6px;
-}
-[data-skinny] cuttle-app-bar::part(title) {
-  margin-inline-end: 8px;
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
-}
-[data-skinny] cuttle-app-bar::part(content),
-[data-skinny] cuttle-app-bar::part(end) {
-  gap: 2px;
 }
 .panel {
   box-sizing: border-box;

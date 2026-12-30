@@ -83,7 +83,8 @@ export const EXAMPLES = {
   ),
   "button-sizes": () => (
     <>
-      <Button size="sm">Small</Button> <Button>Medium</Button> <Button size="lg">Large</Button>
+      <Button size="xs">Extra small</Button> <Button size="sm">Small</Button>{" "}
+      <Button>Medium</Button> <Button size="lg">Large</Button>
     </>
   ),
   "button-icons": () => (

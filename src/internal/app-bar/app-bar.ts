@@ -1,4 +1,6 @@
 /** The app bar: the name of an app, its main pages and actions, at the top of the window. */
+import { barResized } from "../bar.js";
+import type { BarSize } from "../bar.js";
 import { CuttleElement } from "../element.js";
 import { intentStylesFor } from "../intents.js";
 import { html } from "../lit.js";
@@ -55,11 +57,17 @@ const base = `
 export class CuttleAppBar extends CuttleElement {
   static override properties: Readonly<Record<string, PropertyOptions>> = {
     intent: { reflect: true, useDefault: true },
+    size: { reflect: true, useDefault: true },
     sticky: { type: Boolean, reflect: true },
   };
 
   /** Default: `neutral`, which is the color of the page. */
   declare intent: Intent;
+  /**
+   * Default: `medium`. `small` is a skinny one of 32px. Its buttons are extra small then, unless they
+   * have a size of their own.
+   */
+  declare size: BarSize;
   /** Whether it stays at the top while the page scrolls. */
   declare sticky: boolean;
 
@@ -72,10 +80,20 @@ export class CuttleAppBar extends CuttleElement {
   constructor() {
     super();
     this.intent = "neutral";
+    this.size = "medium";
     this.sticky = false;
   }
+  protected override updated(changed: ReadonlyMap<PropertyKey, unknown>): void {
+    super.updated(changed);
+    if (changed.has("size")) barResized(this);
+  }
   protected override render(): unknown {
-    return html`<header part="base" data-intent=${this.intent} @slotchange=${this.#slotChanged}>
+    return html`<header
+      part="base"
+      data-intent=${this.intent}
+      data-size=${this.size}
+      @slotchange=${this.#slotChanged}
+    >
       <slot name="start"></slot>
       <div part="title"><slot name="title"></slot></div>
       <div part="content"><slot></slot></div>

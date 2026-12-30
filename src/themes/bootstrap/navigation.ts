@@ -1,5 +1,6 @@
 /** From `list-group`, `breadcrumb`, `pagination`, `navbar`, `nav-pills` and `table`. */
 import { ink, mix, space, strong } from "../../internal/css.js";
+import { skinnyBar } from "../skinny.js";
 import { WIDE } from "../../internal/tab-bar/wide.js";
 import { surface } from "./popups.js";
 
@@ -60,6 +61,7 @@ export const appBar = `
   [part="base"] { gap: ${space(8)}; min-height: 56px; padding: ${space(8)} ${space(12)}; background-color: ${ink("3%", "var(--cuttle-color-surface)")}; ${text} }
   [part="title"] { margin-inline-end: ${space(16)}; font-size: 1.25rem; }
   [part="content"], [part="end"] { gap: ${space(8)}; }
+  ${skinnyBar}
 `;
 /** For the navigation: `nav-pills` that lie under each other. */
 export const nav = "";

@@ -1,5 +1,6 @@
 /** From `item.tsx`, `breadcrumb.tsx`, `pagination.tsx`, `sidebar.tsx` and `table.tsx`. */
 import { ink, space, tint } from "../../internal/css.js";
+import { skinnyBar } from "../skinny.js";
 import { WIDE } from "../../internal/tab-bar/wide.js";
 import { surface } from "./popups.js";
 
@@ -45,6 +46,7 @@ export const appBar = `
   [part="base"] { gap: ${space(8)}; min-height: 56px; padding: 0 ${space(16)}; border-bottom: 1px solid var(--cuttle-color-border); ${text} }
   [part="title"] { margin-inline-end: ${space(8)}; font-size: 1rem; font-weight: var(--cuttle-font-weight-strong); }
   [part="content"], [part="end"] { gap: ${space(4)}; }
+  ${skinnyBar}
 `;
 /** For the navigation: the sidebar. */
 export const nav = `[part="base"] { padding: ${space(8)}; }`;

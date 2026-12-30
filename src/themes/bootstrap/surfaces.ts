@@ -1,5 +1,6 @@
 /** From `hr`, `accordion`, `popover`, `offcanvas`, `btn-group` and `placeholder`. It has no chip or avatar. */
 import { chosenChip, ink, mix, space } from "../../internal/css.js";
+import { extraSmall } from "../skinny.js";
 import { surface } from "./popups.js";
 
 const LINE = "var(--cuttle-border-width) solid var(--cuttle-color-border)";
@@ -91,6 +92,7 @@ export const toggle = `
   }
   [data-size="small"] { padding: ${space(4)} ${space(8)}; border-radius: 4px; font-size: 0.875rem; }
   [data-size="large"] { padding: ${space(8)} ${space(16)}; border-radius: 8px; font-size: 1.25rem; }
+  ${extraSmall({ side: 7 })}
   [data-place="middle"], [data-place="end"] { margin-inline-start: calc(-1 * var(--cuttle-border-width)); }
   @media (hover: hover) { [part="base"]:not([data-disabled], [data-selected]):hover { background-color: ${mix("var(--cuttle-color-primary-text)", "10%")}; } }
   [data-selected] { border-color: var(--cuttle-color-primary); background-color: var(--cuttle-color-primary); color: var(--cuttle-color-on-primary); }

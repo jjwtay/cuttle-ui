@@ -143,9 +143,9 @@ const groupOf = ({ label, icon: name, more, items }) =>
     <cuttle-popover label="${label}"><button type="button" slot="trigger" class="command large">${icon(name)}<span class="word">${label}</span>${arrow}</button></cuttle-popover>
   </div>`);
 const button = (name, label) =>
-  `<cuttle-button class="xs" size="small" variant="text" intent="neutral" icon-only aria-label="${label}" title="${label}">${icon(name)}</cuttle-button>`;
+  `<cuttle-button size="extra-small" variant="text" intent="neutral" icon-only aria-label="${label}" title="${label}">${icon(name)}</cuttle-button>`;
 const quick = `<div class="quick">${button("save", "Save")}${button("undo", "Undo")}${button("redo", "Redo")}</div>`;
-const end = `<div class="quick"><cuttle-button class="xs" size="small" intent="primary">Share</cuttle-button></div>`;
+const end = `<div class="quick"><cuttle-button size="extra-small" intent="primary">Share</cuttle-button></div>`;
 
 /** Moves what is in a group into its popover, or back. */
 const setLevel = (group, level) => {
@@ -160,7 +160,7 @@ export const draw = (stage, options, query) => {
   const ribbon = make(`<div class="ribbon">
     <div class="title-row">${quick}<span class="space"></span><span class="name">Station report</span><span class="space"></span>${end}</div>
     <div class="tab-row">
-      <cuttle-menu><cuttle-button slot="trigger" class="xs" size="small" intent="primary">File</cuttle-button>
+      <cuttle-menu><cuttle-button slot="trigger" size="extra-small" intent="primary">File</cuttle-button>
         <cuttle-menu-item>New</cuttle-menu-item><cuttle-menu-item>Open</cuttle-menu-item><cuttle-menu-item>Print</cuttle-menu-item></cuttle-menu>
       <cuttle-tabs label="Commands" value="Home">${TABS.map(({ label, context }) => `<cuttle-tab value="${label}"${context ? ' class="context" hidden' : ""}>${label}</cuttle-tab>`).join("")}</cuttle-tabs>
       <span class="space"></span>
