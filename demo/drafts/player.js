@@ -1,5 +1,4 @@
 /** Draws a player for data: a clock that goes through a period, and what follows it. */
-import { dateTime } from "./date-time.js";
 import { choice, icon, make } from "./icons.js";
 
 const MINUTE = 60_000;
@@ -29,6 +28,13 @@ const SPEEDS = {
   600000: ["10 minutes per second", "10 min/s"],
   1800000: ["30 minutes per second", "30 min/s"],
   3600000: ["1 hour per second", "1 h/s"],
+};
+/** A time as our field for a day and a time has it. */
+const two = (number) => String(number).padStart(2, "0");
+const momentOf = (time) => {
+  const date = new Date(time);
+  const day = [date.getFullYear(), two(date.getMonth() + 1), two(date.getDate())].join("-");
+  return `${day}T${two(date.getHours())}:${two(date.getMinutes())}`;
 };
 const clockOf = (time) =>
   new Date(time).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
@@ -200,19 +206,20 @@ export const draw = (stage, options, query) => {
     else if (name === "end") state.end = Math.max(state.start + 15 * MINUTE, Math.min(end, value));
     else state.time = value;
     state.time = limit(state.time);
-    if (name !== "time") fields[name].setTime(state[name]);
+    if (name !== "time") fields[name].value = momentOf(state[name]);
     show();
   };
   for (const [name, label] of [
     ["start", "From"],
     ["end", "To"],
   ]) {
-    fields[name] = dateTime({
-      label,
-      time: state[name],
-      size: "small",
-      change: (value) => set(name, value),
+    const field = make(
+      `<cuttle-date-time-picker label="${label}" size="small" value="${momentOf(state[name])}" min="${momentOf(DAY[0])}" max="${momentOf(DAY[1])}"></cuttle-date-time-picker>`,
+    );
+    field.addEventListener("change", () => {
+      if (field.value && field.validity.valid) set(name, new Date(field.value).getTime());
     });
+    fields[name] = field;
     find(".fields").append(fields[name]);
   }
 

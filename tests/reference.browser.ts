@@ -37,6 +37,7 @@ import "../src/tabs.js";
 import "../src/text-field.js";
 import "../src/textarea.js";
 import "../src/time-picker.js";
+import "../src/date-time-picker.js";
 import "../src/toast.js";
 import "../src/toggle-group.js";
 import "../src/toolbar.js";

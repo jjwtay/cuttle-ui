@@ -32,6 +32,7 @@ import type {
 } from "./data-grid.js";
 import type { CuttleDatePicker } from "./date-picker.js";
 import type { CuttleDateRangePicker, CuttleDateShortcut } from "./date-range-picker.js";
+import type { CuttleDateTimePicker } from "./date-time-picker.js";
 import type { CuttleDialog, DialogCloseReason } from "./dialog.js";
 import type { CuttleDivider } from "./divider.js";
 import type { CuttleDrawer } from "./drawer.js";
@@ -135,6 +136,7 @@ type PeriodName =
   | "lengthError";
 type MonthName = "previousLabel" | "nextLabel" | "yearLabel";
 type PickerName = FieldName | "value" | "min" | "max" | "locale" | "openLabel" | "formatError";
+type TimeName = "minuteStep" | "hourLabel" | "minuteLabel" | "halfLabel";
 type ToggleName = FormName | "checked" | "value" | "size" | "intent";
 
 declare module "react" {
@@ -186,6 +188,18 @@ declare module "react" {
         OpenEvents
       >;
       "cuttle-date-shortcut": Props<CuttleDateShortcut, "value" | "end">;
+      "cuttle-date-time-picker": Props<
+        CuttleDateTimePicker,
+        | PickerName
+        | MonthName
+        | TimeName
+        | "seconds"
+        | "secondStep"
+        | "secondLabel"
+        | "nowLabel"
+        | "doneLabel",
+        OpenEvents
+      >;
       "cuttle-divider": Props<CuttleDivider, "orientation">;
       "cuttle-drawer": Props<
         CuttleDrawer,
@@ -292,11 +306,7 @@ declare module "react" {
       "cuttle-tab-bar": Props<CuttleTabBar, "label">;
       "cuttle-tab-bar-item": Props<CuttleTabBarItem, "href" | "current" | "disabled">;
       "cuttle-table": Props<CuttleTable, "size" | "borders" | "striped" | "hover" | "label">;
-      "cuttle-time-picker": Props<
-        CuttleTimePicker,
-        PickerName | "minuteStep" | "hourLabel" | "minuteLabel" | "halfLabel",
-        OpenEvents
-      >;
+      "cuttle-time-picker": Props<CuttleTimePicker, PickerName | TimeName, OpenEvents>;
       "cuttle-tree": Props<
         CuttleTree,
         | "label"

@@ -30,6 +30,7 @@ import {
   calendar,
   dateRangePicker,
   dateShortcut,
+  dateTimePicker,
   datePicker,
   fileField,
   slider,
@@ -137,6 +138,7 @@ export const fluent: StyleTheme = {
     "date-range-picker": dateRangePicker,
     "date-shortcut": dateShortcut,
     "time-picker": timePicker,
+    "date-time-picker": dateTimePicker,
   }),
   colors: { light, dark, vibrant },
 };

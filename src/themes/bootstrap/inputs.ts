@@ -58,6 +58,8 @@ export const timePicker = `
   @media (hover: hover) { [part~="cell"]:not([aria-disabled="true"]):hover { background-color: ${HOVER}; } }
   ${chosen('[part~="cell"][aria-selected="true"]')}
 `;
+/** For the date and time picker. */
+export const dateTimePicker = timePicker;
 /** For the date range picker. */
 export const dateRangePicker = datePicker;
 /** For a shortcut in it. */

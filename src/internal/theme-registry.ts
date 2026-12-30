@@ -66,6 +66,7 @@ export const COMPONENT_NAMES = [
   "date-range-picker",
   "date-shortcut",
   "time-picker",
+  "date-time-picker",
 ] as const;
 
 /** What a behavior gets to work with. */

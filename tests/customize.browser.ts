@@ -69,6 +69,10 @@ const MORE: Readonly<Record<string, readonly string[]>> = {
   "time-picker": [
     `<cuttle-time-picker value="12:30" min="12:00" max="13:00"></cuttle-time-picker>`,
   ],
+  "date-time-picker": [
+    `<cuttle-date-time-picker value="2026-12-30T12:30" min="2026-12-30T12:00" max="2099-12-30T13:00"></cuttle-date-time-picker>`,
+    `<cuttle-date-time-picker></cuttle-date-time-picker>`,
+  ],
 };
 const markupOf = (name: string): readonly string[] => {
   const { attributes = {} } = reference[`cuttle-${name}`] ?? {};

@@ -41,6 +41,9 @@ export const pressedCss = ({
   }
 `;
 
+/** The button of a field with a time, and the choices in its lists. */
+const PRESSED_TIME =
+  ':is([part="toggle"], [part~="cell"]):not(:disabled, [aria-disabled="true"]):active';
 /** The parts of other components that are pressed like a button. */
 const PRESSED: Readonly<Partial<Record<ComponentName, string>>> = {
   toggle: '[part="base"]:not([data-disabled]):active',
@@ -51,8 +54,8 @@ const PRESSED: Readonly<Partial<Record<ComponentName, string>>> = {
   combobox: '[part="clear"]:active',
   "date-range-picker": '[part="toggle"]:not(:disabled):active',
   "date-shortcut": '[part="base"]:enabled:active',
-  "time-picker":
-    ':is([part="toggle"], [part~="cell"]):not(:disabled, [aria-disabled="true"]):active',
+  "time-picker": PRESSED_TIME,
+  "date-time-picker": PRESSED_TIME,
   "tab-bar-item": '[part="base"]:has([part="action"]:active) [part="effects"]',
   "tree-item":
     '[part="base"]:not([data-disabled]) > [part="row"]:active, [part="arrow"]:active, [part="retry"]:active',

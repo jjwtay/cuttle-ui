@@ -161,7 +161,9 @@ describe.concurrent.each(BROWSERS)("the playground in %s", (_, type) => {
       (await menu.locator("cuttle-nav-item:visible").allInnerTexts()).map((one) => one.trim());
     const before = await names();
     await find.fill("PICK");
-    await expect.poll(names).toEqual(["Date picker", "Date range picker", "Time picker"]);
+    await expect
+      .poll(names)
+      .toEqual(["Date picker", "Date range picker", "Time picker", "Date and time picker"]);
     await find.fill("feedback");
     await expect.poll(names).toEqual(["Alert", "Toast", "Progress", "Skeleton"]);
     await find.fill("nothing like this");
@@ -529,7 +531,7 @@ describe("every example of every component", () => {
         while ((await closed.count()) > 0) await closed.first().click();
         const links = page.locator("#components").getByRole("link");
         const count = await links.count();
-        expect(count).toBe(42);
+        expect(count).toBe(43);
         for (let index = 0; index < count; index++) {
           await links.nth(index).click();
           const article = page.locator("article:not([hidden])");

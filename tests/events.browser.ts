@@ -14,6 +14,7 @@ import "../src/select.js";
 import { setStyleTheme } from "../src/theme.js";
 import { material2 } from "../src/themes/material-2.js";
 import "../src/time-picker.js";
+import "../src/date-time-picker.js";
 import { inside, mount, rendered } from "./helpers.js";
 
 beforeEach(() => setStyleTheme(material2));
@@ -37,6 +38,7 @@ it.each([
   ["date-picker", '[part="toggle"]', ""],
   ["date-range-picker", '[part="toggle"]', ""],
   ["time-picker", '[part="toggle"]', ""],
+  ["date-time-picker", '[part="toggle"]', ""],
 ])("a %s says when it opens and closes, and only there", async (name, button, content) => {
   const field = await mount(
     `<div><cuttle-${name} label="Field">${content}</cuttle-${name}></div>`,

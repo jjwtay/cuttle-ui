@@ -64,6 +64,8 @@ export const timePicker = `
   [part~="cell"][aria-selected="true"] { background-color: var(--cuttle-color-primary); color: var(--cuttle-color-on-primary); }
   ${rippleCss}
 `;
+/** For the date and time picker. */
+export const dateTimePicker = timePicker;
 /** For the date range picker. */
 export const dateRangePicker = `${datePicker}
   /* The label is there while it is empty. */

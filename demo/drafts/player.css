@@ -104,6 +104,9 @@
   gap: 8px;
   align-items: center;
 }
+.player .fields cuttle-date-time-picker {
+  width: 216px;
+}
 /* What the app gives. The line around it is only in the draft. */
 .player[data-marked] .own {
   position: relative;
@@ -284,7 +287,7 @@
   }
   .player .fields,
   .player .fields > *,
-  .player .fields cuttle-text-field {
+  .player .fields cuttle-date-time-picker {
     width: 100%;
   }
 }

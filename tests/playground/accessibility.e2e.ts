@@ -22,7 +22,7 @@ const THEMES = {
 };
 const COLORS = ["light", "dark", "vibrant"];
 const MODULES =
-  "accordion alert app-bar avatar badge breadcrumb button button-group calendar card checkbox chip combobox data-grid date-picker date-range-picker dialog divider drawer file-field list menu nav pagination popover progress radio-group select skeleton slider switch tab-bar table tabs text-field textarea time-picker toast toggle-group toolbar tooltip tree";
+  "accordion alert app-bar avatar badge breadcrumb button button-group calendar card checkbox chip combobox data-grid date-picker date-range-picker date-time-picker dialog divider drawer file-field list menu nav pagination popover progress radio-group select skeleton slider switch tab-bar table tabs text-field textarea time-picker toast toggle-group toolbar tooltip tree";
 const INTENTS = ["neutral", "primary", "secondary", "success", "warning", "danger", "info"];
 const AXE = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 
@@ -164,6 +164,7 @@ const CONTROLS = `
   <cuttle-date-picker label="Return" error="This is wrong"></cuttle-date-picker>
   <cuttle-date-range-picker label="Holiday" value="2026-12-24" end="2027-01-03"></cuttle-date-range-picker>
   <cuttle-time-picker label="Alarm" value="14:30"></cuttle-time-picker>
+  <cuttle-date-time-picker label="Starts" value="2026-12-30T14:30"></cuttle-date-time-picker>
   <cuttle-calendar value="2026-12-24" min="2026-12-05"></cuttle-calendar>
   ${GRID}${CHOICE}`;
 const POPOVER = `<cuttle-popover open><cuttle-button slot="trigger">More</cuttle-button>
@@ -182,6 +183,7 @@ const PERIOD = `<cuttle-date-range-picker label="Holiday" value="2026-12-24" end
   <cuttle-date-shortcut value="2026-12-24" end="2027-01-03">Christmas</cuttle-date-shortcut>
   <cuttle-date-shortcut value="0" end="6">A week</cuttle-date-shortcut></cuttle-date-range-picker>`;
 const TIMES = `<cuttle-time-picker label="Time" value="14:30" locale="en-US"></cuttle-time-picker>`;
+const DATE_TIMES = `<cuttle-date-time-picker label="Starts" value="2026-12-30T14:30:15" min="2026-12-05T10:00" locale="en-US" seconds></cuttle-date-time-picker>`;
 const COMBOBOX = `<cuttle-combobox label="Fruit" multiple clearable>
   <cuttle-option value="a" selected>Apple</cuttle-option><cuttle-option value="b">Banana</cuttle-option>
   <cuttle-option value="c">Cherry</cuttle-option></cuttle-combobox>`;
@@ -285,6 +287,7 @@ describe.concurrent.each(
     ["an open drawer", DRAWER],
     ["open days", DATES],
     ["open times", TIMES],
+    ["open days and times", DATE_TIMES],
     ["an open period", PERIOD],
     ["an open combobox", COMBOBOX],
     ["an open filter", FILTER],
@@ -315,7 +318,7 @@ describe.concurrent.each(
       await page.locator("cuttle-grid-filter cuttle-text-field").nth(1).waitFor();
       await page.waitForTimeout(400);
     }
-    if (html === DATES || html === TIMES || html === PERIOD)
+    if ([DATES, TIMES, DATE_TIMES, PERIOD].includes(html))
       await page.locator("[part=toggle]").click();
     const found = await problems(page);
     await page.close();
@@ -745,7 +748,7 @@ describe.concurrent.each(Object.keys(THEMES))("high contrast mode in %s", (theme
     });
     const missing = await page.evaluate(async () => {
       const names =
-        "button checkbox switch text-field textarea select combobox tab toggle slider file-field date-picker date-range-picker time-picker calendar pagination breadcrumb-item nav-item tab-bar-item accordion-item tree-item data-grid chip[selectable] list-item[href]".split(
+        "button checkbox switch text-field textarea select combobox tab toggle slider file-field date-picker date-range-picker time-picker date-time-picker calendar pagination breadcrumb-item nav-item tab-bar-item accordion-item tree-item data-grid chip[selectable] list-item[href]".split(
           " ",
         );
       const without: string[] = [];

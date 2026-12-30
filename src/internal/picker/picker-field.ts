@@ -1,4 +1,4 @@
-/** The base of the date picker and the time picker: a value to type, or to choose from a popup. */
+/** The base of the pickers for a day, a time and both: a value to type, or to choose from a popup. */
 import type { Problem } from "../form/form-control.js";
 import { submitImplicitly } from "../form/submit.js";
 import { html, live } from "../lit.js";
@@ -20,7 +20,7 @@ export abstract class PickerField extends PopupField {
   declare protected text: string;
 
   /** The type of `<input>` that knows what is wrong with a value. */
-  protected abstract readonly nativeType: "date" | "time";
+  protected abstract readonly nativeType: "date" | "time" | "datetime-local";
   readonly #checker = document.createElement("input");
   constructor() {
     super();

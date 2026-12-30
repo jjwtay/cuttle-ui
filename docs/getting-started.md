@@ -22,7 +22,7 @@ This is how a page uses it, without a build step:
 ## The components
 
 - **Actions:** button, button group, toolbar
-- **Forms:** text field, textarea, select, combobox, checkbox, radio group, switch, toggle group, slider, file field, calendar, date picker, date range picker, time picker
+- **Forms:** text field, textarea, select, combobox, checkbox, radio group, switch, toggle group, slider, file field, calendar, date picker, date range picker, time picker, date and time picker
 - **Navigation:** app bar, navigation, tab bar, breadcrumb, pagination, tabs, tree view
 - **Popups:** dialog, drawer, popover, menu, tooltip
 - **Feedback:** alert, toast, progress, skeleton

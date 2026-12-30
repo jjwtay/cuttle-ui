@@ -17,7 +17,9 @@ const THEMES = {
   ios: "ios",
 };
 const FIELDS =
-  "text-field textarea combobox date-picker time-picker date-range-picker data-grid".split(" ");
+  "text-field textarea combobox date-picker time-picker date-time-picker date-range-picker data-grid".split(
+    " ",
+  );
 const SIZES = ["small", "medium", "large"];
 
 let [server, browser]: [Server | undefined, Browser | undefined] = [undefined, undefined];

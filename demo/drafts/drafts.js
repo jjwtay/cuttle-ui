@@ -28,7 +28,7 @@ const first = query.get("theme") in THEMES ? query.get("theme") : "fluent";
 await show(first, query.get("color") === "dark" ? "dark" : "light");
 
 const NAMES =
-  "app-bar avatar button button-group calendar checkbox divider list menu popover select slider switch tabs text-field toggle-group tooltip";
+  "app-bar avatar button button-group checkbox date-time-picker divider list menu popover select slider switch tabs text-field toggle-group tooltip";
 await Promise.all(NAMES.split(" ").map((name) => import(`cuttle-ui/${name}.js`)));
 
 const theme = document.querySelector("#theme");
@@ -40,7 +40,7 @@ for (const control of [theme, color])
 
 const only = query.get("only");
 if (only) root.dataset.only = only;
-const drafts = ["date-time", "player", "ribbon"].filter((name) => !only || name === only);
+const drafts = ["player", "ribbon"].filter((name) => !only || name === only);
 for (const section of document.querySelectorAll("section"))
   section.hidden = !drafts.includes(section.id);
 await Promise.all(

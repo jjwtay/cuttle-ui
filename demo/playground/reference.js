@@ -63,6 +63,12 @@ const picker = (example, open, problem) => ({
   "open-label": ["text", `The name of its button. Default: ${open}`],
   "format-error": ["text", `The problem when it cannot be read. Default: ${problem}`],
 });
+const times = {
+  "minute-step": ["number", "The minutes between the choices in the list. Default: 5"],
+  "hour-label": ["text", "The name of the list of hours. Default: Hour"],
+  "minute-label": ["text", "The name of the list of minutes. Default: Minute"],
+  "half-label": ["text", "The name of the list with AM and PM. Default: Half of the day"],
+};
 const LABEL = { default: "The label" };
 const ICON = { start: "An icon" };
 const HELP = { help: "The explanation, when it has markup. An error replaces it" };
@@ -148,6 +154,12 @@ const CALENDAR_PARTS = {
   years: "Around the years to choose from",
   year: "Every year to choose from",
   "year-selected": "Also on the year that is shown",
+};
+const TIME_PARTS = {
+  column: "A list, such as that of the hours",
+  cell: "Every choice in a list",
+  "cell-selected": "Also on what is chosen",
+  "cell-disabled": "Also on what cannot be chosen",
 };
 const CALENDAR_ICONS = icons("arrow, previous-icon, next-icon");
 const TYPING = { input: "On every change", change: "When a change is complete" };
@@ -684,10 +696,7 @@ export const REFERENCE = {
   "cuttle-time-picker": {
     attributes: {
       ...picker("14:30", "Choose a time", "Write a time like this"),
-      "minute-step": ["number", "The minutes between the choices in the list. Default: 5"],
-      "hour-label": ["text", "The name of the list of hours. Default: Hour"],
-      "minute-label": ["text", "The name of the list of minutes. Default: Minute"],
-      "half-label": ["text", "The name of the list with AM and PM. Default: Half of the day"],
+      ...times,
     },
     events: {
       "cuttle-open": "When its popup opens",
@@ -700,10 +709,43 @@ export const REFERENCE = {
     parts: {
       ...FIELD_PARTS,
       ...parts("toggle, toggle-icon, popup"),
-      column: "A list, such as that of the hours",
-      cell: "Every choice in a list",
-      "cell-selected": "Also on what is chosen",
-      "cell-disabled": "Also on what cannot be chosen",
+      ...TIME_PARTS,
+    },
+  },
+  "cuttle-date-time-picker": {
+    attributes: {
+      ...picker("2026-12-30T14:30", "Choose a date and time", "Write a date and time like this"),
+      seconds: [YES, "Shows seconds. The value has them too, such as 2026-12-30T14:30:15"],
+      ...times,
+      "second-step": ["number", "The seconds between the choices in the list. Default: 5"],
+      "second-label": ["text", "The name of the list of seconds. Default: Second"],
+      "now-label": ["text", "The button that chooses this moment. Default: Now"],
+      "done-label": ["text", "The button that closes the popup. Default: Done"],
+      ...calendar,
+    },
+    events: {
+      "cuttle-open": "When its popup opens",
+      "cuttle-close": "When its popup closes",
+      input: "As change",
+      change: "When there is another day or time, or no longer one. Each choice counts at once",
+    },
+    slots: {
+      ...FIELD_SLOTS,
+      ...icons("toggle-icon"),
+      ...CALENDAR_ICONS,
+      now: "The text of the button that chooses this moment",
+      done: "The text of the button that closes the popup",
+    },
+    states: states(`${FIELD_STATES}, open`),
+    parts: {
+      ...FIELD_PARTS,
+      ...parts("toggle, toggle-icon, popup"),
+      calendar:
+        "The calendar. Its own parts are here too, such as calendar-day and calendar-day-selected",
+      ...TIME_PARTS,
+      actions: "Around its two buttons",
+      now: "The button that chooses this moment. It is there when that is allowed. Its base is now-base",
+      done: "The button that closes the popup. Its base is done-base",
     },
   },
   "cuttle-app-bar": {
