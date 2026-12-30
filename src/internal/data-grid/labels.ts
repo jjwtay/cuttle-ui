@@ -29,6 +29,11 @@ export interface GridLabels {
   readonly allColumns: string;
   /** For a column that is hidden, before its filter. */
   readonly stillFiltering: string;
+  /** Before the name of a column, on the button that keeps it in view. After it comes where. */
+  readonly pin: string;
+  readonly pinnedStart: string;
+  readonly pinnedEnd: string;
+  readonly notPinned: string;
   readonly reset: string;
   /** The button of the export, also of its form. */
   readonly export: string;
@@ -74,6 +79,10 @@ export const DEFAULT_LABELS: GridLabels = {
   search: "Search",
   allColumns: "All columns",
   stillFiltering: "still filtering",
+  pin: "Pin",
+  pinnedStart: "at the start",
+  pinnedEnd: "at the end",
+  notPinned: "off",
   reset: "Back to default",
   export: "Export",
   format: "Format",

@@ -1,10 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
 import "../src/button.js";
 import type { CuttleDialog } from "../src/dialog.js";
 import "../src/dialog.js";
-import type { CuttleMenu, CuttleMenuItem } from "../src/menu.js";
+import type { CuttleMenu, CuttleMenuItem, SubmenuOn, Submenus } from "../src/menu.js";
 import "../src/menu.js";
 import type { CuttleSelect } from "../src/select.js";
 import "../src/select.js";
@@ -166,7 +166,29 @@ describe("a select", () => {
   });
 });
 
+/** As on a phone or a tablet: a finger instead of a mouse. */
+const useFinger = (): void => {
+  const real = window.matchMedia.bind(window);
+  vi.spyOn(window, "matchMedia").mockImplementation((query) =>
+    real(query.replace(" and (pointer: coarse)", "")),
+  );
+};
+/** Longer than a menu waits before it opens a submenu under the mouse. */
+const wait = (): Promise<void> =>
+  new Promise((resolve) => {
+    setTimeout(resolve, 400);
+  });
+
+const box = (element: Element): DOMRect => popupOf(element).getBoundingClientRect();
+const isCovered = (menu: Element): boolean =>
+  getComputedStyle(popupOf(menu)).visibility === "hidden";
+const hoverOver = (id: string): Promise<void> => userEvent.hover(inside(item(id), '[part="base"]'));
+const press = (id: string): Promise<void> => userEvent.click(inside(item(id), '[part="base"]'));
+
 describe("a menu", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
   const MENU = `<cuttle-menu id="menu">
     <cuttle-button slot="trigger">File</cuttle-button>
     <cuttle-menu-item id="new" value="new">New</cuttle-menu-item>
@@ -244,6 +266,7 @@ describe("a menu", () => {
   });
 
   it("replaces the menu with the submenu on a phone, with an item to go back", async () => {
+    useFinger();
     await page.viewport(400, 700);
     const [menu, sub] = await all();
     menu.show();
@@ -260,6 +283,119 @@ describe("a menu", () => {
     await closed(sub);
     await focusIsOn(item("share"));
     expect(getComputedStyle(popupOf(menu)).visibility).toBe("visible");
+  });
+
+  it("opens a submenu beside it in a narrow window with a mouse, at the height of its item", async () => {
+    await page.viewport(400, 700);
+    const [menu, sub] = await all();
+    menu.show();
+    await opened(menu);
+    await hoverOver("share");
+    await opened(sub);
+    expect(isCovered(menu)).toBe(false);
+    expect(sub.shadowRoot?.querySelector('[part="back"]')).toBeNull();
+    expect(box(sub).left).toBeGreaterThan(box(menu).left + 50);
+    expect(Math.abs(box(sub).top - item("share").getBoundingClientRect().top)).toBeLessThan(12);
+  });
+
+  it("replaces the menu when there is no room on either side, and then only with a click", async () => {
+    await page.viewport(200, 700);
+    const [menu, sub, deep] = await all();
+    menu.show();
+    await opened(menu);
+    await hoverOver("share");
+    await wait();
+    expect(isOpen(sub)).toBe(false);
+    await press("share");
+    await opened(sub);
+    await vi.waitFor(() => expect(isCovered(menu)).toBe(true));
+    // What is in a submenu that replaces its menu does so too.
+    await press("other");
+    await opened(deep);
+    await vi.waitFor(() => expect(isCovered(sub)).toBe(true));
+    inside(deep, '[part="back"]').click();
+    await closed(deep);
+    expect(isOpen(sub)).toBe(true);
+  });
+
+  it("goes back beside its menu when the window gets wider", async () => {
+    await page.viewport(200, 700);
+    const [menu, sub] = await all();
+    menu.show();
+    await opened(menu);
+    await press("share");
+    await vi.waitFor(() => expect(isCovered(menu)).toBe(true));
+    await page.viewport(1000, 700);
+    await vi.waitFor(() => expect(isCovered(menu)).toBe(false));
+    await vi.waitFor(() => expect(box(sub).left).toBeGreaterThan(box(menu).left + 50));
+    expect(sub.shadowRoot?.querySelector('[part="back"]')).toBeNull();
+  });
+
+  it("always replaces the menu when the page says so, and never under the mouse", async () => {
+    const [menu, sub] = await all();
+    menu.setAttribute("submenus", "replace");
+    menu.show();
+    await opened(menu);
+    await hoverOver("share");
+    await wait();
+    expect(isOpen(sub)).toBe(false);
+    await press("share");
+    await opened(sub);
+    await vi.waitFor(() => expect(isCovered(menu)).toBe(true));
+    expect(box(sub).left).toBe(box(menu).left);
+    inside(sub, '[part="back"]').click();
+    await focusIsOn(item("share"));
+    await userEvent.keyboard("{ArrowRight}");
+    await opened(sub);
+  });
+
+  it("only opens and closes a submenu with a click when the page says so", async () => {
+    const [menu, sub, deep] = await all();
+    menu.setAttribute("submenu-on", "click");
+    menu.show();
+    await opened(menu);
+    await hoverOver("share");
+    await wait();
+    expect(isOpen(sub)).toBe(false);
+    await press("share");
+    await opened(sub);
+    expect(isCovered(menu)).toBe(false);
+    // It counts for all submenus in it.
+    await hoverOver("other");
+    await wait();
+    expect(isOpen(deep)).toBe(false);
+    // The mouse does not close what a click opened.
+    await hoverOver("new");
+    await wait();
+    expect(isOpen(sub)).toBe(true);
+    await press("share");
+    await closed(sub);
+    expect(isOpen(menu)).toBe(true);
+    item("share").focus();
+    await userEvent.keyboard("{Enter}");
+    await focusIsOn(item("mail"));
+  });
+
+  it("has one submenu open at a time, also with clicks", async () => {
+    await mount(`<cuttle-menu id="menu" submenu-on="click"><cuttle-button slot="trigger">A</cuttle-button>
+      <cuttle-menu-item id="one">One<cuttle-menu slot="submenu"><cuttle-menu-item>1</cuttle-menu-item></cuttle-menu></cuttle-menu-item>
+      <cuttle-menu-item id="two">Two<cuttle-menu slot="submenu"><cuttle-menu-item>2</cuttle-menu-item></cuttle-menu></cuttle-menu-item></cuttle-menu>`);
+    const [menu, one, two] = [...document.querySelectorAll("cuttle-menu")];
+    if (!menu || !one || !two) throw new Error("There is no menu");
+    menu.show();
+    await opened(menu);
+    await press("one");
+    await opened(one);
+    await press("two");
+    await opened(two);
+    await closed(one);
+  });
+
+  it("has types for how submenus open", () => {
+    expectTypeOf<SubmenuOn>().toEqualTypeOf<"hover" | "click">();
+    expectTypeOf<Submenus>().toEqualTypeOf<"beside" | "replace">();
+    expectTypeOf<CuttleMenu["submenuOn"]>().toEqualTypeOf<SubmenuOn>();
+    expectTypeOf<CuttleMenu["submenus"]>().toEqualTypeOf<Submenus>();
   });
 
   it("tells a screen reader about the trigger", async () => {

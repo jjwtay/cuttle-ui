@@ -82,18 +82,22 @@ export const table = `
   :where(cuttle-table tr[aria-selected="true"]) { background-color: ${ink("8%")}; }
 `;
 
+/** For the header of a column in it. */
+export const gridHeader = `
+  @media (hover: hover) { [part="filter"]:hover { background-color: ${ACCENT}; } }
+`;
 /** For the data grid, from the border around its data table, and `table.tsx`. */
 export const dataGrid = `
   ${surface}
   [part="popup"] { padding: ${space(16)}; }
-  @media (hover: hover) { [part="filter"]:hover { background-color: ${ACCENT}; } }
-  [part="base"] { --_box: 16px; --_box-radius: 4px; --_row: 37px; --_head: 40px; --_pad: ${space(8)}; border: 1px solid var(--cuttle-color-border); border-radius: 8px; ${text} }
+  [part="base"] { --_box: 16px; --_box-radius: 4px; --_row: 37px; --_head: 40px; --_pad: ${space(8)}; border-radius: 8px; ${text} }
   [data-size="small"] { --_row: 32px; --_head: 32px; }
   [data-size="large"] { --_row: 45px; --_head: 48px; }
-  [part="header"] { font-weight: var(--cuttle-font-weight-strong); }
-  [data-striped] [part="row"][data-odd] { --_tint: ${ink("3%")}; }
-  @media (hover: hover) { [part="row"]:hover { --_tint: ${ink("4%")}; } }
-  [part="row"][aria-selected="true"] { --_tint: ${ink("8%")}; }
+  [part~="header"] { font-weight: var(--cuttle-font-weight-strong); }
+  /* No stronger than those of a hovered and a chosen row, which come after it. */
+  :where([data-striped]) [part~="row"][data-odd] { --_tint: ${ink("3%")}; }
+  @media (hover: hover) { [part~="row"]:hover { --_tint: ${ink("4%")}; } }
+  [part~="row"][aria-selected="true"] { --_tint: ${ink("8%")}; }
 `;
 
 /** For the tree. */

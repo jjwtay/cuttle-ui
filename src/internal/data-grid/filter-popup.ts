@@ -2,6 +2,7 @@
 import { Popup } from "../popup/popup.js";
 import type { FilterInfo } from "./filter-info.js";
 import { focusableIn } from "./focus.js";
+import { isForFilter } from "./grid-header.js";
 
 /** What the popup needs of the grid. */
 export interface FilterPopupOptions {
@@ -135,7 +136,6 @@ export class FilterPopup {
     const { key } = this.#menu ?? {};
     if (key === undefined || isIn(event, element())) return;
     this.close({ focus: false });
-    const button = header(key)?.querySelector('[part="filter"]');
-    this.#dismissed = isIn(event, button) ? { key, event } : undefined;
+    this.#dismissed = isForFilter(event) && isIn(event, header(key)) ? { key, event } : undefined;
   };
 }

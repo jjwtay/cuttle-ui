@@ -22,6 +22,7 @@ const MODULES = {
   "cuttle-nav-item": "nav",
   "cuttle-nav-group": "nav",
   "cuttle-tree-item": "tree",
+  "cuttle-grid-header": "data-grid",
 };
 const report = (message) => parent.postMessage(message, "*");
 

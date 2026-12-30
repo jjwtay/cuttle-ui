@@ -42,7 +42,7 @@ const MORE: Readonly<Record<string, readonly string[]>> = {
     `<cuttle-date-range-picker value="2026-12-24" end="2026-12-26"><cuttle-date-shortcut value="0" end="0">A</cuttle-date-shortcut></cuttle-date-range-picker>`,
   ],
   menu: [
-    `<cuttle-menu><cuttle-button slot="trigger">A</cuttle-button><cuttle-menu-item>B<cuttle-menu slot="submenu"><cuttle-menu-item>C</cuttle-menu-item></cuttle-menu></cuttle-menu-item></cuttle-menu>`,
+    `<cuttle-menu submenus="replace"><cuttle-button slot="trigger">A</cuttle-button><cuttle-menu-item>B<cuttle-menu slot="submenu"><cuttle-menu-item>C</cuttle-menu-item></cuttle-menu></cuttle-menu-item></cuttle-menu>`,
   ],
   "menu-item": [
     `<cuttle-menu-item type="checkbox" checked>A</cuttle-menu-item>`,
@@ -88,7 +88,8 @@ const collect = async (name: string): Promise<Record<"parts" | "slots" | "states
   const [parts, slots, states] = [new Set<string>(), new Set<string>(), new Set<string>()];
   const look = (element: HTMLElement): void => {
     for (const one of element.shadowRoot?.querySelectorAll("[part]") ?? [])
-      for (const part of one.part) parts.add(part);
+      // The parts of the columns have the key of the column.
+      for (const part of one.part) parts.add(part.replace(/^column-(?:id|a)$/, "column-KEY"));
     for (const slot of element.shadowRoot?.querySelectorAll("slot") ?? [])
       slots.add(slot.name || "default");
     for (const state of STATES) if (element.matches(`:state(${state})`)) states.add(state);
@@ -96,19 +97,35 @@ const collect = async (name: string): Promise<Record<"parts" | "slots" | "states
   for (const html of markupOf(name)) {
     const element = await mount(html, `cuttle-${name}`);
     look(element);
+    if (name === "grid-header") {
+      // The grid gives it this.
+      Reflect.set(element, "header", {
+        title: "A",
+        isSortable: true,
+        direction: 1,
+        sortPlace: 1,
+        canFilter: true,
+      });
+      await rendered(element);
+      look(element);
+    }
     if (name === "data-grid") {
       // Rows are not an attribute.
       Object.assign(element, {
-        rows: [{ id: 1, a: 2 }],
+        rows: [
+          { id: 1, a: 2 },
+          { id: 2, a: 3 },
+        ],
+        values: [1],
+        pageSizes: [2, 4],
         choose: "several",
         toolbar: ["count", "columns", "export", "filters"],
-        pageSizes: [1, 2],
         state: { sort: { id: 1, a: 1 } },
       });
       await rendered(element);
       look(element);
       // A server gives an error, and rows that are still to come.
-      Object.assign(element, { server: true, total: 2, pageSizes: [2], error: "No" });
+      Object.assign(element, { server: true, total: 3, pageSizes: [3], error: "No" });
       await rendered(element);
       look(element);
       Object.assign(element, { error: "" });
@@ -119,7 +136,8 @@ const collect = async (name: string): Promise<Record<"parts" | "slots" | "states
       look(element);
       Object.assign(element, { rows: [{ id: 1, a: 2 }], uiSchema: {}, server: false });
       await rendered(element);
-      element.shadowRoot?.querySelector<HTMLElement>('[part="filter"]')?.click();
+      const header = element.shadowRoot?.querySelector("cuttle-grid-header");
+      header?.shadowRoot?.querySelector<HTMLElement>('[part="filter"]')?.click();
       await vi.waitFor(() => inside(element, "cuttle-grid-filter"));
       look(element);
     }

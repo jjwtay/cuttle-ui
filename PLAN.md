@@ -88,7 +88,8 @@ Done when reviewers who know Material and Tailwind well accept the result as "ve
   - Grouped and ungrouped items, with optional headings and dividers
   - Checkable items
   - Submenus of any depth, opening to the side of their item, or to the other side when there's no room. The usage guide advises stopping at one level
-  - On phones, a submenu replaces the current menu, with a Back item at the top
+  - On phones, and where a submenu fits on neither side, it replaces the current menu, with a Back item at the top. A phone is a narrow window with a finger as the pointer: a narrow window or frame on a computer keeps submenus at the side. `submenus="replace"` does it everywhere
+  - Submenus open on hover, or only on click with `submenu-on="click"`. One that replaces its menu never opens on hover, because it would take away what the mouse is on
   - Full keyboard control, and moving the mouse diagonally toward a submenu doesn't close it
 - Select features, in every theme:
   - Draws its own list instead of using the browser's built-in one, sharing a popup foundation with menu and tooltip. Bootstrap has no list of its own, so ours is styled like a Bootstrap dropdown

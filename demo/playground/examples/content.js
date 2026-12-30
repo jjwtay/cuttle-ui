@@ -169,7 +169,7 @@ export const list = {
   name: "list",
   tags: ["cuttle-list-item"],
   title: "List",
-  category: "Content",
+  category: "Data",
   examples: [
     {
       title: "Basic",
@@ -239,13 +239,20 @@ ${ROWS.map(
 export const table = {
   name: "table",
   title: "Table",
-  category: "Content",
+  category: "Data",
   examples: [
     {
       title: "Basic",
       text: "The look for an ordinary table. It scrolls when it does not fit.",
       original: "table-basic",
       code: `<cuttle-table>
+${TABLE}
+</cuttle-table>`,
+    },
+    {
+      title: "Borders",
+      text: "all puts a line around every cell, and none takes all lines away. Without it, there are lines between the rows.",
+      code: `<cuttle-table borders="all">
 ${TABLE}
 </cuttle-table>`,
     },

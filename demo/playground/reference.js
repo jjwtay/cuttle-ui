@@ -345,7 +345,18 @@ export const REFERENCE = {
       open: [YES, "Whether it is shown. The methods show() and close() do the same"],
       align: ["start, end", "The side of the trigger that it lines up with. Default: start"],
       label: ["text", "Its name, when the trigger has none"],
-      "back-label": ["text", "The name of the first item of a submenu on a phone. Default: Back"],
+      "back-label": [
+        "text",
+        "The name of the first item of a submenu that takes the place of its menu. Default: Back",
+      ],
+      "submenu-on": [
+        "hover, click",
+        "What opens submenus for the mouse. Set it on the outermost menu. Default: hover",
+      ],
+      submenus: [
+        "beside, replace",
+        "Where submenus go: beside their item, or in the place of their menu. On a phone, and without room, they always take its place. Set it on the outermost menu. Default: beside",
+      ],
     },
     events: {
       "cuttle-select":
@@ -356,7 +367,7 @@ export const REFERENCE = {
     slots: { default: "The items", trigger: "The button that opens it", ...icons("back-icon") },
     states: states("open"),
     parts: parts("popup", {
-      back: "The first item of a submenu on a phone",
+      back: "The first item of a submenu that takes the place of its menu",
       "back-icon": "The icon in it",
     }),
   },
@@ -968,10 +979,14 @@ export const REFERENCE = {
     attributes: {
       label: ["text", "Its name for a screen reader"],
       size: [SIZE, "The height of the rows. Default: medium"],
+      borders: [
+        "all (default), rows, none",
+        "Lines around it and between all cells, only between the rows, or none",
+      ],
       striped: [YES, "Every other row has a background"],
       choose: [
         "none, one, several",
-        "How many rows can be chosen. Several have checkboxes. Default: none",
+        "How many rows can be chosen, with a press on the row. Several have checkboxes too. Default: none",
       ],
       "row-key": ["text", "The key that tells rows apart. Default: id"],
       "time-zone": ["Europe/Oslo, UTC+3…", "Of all times. Default: that of the reader"],
@@ -1012,6 +1027,14 @@ export const REFERENCE = {
         "text",
         "With server and pages: the name of the checkbox in the header. Default: Choose the rows of this page",
       ],
+      "default-cell": [
+        "tag name",
+        "A web component for the cells of every column that has none of its own",
+      ],
+      "default-header": [
+        "tag name",
+        "A web component for the header of every column that has none of its own",
+      ],
       page: ["number", "The page that shows, from 1. Needs pageSizes"],
       "ascending-label": ["text", "What a screen reader hears. Default: ascending"],
       "descending-label": ["text", "Default: descending"],
@@ -1024,7 +1047,7 @@ export const REFERENCE = {
       ],
       uiSchema: [
         "object",
-        "For each key, or path such as address.city: title, humanize, type, unit, format, cell, header, sort, filter, filterMenu, derived, hide, width, pinned and rowHeader",
+        "For each key, or path such as address.city: title, humanize, type, unit, format, cell, header, sort, filter, filterMenu, derived, hide, width, pinned, pinnable and rowHeader. $choose is the column with the checkboxes",
       ],
       schema: ["JSON Schema", "What the data of one row is. uiSchema wins over it"],
       columnOrder: ["list of keys", "The columns that come first"],
@@ -1036,7 +1059,7 @@ export const REFERENCE = {
       ],
       state: [
         "object",
-        "What the reader has changed, as JSON: sort, filters, visible, columnOrder, widths and pageSize. To read, to set and to save",
+        "What the reader has changed, as JSON: sort, filters, visible, pinned, columnOrder, widths and pageSize. To read, to set and to save",
       ],
       values: ["list of keys", "The chosen rows"],
       view: ["list of objects", "The rows that match, in the order of the reader. Only to read"],
@@ -1078,11 +1101,14 @@ export const REFERENCE = {
       ],
       collation: [
         "object or false",
-        "How texts are sorted, as in MongoDB. Default: as in the language",
+        "How texts are sorted: locale, strength, caseLevel, numericOrdering and more. Default: as in the language",
       ],
     },
     events: {
       "input, change": "The reader has chosen other rows. values has them",
+      "cuttle-click":
+        "The reader presses a cell or a header, also with Enter. detail has the area, which is cell or header, the row, the key, the value, the text, and the event of the browser. Stop it, and nothing is sorted or chosen",
+      "cuttle-dblclick": "The same for a double click, after two of cuttle-click",
       "cuttle-export":
         "The reader exports. detail has the format, headers, rows, columns and values. Stop it to make the file yourself",
       "cuttle-filter": "The reader filters. detail.filters has all filters. Can be stopped",
@@ -1106,21 +1132,28 @@ export const REFERENCE = {
     parts: {
       ...parts("base"),
       toolbar:
-        "The toolbar. What is in it is toolbar-count, toolbar-columns, toolbar-export, filter-chip and filter-clear-all",
-      pages: "The bar with the pages. What is in it is page-size, page-range and pagination",
+        "The toolbar. What is in it is toolbar-content, for how the room is divided, toolbar-count, toolbar-columns, toolbar-export, filter-chips, filter-chip and filter-clear-all",
+      pages:
+        "The bar with the pages. What is in it is pages-content, page-size, page-range and pagination",
       grid: "The headers and the rows, which scroll",
       "header-row": "The row with the headers",
-      header: "One header",
-      "sort-icon": "The arrow of the order",
-      "sort-number": "Its place, when there are several",
-      filter: "The button that opens the menu of a filter",
-      "filter-icon": "The icon in it",
+      header:
+        "One header. What is in it is header-title, sort-icon, sort-number, filter and filter-icon",
       popup:
         "The box around that menu. What is in ours is filter-condition, filter-field, filter-clear and filter-apply",
       resizer: "The edge that changes the width",
       row: "One row",
+      "row-odd": "The first row, the third and so on",
+      "row-even": "The second row, the fourth and so on",
+      "row-selected": "A chosen row",
       cell: "One cell",
-      checkbox: "A checkbox to choose rows",
+      "cell-odd": "A cell in the first row, the third and so on",
+      "cell-even": "A cell in the second row, the fourth and so on",
+      "cell-selected": "A cell in a chosen row",
+      "column-KEY":
+        "The header and the cells of one column, such as column-name. Only its cells: ::part(cell column-name)",
+      "column-choose": "The header and the cells of the column with the checkboxes",
+      checkbox: "A checkbox to choose rows, unless the page has its own component",
       mark: "The mark in it",
       skeleton: "The gray shape in a cell that is still to come",
       error: "The line with an error",
@@ -1128,10 +1161,38 @@ export const REFERENCE = {
       retry: "Its button",
       empty: "The text without rows",
     },
+    variables: {
+      "--cuttle-grid-row-height":
+        "The height of every row, such as 32px. Default: that of the size",
+      "--cuttle-grid-header-height": "The height of the headers. Default: that of the size",
+      "--cuttle-grid-cell-padding": "The room at both sides of a text. Default: that of the size",
+    },
+  },
+  "cuttle-grid-header": {
+    properties: {
+      header: ["object", "What the grid gives to a header component. Pass it on"],
+    },
+    slots: {
+      start: "Before the title. Default: the arrow of the order",
+      default: "The title. Default: that of the column",
+      end: "After the title. Default: the button of the filter",
+    },
+    parts: {
+      ...parts("base"),
+      title: "The title",
+      "sort-icon": "The arrow of the order",
+      "sort-number": "Its place, when there are several",
+      filter: "The button that opens the menu of a filter",
+      "filter-icon": "The icon in it",
+    },
   },
   "cuttle-table": {
     attributes: {
       ...size,
+      borders: [
+        "rows (default), all, none",
+        "Lines only between the rows, around all cells, or none",
+      ],
       striped: [YES, "Every other row has a background"],
       hover: [YES, "The row under the mouse stands out"],
       label: ["text", "Its name for a screen reader when it scrolls. Default: its caption"],

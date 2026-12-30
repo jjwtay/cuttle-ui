@@ -11,7 +11,7 @@ const PEOPLE = `[
 export const dataGrid = {
   name: "data-grid",
   title: "Data grid",
-  category: "Content",
+  category: "Data",
   text: "A table for many rows, that sorts, filters, saves and more.",
   examples: [
     {
@@ -80,7 +80,7 @@ export const dataGrid = {
 </script>`,
     },
     {
-      title: "Components in cells and headers",
+      title: "Components in cells",
       text: "Enter goes into a cell, and Escape goes back. A widget is used again for other rows.",
       code: `${GRID()}
 
@@ -102,26 +102,64 @@ export const dataGrid = {
       this.replaceChildren(button);
     }
   }
-  class TeamHeader extends HTMLElement {
-    set header({ title }) {
-      this.textContent = "★ " + title;
-    }
-  }
   customElements.define("my-status-cell", StatusCell);
   customElements.define("my-mail-cell", MailCell);
-  customElements.define("my-team-header", TeamHeader);
 
   const grid = document.querySelector("cuttle-data-grid");
   grid.cellWidgets = { status: "my-status-cell", mail: "my-mail-cell" };
-  grid.headerWidgets = { team: "my-team-header" };
   grid.uiSchema = {
     id: { hide: true },
     seen: { hide: true },
     active: { cell: "status" },
-    team: { header: "team" },
     mail: { derived: true, cell: "mail" },
   };
   grid.rows = ${PEOPLE};
+</script>`,
+    },
+    {
+      title: "A header of your own for all columns",
+      text: "default-header is the tag of a web component. This one has our own header in it, with a star in the slot start. So it still sorts and filters. The other slots are the title and end, for the filter.",
+      code: `<cuttle-data-grid default-header="star-header" label="People" style="height: 280px"></cuttle-data-grid>
+
+<script type="module">
+  customElements.define("star-header", class extends HTMLElement {
+    set header(header) {
+      if (!this.firstChild)
+        this.innerHTML = "<cuttle-grid-header><span slot='start'>★</span></cuttle-grid-header>";
+      this.firstChild.header = header;
+    }
+  });
+
+  document.querySelector("cuttle-data-grid").rows = ${PEOPLE};
+</script>`,
+    },
+    {
+      title: "Borders",
+      text: "A data grid has lines around it and between all cells. With rows there are only lines between the rows, and with none there are none.",
+      code: `${GRID(' borders="rows"')}
+
+<script type="module">
+  document.querySelector("cuttle-data-grid").rows = ${PEOPLE};
+</script>`,
+    },
+    {
+      title: "The look of one table",
+      text: "Every piece is a part, so CSS can change one table and leave the others alone. Even and odd rows, chosen rows and each column have names of their own, such as cell-even and column-hours. Variables set the height of its rows and the room in its cells. Its colors are light, so it has the light color theme, also on a dark page.",
+      code: `<style>
+  #own { height: 280px; --cuttle-grid-row-height: 30px; --cuttle-grid-cell-padding: 10px; }
+  #own::part(toolbar) { background: #14304f; color: white; font-weight: bold; }
+  #own::part(header-row) { background: #dbe7f3; color: #14304f; }
+  #own::part(cell) { border-right: 1px dotted #7d93ab; color: #1c2733; font-size: 13px; }
+  #own::part(cell-odd) { background: white; }
+  #own::part(cell-even) { background: #f0f5fa; }
+  #own::part(cell column-hours) { color: #8a1c4a; font-family: monospace; }
+</style>
+<cuttle-data-grid id="own" data-cuttle-color="light" label="People" choose="several">
+  <span slot="toolbar-start">People</span>
+</cuttle-data-grid>
+
+<script type="module">
+  document.querySelector("cuttle-data-grid").rows = ${PEOPLE};
 </script>`,
     },
     {
@@ -140,6 +178,25 @@ export const dataGrid = {
     hours: (index * 7919) % 2000,
     seen: 1798564362000 - index * 3_600_000,
   }));
+</script>`,
+    },
+    {
+      title: "Pressing cells, rows and headers",
+      text: "cuttle-click says which cell or header it was, with the entire row, and cuttle-dblclick the same for a double click. Enter in a cell counts too. Here a press on the header of the hours does not sort, because the page stops it.",
+      code: `<cuttle-data-grid label="People" style="height: 280px"></cuttle-data-grid>
+<p id="told" role="status">Press something</p>
+
+<script type="module">
+  const grid = document.querySelector("cuttle-data-grid");
+  grid.rows = ${PEOPLE};
+  const tell = (event) => {
+    const { area, row, key, text } = event.detail;
+    if (area === "header" && key === "hours") event.preventDefault();
+    document.querySelector("#told").textContent =
+      event.type + ": " + area + " " + key + (row ? ", " + text + ", in the row of " + row.name : "");
+  };
+  grid.addEventListener("cuttle-click", tell);
+  grid.addEventListener("cuttle-dblclick", tell);
 </script>`,
     },
     {
@@ -172,10 +229,10 @@ export const dataGrid = {
     },
     {
       title: "Toolbar and export",
-      text: "toolbar is a list of names, with components of your own between ours. A page puts its own things in the slots toolbar-start and toolbar-end.",
+      text: "toolbar is a list of names, with components of your own between ours, such as the switch. A page puts its own things in the slots toolbar-start and toolbar-end: here a title, and a button that adds a person.",
       code: `<cuttle-data-grid label="People" choose="several" style="height: 360px">
   <strong slot="toolbar-start">People</strong>
-  <cuttle-button slot="toolbar-end" size="small">Add</cuttle-button>
+  <cuttle-button slot="toolbar-end" size="small">Add person</cuttle-button>
 </cuttle-data-grid>
 
 <script type="module">
@@ -202,6 +259,13 @@ export const dataGrid = {
     hours: (index * 37) % 50,
     seen: 1798564362000 - index * 4e7,
   }));
+
+  document.querySelector("cuttle-button").addEventListener("click", () => {
+    const id = grid.rows.length + 1;
+    const person = { id, name: "New person " + id, team: "Design", hours: 40, seen: Date.now() };
+    // Another list, so that the grid sees it.
+    grid.rows = [person, ...grid.rows];
+  });
 </script>`,
     },
     {
@@ -221,7 +285,7 @@ export const dataGrid = {
     },
     {
       title: "Filters",
-      text: "Each header has a button for its filter, and Alt with the arrow down opens it. A filter is a query of MongoDB, so a server can use it too.",
+      text: "Each header has a button for its filter, and Alt with the arrow down opens it. What the reader has chosen is in state, as JSON.",
       code: `${GRID(' time-zone="Europe/Oslo"')}
 <pre id="saved"></pre>
 
@@ -255,8 +319,8 @@ export const dataGrid = {
 </script>`,
     },
     {
-      title: "Rows from a server",
-      text: "With server, the grid asks for the rows in view with cuttle-load. Scroll far, sort, or go offline. Your server gets the filters in the same request, as queries of MongoDB.",
+      title: "Loading rows as you scroll",
+      text: "For more rows than a page can load at once. The grid only asks for the rows in view, with cuttle-load, and your server sorts and filters. Here a part of the script stands in for that server. Scroll far to see rows arrive, sort, or go offline to see an error.",
       code: `<cuttle-data-grid server label="Orders" style="height: 320px">
   <cuttle-switch slot="toolbar-end" id="offline" size="small">Offline</cuttle-switch>
 </cuttle-data-grid>
@@ -390,7 +454,7 @@ export const dataGrid = {
     },
     {
       title: "Widths, and columns that stay in view",
-      text: "Drag the edge of a header, or press it, move and press again. With the keyboard: Alt and an arrow on the header. The app hides a column with state, and a menu for the reader comes with the toolbar.",
+      text: "Drag the edge of a header, or press it, move and press again. With the keyboard: Alt and an arrow on the header. To keep a column in view, open Columns and press the pin beside it: once for the start, again for the end, and again to let it go. Name and Total start that way, because the app says so.",
       code: `${GRID(' choose="several" striped')}
 <cuttle-switch id="team" checked>Team</cuttle-switch>
 <pre id="saved">{}</pre>
@@ -398,6 +462,7 @@ export const dataGrid = {
 <script type="module">
   const grid = document.querySelector("cuttle-data-grid");
   const months = ["jan", "feb", "mar", "apr", "may", "jun"];
+  grid.toolbar = ["columns"];
   grid.uiSchema = {
     name: { pinned: "start", width: 130, rowHeader: true },
     total: { derived: true, pinned: "end", width: 90, format: "total" },
@@ -425,7 +490,7 @@ export const dataGrid = {
     },
     {
       title: "Choosing several rows",
-      text: "Space chooses a row, with shift all from the last one, and Ctrl + A all rows.",
+      text: "Press a row or its checkbox, and with shift all from the last one. Dragging over text still selects it. The one in the header is for all rows. With the keyboard: space, shift with space, and Ctrl + A.",
       code: `${GRID(' choose="several"')}
 <p id="chosen">2 chosen</p>
 
@@ -437,6 +502,30 @@ export const dataGrid = {
   grid.addEventListener("change", () => {
     document.querySelector("#chosen").textContent = grid.values.length + " chosen";
   });
+</script>`,
+    },
+    {
+      title: "A column of your own to choose rows",
+      text: "The checkboxes are a column with the key $choose. It can be at the end, have another width, or be hidden: pressing a row still chooses it. A component of your own only shows what is chosen. The grid does the rest, also for the keyboard and a screen reader.",
+      code: `<cuttle-data-grid label="People" choose="several" style="height: 280px"></cuttle-data-grid>
+
+<script type="module">
+  customElements.define("my-star", class extends HTMLElement {
+    set choice({ checked }) {
+      this.textContent = checked ? "★" : "☆";
+      this.style.fontSize = "1.5em";
+      this.style.opacity = checked === "mixed" ? 0.5 : 1;
+    }
+  });
+  const grid = document.querySelector("cuttle-data-grid");
+  grid.cellWidgets = { star: "my-star" };
+  grid.headerWidgets = { star: "my-star" };
+  grid.uiSchema = {
+    $choose: { pinned: "end", width: 64, cell: "star", header: "star" },
+    seen: { type: "timestamp", format: "date" },
+  };
+  grid.rows = ${PEOPLE};
+  grid.values = [1];
 </script>`,
     },
     {

@@ -293,7 +293,7 @@ describe.concurrent.each(
       await page.waitForTimeout(400);
     }
     if (html === FILTER) {
-      await page.locator("[data-filtered] > [part=filter]").click();
+      await page.locator("cuttle-grid-header [data-filtered] [part=filter]").click();
       await page.locator("cuttle-grid-filter cuttle-text-field").nth(1).waitFor();
       await page.waitForTimeout(400);
     }
@@ -433,9 +433,10 @@ it.concurrent.each(Object.keys(THEMES))(
       "cuttle-tree-item [part=row]",
       "cuttle-tree-item [part=retry]",
       "cuttle-alert [part=close]",
-      "cuttle-data-grid [data-sortable] >> nth=0",
+      // The first one is so narrow that the button of its filter is in the middle.
+      "cuttle-data-grid [data-sortable] >> nth=1",
       "cuttle-data-grid [part=checkbox] >> nth=1",
-      "cuttle-data-grid [data-filtered] > [part=filter]",
+      "cuttle-grid-header [data-filtered] [part=filter]",
       "#failed [part=retry]",
     ]) {
       const part = page.locator(selector);
@@ -447,6 +448,35 @@ it.concurrent.each(Object.keys(THEMES))(
       expect(await shadow(), selector).toContain("inset");
       expect(await shadow(), selector).not.toBe(before);
       // Lets go elsewhere, so that nothing is chosen or closed.
+      await page.mouse.move(0, 0);
+      await page.mouse.up();
+    }
+    await page.close();
+  },
+);
+
+it.concurrent.each(Object.keys(THEMES))(
+  "a pressed row of a data grid looks different, also when it is chosen, in %s",
+  async (theme) => {
+    const page = await show(
+      CHOICE.replace('choose="several"', 'choose="one"').replace("[choose]", ""),
+      {
+        theme,
+        color: "light",
+      },
+    );
+    for (const at of [0, 1]) {
+      const cell = page.locator("cuttle-data-grid [data-choosable] > [part~=column-name]").nth(at);
+      const box = await cell.boundingBox();
+      if (!box) throw new Error("There is no cell");
+      // A corner without text: what somebody sees, whatever layers it is made of.
+      const clip = { x: box.x + 2, y: box.y + 4, width: 4, height: 4 };
+      const look = async (): Promise<string> =>
+        (await page.screenshot({ clip, animations: "disabled" })).toString("base64");
+      await cell.hover();
+      const before = await look();
+      await page.mouse.down();
+      expect(await look(), `row ${at + 1}`).not.toBe(before);
       await page.mouse.move(0, 0);
       await page.mouse.up();
     }

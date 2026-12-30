@@ -85,6 +85,15 @@ main {
   padding: 16px 0;
   overflow-y: auto;
 }
+#find {
+  display: block;
+  margin: 0 4px 8px;
+}
+#none {
+  margin: 0 4px;
+  color: var(--cuttle-color-on-surface-muted);
+  font-size: 0.875rem;
+}
 /* These menus are long, so their rows are lower than those of the themes. */
 cuttle-nav-item::part(base),
 cuttle-nav-item::part(action),

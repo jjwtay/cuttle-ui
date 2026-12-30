@@ -53,6 +53,7 @@ export const COMPONENT_NAMES = [
   "nav-group",
   "table",
   "data-grid",
+  "grid-header",
   "tree",
   "tree-item",
   "slider",

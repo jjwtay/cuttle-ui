@@ -6,10 +6,12 @@ import type { Sort } from "./sorting.js";
 export interface GridState {
   /** The order of the rows. */
   readonly sort?: Sort;
-  /** A query of MongoDB for each key that has a filter. */
+  /** The filter of each key that has one. */
   readonly filters?: Filters;
   /** The columns that were hidden or shown. */
   readonly visible?: Readonly<Record<string, boolean>>;
+  /** The columns that stay at an edge, or with `none` do not, although the app says so. */
+  readonly pinned?: Readonly<Record<string, "start" | "end" | "none">>;
   /** The columns that come first. */
   readonly columnOrder?: readonly string[];
   /** The widths of columns in pixels. */
@@ -51,7 +53,7 @@ export interface GridLoadDetail {
   readonly last: number;
   /** The order of the rows. */
   readonly sort: Sort;
-  /** A query of MongoDB for each key that has a filter. All together they are one query. */
+  /** The filter of each key that has one. A row has to match all of them. */
   readonly filters: Filters;
   /** Says when the rows are no longer needed. Give it to `fetch`. */
   readonly signal: AbortSignal;
@@ -65,6 +67,22 @@ export interface GridPageDetail {
   readonly page: number;
   /** How many rows a page has. */
   readonly pageSize: number;
+}
+
+/** What `cuttle-click` and `cuttle-dblclick` of a data grid say. */
+export interface GridClickDetail {
+  /** What the reader has pressed. */
+  readonly area: "cell" | "header";
+  /** The entire row. A header has none. */
+  readonly row?: object;
+  /** The key of the column. There is none on a checkbox, or beside the last column. */
+  readonly key?: string;
+  /** The value in the cell. A derived column has none. */
+  readonly value?: unknown;
+  /** The text that the cell shows. */
+  readonly text?: string;
+  /** What the browser says, such as where it was, and whether Ctrl was held. */
+  readonly event: MouseEvent | KeyboardEvent;
 }
 
 /** The state with another width for a column. */

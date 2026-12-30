@@ -1,5 +1,6 @@
 /** Which columns there are, and in which order. */
 import { describedBy, keysOfSchema } from "./json-schema.js";
+import { CHOOSE_KEY } from "./settings.js";
 import type { ColumnOption, PropertySchema, UiSchema } from "./settings.js";
 import { titleOf } from "./titles.js";
 import { isEmpty, typeOfValue, valueAt } from "./values.js";
@@ -100,6 +101,7 @@ export const columnsOf = (sources: ColumnSources): readonly Column[] => {
   const own = Object.keys(uiSchema);
   for (const key of own.filter((one) => !settingsOf(one).derived)) known.add(key);
   for (const key of own) known.add(key);
+  known.delete(CHOOSE_KEY);
   const ordered = new Set([...columnOrder.filter((key) => known.has(key)), ...known]);
   return [...ordered].map(make);
 };

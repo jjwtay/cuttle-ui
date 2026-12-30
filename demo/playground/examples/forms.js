@@ -32,7 +32,7 @@ const inForm = (fields, text = "Send it empty to see how a problem is shown.") =
 export const textField = {
   name: "text-field",
   title: "Text field",
-  category: "Forms",
+  category: "Text and files",
   examples: [
     {
       title: "Basic",
@@ -90,7 +90,7 @@ export const textField = {
 export const textarea = {
   name: "textarea",
   title: "Textarea",
-  category: "Forms",
+  category: "Text and files",
   examples: [
     {
       title: "Basic",
@@ -119,7 +119,7 @@ export const select = {
   name: "select",
   tags: ["cuttle-option"],
   title: "Select",
-  category: "Forms",
+  category: "Choices",
   examples: [
     {
       title: "Basic",
@@ -214,7 +214,7 @@ export const combobox = {
   name: "combobox",
   tags: ["cuttle-option"],
   title: "Combobox",
-  category: "Forms",
+  category: "Choices",
   examples: [
     {
       title: "Basic",
@@ -277,7 +277,7 @@ export const combobox = {
 export const checkbox = {
   name: "checkbox",
   title: "Checkbox",
-  category: "Forms",
+  category: "Choices",
   examples: [
     {
       title: "Basic",
@@ -309,7 +309,7 @@ export const radioGroup = {
   name: "radio-group",
   tags: ["cuttle-radio"],
   title: "Radio group",
-  category: "Forms",
+  category: "Choices",
   examples: [
     {
       title: "Basic",
@@ -349,7 +349,7 @@ export const radioGroup = {
 export const switchComponent = {
   name: "switch",
   title: "Switch",
-  category: "Forms",
+  category: "Choices",
   text: "For something that takes effect at once. In a form that is sent later, use a checkbox.",
   examples: [
     {
@@ -377,7 +377,7 @@ export const toggleGroup = {
   name: "toggle-group",
   tags: ["cuttle-toggle"],
   title: "Toggle group",
-  category: "Forms",
+  category: "Choices",
   examples: [
     {
       title: "Basic",
@@ -411,7 +411,7 @@ export const toggleGroup = {
 export const slider = {
   name: "slider",
   title: "Slider",
-  category: "Forms",
+  category: "Choices",
   examples: [
     {
       title: "Basic",
@@ -450,7 +450,7 @@ export const slider = {
 export const fileField = {
   name: "file-field",
   title: "File field",
-  category: "Forms",
+  category: "Text and files",
   examples: [
     {
       title: "Basic",
@@ -472,7 +472,7 @@ export const fileField = {
 export const calendar = {
   name: "calendar",
   title: "Calendar",
-  category: "Forms",
+  category: "Dates and times",
   examples: [
     {
       title: "Basic",
@@ -494,7 +494,7 @@ export const calendar = {
 export const datePicker = {
   name: "date-picker",
   title: "Date picker",
-  category: "Forms",
+  category: "Dates and times",
   examples: [
     {
       title: "Basic",
@@ -534,7 +534,7 @@ export const dateRangePicker = {
   name: "date-range-picker",
   tags: ["cuttle-date-shortcut"],
   title: "Date range picker",
-  category: "Forms",
+  category: "Dates and times",
   examples: [
     {
       title: "Basic",
@@ -592,7 +592,7 @@ export const dateRangePicker = {
 export const timePicker = {
   name: "time-picker",
   title: "Time picker",
-  category: "Forms",
+  category: "Dates and times",
   examples: [
     {
       title: "Basic",

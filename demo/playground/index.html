@@ -76,7 +76,19 @@
       ></span>
     </div>
     <div id="layout">
-      <div id="side"><cuttle-nav id="components" label="Components"></cuttle-nav></div>
+      <div id="side">
+        <div id="menu">
+          <cuttle-text-field
+            id="find"
+            type="search"
+            size="small"
+            aria-label="Find a component"
+            placeholder="Find a component"
+          ></cuttle-text-field>
+          <p id="none" role="status"></p>
+          <cuttle-nav id="components" label="Components"></cuttle-nav>
+        </div>
+      </div>
       <main id="pages"></main>
       <cuttle-nav id="sections" label="On this page"></cuttle-nav>
     </div>

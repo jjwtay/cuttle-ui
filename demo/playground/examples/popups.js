@@ -99,7 +99,7 @@ export const menu = {
     },
     {
       title: "Submenus",
-      text: "Any depth works, though one level is easier to use. In a narrow window a submenu takes the place of its menu.",
+      text: "Any depth works, though one level is easier to use. A submenu opens beside its item, on hover or a click. On a phone, or without room on either side, it takes the place of its menu, and then only a click opens it.",
       height: 340,
       code: `<cuttle-menu>
   <cuttle-button slot="trigger">File</cuttle-button>
@@ -115,6 +115,46 @@ export const menu = {
           <cuttle-menu-item>Print</cuttle-menu-item>
         </cuttle-menu>
       </cuttle-menu-item>
+    </cuttle-menu>
+  </cuttle-menu-item>
+  <cuttle-menu-item>Close</cuttle-menu-item>
+</cuttle-menu>`,
+    },
+    {
+      title: "Submenus that open with a click",
+      text: "With submenu-on, moving the mouse opens and closes nothing. Another click closes a submenu. Set it on the outermost menu.",
+      height: 280,
+      code: `<cuttle-menu submenu-on="click">
+  <cuttle-button slot="trigger">File</cuttle-button>
+  <cuttle-menu-item>New</cuttle-menu-item>
+  <cuttle-menu-item>
+    Share
+    <cuttle-menu slot="submenu">
+      <cuttle-menu-item>Mail</cuttle-menu-item>
+      <cuttle-menu-item>Print</cuttle-menu-item>
+    </cuttle-menu>
+  </cuttle-menu-item>
+  <cuttle-menu-item>
+    Export
+    <cuttle-menu slot="submenu">
+      <cuttle-menu-item>PDF</cuttle-menu-item>
+      <cuttle-menu-item>CSV</cuttle-menu-item>
+    </cuttle-menu>
+  </cuttle-menu-item>
+</cuttle-menu>`,
+    },
+    {
+      title: "Submenus in the place of their menu",
+      text: "As on a phone, on every screen. The first item goes back.",
+      height: 280,
+      code: `<cuttle-menu submenus="replace">
+  <cuttle-button slot="trigger">File</cuttle-button>
+  <cuttle-menu-item>New</cuttle-menu-item>
+  <cuttle-menu-item>
+    Share
+    <cuttle-menu slot="submenu">
+      <cuttle-menu-item>Mail</cuttle-menu-item>
+      <cuttle-menu-item>Print</cuttle-menu-item>
     </cuttle-menu>
   </cuttle-menu-item>
   <cuttle-menu-item>Close</cuttle-menu-item>

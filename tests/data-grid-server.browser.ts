@@ -1,13 +1,15 @@
 /** The data grid with rows from a server. */
-import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
 import type { CuttleDataGrid, GridExportDetail, GridLoadDetail } from "../src/data-grid.js";
 import "../src/data-grid.js";
 import { setStyleTheme } from "../src/theme.js";
 import { material2 } from "../src/themes/material-2.js";
+import { loadGridParts } from "./data-grid-parts.js";
 import { inside, mount, rendered } from "./helpers.js";
 
+beforeAll(loadGridParts);
 beforeEach(() => setStyleTheme(material2));
 afterEach(() => {
   document.body.innerHTML = "";
@@ -27,7 +29,7 @@ const texts = (element: Element, selector: string): string[] =>
   all(element, selector).map(({ textContent }) => textContent.trim());
 const scroller = (element: Element): HTMLElement => inside(element, '[part="grid"]');
 const rowAt = (element: Element, index: number): HTMLElement | undefined =>
-  all(element, '[part="row"]').find((row) => row.ariaRowIndex === String(index + 2));
+  all(element, '[part~="row"]').find((row) => row.ariaRowIndex === String(index + 2));
 const people = (first: number, last: number, name = "Person") =>
   Array.from({ length: last - first + 1 }, (_, at) => ({
     id: first + at,

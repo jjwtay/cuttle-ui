@@ -8,8 +8,10 @@ import { languageOf } from "../picker/language.js";
 import type { Collation } from "../mingo.js";
 import { BLOCK, isWhole, present, sized, withRows } from "./blocks.js";
 import type { SparseRows } from "./blocks.js";
+import type { TableBorders } from "../table/borders.js";
 import { chosenIn, isRowKey, withAll, withRange } from "./choice.js";
 import type { RowKey } from "./choice.js";
+import { isChoose, withChoose } from "./choose-column.js";
 import { filterInfoOf } from "./filter-info.js";
 import type { FilterInfo } from "./filter-info.js";
 import { FilterPopup } from "./filter-popup.js";
@@ -17,6 +19,7 @@ import type { FilterLabels } from "./filter-menu.js";
 import type { FilterTypes } from "./filter-types.js";
 import { filteredRows, withFilters } from "./filtering.js";
 import type { CreateFilter, FilterChanges, Filters } from "./filtering.js";
+import { gridHeaderIn, isForFilter } from "./grid-header.js";
 import { focusableIn, focused, isFocusable } from "./focus.js";
 import { formatOf, textOf } from "./formatters.js";
 import type { Formatters } from "./formatters.js";
@@ -33,13 +36,15 @@ import type { Covered, Pin } from "./pins.js";
 import { Resizer, usableWidth } from "./resizer.js";
 import { RowLoader } from "./row-loader.js";
 import { RowPool } from "./row-pool.js";
+import { CHOOSE_KEY } from "./settings.js";
 import type { UiSchema } from "./settings.js";
-import { shownColumnsOf, widthsOf } from "./shown-columns.js";
+import { partOf, shownColumnsOf, widthsOf } from "./shown-columns.js";
 import type { ShownColumn } from "./shown-columns.js";
 import { nextSort, sortedRows, withDirection } from "./sorting.js";
 import type { Sort, SortTypes } from "./sorting.js";
 import { withSort, withWidth } from "./state.js";
 import type {
+  GridClickDetail,
   GridFilterDetail,
   GridLoadDetail,
   GridPageDetail,
@@ -50,12 +55,11 @@ import type {
 } from "./state.js";
 import { dataGridBase, dataGridForcedColors } from "./styles.js";
 import { checkboxCell, headerCell } from "./templates.js";
-import type { HeaderFilter } from "./templates.js";
 import { valueAt } from "./values.js";
 import { offsetFor, rowsInView } from "./window.js";
 import type { View } from "./window.js";
 import { WidgetHost } from "./widgets.js";
-import type { Widgets } from "./widgets.js";
+import type { ChoiceInfo, HeaderInfo, Widgets } from "./widgets.js";
 
 /** The rows that are drawn on both sides of those in view. */
 const MORE = 4;
@@ -67,6 +71,9 @@ const REFRESH = 30_000;
 const PAUSE = 100;
 /** Firefox does not make anything much higher, in pixels. */
 const HIGHEST = 16_000_000;
+/** How far a pointer moves before it selects text, in pixels. */
+const DRAG = 4;
+
 /** How many rows a reader can choose. */
 export type GridChoose = "none" | "one" | "several";
 
@@ -82,6 +89,7 @@ export type SortRows = {
 
 /** What the columns depend on. Reading them from many rows takes time. */
 const FOR_COLUMNS = [
+  "choose",
   "rows",
   "schema",
   "uiSchema",
@@ -94,6 +102,8 @@ const FOR_COLUMNS = [
   "formatters",
   "cellWidgets",
   "headerWidgets",
+  "defaultCell",
+  "defaultHeader",
   "filterTypes",
   "filterMenus",
   "server",
@@ -113,21 +123,27 @@ const OUTSIDE = '[slot="filter-menu"], [slot^="tool-"], [slot^="toolbar-"]';
 const isIn = (event: Event, element: Element | null | undefined): boolean =>
   element ? event.composedPath().includes(element) : false;
 
+/** Whether it is on the edge that changes a width. */
+const isOnEdge = (event: Event): boolean =>
+  event.composedPath().some((one) => one instanceof Element && one.matches('[part="resizer"]'));
+
 /**
  * A table for many rows. `rows` has the data, and `uiSchema` says how each key becomes a column.
  * Give it a height with CSS.
  *
  * Slots: `empty`, for when there are no rows, `loading` for when they are on their way, `error`,
  * `retry`, `toolbar-start` and `toolbar-end`.
- * Parts: `base`, `grid`, `header-row`, `header`, `sort-icon`, `sort-number`, `filter`, `filter-icon`, `popup`, `toolbar`, `pages`, `resizer`, `row`, `cell`,
+ * Parts: `base`, `grid`, `header-row`, `header`, `popup`, `toolbar`, `pages`, `resizer`, `row`, `cell`,
  * `checkbox`, `mark`, `skeleton`, `error`, `error-text`, `retry` and `empty`.
- * Events: `input` and `change` when the reader chooses other rows, `cuttle-sort` when the reader
+ * Events: `cuttle-click` when the reader presses a cell or a header, which can be stopped, and
+ * `cuttle-dblclick` for a double click. `input` and `change` when the reader chooses other rows, `cuttle-sort` when the reader
  * sorts, `cuttle-filter` when the reader filters and `cuttle-resize` when the reader changes a width, which can all be stopped. `cuttle-export` comes before the grid makes a file, and can be stopped too. `cuttle-load` when `server` is set and rows are needed. `cuttle-page` when the reader goes to another page, and `cuttle-state` when the reader has changed something in `state`.
  */
 export class CuttleDataGrid extends CuttleElement {
   static override properties: Readonly<Record<string, PropertyOptions>> = {
     label: {},
     size: { reflect: true, useDefault: true },
+    borders: { reflect: true, useDefault: true },
     striped: { type: Boolean, reflect: true },
     choose: { reflect: true, useDefault: true },
     locale: {},
@@ -148,6 +164,8 @@ export class CuttleDataGrid extends CuttleElement {
     formatters: { attribute: false },
     cellWidgets: { attribute: false },
     headerWidgets: { attribute: false },
+    defaultCell: { attribute: "default-cell" },
+    defaultHeader: { attribute: "default-header" },
     server: { type: Boolean, reflect: true },
     total: { type: Number },
     loading: { type: Boolean, reflect: true },
@@ -182,6 +200,8 @@ export class CuttleDataGrid extends CuttleElement {
   declare size: ControlSize;
   /** Whether every other row has a background. */
   declare striped: boolean;
+  /** Which lines it has. Default: `all`, so that each cell looks like one. */
+  declare borders: TableBorders;
   /** How many rows the reader can choose. Several have checkboxes. Default: `none`. */
   declare choose: GridChoose;
   /** The language of numbers and dates. Default: that of the page, or of the browser. */
@@ -262,6 +282,10 @@ export class CuttleDataGrid extends CuttleElement {
   declare cellWidgets: Widgets;
   /** Tag names of web components for a header, by the name that `header` has. */
   declare headerWidgets: Widgets;
+  /** The tag of a web component for the cells of every column that has none of its own. */
+  declare defaultCell: string;
+  /** The tag of a web component for the header of every column that has none of its own. */
+  declare defaultHeader: string;
   /** Functions that compare two values, by a type of data, or by the name that `sort` has. */
   declare sortTypes: SortTypes;
   /** Puts all rows in order, instead of what the grid does. */
@@ -281,7 +305,7 @@ export class CuttleDataGrid extends CuttleElement {
 
   /** All columns, also those that are hidden. */
   #known: readonly ShownColumn[] = [];
-  /** Those that show. */
+  /** Those that show, with the one for the checkboxes. */
   #columns: readonly ShownColumn[] = [];
   /** The rows that say which columns there are, and what is in them. */
   #sample: readonly object[] = [];
@@ -307,13 +331,11 @@ export class CuttleDataGrid extends CuttleElement {
   #language = "";
   /** Where the columns stay, with the checkboxes. */
   #pins: readonly (Pin | undefined)[] = [];
-  #covered: Covered = { start: 0, end: 0 };
+  #covered: Covered = { start: 0, end: 0, stays: new Set() };
   /** The width that the reader is choosing now. */
   #preview: GridResizeDetail | undefined;
   /** What the reader has done with the columns, as text. */
   #arranged = "";
-  /** How many columns were before those of the data. */
-  #hadLead = 0;
   /** The order that the rows have now, as text. */
   #sorted = "";
   /** The filters that the rows have now, as text. */
@@ -395,6 +417,7 @@ export class CuttleDataGrid extends CuttleElement {
     this.label = "";
     this.size = "medium";
     this.striped = false;
+    this.borders = "all";
     this.locale = "";
     this.rowKey = "id";
     this.timeZone = "";
@@ -414,6 +437,8 @@ export class CuttleDataGrid extends CuttleElement {
     this.formatters = {};
     this.cellWidgets = {};
     this.headerWidgets = {};
+    this.defaultCell = "";
+    this.defaultHeader = "";
     this.noMatchesLabel = "No rows match the filters";
     this.countLabel = "{shown} of {all} rows";
     this.server = false;
@@ -497,7 +522,11 @@ export class CuttleDataGrid extends CuttleElement {
     super.willUpdate(changed);
     const has = (names: readonly string[]): boolean => names.some((name) => changed.has(name));
     const language = languageOf(this, this.locale);
-    const arranged = JSON.stringify([this.state.visible, this.state.columnOrder]);
+    const arranged = JSON.stringify([
+      this.state.visible,
+      this.state.columnOrder,
+      this.state.pinned,
+    ]);
     if (changed.has("rows") && this.rows !== this.#given) this.#isOld = false;
     if (!this.server) this.#sample = this.rows;
     else if (has(["rows", "server"])) {
@@ -508,13 +537,12 @@ export class CuttleDataGrid extends CuttleElement {
     const isOther = has(FOR_COLUMNS) || language !== this.#language || arranged !== this.#arranged;
     this.#arranged = arranged;
     this.#language = language;
-    const active = this.#columns[this.#active.column - this.#hadLead]?.key;
+    const active = this.#columns[this.#active.column]?.key;
     if (isOther) this.#readColumns();
-    this.#pins = pinsOf(this.#columns, this.#lead > 0);
+    this.#pins = pinsOf(this.#columns);
     // The focus stays in its column.
     const at = this.#columns.findIndex(({ key }) => key === active);
-    if (this.#hasFocus && at !== -1) this.#active = { ...this.#active, column: at + this.#lead };
-    this.#hadLead = this.#lead;
+    if (this.#hasFocus && at !== -1) this.#active = { ...this.#active, column: at };
     const filtered = JSON.stringify(this.#filters);
     const isFiltered = isOther || changed.has("createFilter") || filtered !== this.#filtered;
     if (isFiltered && !this.server) this.#filter();
@@ -544,7 +572,7 @@ export class CuttleDataGrid extends CuttleElement {
     if (changed.has("values")) this.#chosen = new Set(this.values);
     this.#active = {
       row: Math.min(this.#active.row, this.#rows.length),
-      column: Math.max(0, Math.min(this.#active.column, this.#columns.length + this.#lead - 1)),
+      column: Math.max(0, Math.min(this.#active.column, this.#columns.length - 1)),
     };
   }
   /** Reads the columns from the data and the settings. */
@@ -555,6 +583,7 @@ export class CuttleDataGrid extends CuttleElement {
       uiSchema: this.uiSchema,
       columnOrder: [...(this.state.columnOrder ?? []), ...this.columnOrder],
       visible: this.state.visible ?? {},
+      pinned: this.state.pinned,
       rowKey: this.rowKey,
       timeZone: this.timeZone,
       language: this.#language,
@@ -563,6 +592,8 @@ export class CuttleDataGrid extends CuttleElement {
       formatters: this.formatters,
       cellWidgets: this.cellWidgets,
       headerWidgets: this.headerWidgets,
+      defaultCell: this.defaultCell,
+      defaultHeader: this.defaultHeader,
       filterTypes: this.filterTypes,
       filterMenus: this.filterMenus,
       widgets: this.#widgets,
@@ -574,7 +605,25 @@ export class CuttleDataGrid extends CuttleElement {
           one.derived && one.sort === undefined ? { ...one, sort: false as const } : one,
         )
       : known;
-    this.#columns = inPlace(this.#known.filter(({ isShown }) => isShown));
+    const columns = inPlace(this.#known.filter(({ isShown }) => isShown));
+    this.#columns = this.choose === "several" ? this.#withChoose(columns) : columns;
+  }
+  #withChoose(columns: readonly ShownColumn[]): readonly ShownColumn[] {
+    const settings = this.uiSchema[CHOOSE_KEY] ?? {};
+    const { cell, header } = settings;
+    return withChoose(columns, {
+      settings,
+      columnOrder: [...(this.state.columnOrder ?? []), ...this.columnOrder],
+      cellTag: this.#widgets.tagOf(this.cellWidgets, cell, "cellWidgets"),
+      headerTag: this.#widgets.tagOf(this.headerWidgets, header, "headerWidgets"),
+      language: this.#language,
+      timeZone: this.timeZone,
+    });
+  }
+  /** The column of the data at a place. The one with the checkboxes is none. */
+  #columnAt({ column }: Pick<Place, "column">): ShownColumn | undefined {
+    const found = this.#columns[column];
+    return isChoose(found) ? undefined : found;
   }
   get #sort(): Sort {
     return this.state.sort ?? {};
@@ -697,13 +746,14 @@ export class CuttleDataGrid extends CuttleElement {
   #keyOf(row: object | undefined): unknown {
     return row && valueAt(row, this.rowKey);
   }
-  /** How many columns are before those of the data: the one with the checkboxes. */
-  get #lead(): number {
-    return this.choose === "several" ? 1 : 0;
-  }
   protected override render(): unknown {
     const label = this.getAttribute("aria-label") ?? (this.label || nothing);
-    return html`<div part="base" data-size=${this.size} ?data-striped=${this.striped}>
+    return html`<div
+      part="base"
+      data-size=${this.size}
+      data-borders=${this.borders}
+      ?data-striped=${this.striped}
+    >
       ${this.#toolbar()}
       <span class="edge" tabindex="-1"></span>
       <div class="view">
@@ -714,7 +764,7 @@ export class CuttleDataGrid extends CuttleElement {
           aria-label=${label}
           aria-rowcount=${this.#all.length + 1}
           aria-busy=${this.loading ? "true" : nothing}
-          aria-colcount=${this.#columns.length + this.#lead}
+          aria-colcount=${this.#columns.length}
           aria-multiselectable=${this.choose === "several" ? "true" : nothing}
           @scroll=${this.#scrolled}
           @pointerdown=${this.#pressed}
@@ -722,18 +772,25 @@ export class CuttleDataGrid extends CuttleElement {
           @focusout=${this.#left}
           @keydown=${this.#keyPressed}
           @click=${this.#clicked}
+          @dblclick=${this.#clicked}
+          @grid-header=${this.#headerReady}
         >
           <div class="head" role="rowgroup">
             <div part="header-row" role="row" aria-rowindex="1">
-              ${this.#lead ? this.#chooseAll() : nothing}
               ${this.#columns.map((column, index) =>
-                headerCell(column, {
-                  number: index + this.#lead + 1,
-                  order: this.#sort,
-                  pin: this.#pins[index + this.#lead],
-                  isResizing: this.#preview?.key === column.key,
-                  filter: this.#headerFilter(column),
-                }),
+                isChoose(column)
+                  ? checkboxCell("header", this.#chooseAll(), {
+                      number: index + 1,
+                      pin: this.#pins[index],
+                      slot: column.headerTag && `header-${column.key}`,
+                    })
+                  : headerCell(column, {
+                      number: index + 1,
+                      pin: this.#pins[index],
+                      isResizing: this.#preview?.key === column.key,
+                      info: this.#headerInfo(column),
+                      filteredLabel: this.filteredLabel,
+                    }),
               )}
             </div>
           </div>
@@ -785,7 +842,7 @@ export class CuttleDataGrid extends CuttleElement {
     const changed = (): void => this.requestUpdate();
     return html`<cuttle-grid-toolbar
       part="toolbar"
-      exportparts="count: toolbar-count, columns: toolbar-columns, export: toolbar-export, chip: filter-chip, clear-all: filter-clear-all"
+      exportparts="content: toolbar-content, count: toolbar-count, chips: filter-chips, columns: toolbar-columns, export: toolbar-export, chip: filter-chip, clear-all: filter-clear-all"
       ?hidden=${!tools}
       .tools=${tools}
     >
@@ -824,7 +881,7 @@ export class CuttleDataGrid extends CuttleElement {
         : undefined,
       language: this.#language,
       columns: this.#known,
-      shown: this.#columns,
+      shown: this.#columns.filter((column) => !isChoose(column)),
       rows: this.server ? this.#present : this.rows,
       view: this.#present,
       values: this.values,
@@ -870,7 +927,7 @@ export class CuttleDataGrid extends CuttleElement {
     };
     return html`<cuttle-grid-pages
       part="pages"
-      exportparts="size: page-size, range: page-range, pagination"
+      exportparts="content: pages-content, size: page-size, range: page-range, pagination"
       .paging=${paging}
     ></cuttle-grid-pages>`;
   }
@@ -907,15 +964,49 @@ export class CuttleDataGrid extends CuttleElement {
       this.#warn(`A part of the grid did not load: ${String(error)}`);
     }
   }
-  #headerFilter(column: ShownColumn): HeaderFilter | undefined {
-    const { key, title } = column;
-    if (!canFilter(column)) return undefined;
+  /** What a header shows and does. */
+  #headerInfo(column: ShownColumn): HeaderInfo {
+    const { key, title, description, settings, isNumeric, sort } = column;
+    const order = Object.keys(this.#sort);
     return {
-      label: `${this.filterLabel}: ${title}`,
-      filteredLabel: this.filteredLabel,
-      isOn: Object.hasOwn(this.#filters, key),
-      isOpen: this.#filterPopup.isOpen(key),
+      title,
+      description,
+      key,
+      settings,
+      isNumeric,
+      isSortable: sort !== false,
+      direction: this.#sort[key],
+      sortPlace: order.length > 1 && order.includes(key) ? order.indexOf(key) + 1 : undefined,
+      setSort: (direction, isMore = false) =>
+        this.#sortBy(key, withDirection(this.#sort, key, direction, isMore)),
+      canFilter: canFilter(column),
+      filterLabel: `${this.filterLabel}: ${title}`,
+      filter: Object.hasOwn(this.#filters, key) ? this.#filters[key] : undefined,
+      setFilter: (query) => this.#filterBy({ [key]: query }),
+      isFilterOpen: this.#filterPopup.isOpen(key),
+      openFilter: () => void this.#filterPopup.open(key),
+      toggleFilter: () => this.#filterPopup.toggle(key),
     };
+  }
+  /** Our header in a component of the page has come, or has another name. */
+  readonly #headerReady = (event: Event): void => {
+    event.stopPropagation();
+    const [header] = event.composedPath();
+    if (!(header instanceof Node) || header.getRootNode() !== this.shadowRoot) this.requestUpdate();
+  };
+  /** What only is known when the headers of the page are there. */
+  #nameHeaders(): void {
+    for (const [at, column] of this.#columns.entries()) {
+      if (isChoose(column)) continue;
+      const { sort, headerTag } = column;
+      const place = { row: 0, column: at };
+      const cell = this.#cellAt(place);
+      const ours = headerTag ? gridHeaderIn(this.#widgetIn(place)) : undefined;
+      cell?.toggleAttribute("data-sortable", sort !== false && (!headerTag || Boolean(ours)));
+      // Its title, and not what else the page has put in it.
+      if (ours) cell?.setAttribute("aria-label", ours.name);
+      else cell?.removeAttribute("aria-label");
+    }
   }
   /** The popup for the menu of a filter: ours, or a slot for one of the app. */
   #menuPopup(): unknown {
@@ -938,17 +1029,18 @@ export class CuttleDataGrid extends CuttleElement {
       ${column?.menuTag ? html`<slot name="filter-menu"></slot>` : info ? own : nothing}
     </div>`;
   }
-  #chooseAll(): unknown {
+  /** What the checkbox in the header shows. */
+  #chooseAll(): ChoiceInfo {
     const keys = this.#choices.map((row) => this.#keyOf(row));
     const checked = ({ all: true, some: "mixed", none: false } as const)[
       chosenIn(this.#chosen, keys)
     ];
-    return checkboxCell("header", {
+    return {
       checked,
       label: this.server && this.#pageSize ? this.choosePageLabel : this.chooseAllLabel,
       isDisabled: !isWhole(this.#choices),
-      pin: this.#pins[0],
-    });
+      row: undefined,
+    };
   }
   /** What the checkbox in the header is about. A server only gives a page at a time. */
   get #choices(): SparseRows {
@@ -960,26 +1052,17 @@ export class CuttleDataGrid extends CuttleElement {
     this.#layout();
 
     const headers = new Set<string>();
-    for (const { headerTag, key, title, description, settings } of this.#columns) {
-      if (!headerTag) continue;
-      const slot = `header-${key}`;
+    for (const column of this.#columns) {
+      if (!column.headerTag) continue;
+      const slot = `header-${column.key}`;
       headers.add(slot);
-      this.#widgets.show(slot, headerTag, {
-        header: {
-          title,
-          description,
-          key,
-          settings,
-          direction: this.#sort[key],
-          setSort: (direction, isMore = false) =>
-            this.#sortBy(key, withDirection(this.#sort, key, direction, isMore)),
-          filter: Object.hasOwn(this.#filters, key) ? this.#filters[key] : undefined,
-          setFilter: (query) => this.#filterBy({ [key]: query }),
-          openFilter: () => void this.#filterPopup.open(key),
-        },
-      });
+      const info = isChoose(column)
+        ? { choice: this.#chooseAll() }
+        : { header: this.#headerInfo(column) };
+      this.#widgets.show(slot, column.headerTag, info);
     }
     this.#widgets.clear("header-", headers);
+    this.#nameHeaders();
     this.#showMenu();
     this.#loadParts();
     this.#watch();
@@ -1000,13 +1083,21 @@ export class CuttleDataGrid extends CuttleElement {
     if (!base || !grid || !head) return;
     const preview = this.#preview && { [this.#preview.key]: this.#preview.width };
     const chosen = { ...this.state.widths, ...preview };
-    const { columns, atLeast } = widthsOf(this.#columns, this.#lead > 0, chosen);
+    const { columns, atLeast, sum, hasRest } = widthsOf(this.#columns, chosen);
     base.style.setProperty("--_columns", columns);
     base.style.setProperty("--_width", atLeast);
+    base.style.setProperty("--_rest", hasRest ? "block" : "none");
+    // Without room beside it, the last column is at the line around the grid.
+    base.toggleAttribute("data-rest", hasRest && sum < grid.clientWidth);
     const widths = this.#pins.some(Boolean)
       ? Array.from(head.children, (one) => one.getBoundingClientRect().width)
       : [];
-    this.#covered = placePins(base, { widths, pins: this.#pins, room: grid.clientWidth });
+    // What the reader has pinned goes first, and the last one before the others.
+    const first = Object.keys(this.state.pinned ?? {})
+      .toReversed()
+      .map((key) => this.#placeOfKey(key))
+      .filter((at) => at !== -1);
+    this.#covered = placePins(base, { widths, pins: this.#pins, room: grid.clientWidth, first });
   }
   /** Shows a width while the reader is choosing it. */
   #show(preview: GridResizeDetail | undefined): void {
@@ -1036,8 +1127,7 @@ export class CuttleDataGrid extends CuttleElement {
   }
   /** The place of a column in a row, or `-1`. */
   #placeOfKey(key: string | undefined): number {
-    const at = this.#columns.findIndex((one) => one.key === key);
-    return at === -1 ? -1 : at + this.#lead;
+    return this.#columns.findIndex((one) => one.key === key);
   }
   /** Filters for the reader, unless the page stops it. */
   #filterBy(changes: FilterChanges): void {
@@ -1078,6 +1168,8 @@ export class CuttleDataGrid extends CuttleElement {
     const height = this.shadowRoot?.querySelector(".probe")?.getBoundingClientRect().height ?? 0;
     const refill = isNew || height !== this.#rowHeight;
     this.#rowHeight = height;
+    if (height === 0 && this.#grid?.clientHeight)
+      this.#warn("--cuttle-grid-row-height is not a length. Give it one, such as 32px.");
     // Without columns a row has nothing in it.
     const hasRows = !this.server || this.#columns.length > 0;
     const full = hasRows ? this.#rows.length * height : 0;
@@ -1115,21 +1207,24 @@ export class CuttleDataGrid extends CuttleElement {
   #fill(element: HTMLElement, index: number): void {
     const row = this.#rows[index];
     if (!row && !this.server) return;
-    element.part.value = "row";
+    const turn = index % 2 === 0 ? "odd" : "even";
+    element.part.value = `row row-${turn}`;
     element.role = "row";
     element.ariaRowIndex = String(this.#page.start + index + 2);
     element.toggleAttribute("data-odd", index % 2 === 0);
     element.style.top = `${index * this.#rowHeight}px`;
     if (!row) {
-      this.#fillLater(element);
+      this.#fillLater(element, `cell cell-${turn}`);
       return;
     }
     const rowKey = this.#keyOf(row);
     const canChoose = isRowKey(rowKey);
     const isChosen = canChoose && this.#chosen.has(rowKey);
+    element.part.toggle("row-selected", isChosen);
+    const names = `cell cell-${turn}${isChosen ? " cell-selected" : ""}`;
     if (this.choose === "none") element.removeAttribute("aria-selected");
     else element.setAttribute("aria-selected", String(isChosen));
-    element.toggleAttribute("data-choosable", this.choose === "one" && canChoose);
+    element.toggleAttribute("data-choosable", this.choose !== "none" && canChoose);
     if (this.choose !== "none" && !canChoose)
       this.#warn(
         `A row without "${this.rowKey}" cannot be chosen. Set row-key to a key that has it.`,
@@ -1137,48 +1232,51 @@ export class CuttleDataGrid extends CuttleElement {
     const start = this.#slotOf(element);
     const slots = new Set<string>();
     const now = Date.now();
+    const choice = { checked: isChosen, isDisabled: !canChoose, label: this.#chooseName(row), row };
     const cells = this.#columns.map((column, at) => {
+      const pin = this.#pins[at];
+      const slot = `${start}${column.key}`;
+      if (column.cellTag) slots.add(slot);
+      if (isChoose(column)) {
+        if (column.cellTag) this.#widgets.show(slot, column.cellTag, { choice });
+        const place = { number: at + 1, pin, slot: column.cellTag && slot };
+        return checkboxCell(names, choice, place);
+      }
       const { key, cellTag, isNumeric, settings, language, timeZone } = column;
       const { value, text } = this.#write(column, row, now);
-      const pin = this.#pins[at + this.#lead];
       const shown = html`<span class="text">${text}</span>`;
-      const slot = `${start}${key}`;
       if (cellTag) {
-        slots.add(slot);
         const cell = { value, text, row, key, language, timeZone };
         this.#widgets.show(slot, cellTag, { cell });
       }
       return html`<div
-        part="cell"
+        part=${`${names} ${partOf(key)}`}
         class="cell"
         role=${settings.rowHeader ? "rowheader" : "gridcell"}
         tabindex="-1"
-        aria-colindex=${at + this.#lead + 1}
+        aria-colindex=${at + 1}
         ?data-numeric=${isNumeric}
         data-pinned=${pin?.side ?? nothing}
-        ?data-last=${pin?.isLast}
-        .style=${pinStyle(pin, at + this.#lead)}
+        .style=${pinStyle(pin, at)}
       >
         ${cellTag ? html`<slot name=${slot}>${shown}</slot>` : shown}
       </div>`;
     });
-    const label = this.#chooseName(row);
-    const box = { checked: isChosen, label, isDisabled: !canChoose, pin: this.#pins[0] };
-    render(this.#lead ? [checkboxCell("cell", box), ...cells] : cells, element);
+    render(cells, element);
     this.#widgets.clear(start, slots);
   }
 
   /** A row that is still to come. */
-  #fillLater(element: HTMLElement): void {
+  #fillLater(element: HTMLElement, names: string): void {
     element.removeAttribute("aria-selected");
     element.toggleAttribute("data-choosable", false);
-    const cells = Array.from({ length: this.#columns.length + this.#lead }, (_, at) => {
-      const { isNumeric = false } = this.#columns[at - this.#lead] ?? {};
+    const cells = this.#columns.map((column, at) => {
+      const { isNumeric, key } = column;
       const pin = this.#pins[at];
       // After an error nothing is on its way.
-      const isComing = !this.error && at >= this.#lead;
+      const isComing = !this.error && !isChoose(column);
       return html`<div
-        part="cell"
+        part=${`${names} ${isChoose(column) ? "column-choose" : partOf(key)}`}
         class="cell"
         role="gridcell"
         tabindex="-1"
@@ -1186,7 +1284,6 @@ export class CuttleDataGrid extends CuttleElement {
         aria-label=${this.error ? nothing : this.loadingLabel}
         ?data-numeric=${isNumeric}
         data-pinned=${pin?.side ?? nothing}
-        ?data-last=${pin?.isLast}
         .style=${pinStyle(pin, at)}
       >
         ${isComing ? html`<cuttle-skeleton part="skeleton"></cuttle-skeleton>` : nothing}
@@ -1232,7 +1329,7 @@ export class CuttleDataGrid extends CuttleElement {
   #go(row: number, column: number): void {
     this.#active = {
       row: Math.max(0, Math.min(row, this.#rows.length)),
-      column: Math.max(0, Math.min(column, this.#columns.length + this.#lead - 1)),
+      column: Math.max(0, Math.min(column, this.#columns.length - 1)),
     };
     this.#reveal();
     this.#stop?.focus({ preventScroll: true });
@@ -1250,8 +1347,7 @@ export class CuttleDataGrid extends CuttleElement {
     this.#draw();
     const cell = this.#cellAt(this.#active)?.getBoundingClientRect();
     // A column that stays is always in view, and covers the others.
-    if (!cell || (this.#pins[this.#active.column] && this.#covered.start + this.#covered.end > 0))
-      return;
+    if (!cell || this.#covered.stays.has(this.#active.column)) return;
     // The start of a cell that is too wide matters most.
     const isRtl = this.matches(":dir(rtl)");
     const { start: before, end: after } = this.#covered;
@@ -1265,21 +1361,21 @@ export class CuttleDataGrid extends CuttleElement {
 
   readonly #pressed = (event: PointerEvent): void => {
     this.#isPressed = true;
+    // A finger scrolls instead of selecting text.
+    this.#pressedAt = event.pointerType === "touch" ? undefined : event;
     this.#filterPopup.pressed(event);
-    const isEdge = event
-      .composedPath()
-      .some((one) => one instanceof Element && one.matches('[part="resizer"]'));
-    const place = isEdge ? this.#placeOf(event) : undefined;
-    const { key } = this.#columns[(place?.column ?? -1) - this.#lead] ?? {};
+    // Only the button looks pressed then, and not the header around it.
+    const isOnFilter = isForFilter(event);
+    for (const cell of this.#head?.children ?? [])
+      cell.toggleAttribute("data-on-filter", isOnFilter);
+    const place = isOnEdge(event) ? this.#placeOf(event) : undefined;
+    const { key } = (place && this.#columnAt(place)) ?? {};
     if (!place || !key || event.button !== 0) return;
     // No text gets selected.
     event.preventDefault();
     const direction = this.matches(":dir(rtl)") ? -1 : 1;
     this.#resizer.start(event, { key, width: this.#widthOf(place), direction });
   };
-  #filterButton(place: Place): Element | null | undefined {
-    return place.row === 0 ? this.#cellAt(place)?.querySelector('[part="filter"]') : undefined;
-  }
   #widthOf(place: Place): number {
     return this.#cellAt(place)?.getBoundingClientRect().width ?? 0;
   }
@@ -1312,7 +1408,7 @@ export class CuttleDataGrid extends CuttleElement {
     if (this.#isPressed) this.#markStop();
     else this.#reveal();
     // The room around a checkbox is for the checkbox too.
-    if (this.#lead && place.column === 0 && !isIn(event, this.#stop)) this.#stop?.focus();
+    if (this.#isBox(place) && !isIn(event, this.#stop)) this.#stop?.focus();
   };
   readonly #left = ({ relatedTarget }: FocusEvent): void => {
     const isInside =
@@ -1335,7 +1431,7 @@ export class CuttleDataGrid extends CuttleElement {
     const widget = this.#widgetIn(place);
     const isInWidget = widget ? isIn(event, widget) : false;
     // The button of a filter does what a button does.
-    if (/^(?:Enter| )$/.test(event.key) && isIn(event, this.#filterButton(place))) return;
+    if (/^(?:Enter| )$/.test(event.key) && isForFilter(event)) return;
     if (event.key === "Tab") this.#tab(event, isInWidget ? widget : undefined);
     else if (isInWidget) {
       if (event.key !== "Escape") return;
@@ -1343,26 +1439,31 @@ export class CuttleDataGrid extends CuttleElement {
       this.#go(place.row, place.column);
     } else if (event.key === "Enter" || event.key === "F2") {
       const [first] = widget ? focusableIn(widget) : [];
-      if (first) first.focus();
-      else if (event.key === "F2" || place.row > 0) return;
-      else this.#act(place, event);
+      // Our own header sorts, also in a component of the page. F2 still goes to what is in it.
+      const isOurs = place.row === 0 && gridHeaderIn(widget) !== undefined;
+      if (first && !(isOurs && event.key === "Enter")) first.focus();
+      else if (place.row === 0 && event.key === "Enter") this.#press(place, event);
+      else if (event.key === "F2" || event.repeat || this.#isBox(place)) return;
+      else this.#tell(place, event);
       event.preventDefault();
     } else if (event.altKey && place.row === 0 && /^Arrow(?:Left|Right)$/.test(event.key)) {
       event.preventDefault();
-      const { key } = this.#columns[place.column - this.#lead] ?? {};
+      const { key } = this.#columnAt(place) ?? {};
       if (!key) return;
       const isWider = (event.key === "ArrowRight") !== this.matches(":dir(rtl)");
       const width = this.state.widths?.[key] ?? this.#widthOf(place);
       this.#resize({ key, width: usableWidth(width + (isWider ? STEP : -STEP)) });
     } else if (event.altKey && place.row === 0 && event.key === "ArrowDown") {
-      const { key } = this.#columns[place.column - this.#lead] ?? {};
+      const { key } = this.#columnAt(place) ?? {};
       if (key === undefined) return;
       event.preventDefault();
       void this.#filterPopup.open(key);
     } else if (event.key === " ") {
       event.preventDefault();
-      this.#act(place, event);
-    } else if (event.key === "a" && (event.ctrlKey || event.metaKey) && this.#lead) {
+      // In another cell it only chooses, and is not a press.
+      if (place.row === 0 || this.#isBox(place)) this.#press(place, event);
+      else this.#act(place, event);
+    } else if (event.key === "a" && (event.ctrlKey || event.metaKey) && this.choose === "several") {
       event.preventDefault();
       const { start, end } = this.#page;
       const isPage = this.server && this.#pageSize !== undefined;
@@ -1371,29 +1472,79 @@ export class CuttleDataGrid extends CuttleElement {
     } else if (this.#moved(event, place)) event.preventDefault();
   };
   readonly #clicked = (event: MouseEvent): void => {
-    const place = this.#placeOf(event);
-    if (!place) return;
-    const { key } = this.#columns[place.column - this.#lead] ?? {};
-    if (key !== undefined && isIn(event, this.#filterButton(place))) {
-      this.#filterPopup.toggle(key);
-      return;
-    }
-    const isBox = this.#lead === 1 && place.column === 0;
-    if (place.row > 0 && !isBox && this.choose !== "one") return;
+    const place = this.#placeOf(event) ?? this.#besideOf(event);
+    if (!place || isOnEdge(event)) return;
+    const isBox = this.#isBox(place);
     // Up to the cell: what is around it can have the focus too.
     const path = event.composedPath();
-    const inside = path.slice(0, path.indexOf(this.#cellAt(place) as EventTarget));
+    const cell = this.#cellAt(place);
+    const inside = cell ? path.slice(0, path.indexOf(cell)) : [];
     const isOther = inside.some((one) => one instanceof Element && isFocusable(one));
-    if (isBox || !isOther) this.#act(place, event);
+    if (isOther && !isBox) return;
+    // Selecting text is not a press.
+    if (place.row > 0 && !isBox && this.#isDrag(event)) return;
+    if (event.type === "dblclick") this.#tell(place, event);
+    else this.#press(place, event);
   };
+  /** Where the pointer went down. */
+  #pressedAt: { readonly clientX: number; readonly clientY: number } | undefined;
+  /** Whether the pointer moved since it went down, to select text. */
+  #isDrag({ clientX, clientY, detail }: MouseEvent): boolean {
+    const from = this.#pressedAt;
+    // The click of a script has no place.
+    if (!from || detail === 0) return false;
+    return Math.hypot(clientX - from.clientX, clientY - from.clientY) > DRAG;
+  }
+  /** Whether it is the place of a checkbox. */
+  #isBox({ column }: Place): boolean {
+    return isChoose(this.#columns[column]);
+  }
+  /** The row of a press beside the last column, when all columns have a width. */
+  #besideOf(event: Event): Place | undefined {
+    const row = event.composedPath()[0];
+    if (!(row instanceof HTMLElement) || !row.matches('[part~="row"]')) return undefined;
+    return { row: Number(row.ariaRowIndex) - 1 - this.#page.start, column: -1 };
+  }
+  /** Tells the page about a press, and does what it is for, unless the page stops it. */
+  #press(place: Place, event: MouseEvent | KeyboardEvent): void {
+    if (!this.#tell(place, event)) return;
+    const isOnText = this.choose === "several" && place.row > 0 && !this.#isBox(place);
+    // With shift, the browser has selected the text up to here.
+    if (isOnText && event instanceof MouseEvent && event.shiftKey)
+      getSelection()?.removeAllRanges();
+    this.#act(place, event);
+  }
+  /** Whether the page lets it go on. */
+  #tell(place: Place, event: MouseEvent | KeyboardEvent): boolean {
+    const column = this.#columnAt(place);
+    const at = column ? { key: column.key } : {};
+    const row = this.#all[this.#page.start + place.row - 1];
+    if (place.row > 0 && !row) return true;
+    const detail: GridClickDetail =
+      place.row === 0 || !row
+        ? { area: "header", ...at, event }
+        : {
+            area: "cell",
+            row,
+            ...at,
+            ...(column && this.#write(column, row, Date.now())),
+            event,
+          };
+    const isDouble = event.type === "dblclick";
+    const options = { detail, cancelable: !isDouble };
+    return this.dispatchEvent(
+      new CustomEvent(isDouble ? "cuttle-dblclick" : "cuttle-click", options),
+    );
+  }
   /** What a press, Enter on a header or space does: sorts, or chooses. */
   #act({ row, column }: Place, { shiftKey }: { shiftKey: boolean }): void {
     if (row === 0) {
-      const { key, sort, headerTag } = this.#columns[column - this.#lead] ?? {};
-      if (this.#lead && column === 0) {
+      const { key, sort, headerTag } = this.#columnAt({ column }) ?? {};
+      const isOurs = !headerTag || gridHeaderIn(this.#widgetIn({ row, column })) !== undefined;
+      if (this.#isBox({ row, column })) {
         const keys = this.#choices.map((one) => this.#keyOf(one));
         if (isWhole(this.#choices)) this.#setChosen(withAll(this.values, keys));
-      } else if (key && sort !== false && !headerTag)
+      } else if (key && sort !== false && isOurs)
         this.#sortBy(key, nextSort(this.#sort, key, shiftKey));
       return;
     }
@@ -1433,8 +1584,9 @@ export class CuttleDataGrid extends CuttleElement {
     this.#status = `${this.#columns.find((one) => one.key === key)?.title}: ${now}`;
     this.#change(withSort(this.state, sort));
   }
-  /** The widget in a cell. */
+  /** The widget in a cell. One instead of a checkbox is only a picture. */
   #widgetIn(place: Place): Element | undefined {
+    if (this.#isBox(place)) return undefined;
     return this.#cellAt(place)?.querySelector("slot")?.assignedElements()[0];
   }
   /** Goes through a widget, and otherwise out of the grid: the browser goes on from its edge. */
@@ -1460,7 +1612,7 @@ export class CuttleDataGrid extends CuttleElement {
     const { height, rowHeight } = this.#view();
     const next = placeAfter(event, place, {
       lastRow: this.#rows.length,
-      lastColumn: this.#columns.length + this.#lead - 1,
+      lastColumn: this.#columns.length - 1,
       page: Math.max(1, Math.floor(height / (rowHeight || 1)) - 1),
       isRtl: this.matches(":dir(rtl)"),
     });

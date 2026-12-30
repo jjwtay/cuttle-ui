@@ -19,6 +19,8 @@ import type { CuttleChip } from "./chip.js";
 import type { ComboboxSearchDetail, CuttleCombobox } from "./combobox.js";
 import type {
   CuttleDataGrid,
+  CuttleGridHeader,
+  GridClickDetail,
   GridExportDetail,
   GridFilterDetail,
   GridLoadDetail,
@@ -85,6 +87,8 @@ interface TreeEvents extends Closing<TreeToggleDetail> {
   "oncuttle-load": (event: CustomEvent<TreeLoadDetail>) => void;
 }
 interface GridEvents {
+  "oncuttle-click": (event: CustomEvent<GridClickDetail>) => void;
+  "oncuttle-dblclick": (event: CustomEvent<GridClickDetail>) => void;
   "oncuttle-export": (event: CustomEvent<GridExportDetail>) => void;
   "oncuttle-filter": (event: CustomEvent<GridFilterDetail>) => void;
   "oncuttle-load": (event: CustomEvent<GridLoadDetail>) => void;
@@ -225,10 +229,12 @@ declare module "react" {
         | "size"
         | "intent"
       >;
+      "cuttle-grid-header": Props<CuttleGridHeader, "header">;
       "cuttle-data-grid": Props<
         CuttleDataGrid,
         | "label"
         | "size"
+        | "borders"
         | "striped"
         | "locale"
         | "rowKey"
@@ -243,6 +249,8 @@ declare module "react" {
         | "formatters"
         | "cellWidgets"
         | "headerWidgets"
+        | "defaultCell"
+        | "defaultHeader"
         | "choose"
         | "chooseLabel"
         | "chooseAllLabel"
@@ -277,7 +285,7 @@ declare module "react" {
         | "values",
         GridEvents
       >;
-      "cuttle-table": Props<CuttleTable, "size" | "striped" | "hover" | "label">;
+      "cuttle-table": Props<CuttleTable, "size" | "borders" | "striped" | "hover" | "label">;
       "cuttle-time-picker": Props<
         CuttleTimePicker,
         PickerName | "minuteStep" | "hourLabel" | "minuteLabel" | "halfLabel",
@@ -330,7 +338,11 @@ declare module "react" {
         "open" | "closable" | "closeLabel" | "label",
         DialogEvents
       >;
-      "cuttle-menu": Props<CuttleMenu, "open" | "align" | "label" | "backLabel", MenuEvents>;
+      "cuttle-menu": Props<
+        CuttleMenu,
+        "open" | "align" | "label" | "backLabel" | "submenuOn" | "submenus",
+        MenuEvents
+      >;
       "cuttle-menu-divider": Props<CuttleMenuDivider>;
       "cuttle-menu-group": Props<CuttleMenuGroup, "label">;
       "cuttle-menu-item": Props<

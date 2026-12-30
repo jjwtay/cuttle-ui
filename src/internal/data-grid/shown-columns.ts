@@ -5,14 +5,14 @@ import { conditionsOf } from "./filter-info.js";
 import type { FilterTypes } from "./filter-types.js";
 import { formatOf, ZONED } from "./formatters.js";
 import type { FormatColumn, Formatters } from "./formatters.js";
+import { pinnedSide } from "./pins.js";
+import type { GridState } from "./state.js";
 import { timeZoneOf } from "./time-zone.js";
 import { valueAt } from "./values.js";
 import type { WidgetHost, Widgets } from "./widgets.js";
 
 /** A column without a width is at least this wide. */
 const NARROWEST = 120;
-/** The width of the column with the checkboxes. */
-const CHOOSE = 48;
 const MONTH = 31 * 86_400_000;
 
 /** A column with what is needed to draw it. */
@@ -21,6 +21,8 @@ export interface ShownColumn extends Column, FormatColumn {
   readonly cellTag: string | undefined;
   readonly headerTag: string | undefined;
   readonly isNumeric: boolean;
+  /** The edge where it stays in view. */
+  readonly side: "start" | "end" | undefined;
   readonly sort: string | false | undefined;
   /** The name of its conditions, or nothing when it has none. */
   readonly filterType: string | undefined;
@@ -30,6 +32,8 @@ export interface ShownColumn extends Column, FormatColumn {
 
 /** What the grid knows. */
 export interface ShownColumnSources extends ColumnSources {
+  /** What the reader has pinned. */
+  readonly pinned: GridState["pinned"];
   readonly timeZone: string;
   readonly language: string;
   readonly yes: string;
@@ -37,6 +41,9 @@ export interface ShownColumnSources extends ColumnSources {
   readonly formatters: Formatters;
   readonly cellWidgets: Widgets;
   readonly headerWidgets: Widgets;
+  /** Tags for the columns that name none. */
+  readonly defaultCell: string;
+  readonly defaultHeader: string;
   readonly filterTypes: FilterTypes;
   readonly filterMenus: Widgets;
   readonly widgets: WidgetHost;
@@ -102,28 +109,38 @@ export const shownColumnsOf = (sources: ShownColumnSources): readonly ShownColum
       timeZone: zone,
       yes,
       no,
-      cellTag: widgets.tagOf(sources.cellWidgets, settings.cell, "cellWidgets"),
-      headerTag: widgets.tagOf(sources.headerWidgets, settings.header, "headerWidgets"),
+      cellTag: settings.cell
+        ? widgets.tagOf(sources.cellWidgets, settings.cell, "cellWidgets")
+        : widgets.ready(sources.defaultCell),
+      headerTag: settings.header
+        ? widgets.tagOf(sources.headerWidgets, settings.header, "headerWidgets")
+        : widgets.ready(sources.defaultHeader),
       isNumeric: type === "number" || type === "integer",
+      side: pinnedSide(column, sources.pinned),
       sort: settings.sort,
     };
   });
 };
 
-/** The widths for CSS, with those that the reader has chosen, and what they need together. The first one can be for the checkboxes. */
+/** The part that the cells and the header of a column have, such as `column-home-city`. */
+export const partOf = (key: string): string => `column-${key.replaceAll(/[^\w-]+/gu, "-")}`;
+
+/** The widths for CSS, with those that the reader has chosen, and what they need together. */
 export const widthsOf = (
   columns: readonly ShownColumn[],
-  hasChoice: boolean,
   chosen: Readonly<Record<string, number>>,
-): { columns: string; atLeast: string } => {
+): { columns: string; atLeast: string; sum: number; hasRest: boolean } => {
   const widths = columns.map(({ key, settings }) =>
     Object.hasOwn(chosen, key) ? chosen[key] : settings.width,
   );
   const sizes = widths.map((width) => (width ? `${width}px` : `minmax(${NARROWEST}px, 1fr)`));
-  const start = hasChoice ? CHOOSE : 0;
-  const sum = widths.reduce<number>((all, one) => all + (one ?? NARROWEST), start);
+  // Without a column that grows, the room beside the last one is a place of its own.
+  if (widths.every(Boolean)) sizes.push("minmax(0, 1fr)");
+  const sum = widths.reduce<number>((all, one) => all + (one ?? NARROWEST), 0);
   return {
-    columns: [...(hasChoice ? [`${CHOOSE}px`] : []), ...sizes].join(" "),
+    columns: sizes.join(" "),
     atLeast: `${sum}px`,
+    sum,
+    hasRest: widths.every(Boolean),
   };
 };

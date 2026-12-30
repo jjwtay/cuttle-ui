@@ -149,7 +149,7 @@ They do not bubble, so a menu that closes in a dialog does not look like the dia
 
 - **Fonts** are not included. Material 2 and 3 use Roboto; without it, the page shows the next font of the list.
 - **Icons:** any `<svg>` or icon element goes in a slot such as `start`.
-- **Menus:** submenus can have any depth, but readers find one level much easier.
+- **Menus:** submenus can have any depth, but readers find one level much easier. They open beside their item on hover. `submenu-on="click"` on the outermost menu makes that a click, and `submenus="replace"` shows them in the place of their menu, as on a phone.
 - **Forms:** the components take part in a `<form>` as an `<input>` does, including `FormData`, `required` and reset.
 - **Tailwind classes** on a tag style its outside. For the inside, use the variables or `part(base)`.
 - **One copy:** a page can register a tag only once. A module that is loaded into someone else's page must import `cuttle-ui` by name, and not bundle it.

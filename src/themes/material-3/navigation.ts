@@ -85,18 +85,23 @@ export const table = `
   :where(cuttle-table tr[aria-selected="true"]) { ${chosen} }
 `;
 
+/** For the header of a column in it. */
+export const gridHeader = `
+  @media (hover: hover) { [part="filter"]:hover { background-color: ${ink("8%")}; } }
+`;
 /** For the data grid. There is no original, so it is made of our table. */
 export const dataGrid = `
   ${surface}
   [part="popup"] { padding: ${space(16)}; }
-  @media (hover: hover) { [part="filter"]:hover { background-color: ${ink("8%")}; } }
-  [part="base"] { --_box-line: 2px; --_row: 52px; --_head: 56px; --_pad: ${space(16)}; ${body} }
+  [part="base"] { --_box-line: 2px; --_row: 52px; --_head: 56px; --_pad: ${space(16)}; border-radius: 4px; ${body} }
   [data-size="small"] { --_row: 36px; --_head: 40px; }
   [data-size="large"] { --_row: 64px; --_head: 64px; }
-  [part="header"] { color: var(--cuttle-color-on-surface-muted); font-weight: 500; }
-  [data-striped] [part="row"][data-odd] { --_tint: ${ink("4%")}; }
-  @media (hover: hover) { [part="row"]:hover { --_tint: ${ink("8%")}; } }
-  [part="row"][aria-selected="true"] { --_tint: var(--cuttle-color-secondary-soft); color: var(--cuttle-color-on-secondary-soft); }
+  [part="header-row"] { color: var(--cuttle-color-on-surface-muted); }
+  [part~="header"] { font-weight: 500; }
+  /* No stronger than those of a hovered and a chosen row, which come after it. */
+  :where([data-striped]) [part~="row"][data-odd] { --_tint: ${ink("4%")}; }
+  @media (hover: hover) { [part~="row"]:hover { --_tint: ${ink("8%")}; } }
+  [part~="row"][aria-selected="true"] { --_tint: var(--cuttle-color-secondary-soft); color: var(--cuttle-color-on-secondary-soft); }
 `;
 
 /** For the tree. */

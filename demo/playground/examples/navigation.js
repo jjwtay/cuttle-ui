@@ -179,7 +179,7 @@ export const tree = {
   name: "tree",
   tags: ["cuttle-tree-item"],
   title: "Tree view",
-  category: "Navigation",
+  category: "Data",
   examples: [
     {
       title: "Basic",

@@ -237,6 +237,10 @@ The playground lists the parts of each. What themes need to know besides:
 | Data grid                      | `row` and `header-row` have a `.cell` each. A theme sets the heights `--_row` and `--_head` for each `data-size`, `--_pad` beside a text and `--_line`. All rows have the same height. `data-odd` on a row, for `data-striped`. The background of a row goes in `--_tint`, because a column that stays in view needs it too                                                                                                                                                                                                                                                                                                              |
 | Progress                       | `data-shape`, and `data-endless` without a value. The circle is an `<svg>` with a `track` and an `indicator`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 
+**The data grid draws the line around it itself,** and those between its cells, with the `--_line` of the theme. It depends on `borders`, so a theme gives its `base` a radius, and no border.
+
+**Three variables of the data grid are for a page, and not for a theme:** `--cuttle-grid-row-height`, `--cuttle-grid-header-height` and `--cuttle-grid-cell-padding`. A theme does not set them. Without them, the sizes of the theme count. They are variables and not a `part`, because the grid has to know the height of a row to find those in view.
+
 A checked checkbox or switch with the intent `neutral` uses the text color, because a light gray would not show enough whether it is on.
 
 ### Windows high contrast mode

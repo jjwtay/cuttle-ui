@@ -29,7 +29,10 @@ class GridPages extends GridPart {
   };
   declare paging: GridPaging;
   protected override readonly css = `
-    :host { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: ${space(8)} ${space(16)}; }
+    :host { display: block; container-type: inline-size; }
+    [part="content"] { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: ${space(8)} ${space(16)}; min-height: 32px; }
+    /* Without room for one line, each line is in the middle. */
+    @container (max-width: 600px) { [part="content"] { justify-content: center; } }
     .size { display: flex; align-items: center; gap: ${space(8)}; }
     cuttle-select { width: 88px; }
   `;
@@ -47,7 +50,8 @@ class GridPages extends GridPart {
       event.stopPropagation();
       go((event.currentTarget as HTMLElement & { readonly page: number }).page, size);
     };
-    return html`${
+    return html`<div part="content">
+      ${
         sizes.length > 1
           ? html`<div class="size">
               <span aria-hidden="true">${labels.pageSize}</span>
@@ -76,7 +80,8 @@ class GridPages extends GridPart {
         .page=${page}
         .pages=${pages}
         @change=${moved}
-      ></cuttle-pagination>`;
+      ></cuttle-pagination>
+    </div>`;
   }
 }
 

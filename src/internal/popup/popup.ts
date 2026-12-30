@@ -125,6 +125,7 @@ export class Popup {
     const { scrollTop } = popup;
     style.maxHeight = "";
     style.minHeight = "";
+    if (!matchWidth) style.minWidth = "";
     const { side, align } = placement();
     const placed = place({
       anchor: around,

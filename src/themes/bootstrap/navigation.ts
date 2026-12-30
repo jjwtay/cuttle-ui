@@ -91,18 +91,22 @@ export const table = `
   :where(cuttle-table tr[aria-selected="true"]) { background-color: ${mix("var(--cuttle-color-primary-text)", "14%")}; }
 `;
 
+/** For the header of a column in it. */
+export const gridHeader = `
+  @media (hover: hover) { [part="filter"]:hover { background-color: ${HOVER}; } }
+`;
 /** For the data grid. Bootstrap has none, so it is made of its table. */
 export const dataGrid = `
   ${surface}
   [part="popup"] { padding: ${space(16)}; }
-  @media (hover: hover) { [part="filter"]:hover { background-color: ${HOVER}; } }
   [part="base"] { --_box: 16px; --_box-radius: 0.25em; --_row: 41px; --_head: 41px; --_pad: ${space(8)}; --_line: ${LINE}; ${text} }
   [data-size="small"] { --_row: 33px; --_head: 33px; --_pad: ${space(4)}; }
   [data-size="large"] { --_row: 49px; --_head: 49px; --_pad: ${space(12)}; }
-  [part="header"] { font-weight: 700; }
-  [data-striped] [part="row"][data-odd] { --_tint: ${ink("5%")}; }
-  @media (hover: hover) { [part="row"]:hover { --_tint: ${ink("7.5%")}; } }
-  [part="row"][aria-selected="true"] { --_tint: ${mix("var(--cuttle-color-primary-text)", "14%")}; }
+  [part~="header"] { font-weight: 700; }
+  /* No stronger than those of a hovered and a chosen row, which come after it. */
+  :where([data-striped]) [part~="row"][data-odd] { --_tint: ${ink("5%")}; }
+  @media (hover: hover) { [part~="row"]:hover { --_tint: ${ink("7.5%")}; } }
+  [part~="row"][aria-selected="true"] { --_tint: ${mix("var(--cuttle-color-primary-text)", "14%")}; }
 `;
 
 /** For the tree. */
