@@ -6,6 +6,7 @@ import { CuttleMenuDivider } from "./internal/menu/menu-parts.js";
 import { register } from "./internal/register.js";
 
 export { CuttleMenu, CuttleMenuItem, CuttleMenuGroup, CuttleMenuDivider };
+export type { SubmenuOn, Submenus } from "./internal/menu/menu.js";
 export type { MenuItemType } from "./internal/menu/menu-item.js";
 
 register("cuttle-menu-divider", CuttleMenuDivider);

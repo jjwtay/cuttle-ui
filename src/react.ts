@@ -338,7 +338,11 @@ declare module "react" {
         "open" | "closable" | "closeLabel" | "label",
         DialogEvents
       >;
-      "cuttle-menu": Props<CuttleMenu, "open" | "align" | "label" | "backLabel", MenuEvents>;
+      "cuttle-menu": Props<
+        CuttleMenu,
+        "open" | "align" | "label" | "backLabel" | "submenuOn" | "submenus",
+        MenuEvents
+      >;
       "cuttle-menu-divider": Props<CuttleMenuDivider>;
       "cuttle-menu-group": Props<CuttleMenuGroup, "label">;
       "cuttle-menu-item": Props<

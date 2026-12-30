@@ -345,7 +345,18 @@ export const REFERENCE = {
       open: [YES, "Whether it is shown. The methods show() and close() do the same"],
       align: ["start, end", "The side of the trigger that it lines up with. Default: start"],
       label: ["text", "Its name, when the trigger has none"],
-      "back-label": ["text", "The name of the first item of a submenu on a phone. Default: Back"],
+      "back-label": [
+        "text",
+        "The name of the first item of a submenu that takes the place of its menu. Default: Back",
+      ],
+      "submenu-on": [
+        "hover, click",
+        "What opens submenus for the mouse. Set it on the outermost menu. Default: hover",
+      ],
+      submenus: [
+        "beside, replace",
+        "Where submenus go: beside their item, or in the place of their menu. On a phone, and without room, they always take its place. Set it on the outermost menu. Default: beside",
+      ],
     },
     events: {
       "cuttle-select":
@@ -356,7 +367,7 @@ export const REFERENCE = {
     slots: { default: "The items", trigger: "The button that opens it", ...icons("back-icon") },
     states: states("open"),
     parts: parts("popup", {
-      back: "The first item of a submenu on a phone",
+      back: "The first item of a submenu that takes the place of its menu",
       "back-icon": "The icon in it",
     }),
   },

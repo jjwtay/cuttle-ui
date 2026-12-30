@@ -42,7 +42,7 @@ const MORE: Readonly<Record<string, readonly string[]>> = {
     `<cuttle-date-range-picker value="2026-12-24" end="2026-12-26"><cuttle-date-shortcut value="0" end="0">A</cuttle-date-shortcut></cuttle-date-range-picker>`,
   ],
   menu: [
-    `<cuttle-menu><cuttle-button slot="trigger">A</cuttle-button><cuttle-menu-item>B<cuttle-menu slot="submenu"><cuttle-menu-item>C</cuttle-menu-item></cuttle-menu></cuttle-menu-item></cuttle-menu>`,
+    `<cuttle-menu submenus="replace"><cuttle-button slot="trigger">A</cuttle-button><cuttle-menu-item>B<cuttle-menu slot="submenu"><cuttle-menu-item>C</cuttle-menu-item></cuttle-menu></cuttle-menu-item></cuttle-menu>`,
   ],
   "menu-item": [
     `<cuttle-menu-item type="checkbox" checked>A</cuttle-menu-item>`,

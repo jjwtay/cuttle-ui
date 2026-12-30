@@ -8,6 +8,7 @@ import { Popup } from "../popup/popup.js";
 import type { Align } from "../popup/position.js";
 import { popupBase, popupForcedColors } from "../popup/styles.js";
 import { CuttleMenuItem } from "./menu-item.js";
+import { fitsBeside } from "./room.js";
 import { isHeadingTo } from "./triangle.js";
 import type { Point } from "./triangle.js";
 
@@ -33,8 +34,13 @@ const base = `
 
 const HOVER_MS = 150;
 const HEADING_MS = 300;
-/** In a window this narrow a submenu does not fit beside its menu, so it takes its place. */
-const NARROW = "(max-width: 600px)";
+/** On a phone a submenu takes the place of its menu, also when it fits beside it. */
+const PHONE = "(max-width: 600px) and (pointer: coarse)";
+
+/** What opens a submenu for the mouse. The keyboard and a finger always can. */
+export type SubmenuOn = "hover" | "click";
+/** Where submenus go: beside their item when there is room, or always in the place of their menu. */
+export type Submenus = "beside" | "replace";
 
 /**
  * A menu, which opens from the element in the slot `trigger`. In the slot `submenu` of a
@@ -49,6 +55,9 @@ export class CuttleMenu extends CuttleElement {
     align: {},
     label: {},
     backLabel: { attribute: "back-label" },
+    submenuOn: { attribute: "submenu-on" },
+    submenus: {},
+    covers: { state: true },
   };
 
   /** Whether it is open. */
@@ -57,8 +66,20 @@ export class CuttleMenu extends CuttleElement {
   declare align: Align;
   /** Its accessible name. Default: the text of the trigger. */
   declare label: string;
-  /** The text of the item that goes back from a submenu on a phone. */
+  /** The text of the item that goes back from a submenu that takes the place of its menu. */
   declare backLabel: string;
+  /**
+   * What opens the submenus for the mouse. One that takes the place of its menu always needs a
+   * click. Set it on the outermost menu. Default: `hover`.
+   */
+  declare submenuOn: SubmenuOn;
+  /**
+   * Where the submenus go. With `beside` they still take the place of their menu on a phone, and
+   * without room on either side. Set it on the outermost menu. Default: `beside`.
+   */
+  declare submenus: Submenus;
+  /** Whether it takes the place of its menu. */
+  declare protected covers: boolean;
 
   protected override readonly component = "menu";
   protected override readonly componentStyles = { base, forcedColors: popupForcedColors };
@@ -69,15 +90,17 @@ export class CuttleMenu extends CuttleElement {
     host: this,
     element: () => this.#panel,
     anchor: () =>
-      this.#parentItem && this.#covers ? this.#parentPanel : (this.#parentItem ?? this.#trigger),
+      this.#parentItem && this.covers ? this.#parentPanel : (this.#parentItem ?? this.#trigger),
     placement: () => {
       if (!this.#parentItem) return { side: "bottom", align: this.align };
       return { side: this.#isRtl ? "left" : "right", align: "start" };
     },
-    covers: () => this.#covers,
-    // The outermost menu closes all of them.
-    closesOutside: true,
-    dismiss: (reason) => this.close({ focus: reason === "escape" }),
+    covers: () => this.covers,
+    dismiss: (reason) => {
+      // The outermost menu closes all of them. For a submenu, its own item is outside too.
+      if (reason === "outside" && this.#parentItem) return;
+      this.close({ focus: reason === "escape" });
+    },
   });
 
   constructor() {
@@ -86,6 +109,9 @@ export class CuttleMenu extends CuttleElement {
     this.align = "start";
     this.label = "";
     this.backLabel = "Back";
+    this.submenuOn = "hover";
+    this.submenus = "beside";
+    this.covers = false;
     this.addEventListener("click", this.#clicked);
     this.addEventListener("keydown", this.#keyPressed);
     this.addEventListener("pointermove", this.#pointerMoved);
@@ -113,8 +139,12 @@ export class CuttleMenu extends CuttleElement {
     const parent = this.#parentMenu;
     return parent ? parent.#panel : null;
   }
-  get #covers(): boolean {
-    return this.#parentItem !== null && matchMedia(NARROW).matches;
+  /** Whether it has to take the place of its menu. */
+  #hasToCover(): boolean {
+    const [item, menu, panel] = [this.#parentItem, this.#parentMenu, this.#panel];
+    if (!item || !menu || !panel) return false;
+    if (menu.covers || this.#root.submenus === "replace" || matchMedia(PHONE).matches) return true;
+    return !fitsBeside(panel, item);
   }
   get #isRtl(): boolean {
     return getComputedStyle(this).direction === "rtl";
@@ -134,6 +164,11 @@ export class CuttleMenu extends CuttleElement {
   /** Opens it, and focuses the first item, or the last. */
   show({ focus = "first" }: { readonly focus?: "first" | "last" | "none" } = {}): void {
     if (!this.open) {
+      const parent = this.#parentMenu;
+      for (const item of parent ? parent.#items : [])
+        if (item !== this.#parentItem) submenuOf(item)?.close({ focus: false });
+      this.covers = this.#hasToCover();
+      window.addEventListener("resize", this.#resized);
       this.open = true;
       this.dispatchEvent(new CustomEvent("cuttle-open"));
     }
@@ -146,6 +181,7 @@ export class CuttleMenu extends CuttleElement {
     clearTimeout(this.#timer);
     for (const item of this.#items) submenuOf(item)?.close({ focus: false });
     if (!this.open) return;
+    window.removeEventListener("resize", this.#resized);
     this.open = false;
     // Before the focus: what is hidden cannot get it.
     this.#parentPanel?.removeAttribute("data-covered");
@@ -156,6 +192,7 @@ export class CuttleMenu extends CuttleElement {
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     clearTimeout(this.#timer);
+    window.removeEventListener("resize", this.#resized);
     this.open = false;
     void this.#popup.close();
   }
@@ -166,7 +203,7 @@ export class CuttleMenu extends CuttleElement {
     return html`<slot name="trigger" @slotchange=${this.#syncTrigger}></slot>
       <div part="popup" popover="manual" role="menu" aria-label=${label} tabindex="-1">
         ${
-          this.#covers
+          this.covers
             ? html`<button
                 part="back"
                 type="button"
@@ -188,11 +225,15 @@ export class CuttleMenu extends CuttleElement {
     this.#syncTrigger();
     const parent = this.#parentItem;
     if (parent) parent.expanded = this.open;
-    this.#parentPanel?.toggleAttribute("data-covered", this.open && this.#covers);
+    this.#parentPanel?.toggleAttribute("data-covered", this.open && this.covers);
+    if (this.open && this.#popup.isOpen && changed.has("covers")) this.#popup.position();
     if (this.open) this.#popup.open();
     else void this.#popup.close();
   }
 
+  readonly #resized = (): void => {
+    this.covers = this.#hasToCover();
+  };
   readonly #syncTrigger = (): void => {
     const trigger = this.#trigger;
     trigger?.setAttribute("aria-haspopup", "menu");
@@ -217,7 +258,9 @@ export class CuttleMenu extends CuttleElement {
       return;
     }
     const item = this.#itemOf(event);
-    if (item && !item.disabled) this.#choose(item);
+    if (!item || item.disabled) return;
+    if (item.expanded && this.#root.submenuOn === "click") submenuOf(item)?.close();
+    else this.#choose(item);
   };
 
   #choose(item: CuttleMenuItem): void {
@@ -290,7 +333,9 @@ export class CuttleMenu extends CuttleElement {
     const item = this.#itemOf(event);
     if (!item) return;
     const point = { x: event.clientX, y: event.clientY };
-    const other = this.#items.find((one) => one.expanded && one !== item);
+    // What a click opened stays until another click.
+    const isOnHover = this.#root.submenuOn === "hover";
+    const other = isOnHover && this.#items.find((one) => one.expanded && one !== item);
     const submenu = other && submenuOf(other);
     const panel = submenu ? submenu.#panel : null;
     clearTimeout(this.#timer);
@@ -300,15 +345,22 @@ export class CuttleMenu extends CuttleElement {
     }
     this.#pointer = point;
     if (!item.matches(":focus-within") || other) this.#enter(item);
-    else if (submenuOf(item) && !item.expanded)
-      this.#timer = setTimeout(() => submenuOf(item)?.show({ focus: "none" }), HOVER_MS);
+    else if (submenuOf(item) && !item.expanded) this.#openSoon(item);
   };
   #enter(item: CuttleMenuItem): void {
-    for (const one of this.#items) if (one !== item) submenuOf(one)?.close({ focus: false });
+    if (this.#root.submenuOn === "hover")
+      for (const one of this.#items) if (one !== item) submenuOf(one)?.close({ focus: false });
     if (item.disabled) return;
     item.focus({ preventScroll: true });
-    if (submenuOf(item))
-      this.#timer = setTimeout(() => submenuOf(item)?.show({ focus: "none" }), HOVER_MS);
+    if (submenuOf(item)) this.#openSoon(item);
+  }
+  /** Opens the submenu under the mouse, unless that would take away what the mouse is on. */
+  #openSoon(item: CuttleMenuItem): void {
+    if (this.#root.submenuOn !== "hover") return;
+    this.#timer = setTimeout(() => {
+      const submenu = submenuOf(item);
+      if (submenu && !submenu.#hasToCover()) submenu.show({ focus: "none" });
+    }, HOVER_MS);
   }
 }
 
