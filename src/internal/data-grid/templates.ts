@@ -5,7 +5,7 @@ import { pinStyle } from "./pins.js";
 import type { Pin } from "./pins.js";
 import { partOf } from "./shown-columns.js";
 import type { ShownColumn } from "./shown-columns.js";
-import type { HeaderInfo } from "./widgets.js";
+import type { ChoiceInfo, HeaderInfo } from "./widgets.js";
 
 const CHECK = "M5 12.5l4.5 4.5L19 7.5";
 const DASH = "M6 12h12";
@@ -62,39 +62,46 @@ export const headerCell = (
   </div>`;
 };
 
-/** What a checkbox shows and says. */
-export interface CheckboxInfo {
-  readonly checked: boolean | "mixed";
-  readonly label: string;
-  readonly isDisabled?: boolean;
+/** What is around a checkbox. */
+export interface CheckboxPlace {
+  /** The place of the column, from 1. */
+  readonly number: number;
   readonly pin: Pin | undefined;
+  /** The slot for a component of the app, when there is one. */
+  readonly slot: string | undefined;
 }
 
-/** The first cell of a row, or the first header, with a checkbox in it. */
+/**
+ * The cell or the header with a checkbox in it. A component of the app is only what the reader sees:
+ * the grid still has the checkbox for the focus and for a screen reader.
+ */
 export const checkboxCell = (
   part: string,
-  { checked, label, isDisabled = false, pin }: CheckboxInfo,
-): unknown =>
-  html`<div
-    part=${part}
+  { checked, label, isDisabled }: Omit<ChoiceInfo, "row">,
+  { number, pin, slot }: CheckboxPlace,
+): unknown => {
+  const mark = html`<span part="mark" class="icon" aria-hidden="true">
+    ${svg(checked === "mixed" ? DASH : CHECK)}
+  </span>`;
+  return html`<div
+    part=${`${part} column-choose`}
     class="cell"
     role=${part === "header" ? "columnheader" : "gridcell"}
     tabindex="-1"
-    aria-colindex="1"
+    aria-colindex=${number}
     data-choose
     data-pinned=${pin?.side ?? nothing}
-    .style=${pinStyle(pin, 0)}
+    .style=${pinStyle(pin, number - 1)}
   >
     <span
-      part="checkbox"
+      part=${slot ? nothing : "checkbox"}
+      class="choice"
       role="checkbox"
       tabindex="-1"
       aria-checked=${String(checked)}
       aria-label=${label}
       aria-disabled=${isDisabled ? "true" : nothing}
+      >${slot ? html`<slot name=${slot}></slot>` : mark}</span
     >
-      <span part="mark" class="icon" aria-hidden="true">
-        ${svg(checked === "mixed" ? DASH : CHECK)}
-      </span>
-    </span>
   </div>`;
+};

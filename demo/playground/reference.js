@@ -1047,7 +1047,7 @@ export const REFERENCE = {
       ],
       uiSchema: [
         "object",
-        "For each key, or path such as address.city: title, humanize, type, unit, format, cell, header, sort, filter, filterMenu, derived, hide, width, pinned, pinnable and rowHeader",
+        "For each key, or path such as address.city: title, humanize, type, unit, format, cell, header, sort, filter, filterMenu, derived, hide, width, pinned, pinnable and rowHeader. $choose is the column with the checkboxes",
       ],
       schema: ["JSON Schema", "What the data of one row is. uiSchema wins over it"],
       columnOrder: ["list of keys", "The columns that come first"],
@@ -1152,7 +1152,8 @@ export const REFERENCE = {
       "cell-selected": "A cell in a chosen row",
       "column-KEY":
         "The header and the cells of one column, such as column-name. Only its cells: ::part(cell column-name)",
-      checkbox: "A checkbox to choose rows",
+      "column-choose": "The header and the cells of the column with the checkboxes",
+      checkbox: "A checkbox to choose rows, unless the page has its own component",
       mark: "The mark in it",
       skeleton: "The gray shape in a cell that is still to come",
       error: "The line with an error",

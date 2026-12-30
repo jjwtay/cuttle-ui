@@ -15,3 +15,5 @@ The reader pins a column with a button in the menu with the columns. It is `pinn
 The data grid and the table have `borders`: `all`, `rows` or `none`. The data grid now has all lines by default, and the table those between its rows, as before.
 
 With `choose="several"`, a press anywhere on a row chooses it, and not only on its checkbox. Stop `cuttle-click` to prevent that.
+
+The checkboxes are a column with the key `$choose` in `uiSchema`. It takes `pinned`, `width`, `hide`, `cell` and `header`, and has the part `column-choose`.

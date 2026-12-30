@@ -458,6 +458,7 @@ In Chromium, Firefox and WebKit, in small trials without themes:
 - The focus follows its row when the order changes.
 - A checkbox has the focus itself, and not the cell around it. Then a screen reader says whether it is checked.
 - A press anywhere on a row chooses it, and with `several` also lets it go again, as its checkbox does. Dragging over text only selects the text, and sends no `cuttle-click`, with every `choose`. A page that does something else with a press stops `cuttle-click` when it has a `key`, and then only the checkbox chooses. Until December 2026 a press on a row with a checkbox did nothing, which looked broken.
+- **The checkboxes are a column with the key `$choose` in `uiSchema`,** so that an app can pin it, give it a width, hide it or put its own component there. The choosing stays in the grid, and is not a derived column of the app: a range with shift, all rows at once and what a screen reader hears are easy to get wrong. That is also why a component of the app only shows the choice, and gets no function to change it: it would be a button in a checkbox. It is not in the menu with the columns, because the reader has nothing to arrange there.
 - A column that is hidden can still be sorted.
 
 ### What step 3 showed

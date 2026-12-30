@@ -44,7 +44,7 @@ export type {
 } from "./internal/data-grid/state.js";
 export type { TableBorders } from "./internal/table/borders.js";
 export type { Collation } from "./internal/mingo.js";
-export type { CellInfo, HeaderInfo, Widgets } from "./internal/data-grid/widgets.js";
+export type { CellInfo, ChoiceInfo, HeaderInfo, Widgets } from "./internal/data-grid/widgets.js";
 
 register("cuttle-grid-header", CuttleGridHeader);
 register("cuttle-data-grid", CuttleDataGrid);

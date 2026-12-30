@@ -505,6 +505,30 @@ export const dataGrid = {
 </script>`,
     },
     {
+      title: "A column of your own to choose rows",
+      text: "The checkboxes are a column with the key $choose. It can be at the end, have another width, or be hidden: pressing a row still chooses it. A component of your own only shows what is chosen. The grid does the rest, also for the keyboard and a screen reader.",
+      code: `<cuttle-data-grid label="People" choose="several" style="height: 280px"></cuttle-data-grid>
+
+<script type="module">
+  customElements.define("my-star", class extends HTMLElement {
+    set choice({ checked }) {
+      this.textContent = checked ? "★" : "☆";
+      this.style.fontSize = "1.5em";
+      this.style.opacity = checked === "mixed" ? 0.5 : 1;
+    }
+  });
+  const grid = document.querySelector("cuttle-data-grid");
+  grid.cellWidgets = { star: "my-star" };
+  grid.headerWidgets = { star: "my-star" };
+  grid.uiSchema = {
+    $choose: { pinned: "end", width: 64, cell: "star", header: "star" },
+    seen: { type: "timestamp", format: "date" },
+  };
+  grid.rows = ${PEOPLE};
+  grid.values = [1];
+</script>`,
+    },
+    {
       title: "Choosing one row",
       code: `${GRID(' choose="one"')}
 

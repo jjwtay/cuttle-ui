@@ -48,7 +48,15 @@ export interface PropertySchema {
   readonly rowHeader?: boolean;
 }
 
-/** The settings of the columns, by the key of the data, or by a path such as `address.city`. */
+/** The key of the column with the checkboxes. It is not a key of the data. */
+export const CHOOSE_KEY = "$choose";
+
+/**
+ * The settings of the columns, by the key of the data, or by a path such as `address.city`.
+ *
+ * `$choose` is the column with the checkboxes, with `choose="several"`. It takes `pinned`, `width`,
+ * `hide`, `cell` and `header`.
+ */
 export type UiSchema = Readonly<Record<string, PropertySchema>>;
 
 /** One of the values that a column can have. */

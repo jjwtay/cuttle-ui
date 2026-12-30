@@ -54,17 +54,9 @@ export const inPlace = (columns: readonly ShownColumn[]): readonly ShownColumn[]
   return [...at("start"), ...at(undefined), ...at("end")];
 };
 
-/** For each cell of a row. The checkboxes stay when a column at the start does. */
-export const pinsOf = (
-  columns: readonly ShownColumn[],
-  hasChoice: boolean,
-): readonly (Pin | undefined)[] => {
-  const pinned = columns.map(({ side }) => side);
-  const sides: readonly (Pin["side"] | undefined)[] = hasChoice
-    ? [pinned[0] === "start" ? "start" : undefined, ...pinned]
-    : pinned;
-  return sides.map((side) => (side ? { side } : undefined));
-};
+/** For each cell of a row. */
+export const pinsOf = (columns: readonly ShownColumn[]): readonly (Pin | undefined)[] =>
+  columns.map(({ side }) => (side ? { side } : undefined));
 
 /**
  * The CSS of a cell that can stay. `placePins` sets the variables of those that do: the distance, the

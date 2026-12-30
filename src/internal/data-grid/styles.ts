@@ -119,19 +119,15 @@ export const dataGridBase = `
   [data-sortable] { cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
   [data-choosable] { cursor: pointer; }
   [data-choose] { justify-content: center; padding-inline: 0; cursor: pointer; }
+  .choice { display: inline-flex; flex: none; align-items: center; justify-content: center; outline: none; }
   [part="checkbox"] {
     box-sizing: border-box;
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
     width: var(--_box);
     height: var(--_box);
     border: var(--_box-line) solid var(--cuttle-border-control);
     border-radius: var(--_box-radius);
-    outline: none;
   }
-  [part="checkbox"]:focus-visible {
+  .choice:focus-visible {
     outline: var(--cuttle-focus-width) solid var(--cuttle-focus);
     outline-offset: var(--cuttle-focus-offset);
   }
@@ -142,7 +138,7 @@ export const dataGridBase = `
     background-color: var(--cuttle-color-primary);
     color: var(--cuttle-color-on-primary);
   }
-  [part="checkbox"][aria-disabled="true"] { opacity: 0.5; }
+  .choice[aria-disabled="true"] { opacity: 0.5; }
   .status {
     position: absolute;
     width: 1px;
@@ -203,7 +199,7 @@ export const dataGridForcedColors = `
   ${popupForcedColors}
   [part="retry"] { color: ButtonText; }
   [part="base"] { --_line: 1px solid CanvasText; }
-  .cell:focus-visible, [part="checkbox"]:focus-visible { outline-color: Highlight; }
+  .cell:focus-visible, .choice:focus-visible { outline-color: Highlight; }
   [part~="row"][aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   [part="resizer"]::after { background-color: ButtonText; }
   [part~="row"][aria-selected="true"] { --_tint: Highlight; }
@@ -217,6 +213,7 @@ export const dataGridForcedColors = `
     color: HighlightText;
   }
   [aria-selected="true"] [part="checkbox"] { border-color: HighlightText; }
-  [aria-selected="true"] [part="checkbox"]:focus-visible { outline-color: HighlightText; }
-  [part="checkbox"][aria-disabled="true"] { border-color: GrayText; opacity: 1; }
+  [aria-selected="true"] .choice:focus-visible { outline-color: HighlightText; }
+  [part="checkbox"][aria-disabled="true"] { border-color: GrayText; }
+  .choice[aria-disabled="true"] { opacity: 1; }
 `;

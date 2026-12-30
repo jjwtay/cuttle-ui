@@ -19,6 +19,18 @@ export interface CellInfo {
   readonly timeZone: string;
 }
 
+/** What a component instead of the checkboxes gets in its property `choice`. It only shows it. */
+export interface ChoiceInfo {
+  /** `mixed` is for the one in the header, when only some rows are chosen. */
+  readonly checked: boolean | "mixed";
+  /** Whether it cannot be used now. */
+  readonly isDisabled: boolean;
+  /** What a screen reader hears. The grid says that itself. */
+  readonly label: string;
+  /** The entire data element, and nothing in the header. */
+  readonly row: object | undefined;
+}
+
 /** What a header widget gets in its property `header`. */
 export interface HeaderInfo {
   readonly title: string;
@@ -104,6 +116,7 @@ export class WidgetHost {
     info:
       | { cell: CellInfo }
       | { header: HeaderInfo }
+      | { choice: ChoiceInfo }
       | { filter: FilterInfo }
       | { grid: HTMLElement },
   ): void {

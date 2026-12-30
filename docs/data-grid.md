@@ -140,7 +140,20 @@ A column with `pinned: "start"` or `pinned: "end"` in `uiSchema` stays at that e
 - **`pinnable: false`** in `uiSchema` takes that button away for a column.
 - **In a narrow grid only as many stay as there is room for,** so that 100 pixels are left for the others. What the reader has pinned goes first.
 
-The chosen rows are in `values`, with `change` for another choice.
+## Choosing rows
+
+`choose` is `none`, `one` or `several`. The chosen rows are in `values`, with `change` for another choice. With `several` there is a column with checkboxes, which has the key `$choose` in `uiSchema`:
+
+```js
+grid.uiSchema = { $choose: { pinned: "end", width: 64, cell: "star", header: "star" } };
+grid.cellWidgets = { star: "my-star" };
+grid.headerWidgets = { star: "my-star" };
+```
+
+- **It takes `pinned`, `width`, `hide`, `cell` and `header`,** and `columnOrder` can have it between other columns. Without any of that it is the first column.
+- **`hide: true`** leaves only the rows themselves to press, and the keyboard.
+- **A component of yours only shows the choice.** It gets the property `choice`, with `checked`, `isDisabled`, `label` and `row`. In the header, `checked` can be `"mixed"`, and there is no `row`. The grid itself chooses, and has the focus and the name for a screen reader. So do not put a button in it.
+- **Its part is `column-choose`.**
 
 ## When the reader presses something
 

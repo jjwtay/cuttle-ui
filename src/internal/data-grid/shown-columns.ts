@@ -13,8 +13,6 @@ import type { WidgetHost, Widgets } from "./widgets.js";
 
 /** A column without a width is at least this wide. */
 const NARROWEST = 120;
-/** The width of the column with the checkboxes. */
-const CHOOSE = 48;
 const MONTH = 31 * 86_400_000;
 
 /** A column with what is needed to draw it. */
@@ -127,10 +125,9 @@ export const shownColumnsOf = (sources: ShownColumnSources): readonly ShownColum
 /** The part that the cells and the header of a column have, such as `column-home-city`. */
 export const partOf = (key: string): string => `column-${key.replaceAll(/[^\w-]+/gu, "-")}`;
 
-/** The widths for CSS, with those that the reader has chosen, and what they need together. The first one can be for the checkboxes. */
+/** The widths for CSS, with those that the reader has chosen, and what they need together. */
 export const widthsOf = (
   columns: readonly ShownColumn[],
-  hasChoice: boolean,
   chosen: Readonly<Record<string, number>>,
 ): { columns: string; atLeast: string; sum: number; hasRest: boolean } => {
   const widths = columns.map(({ key, settings }) =>
@@ -139,10 +136,9 @@ export const widthsOf = (
   const sizes = widths.map((width) => (width ? `${width}px` : `minmax(${NARROWEST}px, 1fr)`));
   // Without a column that grows, the room beside the last one is a place of its own.
   if (widths.every(Boolean)) sizes.push("minmax(0, 1fr)");
-  const start = hasChoice ? CHOOSE : 0;
-  const sum = widths.reduce<number>((all, one) => all + (one ?? NARROWEST), start);
+  const sum = widths.reduce<number>((all, one) => all + (one ?? NARROWEST), 0);
   return {
-    columns: [...(hasChoice ? [`${CHOOSE}px`] : []), ...sizes].join(" "),
+    columns: sizes.join(" "),
     atLeast: `${sum}px`,
     sum,
     hasRest: widths.every(Boolean),
