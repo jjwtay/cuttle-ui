@@ -1,6 +1,6 @@
 /** The button of Material UI, from `Button.js`, `IconButton.js` and `TouchRipple.js`. */
 
-import { space } from "../../internal/css.js";
+import { space, tint } from "../../internal/css.js";
 import { extraSmall } from "../skinny.js";
 import { HELD, pressedCss } from "../pressed.js";
 import { rippleCss } from "./ripple-css.js";
@@ -55,8 +55,7 @@ export const button = `
       background-color: color-mix(in srgb, var(--cuttle-intent-soft), var(--cuttle-on-intent-soft) 8%);
     }
     [data-variant="outline"]:hover, [data-variant="text"]:hover {
-      background-color: color-mix(in srgb,
-        var(--cuttle-intent-text) calc(4% * var(--cuttle-color-tint-scale)), transparent);
+      background-color: var(--_bar-hover, ${tint("var(--cuttle-intent-text)", 4)});
     }
     [data-variant="outline"]:hover { border-color: var(--cuttle-intent-text); }
   }

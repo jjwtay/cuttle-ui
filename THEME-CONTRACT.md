@@ -159,6 +159,8 @@ An icon is a `<span part="arrow" class="icon">` with a slot of the same name. A 
 
 **A skinny bar** has `size="small"`, and `data-size` on its `base`. It is 32px high, with `skinnyBar` from the same file. A medium button in it gets the `data-size` of an extra small one, and a theme does nothing for that (`src/internal/bar.ts`).
 
+**A bar with a color** tells the buttons and toggles in it how to be readable on it, with private variables (`src/internal/bar-color.ts`). A theme uses them where a button or a toggle has the colors of the page: `INK` for the text that a pressed one goes toward, `--_bar-hover` and `--_bar-held` for the fill of one without a background, `--_bar-clear` for a background of its own, and `UNDER` for what a toggle lies on. What opens from the bar has the colors of the page again. `tests/colored-bar.browser.ts` checks 4.5:1 for every intent and color theme.
+
 **Variants.** Every theme supports the same four, in every intent:
 
 | Ours      | Material 2 | Material 3 | Bootstrap            | Fluent                              | shadcn/ui            | iOS    |

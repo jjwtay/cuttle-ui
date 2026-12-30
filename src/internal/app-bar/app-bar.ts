@@ -1,4 +1,5 @@
 /** The app bar: the name of an app, its main pages and actions, at the top of the window. */
+import { onColor } from "../bar-color.js";
 import { barResized } from "../bar.js";
 import type { BarSize } from "../bar.js";
 import { CuttleElement } from "../element.js";
@@ -33,7 +34,7 @@ const base = `
     height: ${SAFE.top};
     background: inherit;
   }
-  [part="base"]:not([data-intent="neutral"]) { background: var(--cuttle-intent); color: var(--cuttle-on-intent); }
+  [part="base"]:not([data-intent="neutral"]) { ${onColor} background: var(--cuttle-intent); color: var(--cuttle-on-intent); }
   [part="title"] { flex: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   [part="content"] { display: flex; flex: 1 1 auto; align-items: center; min-width: 0; }
   [part="end"] { display: flex; flex: none; align-items: center; margin-inline-start: auto; }

@@ -1,4 +1,5 @@
 /** From `hr`, `accordion`, `popover`, `offcanvas`, `btn-group` and `placeholder`. It has no chip or avatar. */
+import { UNDER } from "../../internal/bar-color.js";
 import { chosenChip, ink, mix, space } from "../../internal/css.js";
 import { extraSmall } from "../skinny.js";
 import { surface } from "./popups.js";
@@ -94,7 +95,7 @@ export const toggle = `
   [data-size="large"] { padding: ${space(8)} ${space(16)}; border-radius: 8px; font-size: 1.25rem; }
   ${extraSmall({ side: 7 })}
   [data-place="middle"], [data-place="end"] { margin-inline-start: calc(-1 * var(--cuttle-border-width)); }
-  @media (hover: hover) { [part="base"]:not([data-disabled], [data-selected]):hover { background-color: ${mix("var(--cuttle-color-primary-text)", "10%")}; } }
+  @media (hover: hover) { [part="base"]:not([data-disabled], [data-selected]):hover { background-color: ${mix("var(--cuttle-color-primary-text)", "10%", UNDER)}; } }
   [data-selected] { border-color: var(--cuttle-color-primary); background-color: var(--cuttle-color-primary); color: var(--cuttle-color-on-primary); }
   [data-place="middle"][data-selected], [data-place="end"][data-selected] { border-inline-start-color: ${mix("var(--cuttle-color-on-primary)", "40%", "var(--cuttle-color-primary)")}; }
   [data-disabled] { opacity: 0.65; }

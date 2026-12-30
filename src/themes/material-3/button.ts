@@ -36,7 +36,7 @@ export const button = `
   @media (hover: hover) {
     [data-variant="solid"]:hover { background-color: ${layer("8%", "var(--cuttle-intent)")}; box-shadow: var(--cuttle-shadow-1); }
     [data-variant="soft"]:hover { background-color: ${layer("8%", "var(--cuttle-intent-soft)")}; box-shadow: var(--cuttle-shadow-1); }
-    [data-variant="outline"]:hover, [data-variant="text"]:hover { background-color: ${layer("8%", "transparent")}; }
+    [data-variant="outline"]:hover, [data-variant="text"]:hover { background-color: var(--_bar-hover, ${layer("8%", "transparent")}); }
   }
   ${pressedCss({ solid: "20%", toward: "black", soft: "16%", tint: "18%" })}
   [part="base"]${HELD} { box-shadow: none; }

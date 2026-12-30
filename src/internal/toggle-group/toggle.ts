@@ -1,4 +1,5 @@
 /** One button of a toggle group. The group does everything but drawing it. */
+import { UNDER } from "../bar-color.js";
 import type { ButtonSize } from "../button/button.js";
 import { strong } from "../css.js";
 import { CuttleElement } from "../element.js";
@@ -14,6 +15,7 @@ const base = `
     flex: 1 1 auto;
     align-items: center;
     justify-content: center;
+    background-color: ${UNDER};
     font-family: var(--cuttle-font-family);
     white-space: nowrap;
     cursor: pointer;

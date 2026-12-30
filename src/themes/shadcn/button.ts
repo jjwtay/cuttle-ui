@@ -1,5 +1,5 @@
 /** The button of shadcn/ui, from `button.tsx` in the style `new-york`. */
-import { space } from "../../internal/css.js";
+import { space, tint } from "../../internal/css.js";
 import { extraSmall } from "../skinny.js";
 import { HELD, pressedCss } from "../pressed.js";
 
@@ -33,7 +33,7 @@ export const button = `
     padding: 0 var(--_x);
     border-color: var(--cuttle-color-border);
     background: linear-gradient(var(--cuttle-color-field-fill), var(--cuttle-color-field-fill))
-      border-box var(--cuttle-color-surface);
+      border-box var(--_bar-clear, var(--cuttle-color-surface));
     box-shadow: var(--cuttle-shadow-1);
   }
   [data-variant="outline"][data-icon-only] { padding: 0; }
@@ -49,8 +49,7 @@ export const button = `
       background-color: color-mix(in srgb, var(--cuttle-intent-soft) 80%, transparent);
     }
     [data-variant="outline"]:hover, [data-variant="text"]:hover {
-      background-color: color-mix(in srgb,
-        var(--cuttle-intent-text) calc(4% * var(--cuttle-color-tint-scale)), var(--cuttle-color-surface));
+      background-color: var(--_bar-hover, ${tint("var(--cuttle-intent-text)", 4, "var(--cuttle-color-surface)")});
     }
   }
 

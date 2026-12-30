@@ -37,7 +37,7 @@ export const button = `
     [data-variant="solid"]:hover { background-color: var(--cuttle-intent-hover); }
     [data-variant="solid"][data-intent="neutral"]:hover { border-color: ${mix(TOWARD, "8%", "var(--cuttle-color-border)")}; }
     [data-variant="soft"]:hover { background-color: ${mix("var(--cuttle-on-intent-soft)", "8%", "var(--cuttle-intent-soft)")}; }
-    [data-variant="text"]:hover { background-color: ${mix("var(--cuttle-intent-text)", "calc(4% * var(--cuttle-color-tint-scale))")}; }
+    [data-variant="text"]:hover { background-color: var(--_bar-hover, ${mix("var(--cuttle-intent-text)", "calc(4% * var(--cuttle-color-tint-scale))")}); }
     [data-variant="outline"]:hover { border-color: var(--cuttle-intent-text); }
   }
   ${pressedCss({ solid: "45%", soft: "20%", tint: "16%" })}

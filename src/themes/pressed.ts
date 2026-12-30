@@ -16,6 +16,9 @@ interface PressedOptions {
 /** A button that is pressed now, or that the page keeps pressed with `active`. */
 export const HELD = ":is(:active, [data-active])";
 
+/** The text of the page, or of the bar with a color that a button is in. */
+export const INK = "var(--_bar-ink, var(--cuttle-color-on-surface))";
+
 /** Goes after the hover styles. */
 export const pressedCss = ({
   solid,
@@ -33,8 +36,8 @@ export const pressedCss = ({
     color: ${mix("var(--cuttle-color-on-surface)", "60%", "var(--cuttle-on-intent-soft)")};
   }
   :is([data-variant="outline"], [data-variant="text"])${HELD} {
-    background-color: ${mix("var(--cuttle-intent-text)", tint)};
-    color: ${mix("var(--cuttle-color-on-surface)", "60%", "var(--cuttle-intent-text)")};
+    background-color: var(--_bar-held, ${mix("var(--cuttle-intent-text)", tint)});
+    color: ${mix(INK, "60%", "var(--cuttle-intent-text)")};
   }
 `;
 
