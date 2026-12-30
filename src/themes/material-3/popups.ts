@@ -5,7 +5,7 @@ import { select as olderSelect } from "../material-2/popups.js";
 import { field } from "./forms.js";
 import { rippleCss } from "./ripple-css.js";
 
-const MENU = `${mix("var(--cuttle-color-surface-raised)", "60%", "var(--cuttle-color-surface)")}`;
+export const MENU = `${mix("var(--cuttle-color-surface-raised)", "60%", "var(--cuttle-color-surface)")}`;
 /** The box of every popup. */
 export const surface = `
   [part="popup"] {

@@ -1,5 +1,6 @@
 /** From `ListItemButton.js`, `Breadcrumbs.js`, `PaginationItem.js`, `AppBar.js` and `TableCell.js`. */
 import { ink, mix, space, strong, tint } from "../../internal/css.js";
+import { WIDE } from "../../internal/tab-bar/wide.js";
 import { paper } from "./popups.js";
 import { rippleCss } from "./ripple-css.js";
 
@@ -83,6 +84,25 @@ export const navGroup = `
   button[part="label"] { gap: ${space(16)}; padding: ${space(12)} ${space(16)}; ${text} }
   @media (hover: hover) { button[part="label"]:hover { background-color: ${HOVER}; } }
   [data-collapsible] [part="items"] { padding-inline-start: ${space(16)}; }
+`;
+/** For the tab bar: `BottomNavigation.js`, on a `Paper` as in its example that stays in view. */
+export const tabBar = `
+  [part="base"] { background-color: ${mix("white", "9%", "var(--cuttle-color-surface)")}; box-shadow: var(--cuttle-shadow-2); }
+  [part="list"] { justify-content: center; }
+`;
+/** For a tab of it. Their texts always show, and not only that of the current one. */
+export const tabBarItem = `
+  :host { max-width: 168px; }
+  [part="base"] { --_icon: 24px; min-height: 56px; color: var(--cuttle-color-on-surface-muted); font-size: 0.75rem; line-height: 1.5; transition: color 250ms var(--cuttle-easing); }
+  [part="action"] { padding: ${space(4)}; }
+  [part="text"] { transition: font-size 200ms ease 100ms; }
+  [part="action"]:focus-visible { background-color: ${ink("12%")}; }
+  [data-current] { color: ${PRIMARY}; }
+  [data-current] [part="text"] { font-size: 0.875rem; }
+  [data-disabled] [part="action"] { opacity: 0.38; }
+  ${WIDE} { [part="action"] { column-gap: ${space(8)}; padding: 0 ${space(24)}; } }
+  @media (prefers-reduced-motion: reduce) { [part="base"], [part="text"] { transition: none; } }
+  ${rippleCss}
 `;
 /** For the table. It is in the page, so its rules have the name of the component. */
 export const table = `

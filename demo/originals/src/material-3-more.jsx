@@ -1,10 +1,27 @@
-/** More examples with Material Web, for what it has. The segmented buttons are still an experiment there. */
+/** More examples with Material Web, for what it has. What is in `labs` is still an experiment there. */
+import "@material/web/labs/navigationbar/navigation-bar.js";
+import "@material/web/labs/navigationtab/navigation-tab.js";
 import "@material/web/labs/segmentedbutton/outlined-segmented-button.js";
 import "@material/web/labs/segmentedbuttonset/outlined-segmented-button-set.js";
 
 import { Column, Icon } from "./shared.jsx";
 
+const Tab = ({ name, label, ...rest }) => (
+  <md-navigation-tab label={label} {...rest}>
+    <Icon slot="active-icon" name={name} width="24" />
+    <Icon slot="inactive-icon" name={name} width="24" />
+  </md-navigation-tab>
+);
+
 export const MORE = {
+  "tab-bar-basic": () => (
+    <md-navigation-bar style={{ margin: -24 }}>
+      <Tab name="home" label="Home" active />
+      <Tab name="search" label="Search" />
+      <Tab name="mail" label="Mail" show-badge badge-value="3" />
+      <Tab name="person" label="Me" />
+    </md-navigation-bar>
+  ),
   "toggle-group-basic": () => (
     <md-outlined-segmented-button-set>
       <md-outlined-segmented-button label="Day" />

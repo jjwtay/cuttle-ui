@@ -1,5 +1,6 @@
 /** From the styles of its list, breadcrumb, nav and table. The pagination and the app bar are ours. */
 import { ink, space, strong } from "../../internal/css.js";
+import { WIDE } from "../../internal/tab-bar/wide.js";
 import { surface } from "./popups.js";
 
 const HOVER = "var(--cuttle-color-neutral-hover)";
@@ -73,6 +74,28 @@ export const navGroup = `
   @media (hover: hover) { button[part="label"]:hover { background-color: ${HOVER}; } }
   ::slotted(svg), [part="arrow"] { width: 20px; height: 20px; }
   [data-collapsible] [part="items"] { padding-inline-start: ${space(32)}; }
+`;
+/** For the tab bar. Its library for the web has none, so it is made of its tabs. */
+export const tabBar = `
+  [part="base"] { border-top: 1px solid var(--cuttle-color-border); background-color: var(--cuttle-color-surface); }
+  [part="indicator"] {
+    top: auto;
+    height: 3px;
+    background-color: var(--cuttle-color-primary-text);
+    clip-path: inset(0 calc(50% - 20px) round 99px);
+    transition: translate 300ms cubic-bezier(0, 0, 0, 1), width 300ms cubic-bezier(0, 0, 0, 1);
+  }
+  @media (prefers-reduced-motion: reduce) { [part="indicator"] { transition: none; } }
+`;
+/** For a tab of it. */
+export const tabBarItem = `
+  [part="base"] { --_icon: 24px; min-height: 56px; border-radius: var(--cuttle-radius-control); color: var(--cuttle-color-on-surface-muted); font-size: 0.75rem; line-height: 1rem; }
+  [part="action"] { row-gap: 2px; padding: ${space(4)} 0; }
+  @media (hover: hover) { [data-usable]:hover { color: var(--cuttle-color-on-surface); } }
+  [data-current] { color: var(--cuttle-color-on-surface); ${STRONG} }
+  [data-current] [part="icon"] { color: var(--cuttle-color-primary-text); }
+  [data-disabled] [part="action"] { color: ${ink("30%")}; }
+  ${WIDE} { [part="action"] { column-gap: ${space(6)}; padding: 0 ${space(16)}; font-size: 0.875rem; line-height: 1.25rem; } }
 `;
 /** For the table. It is in the page, so its rules have the name of the component. */
 export const table = `

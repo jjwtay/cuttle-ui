@@ -4,6 +4,7 @@ import type { ControlSize } from "../form/field.js";
 import { intentStylesFor } from "../intents.js";
 import { html } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
+import { flagSlot } from "../slots.js";
 import type { Intent } from "../variables.js";
 
 const base = `
@@ -23,7 +24,7 @@ const base = `
 /** How much a badge stands out. */
 export type BadgeVariant = "solid" | "soft" | "outline";
 
-/** A badge. Slots: the text, and `start` for an icon. Part: `base`. */
+/** A badge. With nothing in it, it is a dot. Slots: the text, and `start` for an icon. Part: `base`. */
 export class CuttleBadge extends CuttleElement {
   static override properties: Readonly<Record<string, PropertyOptions>> = {
     intent: { reflect: true, useDefault: true },
@@ -57,7 +58,10 @@ export class CuttleBadge extends CuttleElement {
       data-intent=${this.intent}
       data-variant=${this.variant}
       data-size=${this.size}
+      @slotchange=${this.#slotChanged}
       ><slot name="start"></slot><slot></slot
     ></span>`;
   }
+  readonly #slotChanged = (event: Event): void =>
+    flagSlot(event, event.currentTarget as HTMLElement);
 }

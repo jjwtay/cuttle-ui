@@ -46,6 +46,7 @@
     "./dist/skeleton.js",
     "./dist/slider.js",
     "./dist/switch.js",
+    "./dist/tab-bar.js",
     "./dist/table.js",
     "./dist/tabs.js",
     "./dist/text-field.js",
@@ -86,6 +87,7 @@
     "./src/skeleton.ts",
     "./src/slider.ts",
     "./src/switch.ts",
+    "./src/tab-bar.ts",
     "./src/table.ts",
     "./src/tabs.ts",
     "./src/text-field.ts",
@@ -224,6 +226,10 @@
     "./switch.js": {
       "types": "./dist/switch.d.ts",
       "import": "./dist/switch.js"
+    },
+    "./tab-bar.js": {
+      "types": "./dist/tab-bar.d.ts",
+      "import": "./dist/tab-bar.js"
     },
     "./table.js": {
       "types": "./dist/table.d.ts",

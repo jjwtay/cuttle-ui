@@ -31,6 +31,7 @@ import "../src/select.js";
 import "../src/skeleton.js";
 import "../src/slider.js";
 import "../src/switch.js";
+import "../src/tab-bar.js";
 import "../src/table.js";
 import "../src/tabs.js";
 import "../src/text-field.js";

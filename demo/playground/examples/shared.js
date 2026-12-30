@@ -14,6 +14,7 @@ export const SHAPES = {
   left: "M4 6h16M4 12h10M4 18h13",
   center: "M4 6h16M7 12h10M6 18h12",
   right: "M4 6h16M10 12h10M7 18h13",
+  person: "M12 4a4 4 0 1 0 0 8a4 4 0 1 0 0-8M4 20c0-4 3.5-5 8-5s8 1 8 5z",
 };
 
 /** The markup of an icon. */

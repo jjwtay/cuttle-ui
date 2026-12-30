@@ -1,5 +1,5 @@
 /** What shows information, from Apple's guidelines and from Framework7. iOS has no alert in a page. */
-import { ink, mix, space } from "../../internal/css.js";
+import { dot, ink, mix, space } from "../../internal/css.js";
 import { SAFE } from "../../internal/safe-area.js";
 import { glass, solidGlass } from "./glass.js";
 import { pill, segment, TROUGH } from "./segments.js";
@@ -67,6 +67,7 @@ export const badge = `
   [data-variant="solid"] { background-color: var(--cuttle-intent); color: var(--cuttle-on-intent); }
   [data-variant="soft"] { background-color: var(--cuttle-intent-soft); color: var(--cuttle-on-intent-soft); }
   [data-variant="outline"] { border-color: currentColor; color: var(--cuttle-intent-text); }
+  ${dot(10)}
 `;
 /** For progress. The endless circle has the eight spokes of iOS, and is gray like them. */
 export const progress = `

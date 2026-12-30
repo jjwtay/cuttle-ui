@@ -1,5 +1,5 @@
 /** What shows information in Material 3, from its tokens. It has no alert, so that is ours. */
-import { ink, mix, space, strong } from "../../internal/css.js";
+import { dot, ink, mix, space, strong } from "../../internal/css.js";
 import { rippleCss } from "./ripple-css.js";
 
 const SURFACE = "var(--cuttle-color-surface)";
@@ -62,6 +62,7 @@ export const badge = `
   [data-variant="solid"] { background-color: var(--cuttle-intent); color: var(--cuttle-on-intent); }
   [data-variant="soft"] { background-color: var(--cuttle-intent-soft); color: var(--cuttle-on-intent-soft); }
   [data-variant="outline"] { border-color: var(--cuttle-border-control); color: var(--cuttle-intent-text); }
+  ${dot(6)}
 `;
 /** For progress. */
 export const progress = `

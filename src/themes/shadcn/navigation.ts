@@ -1,5 +1,6 @@
 /** From `item.tsx`, `breadcrumb.tsx`, `pagination.tsx`, `sidebar.tsx` and `table.tsx`. */
 import { ink, space, tint } from "../../internal/css.js";
+import { WIDE } from "../../internal/tab-bar/wide.js";
 import { surface } from "./popups.js";
 
 const ACCENT = tint("var(--cuttle-color-on-surface)", 4);
@@ -66,6 +67,23 @@ export const navGroup = `
   @media (hover: hover) { button[part="label"]:hover { background-color: ${ACCENT}; } }
   ::slotted(svg), [part="arrow"] { width: 16px; height: 16px; }
   [data-collapsible] [part="items"] { margin-inline-start: ${space(15)}; padding-inline-start: ${space(10)}; border-inline-start: 1px solid var(--cuttle-color-border); }
+`;
+/** For the tab bar. It has none, so it is made of the sidebar. */
+export const tabBar = `
+  [part="base"] { border-top: 1px solid var(--cuttle-color-border); background-color: var(--cuttle-color-surface); }
+  [part="list"] { gap: ${space(4)}; padding: ${space(4)} ${space(8)}; }
+`;
+/** For a tab of it. */
+export const tabBarItem = `
+  [part="base"] { --_icon: 20px; min-height: 52px; border-radius: 8px; color: var(--cuttle-color-on-surface-muted); font-size: 0.75rem; font-weight: var(--cuttle-font-weight-strong); line-height: 1rem; }
+  [part="action"] { row-gap: ${space(4)}; padding: ${space(4)} 0; }
+  @media (hover: hover) { [data-usable]:hover { background-color: ${ACCENT}; } }
+  [data-current] { background-color: ${ink("7%")}; color: var(--cuttle-color-on-surface); }
+  [data-disabled] [part="action"] { opacity: 0.5; }
+  ${WIDE} {
+    [part="base"] { min-height: 48px; }
+    [part="action"] { column-gap: ${space(8)}; padding: 0 ${space(16)}; font-size: 0.875rem; line-height: 1.25rem; }
+  }
 `;
 /** For the table. It is in the page, so its rules have the name of the component. */
 export const table = `

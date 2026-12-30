@@ -6,6 +6,8 @@ import {
   AppBar,
   Avatar,
   Badge,
+  BottomNavigation,
+  BottomNavigationAction,
   Box,
   Breadcrumbs,
   Button,
@@ -121,6 +123,23 @@ export const MORE = {
       <Entry text="Profile" />
       <Entry text="Security" />
     </List>
+  ),
+  "tab-bar-basic": () => (
+    <Box sx={{ boxShadow: 3, m: -3 }}>
+      <BottomNavigation showLabels value={0}>
+        <BottomNavigationAction label="Home" icon={<Glyph name="home" />} />
+        <BottomNavigationAction label="Search" icon={<Glyph name="search" />} />
+        <BottomNavigationAction
+          label="Mail"
+          icon={
+            <Badge badgeContent={3} color="error">
+              <Glyph name="mail" />
+            </Badge>
+          }
+        />
+        <BottomNavigationAction label="Me" icon={<Glyph name="person" />} />
+      </BottomNavigation>
+    </Box>
   ),
   "breadcrumb-basic": () => (
     <Breadcrumbs>

@@ -44,7 +44,7 @@
       </cuttle-menu>
     </cuttle-app-bar>
 
-    <main>
+    <main data-page="trips">
       <h1>Lofoten</h1>
       <cuttle-card>
         <svg
@@ -131,6 +131,60 @@
         <cuttle-button id="cancel" intent="danger" variant="text">Cancel the trip</cuttle-button>
       </div>
     </main>
+    <main data-page="map" hidden>
+      <h1>Map</h1>
+      <cuttle-card>The islands, with your five days on them.</cuttle-card>
+    </main>
+    <main data-page="mail" hidden>
+      <h1>Messages</h1>
+      <cuttle-list label="Messages">
+        <cuttle-list-item href="#mail-1">
+          The boat
+          <span slot="description">We leave 15 minutes earlier</span>
+        </cuttle-list-item>
+        <cuttle-list-item href="#mail-2">
+          The cabin
+          <span slot="description">The key is under the mat</span>
+        </cuttle-list-item>
+      </cuttle-list>
+    </main>
+    <main data-page="me" hidden>
+      <h1>Me</h1>
+      <cuttle-list label="Me">
+        <cuttle-list-item>
+          Dark at night
+          <cuttle-switch slot="end" aria-label="Dark at night" checked></cuttle-switch>
+        </cuttle-list-item>
+      </cuttle-list>
+    </main>
+
+    <cuttle-tab-bar label="My app">
+      <cuttle-tab-bar-item data-to="trips" current>
+        <svg slot="start" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4zM9 8.5V5h6v3.5" /></svg>
+        Trips
+      </cuttle-tab-bar-item>
+      <cuttle-tab-bar-item data-to="map">
+        <svg slot="start" viewBox="0 0 24 24">
+          <path
+            fill-rule="evenodd"
+            d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21zM12 7a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z"
+          />
+        </svg>
+        Map
+      </cuttle-tab-bar-item>
+      <cuttle-tab-bar-item data-to="mail">
+        <svg slot="start" viewBox="0 0 24 24"><path d="M4 5h16v12h-8l-4.5 3.5V17H4z" /></svg>
+        Messages
+        <cuttle-badge slot="end" size="small" intent="danger" aria-label="2 new">2</cuttle-badge>
+      </cuttle-tab-bar-item>
+      <cuttle-tab-bar-item data-to="me">
+        <svg slot="start" viewBox="0 0 24 24">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4.5 20.5c0-4 3.3-6.5 7.5-6.5s7.5 2.5 7.5 6.5z" />
+        </svg>
+        Me
+      </cuttle-tab-bar-item>
+    </cuttle-tab-bar>
 
     <cuttle-dialog>
       <span slot="title">Cancel this trip?</span>

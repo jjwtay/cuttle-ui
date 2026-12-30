@@ -1,5 +1,5 @@
 /** What shows information in Bootstrap: `alert`, `toast`, `badge`, `progress`, `nav-tabs` and `card`. */
-import { ink, mix, space } from "../../internal/css.js";
+import { dot, ink, mix, space } from "../../internal/css.js";
 
 const LINE = "var(--cuttle-border-width) solid var(--cuttle-color-border)";
 const text = "font-size: var(--cuttle-font-size-md); line-height: 1.5;";
@@ -57,6 +57,7 @@ export const badge = `
   [data-variant="solid"] { background-color: var(--cuttle-intent); color: var(--cuttle-on-intent); }
   [data-variant="soft"] { background-color: var(--cuttle-intent-soft); color: var(--cuttle-on-intent-soft); }
   [data-variant="outline"] { box-shadow: inset 0 0 0 1px var(--cuttle-intent-text); color: var(--cuttle-intent-text); }
+  ${dot(8)}
 `;
 /** For progress. The circle is `spinner-border`. */
 export const progress = `

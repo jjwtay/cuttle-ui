@@ -21,6 +21,7 @@ const MODULES = {
   "cuttle-breadcrumb-item": "breadcrumb",
   "cuttle-nav-item": "nav",
   "cuttle-nav-group": "nav",
+  "cuttle-tab-bar-item": "tab-bar",
   "cuttle-tree-item": "tree",
   "cuttle-grid-header": "data-grid",
 };
