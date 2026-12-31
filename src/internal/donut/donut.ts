@@ -108,6 +108,8 @@ export class CuttleDonut extends CuttleElement {
   /** What the last drawing has shown. */
   #parts: readonly DonutPart[] = [];
   #corner = 0;
+  /** Whether the reader has chosen a part with the keyboard. */
+  #isByKeys = false;
 
   constructor() {
     super();
@@ -149,9 +151,15 @@ export class CuttleDonut extends CuttleElement {
   }
 
   readonly #pointed = (event: PointerEvent): void => {
+    this.#isByKeys = false;
     this.active = partAt(event);
   };
-  readonly #left = (): void => {
+  readonly #left = (event: PointerEvent): void => {
+    // A finger that is lifted leaves too, and then the reader wants to read. And the mouse has
+    // nothing to say about what the keys have chosen.
+    if (event.pointerType !== "touch" && !this.#isByKeys) this.active = undefined;
+  };
+  readonly #blurred = (): void => {
     this.active = undefined;
   };
   readonly #clicked = (event: MouseEvent): void => this.#sendClick(partAt(event), event);
@@ -190,6 +198,7 @@ export class CuttleDonut extends CuttleElement {
     const next = steps[event.key];
     if (next === undefined) return;
     event.preventDefault();
+    this.#isByKeys = true;
     // It is a circle, so it goes on at the other end.
     this.active = next > last ? 0 : next < 0 ? last : next;
   };
@@ -266,7 +275,8 @@ export class CuttleDonut extends CuttleElement {
     return html`<div
       part="base"
       ?data-patterns=${this.patterns}
-      @pointerover=${this.#pointed}
+      @pointermove=${this.#pointed}
+      @pointerdown=${this.#pointed}
       @pointerleave=${this.#left}
       @click=${this.#clicked}
     >
@@ -288,7 +298,7 @@ export class CuttleDonut extends CuttleElement {
                 aria-valuemax=${parts.length}
                 aria-valuenow=${(active ?? 0) + 1}
                 aria-valuetext=${text}
-                @blur=${this.#left}
+                @blur=${this.#blurred}
                 @keydown=${this.#keyed}
               >
                 ${this.#slices(parts)}${this.#middle(write(total), write)}

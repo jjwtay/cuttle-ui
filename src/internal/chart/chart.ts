@@ -149,6 +149,8 @@ export class CuttleChart extends CuttleElement {
   readonly #slotText = new SlotText(this, ["label"]);
   #drawing: ChartDrawing | undefined;
   #observed: Element | undefined;
+  /** Whether the reader has chosen a place with the keyboard. */
+  #isByKeys = false;
   readonly #resized = new ResizeObserver(() => this.#measure());
 
   constructor() {
@@ -313,11 +315,13 @@ export class CuttleChart extends CuttleElement {
     if (place?.row !== now?.row || place?.series !== now?.series) this.active = place;
   }
   readonly #pointed = (event: PointerEvent): void => {
+    this.#isByKeys = false;
     if (this.#drawing) this.#lookAt(placeNear(this.#drawing, ...this.#pointOf(event)));
   };
   readonly #left = (event: PointerEvent): void => {
-    // A finger that is lifted leaves too, and then the reader wants to read.
-    if (event.pointerType !== "touch") this.#lookAt(undefined);
+    // A finger that is lifted leaves too, and then the reader wants to read. And the mouse has
+    // nothing to say about what the keys have chosen.
+    if (event.pointerType !== "touch" && !this.#isByKeys) this.#lookAt(undefined);
   };
   readonly #blurred = (): void => this.#lookAt(undefined);
 
@@ -360,6 +364,7 @@ export class CuttleChart extends CuttleElement {
     const next = placeAfter(drawing, this.active, event.key);
     if (!next) return;
     event.preventDefault();
+    this.#isByKeys = true;
     this.#lookAt(next);
   };
 

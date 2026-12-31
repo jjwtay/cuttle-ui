@@ -123,7 +123,7 @@ describe("what a reader does with a donut", () => {
   it("shows the part under the mouse in the middle, and stands out", async () => {
     const element = await make();
     const [, computer] = all(element, "slice");
-    computer?.dispatchEvent(new PointerEvent("pointerover", { bubbles: true }));
+    computer?.dispatchEvent(new PointerEvent("pointermove", { bubbles: true }));
     await rendered(element);
     expect(textsOf(element, "middle")).toEqual(["35 Computer"]);
     expect(textsOf(element, "slice-active")).toHaveLength(1);
@@ -136,7 +136,7 @@ describe("what a reader does with a donut", () => {
   it("does the same with its name in the legend", async () => {
     const element = await make();
     all(element, "legend-item")[2]?.dispatchEvent(
-      new PointerEvent("pointerover", { bubbles: true }),
+      new PointerEvent("pointermove", { bubbles: true }),
     );
     await rendered(element);
     expect(textsOf(element, "middle")).toEqual(["4 Tablet"]);
@@ -159,6 +159,27 @@ describe("what a reader does with a donut", () => {
     await userEvent.keyboard("{Escape}");
     await rendered(element);
     expect(textsOf(element, "middle")).toEqual(["100 Total"]);
+  });
+
+  it("keeps what the keys have chosen while the mouse lies still on it", async () => {
+    const element = await make();
+    await userEvent.hover(all(element, "legend-item")[0] as Element);
+    element.focus();
+    await userEvent.keyboard("{End}");
+    // What is under the mouse is another one now, without a move of the mouse.
+    element.style.marginTop = "30px";
+    await rendered(element);
+    await new Promise((done) => setTimeout(done, 200));
+    expect(textsOf(element, "middle")).toEqual(["3 Watch"]);
+  });
+
+  it("keeps showing a part after a finger is lifted", async () => {
+    const element = await make();
+    const finger = { bubbles: true, pointerType: "touch" };
+    all(element, "slice")[1]?.dispatchEvent(new PointerEvent("pointerdown", finger));
+    inside(element, '[part="base"]').dispatchEvent(new PointerEvent("pointerleave", finger));
+    await rendered(element);
+    expect(textsOf(element, "middle")).toEqual(["35 Computer"]);
   });
 
   it("tells the page which part is pressed, also with Enter", async () => {

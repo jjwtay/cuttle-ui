@@ -275,6 +275,19 @@ describe("the values of a chart", () => {
     expect(isShown(element, "tip")).toBe(false);
   });
 
+  it("stay when they came with the keys and the mouse goes away", async () => {
+    const element = await make();
+    await pointAt(element, { row: 0 });
+    plotOf(element).focus();
+    await userEvent.keyboard("{End}");
+    await pointAt(element, { row: 0, type: "pointerleave" });
+    expect(textsOf(element, "tip-title")).toEqual(["Mar"]);
+    // They go away with the focus.
+    plotOf(element).blur();
+    await rendered(element);
+    expect(isShown(element, "tip")).toBe(false);
+  });
+
   it("are one dot at a time in a chart with dots", async () => {
     const element = await make('shape="dots"', {
       rows: [
