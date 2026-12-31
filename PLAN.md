@@ -104,9 +104,10 @@ Done when reviewers who know Material and Tailwind well accept the result as "ve
 - The toolbar: tools at any side of a page, also as a skinny one. [Its plan](plans/bars.md) also has the extra small buttons and the skinny app bar
 - The color picker, with six designs, and the panel in it for a page. [Its plan](plans/color-picker.md) says how they work
 - The ribbon: tabs with groups of commands, that get smaller by themselves. [Its plan](plans/ribbon.md) also has the extra small fields
-- Only when someone asks: stepper, rating, carousel, floating action button, one-time code field, command palette
+- What a finger moves: buttons behind a row, pull to refresh, a sheet with some heights, a carousel, and a menu from the bottom. All of them also work with a mouse and a keyboard. [Their plan](plans/touch.md) says how
+- Only when someone asks: stepper, rating, floating action button, one-time code field, command palette
 - Not planned, because it is about making apps, and not about components: a guide or an example for apps on the home screen of a phone. Our components only keep working well in them
-- Not planned, because CSS or another component does it: grid, container, typography, transitions, aspect ratio, scroll area, and autocomplete, which is the searchable select of phase 2
+- Not planned, because CSS or another component does it: grid, container, typography, transitions (with [a guide](docs/page-transitions.md) for those between pages), aspect ratio, scroll area, and autocomplete, which is the searchable select of phase 2
 - Required framework themes:
   - Material 2 (Material UI's default look)
   - Material 3 (Google's current design)

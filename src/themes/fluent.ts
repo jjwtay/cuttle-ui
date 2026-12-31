@@ -76,6 +76,7 @@ import {
   toggleGroup,
 } from "./fluent/surfaces.js";
 import { derived, variables } from "./fluent/style.js";
+import { touch } from "./fluent/touch.js";
 import { vibrant } from "./vibrant.js";
 
 /** The theme for Fluent 2, the design of Microsoft. */
@@ -152,6 +153,7 @@ export const fluent: StyleTheme = {
     "time-picker": timePicker,
     "date-time-picker": dateTimePicker,
     "color-panel": colorPanel,
+    ...touch,
     "color-picker": colorPicker,
   }),
   colors: { light, dark, vibrant },

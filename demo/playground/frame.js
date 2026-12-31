@@ -27,6 +27,8 @@ const MODULES = {
   "cuttle-ribbon-tab": "ribbon",
   "cuttle-ribbon-group": "ribbon",
   "cuttle-ribbon-item": "ribbon",
+  "cuttle-swipe-action": "swipe",
+  "cuttle-carousel-item": "carousel",
 };
 const report = (message) => parent.postMessage(message, "*");
 

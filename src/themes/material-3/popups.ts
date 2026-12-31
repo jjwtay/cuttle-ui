@@ -1,6 +1,7 @@
 /** The popups of Material 3, from the tokens of `menu`, `plain-tooltip` and `dialog`. */
 import { ink, mix, space } from "../../internal/css.js";
 import { comboboxCss } from "../combobox.js";
+import { menuFromBottom } from "../touch.js";
 import { select as olderSelect } from "../material-2/popups.js";
 import { field } from "./forms.js";
 import { rippleCss } from "./ripple-css.js";
@@ -25,7 +26,7 @@ export const surface = `
 `;
 const itemText = `
     gap: ${space(12)};
-    min-height: 56px;
+    min-height: max(56px, var(--_least, 0px));
     padding: ${space(12)} ${space(16)};
     font-size: 1rem;
     line-height: 1.5rem;
@@ -61,7 +62,9 @@ export const option = `
   [part="base"]:not([data-multiple]) [part="mark"] { display: none; }
 `;
 /** For the menu. */
-export const menu = `${surface} [part="back"] { ${itemText} color: var(--cuttle-color-on-surface-muted); }`;
+export const menu = `${surface} [part="back"] { ${itemText} color: var(--cuttle-color-on-surface-muted); }
+  ${menuFromBottom("28px", itemText)}
+`;
 /** For an item of a menu. */
 export const menuItem = `
   ${item}

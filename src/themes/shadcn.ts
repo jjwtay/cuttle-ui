@@ -76,6 +76,7 @@ import {
   toggleGroup,
 } from "./shadcn/surfaces.js";
 import { derived, variables } from "./shadcn/style.js";
+import { touch } from "./shadcn/touch.js";
 import { vibrant } from "./vibrant.js";
 
 /** The theme for Tailwind. It looks like shadcn/ui, and does not need Tailwind itself. */
@@ -152,6 +153,7 @@ export const shadcn: StyleTheme = {
     "time-picker": timePicker,
     "date-time-picker": dateTimePicker,
     "color-panel": colorPanel,
+    ...touch,
     "color-picker": colorPicker,
   }),
   colors: { light, dark, vibrant },

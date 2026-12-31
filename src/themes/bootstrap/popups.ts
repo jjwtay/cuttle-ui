@@ -1,6 +1,7 @@
 /** The popups of Bootstrap: `dropdown-menu`, `tooltip` and `modal`. */
 import { ink, mix, space, strong } from "../../internal/css.js";
 import { comboboxCss } from "../combobox.js";
+import { menuFromBottom } from "../touch.js";
 import { field } from "./forms.js";
 
 const LINE = "var(--cuttle-border-width) solid var(--cuttle-color-border)";
@@ -16,6 +17,7 @@ export const surface = `
   }
 `;
 const itemText = `
+    min-height: var(--_least, 0px);
     gap: ${space(8)};
     padding: ${space(4)} ${space(16)};
     font-size: var(--cuttle-font-size-md);
@@ -60,7 +62,9 @@ export const option = `
   [data-selected]:not([data-multiple]) [part="mark"], [part="base"]:not([data-multiple]) [part="mark"] { display: none; }
 `;
 /** For the menu. */
-export const menu = `${surface} [part="back"] { ${itemText} color: var(--cuttle-color-on-surface-muted); }`;
+export const menu = `${surface} [part="back"] { ${itemText} color: var(--cuttle-color-on-surface-muted); }
+  ${menuFromBottom("var(--cuttle-radius-container)", itemText)}
+`;
 /** For an item of a menu. */
 export const menuItem = `
   ${item}

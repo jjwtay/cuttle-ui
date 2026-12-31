@@ -71,6 +71,11 @@ const PRESSED: Readonly<Partial<Record<ComponentName, string>>> = {
   toast: '[part="close"]:active',
   dialog: '[part="close"]:active',
   drawer: '[part="close"]:active',
+  menu: '[part="back"]:active, [part="cancel"]:active',
+  "swipe-action": '[part="base"]:enabled:active',
+  refresh: '[part="button"]:active',
+  sheet: '[part="close"]:active',
+  carousel: '[part~="arrow"]:enabled:active, [part~="dot"]:active',
 };
 
 /** Adds a pressed look to those: a layer of their text color, over whatever fill they have. */

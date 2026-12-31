@@ -54,7 +54,11 @@ const MORE: Readonly<Record<string, readonly string[]>> = {
   "date-range-picker": [
     `<cuttle-date-range-picker value="2026-12-24" end="2026-12-26"><cuttle-date-shortcut value="0" end="0">A</cuttle-date-shortcut></cuttle-date-range-picker>`,
   ],
+  carousel: [
+    `<cuttle-carousel><cuttle-carousel-item>A</cuttle-carousel-item><cuttle-carousel-item>B</cuttle-carousel-item></cuttle-carousel>`,
+  ],
   menu: [
+    `<cuttle-menu from-bottom="always"><cuttle-button slot="trigger">A</cuttle-button><cuttle-menu-item>B<cuttle-menu slot="submenu"><cuttle-menu-item>C</cuttle-menu-item></cuttle-menu></cuttle-menu-item></cuttle-menu>`,
     `<cuttle-menu submenus="replace"><cuttle-button slot="trigger">A</cuttle-button><cuttle-menu-item>B<cuttle-menu slot="submenu"><cuttle-menu-item>C</cuttle-menu-item></cuttle-menu></cuttle-menu-item></cuttle-menu>`,
   ],
   "menu-item": [
@@ -123,6 +127,11 @@ const collect = async (name: string): Promise<Record<"parts" | "slots" | "states
   for (const html of markupOf(name)) {
     const element = await mount(html, `cuttle-${name}`);
     look(element);
+    if (name === "carousel" && element.children.length > 1) {
+      // It has dots when it knows how wide everything is.
+      await vi.waitFor(() => inside(element, '[part~="dot"]'));
+      look(element);
+    }
     if (name === "player") {
       // Lists are not attributes.
       Object.assign(element, {

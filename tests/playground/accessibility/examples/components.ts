@@ -58,6 +58,28 @@ export const CONTENT: string = `
     <tbody><tr aria-selected="true"><td>Oslo</td><td>1</td></tr><tr><td>Bergen</td><td>2</td></tr></tbody>
   </table></cuttle-table>`;
 
+/** What a finger moves, with the buttons behind one row in view. */
+export const TOUCH: string = `
+  <cuttle-list label="Messages">${["swiped", "middle", "last"]
+    .map(
+      (id) => `<cuttle-swipe id="${id}" more-label="More for the ${id}">
+        <cuttle-list-item interactive>Mail<span slot="description">More</span></cuttle-list-item>
+        <cuttle-swipe-action slot="start" value="read" full-swipe>Read</cuttle-swipe-action>
+        ${INTENTS.map((intent) => `<cuttle-swipe-action slot="end" value="${intent}" intent="${intent}">${ICON}${intent}</cuttle-swipe-action>`).join("")}
+      </cuttle-swipe>`,
+    )
+    .join("")}</cuttle-list>
+  <cuttle-refresh loading><p style="height: 120px">News</p></cuttle-refresh>
+  <cuttle-carousel label="Places">
+    <cuttle-carousel-item><div style="height: 120px"></div><span slot="caption">Reine</span></cuttle-carousel-item>
+    <cuttle-carousel-item label="Senja"><p>Senja</p></cuttle-carousel-item></cuttle-carousel>
+  <cuttle-carousel several label="More places">${["A", "B", "C"].map((name) => `<cuttle-carousel-item label="${name}" style="width: 400px">${name}</cuttle-carousel-item>`).join("")}</cuttle-carousel>
+  <script type="module">
+    const row = document.querySelector("#swiped");
+    await row.updateComplete;
+    row.show("end");
+  </script>`;
+
 /** The components to find the way with, and the newer controls. */
 export const CONTROLS: string = `
   <cuttle-toolbar side="top" label="Text"><cuttle-button variant="text">Bold</cuttle-button>

@@ -121,6 +121,36 @@ export const menu = {
 </cuttle-menu>`,
     },
     {
+      title: "From the bottom of a phone",
+      text: "With from-bottom it comes from the bottom of the window, where a thumb reaches it: always, or only on a phone. Drag it down, press beside it, or press Cancel to leave it. Submenus take its place.",
+      height: 440,
+      width: 390,
+      code: `<cuttle-menu from-bottom="always">
+  <cuttle-button slot="trigger">More</cuttle-button>
+  <cuttle-menu-item value="copy">${icon("copy", "start")}Copy</cuttle-menu-item>
+  <cuttle-menu-item>
+    ${icon("mail", "start")}Share
+    <cuttle-menu slot="submenu">
+      <cuttle-menu-item>Mail</cuttle-menu-item>
+      <cuttle-menu-item>Copy the link</cuttle-menu-item>
+    </cuttle-menu>
+  </cuttle-menu-item>
+  <cuttle-menu-item value="delete" intent="danger">${icon("trash", "start")}Delete</cuttle-menu-item>
+</cuttle-menu>`,
+    },
+    {
+      title: "Hold something down",
+      text: "hold-for has the id of something that opens the menu too, when a finger or the mouse holds it for half a second. Not everybody can do that, so the menu keeps its button.",
+      height: 480,
+      width: 390,
+      code: `<img id="photo" src="./pictures/reine.svg" alt="Reine in the evening" style="width: 100%; border-radius: 8px" />
+<cuttle-menu from-bottom="always" hold-for="photo">
+  <cuttle-button slot="trigger" variant="text">More</cuttle-button>
+  <cuttle-menu-item value="copy">${icon("copy", "start")}Copy</cuttle-menu-item>
+  <cuttle-menu-item value="delete" intent="danger">${icon("trash", "start")}Delete</cuttle-menu-item>
+</cuttle-menu>`,
+    },
+    {
       title: "Submenus that open with a click",
       text: "With submenu-on, moving the mouse opens and closes nothing. Another click closes a submenu. Set it on the outermost menu.",
       height: 280,

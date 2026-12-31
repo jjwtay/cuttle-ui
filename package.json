@@ -41,6 +41,10 @@
     "./dist/card.js",
     "./dist/checkbox.js",
     "./dist/chip.js",
+    "./dist/carousel.js",
+    "./dist/refresh.js",
+    "./dist/sheet.js",
+    "./dist/swipe.js",
     "./dist/color-panel.js",
     "./dist/color-picker.js",
     "./dist/combobox.js",
@@ -88,6 +92,10 @@
     "./src/card.ts",
     "./src/checkbox.ts",
     "./src/chip.ts",
+    "./src/carousel.ts",
+    "./src/refresh.ts",
+    "./src/sheet.ts",
+    "./src/swipe.ts",
     "./src/color-panel.ts",
     "./src/color-picker.ts",
     "./src/combobox.ts",
@@ -172,6 +180,22 @@
     "./chip.js": {
       "types": "./dist/chip.d.ts",
       "import": "./dist/chip.js"
+    },
+    "./carousel.js": {
+      "types": "./dist/carousel.d.ts",
+      "import": "./dist/carousel.js"
+    },
+    "./refresh.js": {
+      "types": "./dist/refresh.d.ts",
+      "import": "./dist/refresh.js"
+    },
+    "./sheet.js": {
+      "types": "./dist/sheet.d.ts",
+      "import": "./dist/sheet.js"
+    },
+    "./swipe.js": {
+      "types": "./dist/swipe.d.ts",
+      "import": "./dist/swipe.js"
     },
     "./color-panel.js": {
       "types": "./dist/color-panel.d.ts",

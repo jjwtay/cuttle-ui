@@ -5,6 +5,12 @@ export const MENU: string = `<cuttle-menu open><cuttle-button slot="trigger">Edi
   <cuttle-menu-divider></cuttle-menu-divider>
   <cuttle-menu-item intent="danger">Delete</cuttle-menu-item></cuttle-menu>`;
 
+/** The same, where a thumb reaches it. */
+export const MENU_BELOW: string = MENU.replace("open", 'open from-bottom="always"');
+
+export const SHEET: string = `<cuttle-sheet open closable><span slot="title">Title</span>
+  <span slot="description">Description</span><cuttle-list label="Places"><cuttle-list-item interactive>Reine</cuttle-list-item></cuttle-list></cuttle-sheet>`;
+
 export const DIALOG: string = `<cuttle-dialog open closable><span slot="title">Title</span>
   <span slot="description">Description</span>Text
   <cuttle-button slot="actions" intent="primary">Save</cuttle-button></cuttle-dialog>`;

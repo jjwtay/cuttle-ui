@@ -1,6 +1,7 @@
 /** The popups of Fluent, from the styles of its menu, listbox, tooltip and dialog. */
 import { ink, space } from "../../internal/css.js";
 import { comboboxCss } from "../combobox.js";
+import { menuFromBottom } from "../touch.js";
 import { field } from "./forms.js";
 
 const HOVER = "var(--cuttle-color-neutral-hover)";
@@ -19,7 +20,7 @@ export const surface = `
 `;
 const itemText = `
     gap: ${space(4)};
-    min-height: 32px;
+    min-height: max(32px, var(--_least, 0px));
     padding: ${space(6)};
     border-radius: var(--cuttle-radius-control);
     font-size: var(--cuttle-font-size-md);
@@ -50,7 +51,9 @@ export const option = `
   [part="mark"] { order: -1; }
 `;
 /** For the menu. */
-export const menu = `${surface} [part="back"] { ${itemText} color: var(--cuttle-color-on-surface-muted); }`;
+export const menu = `${surface} [part="back"] { ${itemText} color: var(--cuttle-color-on-surface-muted); }
+  ${menuFromBottom("var(--cuttle-radius-container)", itemText)}
+`;
 /** For an item of a menu. */
 export const menuItem = `
   ${item}

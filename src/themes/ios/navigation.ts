@@ -30,7 +30,7 @@ export const list = `
 export const listItem = `
   [part="base"] { overflow: clip; padding-inline-end: ${space(16)}; ${text} }
   [part="action"] { gap: ${space(16)}; min-height: 52px; padding: ${space(14)} 0 ${space(14)} ${space(16)}; }
-  :host(:not(:first-of-type)) [part="text"]::before {
+  [part="text"]::before {
     position: absolute;
     top: 0;
     width: 100vw;
@@ -38,6 +38,8 @@ export const listItem = `
     background-color: var(--cuttle-color-border);
     content: "";
   }
+  /* In a row to swipe it is always the first one, so that says it. */
+  :host(:first-of-type) [part="text"]::before { height: var(--_row-line, 0px); }
   [part="description"] { display: block; font-size: var(--cuttle-font-size-sm); line-height: 1.25rem; }
   ::slotted(svg) { width: 26px; height: 26px; }
   ::slotted([slot="end"]) { margin-inline-start: ${space(8)}; }

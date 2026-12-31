@@ -1,5 +1,6 @@
 /** Opens an element above everything else, beside its anchor, until the reader leaves it. */
 import { animationsEnded } from "../animations.js";
+import { ignoreRelease } from "../pointer-drag.js";
 import { place } from "./position.js";
 import type { Align, Box, SafeEdges, Side } from "./position.js";
 
@@ -19,6 +20,8 @@ export interface PopupOptions {
   readonly matchWidth?: boolean;
   /** Whether it covers its anchor instead of being beside it. */
   readonly covers?: () => boolean;
+  /** Whether it is at the bottom of the window instead, with the page behind it out of reach. */
+  readonly fromBottom?: () => boolean;
   /** Whether a press outside it closes it. Default: true. */
   readonly closesOutside?: boolean;
   readonly dismiss: (reason: Dismissal) => void;
@@ -94,7 +97,10 @@ export class Popup {
       window.addEventListener(
         "pointerdown",
         (event) => {
-          if (!event.composedPath().includes(this.#options.host)) this.dismiss("outside");
+          if (event.composedPath().includes(this.#options.host)) return;
+          // The page behind it cannot be used, so this only closes it.
+          if (this.#options.fromBottom?.()) ignoreRelease();
+          this.dismiss("outside");
         },
         { signal, capture: true },
       );
@@ -119,8 +125,13 @@ export class Popup {
 
   /** Puts it beside its anchor again. */
   position(): void {
-    const { element, anchor, placement, matchWidth, covers } = this.#options;
+    const { element, anchor, placement, matchWidth, covers, fromBottom } = this.#options;
     const popup = element();
+    if (popup && fromBottom?.()) {
+      for (const name of ["left", "top", "min-width", "min-height", "max-height"])
+        popup.style.removeProperty(name);
+      return;
+    }
     const around = anchor()?.getBoundingClientRect();
     if (!popup || !around) return;
     const view = { width: document.documentElement.clientWidth, height: window.innerHeight };

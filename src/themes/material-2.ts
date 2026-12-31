@@ -76,6 +76,7 @@ import {
   toggleGroup,
 } from "./material-2/surfaces.js";
 import { derived, variables } from "./material-2/style.js";
+import { touch } from "./material-2/touch.js";
 import { vibrant } from "./vibrant.js";
 import { centeredRipple, pressRipple, ripple } from "./material-2/ripple.js";
 
@@ -153,6 +154,7 @@ export const material2: StyleTheme = {
     "time-picker": timePicker,
     "date-time-picker": dateTimePicker,
     "color-panel": colorPanel,
+    ...touch,
     "color-picker": colorPicker,
   }),
   behaviors: {

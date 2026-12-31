@@ -6,8 +6,8 @@ import { describe, it } from "vitest";
 import { problems } from "./axe.ts";
 import { useBrowser } from "./browser.ts";
 import { PLAYER, RIBBON, TAB_BAR } from "./examples/bars.ts";
-import { CONTENT, CONTROLS, EVERYTHING } from "./examples/components.ts";
-import { DIALOG, DRAWER, MENU } from "./examples/popups.ts";
+import { CONTENT, CONTROLS, EVERYTHING, TOUCH } from "./examples/components.ts";
+import { DIALOG, DRAWER, MENU, MENU_BELOW, SHEET } from "./examples/popups.ts";
 import { THEMES } from "./looks.ts";
 
 const show = useBrowser();
@@ -37,6 +37,9 @@ describe("the spacing of a theme", () => {
     "a drawer": DRAWER,
     "a dialog": DIALOG,
     "a menu": MENU,
+    "a menu from the bottom": MENU_BELOW,
+    "a sheet": SHEET,
+    "what a finger moves": TOUCH,
     "a tab bar": TAB_BAR,
     "the player": PLAYER,
     "the ribbon": RIBBON,

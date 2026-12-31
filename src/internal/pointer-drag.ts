@@ -30,7 +30,7 @@ export const ignoreClick = (): void => {
  * After a drag that was stopped, the pointer is still down, and letting it go is not a press either.
  * It can also be let go outside the window, so what is pressed next counts again.
  */
-const ignoreRelease = (): void => {
+export const ignoreRelease = (): void => {
   const waiting = new AbortController();
   const options = { capture: true, once: true, signal: waiting.signal };
   addEventListener("pointerup", ignoreClick, options);

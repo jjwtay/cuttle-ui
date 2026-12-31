@@ -1,6 +1,7 @@
 /** The popups of iOS 26: menus and dialogs made of glass. */
 import { ink, space } from "../../internal/css.js";
 import { comboboxCss } from "../combobox.js";
+import { menuFromBottom } from "../touch.js";
 import { field } from "./forms.js";
 import { glass, solidGlass } from "./glass.js";
 
@@ -21,7 +22,7 @@ export const surface = `
 `;
 const itemText = `
     gap: ${space(12)};
-    min-height: 44px;
+    min-height: max(44px, var(--_least, 0px));
     padding: ${space(8)} ${space(14)};
     border-radius: 18px;
     font-size: var(--cuttle-font-size-md);
@@ -47,7 +48,16 @@ export const combobox = comboboxCss({
 /** For a choice in the select. The mark is before the text. */
 export const option = `${item} [part="base"][data-current] { background-color: ${HOVER}; }`;
 /** For the menu. */
-export const menu = `${surface} [part="back"] { ${itemText} }`;
+export const menu = `${surface} [part="back"] { ${itemText} }
+  ${menuFromBottom("0px", itemText)}
+  /* Two pieces of glass, and Cancel is the lower one. */
+  [part="popup"][data-from-bottom] { padding-inline: ${space(8)}; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  [part="panel"], [part="cancel"] { border-radius: 28px; ${glass("88%")} }
+  [part="panel"] { padding: ${space(4)} ${space(8)} ${space(10)}; }
+  [part="cancel"] { min-height: 56px; margin-block: ${space(8)}; border-top: 0; }
+  ${solidGlass('[part="panel"], [part="cancel"]')}
+
+`;
 /** For an item of a menu. */
 export const menuItem = `
   ${item}

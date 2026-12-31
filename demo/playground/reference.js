@@ -455,6 +455,12 @@ export const REFERENCE = {
         "beside, replace",
         "Where submenus go: beside their item, or in the place of their menu. On a phone, and without room, they always take its place. Set it on the outermost menu. Default: beside",
       ],
+      "from-bottom": [
+        "never, phone, always",
+        "Whether it comes from the bottom of the window. Set it on the outermost menu. Default: never",
+      ],
+      "cancel-label": ["text", "The button that leaves a menu from the bottom. Default: Cancel"],
+      "hold-for": ["an id", "Something that opens it too when the reader holds it down"],
     },
     events: {
       "cuttle-select":
@@ -467,6 +473,9 @@ export const REFERENCE = {
     parts: parts("popup", {
       back: "The first item of a submenu that takes the place of its menu",
       "back-icon": "The icon in it",
+      panel: "Around the items of a menu from the bottom",
+      grip: "The short line at the top of it",
+      cancel: "The button that leaves it",
     }),
   },
   "cuttle-menu-item": {
@@ -1194,6 +1203,131 @@ export const REFERENCE = {
     parts: parts(
       "base, scrim, panel, header, title, description, close, close-icon, content, actions",
     ),
+  },
+  "cuttle-swipe": {
+    attributes: {
+      "more-label": ["text", "The name of the button with the three dots. Default: More"],
+      "own-menu": [YES, "Has no three dots, because the page offers the same in another way"],
+      mouse: [YES, "A mouse can drag it too. It cannot select the text in it then"],
+      disabled: [YES, "Cannot be swiped, and has no menu"],
+    },
+    events: {
+      "cuttle-select":
+        "When one of its buttons is chosen, also from the menu. detail.value says which. preventDefault() keeps the row as it is",
+      "cuttle-closed": "When a button with removes has taken the row away. detail.value says which",
+    },
+    slots: {
+      default: "The row",
+      start: "The buttons that show when it goes to the right",
+      end: "The buttons that show when it goes to the left",
+      ...icons("more-icon"),
+    },
+    parts: parts("base", {
+      row: "What moves",
+      content: "Around your row, without the three dots",
+      actions: "Around the buttons of each side",
+      "actions-start": "Also around those at the start",
+      "actions-end": "Also around those at the end",
+      menu: "The menu with the same buttons. Its popup is menu-popup",
+      more: "The button with the three dots. Its base is more-base",
+      "more-icon": "The three dots",
+    }),
+  },
+  "cuttle-swipe-action": {
+    attributes: {
+      value: ["text", "What the event says"],
+      ...intent("neutral"),
+      "full-swipe": [
+        YES,
+        "Happens at once when the row is swiped all the way. For one button of a side",
+      ],
+      removes: [YES, "The row goes away after it"],
+      ...disabled,
+    },
+    events: { "cuttle-select": "When it is chosen. It bubbles, so listen on the row or the list" },
+    slots: { ...LABEL, ...ICON },
+    states: states("disabled"),
+    parts: parts("base"),
+  },
+  "cuttle-refresh": {
+    attributes: {
+      loading: [YES, "Whether it loads. Pulling sets it, and your app takes it away"],
+      disabled: [YES, "Cannot be pulled"],
+      mouse: [YES, "A mouse can drag it too. It cannot select the text in it then"],
+      label: ["text", "The name of the button for the keyboard. Default: Refresh"],
+      "loading-label": ["text", "What a screen reader hears while it loads. Default: Loading"],
+      "updated-label": ["text", "What a screen reader hears after it. Default: Updated"],
+    },
+    events: {
+      "cuttle-refresh":
+        "When the reader wants to load again. Set loading to false when that is done",
+    },
+    slots: { default: "The content", ...icons("icon") },
+    states: states("loading"),
+    parts: parts("base, content", {
+      sign: "Around the circle",
+      circle: "What comes down from the top",
+      icon: "The arrow in it",
+      button: "The button for the keyboard. It only shows when it has the focus",
+      status: "What a screen reader hears. It does not show",
+    }),
+  },
+  "cuttle-sheet": {
+    attributes: {
+      open: [YES, "Whether it is shown. The methods show() and close() do the same"],
+      stops: [
+        "20 50 95",
+        "The heights that it stops at, from low to high: percentages, or pixels such as 96px",
+      ],
+      height: ["50", "The one of them that it is at. Default: the second"],
+      closable: [YES, "The reader can close it: with a cross, Escape, or by dragging it down"],
+      "close-label": ["text", "The name of the cross. Default: Close"],
+      "handle-label": ["text", "The name of the handle. Default: Height"],
+      label: ["text", "Its name, when it has no title"],
+    },
+    events: {
+      change: "When the reader has put it at another height",
+      "cuttle-open": "When it opens",
+      "cuttle-close":
+        "When the reader wants to close it. detail.reason is drag, escape or button. preventDefault() keeps it open",
+      "cuttle-closed": "When it is gone",
+    },
+    slots: {
+      default: "The content",
+      title: "The title",
+      description: "A short text under the title",
+      ...icons("close-icon"),
+    },
+    states: states("open"),
+    parts: parts("base, header, title, description, close, close-icon, content", {
+      handle: "The button at the top that changes its height",
+      grip: "The short line in it",
+    }),
+  },
+  "cuttle-carousel": {
+    attributes: {
+      label: ["text", "Its name for a screen reader"],
+      index: ["number", "Which place it is at. The first is 0"],
+      several: [YES, "Shows more than one. Give the items a width"],
+      "previous-label": ["text", "The name of the arrow to the one before. Default: Previous"],
+      "next-label": ["text", "The name of the arrow to the one after. Default: Next"],
+    },
+    events: { change: "When the reader has gone to another one" },
+    slots: { default: "The items", ...icons("previous-icon, next-icon") },
+    parts: parts("base, previous, next, previous-icon, next-icon", {
+      view: "Around the items and the arrows",
+      track: "What scrolls",
+      arrow: "Both arrows",
+      dots: "Around the dots",
+      dot: "Every dot, which is a button",
+      "dot-current": "Also on the dot of what shows now",
+      mark: "What shows of a dot",
+    }),
+  },
+  "cuttle-carousel-item": {
+    attributes: { label: ["text", "The name of its dot. Default: its caption, or its number"] },
+    slots: { default: "The content", caption: "A text over the lower edge" },
+    parts: parts("base", { caption: "Around that text" }),
   },
   "cuttle-popover": {
     attributes: {

@@ -64,7 +64,12 @@ export abstract class Row extends CuttleElement {
     super();
     this.href = "";
     this.disabled = false;
-    this.internals.role = "listitem";
+  }
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    // A row to swipe is the item of the list, and what is in it is not another one.
+    this.internals.role = this.parentElement?.localName === "cuttle-swipe" ? null : "listitem";
   }
 
   /** Whether it is a button when it is not a link. */

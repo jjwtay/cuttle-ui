@@ -18,11 +18,11 @@ One report for each problem is easiest to follow. Small things are welcome.
 
 ## Splitting the work
 
-One framework for each person works best: someone who uses it every day sees what others miss. A framework takes the 47 components in two colors.
+One framework for each person works best: someone who uses it every day sees what others miss. A framework takes the 51 components in two colors.
 
 These need only one person each, in any theme:
 
-- **A phone:** the menus, selects, dialogs, drawers, sliders, and the date, period, time, date and time, and color pickers, by touch
+- **A phone:** the menus, selects, dialogs, drawers, sliders, and the date, period, time, date and time, and color pickers, by touch. Then everything under **Touch**, and the menus that come from the bottom
 - **A screen reader:** see below
 - **High contrast on Windows:** see below
 - **`vibrant` and 3D (custom):** these are our own, so the question is whether they look good
@@ -43,6 +43,7 @@ Please do not report these, unless they look bad:
 - **A color** is chosen in the same way in every theme, with an area as the standard. Only the corners differ. A page can choose another design.
 - **The tab bar** always shows the text of every tab. In Material 2 only the current one has it, unless the app asks for all.
 - **The toolbar at a side** is our own in Bootstrap and iOS. In Material 3 it is the floating one, which the library for the web does not have.
+- **What a finger moves** is almost the same in every theme, because few of the frameworks have it: the swiped rows, the sheet, the carousel, pulling to load again, and a menu from the bottom.
 - **The player** has no original anywhere. It is made from the buttons, the fields, the menus and the slider of each framework.
 - **The ribbon** has no original on the web. It is made from the tabs, the buttons and the surfaces of each framework.
 - **Letters in a gray avatar** are dark in Material 2, where the original has white ones that are hard to read.
@@ -67,6 +68,9 @@ Automatic tests cover contrast, names and roles, but they do not replace a perso
 - Does a player say its time in words on its three sliders, is it quiet while it plays, and do you hear the time when it pauses?
 - In a ribbon, do you hear the name of a group when you go into it, and the name of a command that only shows an icon? Is it clear that a group has become one button?
 - Does a tab bar say which page you are on, and what its numbers and dots mean?
+- In a list with rows to swipe, is each row read once, and do you find the button with the three dots?
+- Do you hear that a list loads again, and when it is done?
+- Does a carousel say its name, and which of its pictures is there?
 - Do you hear when a data grid is loading rows from a server, how many there are, and what went wrong?
 - Does Alt with the left arrow on a header of a data grid make a column narrower, without the browser going back a page?
 - Does Alt with Shift and an arrow on a header move the column, and do you hear its new place?
@@ -77,6 +81,9 @@ Automatic tests cover contrast, names and roles, but they do not replace a perso
 - Is anything under the clock, or under the line at the bottom, such as a drawer, a toast or an open list?
 - Does it still fit when the keyboard is open, and when you turn the phone on its side?
 - Is the tab bar at the bottom again after you typed in a field and closed the keyboard? In iOS 26 some pages had their bars in the wrong place then.
+- Do rows, sheets, the carousel and a pulled list follow your finger smoothly, and does the page still scroll when you start on them?
+- Does swiping a row from the edge of the screen go back a page instead? Then we need more room there.
+- Does holding a picture down open our menu, and not the one of the phone?
 - With the theme iOS: does it look like the other apps on your phone, and does it scroll smoothly with a menu or a dialog of glass open?
 
 **With high contrast on Windows** (Settings > Accessibility > Contrast themes):

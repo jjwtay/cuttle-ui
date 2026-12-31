@@ -74,6 +74,12 @@ export const COMPONENT_NAMES = [
   "ribbon-tab",
   "ribbon-group",
   "ribbon-item",
+  "swipe",
+  "swipe-action",
+  "refresh",
+  "sheet",
+  "carousel",
+  "carousel-item",
 ] as const;
 
 /** What a behavior gets to work with. */
