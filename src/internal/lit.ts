@@ -7,7 +7,9 @@ import {
   LitElement as OriginalLitElement,
   nothing as litNothing,
   render as litRender,
+  svg as litSvg,
 } from "lit";
+import { guard as litGuard } from "lit/directives/guard.js";
 import { live as litLive } from "lit/directives/live.js";
 
 /** How one reactive property behaves. */
@@ -51,6 +53,10 @@ export const LitElement: typeof LitElementShape =
 export const html: (strings: TemplateStringsArray, ...values: readonly unknown[]) => unknown =
   litHtml;
 
+/** Makes a template for a part of an `<svg>`. */
+export const svg: (strings: TemplateStringsArray, ...values: readonly unknown[]) => unknown =
+  litSvg;
+
 /** Renders in an element that a component manages by itself. */
 export const render: (template: unknown, container: HTMLElement) => void = (
   template,
@@ -64,3 +70,7 @@ export const nothing: unknown = litNothing;
 
 /** Sets a property when the element has another value, also when a reader changed it. */
 export const live: (value: unknown) => unknown = litLive;
+
+/** Only makes a template again when one of these values is another one. */
+export const guard = (values: readonly unknown[], template: () => unknown): unknown =>
+  litGuard([...values], template);

@@ -5,6 +5,7 @@ import process from "node:process";
 import { describe, it } from "vitest";
 
 import { useBrowser } from "./browser.ts";
+import { CHARTS, chartOf, donutOf } from "./examples/charts.ts";
 import { PLAYER, TAB_BAR } from "./examples/bars.ts";
 import { CONTENT, CONTROLS, EVERYTHING, TOUCH } from "./examples/components.ts";
 import { SHEET, TIMES } from "./examples/popups.ts";
@@ -98,6 +99,31 @@ const PAIRS = {
     `<cuttle-ribbon-item disabled>A</cuttle-ribbon-item>`,
   ],
   "a skeleton": ["<div></div>", "<cuttle-skeleton></cuttle-skeleton>"],
+  "a meter": [
+    `<cuttle-meter value="20"><i slot="value">A</i></cuttle-meter>`,
+    `<cuttle-meter value="80"><i slot="value">A</i></cuttle-meter>`,
+  ],
+  "the arc of a meter": [
+    `<cuttle-meter shape="arc" size="small" value="20"><i slot="value">A</i></cuttle-meter>`,
+    `<cuttle-meter shape="arc" size="small" value="80"><i slot="value">A</i></cuttle-meter>`,
+  ],
+  "a sparkline": ["<div></div>", `<cuttle-sparkline values="1 3 2"></cuttle-sparkline>`],
+  "the bars of a sparkline": [
+    `<cuttle-sparkline shape="bars" values="1 3 0"></cuttle-sparkline>`,
+    `<cuttle-sparkline shape="bars" values="1 3 2"></cuttle-sparkline>`,
+  ],
+  "a chart": [
+    `<div style="margin-top: -90px">${chartOf("few", `shape="bars"`, `rows: [{ a: 1, b: 9 }]`)}</div>`,
+    `<div style="margin-top: -90px">${chartOf("many", `shape="bars"`, `rows: [{ a: 1, b: 2 }]`)}</div>`,
+  ],
+  "a donut": [
+    `<div style="margin-top: -90px">${donutOf("half", "", `segments: [{ label: "", value: 1 }]`)}</div>`,
+    `<div style="margin-top: -90px">${donutOf("whole", "", `segments: [{ label: "", value: 1 }, { label: "", value: 1 }]`)}</div>`,
+  ],
+  "a hidden series of a chart": [
+    `<div style="margin-top: -30px">${chartOf("all", "", "")}</div>`,
+    `<div style="margin-top: -30px">${chartOf("some", "", `hiddenSeries: ["web"]`)}</div>`,
+  ],
   "a divider": ["<div></div>", "<cuttle-divider></cuttle-divider>"],
   "an avatar": ["<span>A</span>", `<cuttle-avatar name="A"></cuttle-avatar>`],
   "a chosen table row": [
@@ -140,13 +166,16 @@ describe.concurrent.each(Object.keys(THEMES))("high contrast mode in %s", (theme
   });
 
   it("shows the keyboard focus on every control", async ({ expect: check }) => {
-    const page = await show(EVERYTHING + CONTROLS + CONTENT + TAB_BAR + PLAYER + TOUCH + SHEET, {
-      theme,
-      forced: true,
-    });
+    const page = await show(
+      EVERYTHING + CONTROLS + CONTENT + TAB_BAR + PLAYER + TOUCH + SHEET + CHARTS,
+      {
+        theme,
+        forced: true,
+      },
+    );
     const missing = await page.evaluate(async () => {
       const names =
-        "button checkbox switch text-field textarea select combobox tab toggle slider file-field date-picker date-range-picker time-picker date-time-picker color-picker color-panel calendar pagination breadcrumb-item nav-item tab-bar-item accordion-item tree-item data-grid chip[selectable] list-item[href] swipe-action[slot=end] carousel sheet refresh".split(
+        "button checkbox switch text-field textarea select combobox tab toggle slider file-field date-picker date-range-picker time-picker date-time-picker color-picker color-panel calendar pagination breadcrumb-item nav-item tab-bar-item accordion-item tree-item data-grid chip[selectable] list-item[href] swipe-action[slot=end] carousel sheet refresh chart donut".split(
           " ",
         );
       const without: string[] = [];

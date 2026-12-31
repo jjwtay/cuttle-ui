@@ -15,6 +15,7 @@ import type { CuttleButtonGroup } from "./button-group.js";
 import type { CuttleCalendar } from "./calendar.js";
 import type { CuttleCard } from "./card.js";
 import type { CuttleCarousel, CuttleCarouselItem } from "./carousel.js";
+import type { ChartClickDetail, CuttleChart } from "./chart.js";
 import type { CuttleCheckbox } from "./checkbox.js";
 import type { CuttleChip } from "./chip.js";
 import type { CuttleColorPanel } from "./color-panel.js";
@@ -38,10 +39,12 @@ import type { CuttleDateRangePicker, CuttleDateShortcut } from "./date-range-pic
 import type { CuttleDateTimePicker } from "./date-time-picker.js";
 import type { CuttleDialog, DialogCloseReason } from "./dialog.js";
 import type { CuttleDivider } from "./divider.js";
+import type { CuttleDonut, DonutClickDetail } from "./donut.js";
 import type { CuttleDrawer } from "./drawer.js";
 import type { CuttleFileField, FileRejectDetail } from "./file-field.js";
 import type { CuttleList, CuttleListItem } from "./list.js";
 import type { CuttleMenu, CuttleMenuDivider, CuttleMenuGroup, CuttleMenuItem } from "./menu.js";
+import type { CuttleMeter } from "./meter.js";
 import type { CuttleNav, CuttleNavGroup, CuttleNavItem } from "./nav.js";
 import type { CuttlePagination } from "./pagination.js";
 import type { CuttlePlayer, PlayerPeriodDetail, PlayerTimeDetail } from "./player.js";
@@ -60,6 +63,7 @@ import type {
 } from "./ribbon.js";
 import type { CuttleSheet, SheetCloseReason } from "./sheet.js";
 import type { CuttleSkeleton } from "./skeleton.js";
+import type { CuttleSparkline } from "./sparkline.js";
 import type { CuttleSlider } from "./slider.js";
 import type { CuttleSwipe, CuttleSwipeAction, SwipeSelectDetail } from "./swipe.js";
 import type { CuttleSwitch } from "./switch.js";
@@ -125,6 +129,12 @@ interface RibbonGroupEvents extends OpenEvents {
 interface TreeEvents extends Closing<TreeToggleDetail> {
   "oncuttle-open": (event: CustomEvent<TreeToggleDetail>) => void;
   "oncuttle-load": (event: CustomEvent<TreeLoadDetail>) => void;
+}
+interface ChartEvents {
+  "oncuttle-click": (event: CustomEvent<ChartClickDetail>) => void;
+}
+interface DonutEvents {
+  "oncuttle-click": (event: CustomEvent<DonutClickDetail>) => void;
 }
 interface GridEvents {
   "oncuttle-click": (event: CustomEvent<GridClickDetail>) => void;
@@ -348,6 +358,59 @@ declare module "react" {
         "large" | "active" | "disabled" | "description"
       >;
       "cuttle-skeleton": Props<CuttleSkeleton, "shape">;
+      "cuttle-chart": Props<
+        CuttleChart,
+        | "label"
+        | "shape"
+        | "x"
+        | "xType"
+        | "xLabel"
+        | "stacked"
+        | "horizontal"
+        | "smooth"
+        | "names"
+        | "patterns"
+        | "table"
+        | "locale"
+        | "timeZone"
+        | "rows"
+        | "series"
+        | "targets"
+        | "hiddenSeries"
+        | "format"
+        | "xFormat"
+        | "from"
+        | "time"
+        | "labels",
+        ChartEvents
+      >;
+      "cuttle-donut": Props<
+        CuttleDonut,
+        "label" | "shape" | "otherBelow" | "patterns" | "locale" | "segments" | "format" | "labels",
+        DonutEvents
+      >;
+      "cuttle-meter": Props<
+        CuttleMeter,
+        | "label"
+        | "shape"
+        | "value"
+        | "min"
+        | "max"
+        | "shows"
+        | "unit"
+        | "intent"
+        | "size"
+        | "patterns"
+        | "locale"
+        | "limits"
+        | "segments"
+        | "format"
+        | "labels"
+      >;
+      "cuttle-sparkline": Props<
+        CuttleSparkline,
+        "shape" | "values" | "label" | "locale" | "format" | "labels"
+      >;
       "cuttle-slider": Props<
         CuttleSlider,
         | FormName

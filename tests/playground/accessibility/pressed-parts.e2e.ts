@@ -4,6 +4,7 @@ import { expect, it } from "vitest";
 
 import { useBrowser } from "./browser.ts";
 import { TAB_BAR } from "./examples/bars.ts";
+import { CHARTS } from "./examples/charts.ts";
 import { TOUCH } from "./examples/components.ts";
 import { CHOICE } from "./examples/grids.ts";
 import { MENU_BELOW, SHEET } from "./examples/popups.ts";
@@ -23,7 +24,7 @@ it.concurrent.each(Object.keys(THEMES))(
       <cuttle-chip removable>Chip</cuttle-chip>
       <cuttle-tree><cuttle-tree-item lazy open error="No">Row</cuttle-tree-item></cuttle-tree>
       <cuttle-alert closable>Text</cuttle-alert>${CHOICE}
-      <cuttle-data-grid id="failed" server error="No" style="height: 90px"></cuttle-data-grid>`,
+      <cuttle-data-grid id="failed" server error="No" style="height: 90px"></cuttle-data-grid>${CHARTS}`,
       { theme, color: "light" },
     );
     for (const selector of [
@@ -43,6 +44,7 @@ it.concurrent.each(Object.keys(THEMES))(
       "cuttle-data-grid [part=checkbox] >> nth=1",
       "cuttle-grid-header [data-filtered] [part=filter]",
       "#failed [part=retry]",
+      "#bars [part=legend-item] >> nth=0",
     ]) {
       const part = page.locator(selector);
       const shadow = (): Promise<string> =>

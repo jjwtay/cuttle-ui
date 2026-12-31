@@ -81,4 +81,5 @@ export const vibrant: string = colorTheme({
   tintScale: 1,
   hoverToward: "black",
   fieldFill: "transparent",
+  series: ["#7c3aed", "#00a846", "#0289f4", "#c48800", "#a50754", "#bc4d00", "#00a5a6", "#f65c54"],
 });

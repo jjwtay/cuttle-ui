@@ -40,6 +40,7 @@ const PAIRS: readonly (readonly [front: string, back: string, atLeast: number])[
   ["on-surface", "surface", 4.5],
   ["on-surface", "surface-raised", 4.5],
   ["on-surface-muted", "surface", 4.5],
+  ...[1, 2, 3, 4, 5, 6, 7, 8].map((number) => [`series-${number}`, "surface", 3] as const),
   ...INTENTS.flatMap(
     (intent) =>
       [

@@ -76,6 +76,10 @@ const MORE: Readonly<Record<string, readonly string[]>> = {
   "ribbon-group": [`<cuttle-ribbon-group label="A" more-label="B">C</cuttle-ribbon-group>`],
   "ribbon-item": [`<cuttle-ribbon-item aria-haspopup="menu">A</cuttle-ribbon-item>`],
   slider: [`<cuttle-slider value="1" end="4"></cuttle-slider>`],
+  sparkline: [
+    `<cuttle-sparkline shape="area" values="1 2"></cuttle-sparkline>`,
+    `<cuttle-sparkline shape="bars" values="1 2"></cuttle-sparkline>`,
+  ],
   tab: [`<cuttle-tabs><cuttle-tab value="a">A</cuttle-tab></cuttle-tabs>`],
   toggle: [
     `<cuttle-toggle-group value="a"><cuttle-toggle value="a">A</cuttle-toggle></cuttle-toggle-group>`,
@@ -151,6 +155,56 @@ const collect = async (name: string): Promise<Record<"parts" | "slots" | "states
       await rendered(element);
       look(element);
       element.remove();
+    }
+    if (name === "chart") {
+      // Rows are not an attribute. This looks at everything that a chart can draw.
+      const rows = [
+        { at: 1, a: 1, b: 2, c: 3 },
+        { at: 2, a: 2, b: 3, c: 1 },
+      ];
+      const series = ["a", "b"].map((key) => ({ key }));
+      const settings = [
+        { rows, table: false, targets: [{ value: 2, label: "A" }], x: "at" },
+        { series, shape: "line", names: "lines" },
+        { shape: "area", names: "legend" },
+        { shape: "dots" },
+        { shape: "bars" },
+        { shape: "line", time: 1.5 },
+        { table: true },
+      ];
+      for (const one of settings) {
+        Object.assign(element, one);
+        await rendered(element);
+        if (!Reflect.get(element, "table"))
+          await vi.waitFor(() => inside(element, '[part="plot"]'));
+        element.focus();
+        element.shadowRoot
+          ?.querySelector('[part="plot"]')
+          ?.dispatchEvent(new KeyboardEvent("keydown", { key: "End", cancelable: true }));
+        await rendered(element);
+        look(element);
+      }
+    }
+    if (name === "donut") {
+      Object.assign(element, { segments: [{ label: "A", value: 1 }], label: "A" });
+      await rendered(element);
+      element.focus();
+      element.shadowRoot
+        ?.querySelector('[part="plot"]')
+        ?.dispatchEvent(new KeyboardEvent("keydown", { key: "End", cancelable: true }));
+      await rendered(element);
+      look(element);
+      Reflect.set(element, "active", undefined);
+      await rendered(element);
+      look(element);
+    }
+    if (name === "meter") {
+      Object.assign(element, { value: 80, limits: [{ from: 50, label: "A" }] });
+      await rendered(element);
+      look(element);
+      Object.assign(element, { segments: [{ label: "A", value: 80 }] });
+      await rendered(element);
+      look(element);
     }
     if (name === "grid-header") {
       // The grid gives it this.

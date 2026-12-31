@@ -25,6 +25,8 @@
 
 ## A chart and a table that follow
 
+Our own [chart](./charts.md#with-the-player) follows it with two lines of code. This is how to do it with a drawing of your own.
+
 While it plays, `cuttle-time` comes once for each frame, about 60 times in a second. Do little then: draw the chart once, and only move what covers it.
 
 ```html

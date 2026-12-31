@@ -43,6 +43,8 @@ export const CONTENT: string = `
   ).join("")}
   <cuttle-chip selectable>Fruit</cuttle-chip>
   <cuttle-divider>or</cuttle-divider><cuttle-avatar></cuttle-avatar><cuttle-skeleton></cuttle-skeleton>
+  <cuttle-meter label="A" value="40"></cuttle-meter><cuttle-meter shape="arc" label="B" value="40" intent="warning"><i slot="state">C</i></cuttle-meter><cuttle-meter label="D"></cuttle-meter>
+  <cuttle-sparkline shape="area" label="A" values="1 3 2"></cuttle-sparkline><cuttle-sparkline shape="bars" label="B" values="1 3 2"></cuttle-sparkline>
   <cuttle-accordion>
     <cuttle-accordion-item open>${ICON}<span slot="title">Delivery</span>Text</cuttle-accordion-item>
     <cuttle-accordion-item><span slot="title">Returns</span>Text</cuttle-accordion-item>

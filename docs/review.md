@@ -18,7 +18,7 @@ One report for each problem is easiest to follow. Small things are welcome.
 
 ## Splitting the work
 
-One framework for each person works best: someone who uses it every day sees what others miss. A framework takes the 51 components in two colors.
+One framework for each person works best: someone who uses it every day sees what others miss. A framework takes the 55 components in two colors.
 
 These need only one person each, in any theme:
 
@@ -69,6 +69,9 @@ Automatic tests cover contrast, names and roles, but they do not replace a perso
 - In a ribbon, do you hear the name of a group when you go into it, and the name of a command that only shows an icon? Is it clear that a group has become one button?
 - Does a tab bar say which page you are on, and what its numbers and dots mean?
 - In a list with rows to swipe, is each row read once, and do you find the button with the three dots?
+- In a chart, do the arrow keys go from row to row, and do you hear what the row is about and all its values? Is it clear that the button at the top shows a table?
+- In a donut, do the arrow keys go from part to part, with the value and the share of each? Do you find the same in the legend?
+- Do a meter and a sparkline say what they show in one sentence?
 - Do you hear that a list loads again, and when it is done?
 - Does a carousel say its name, and which of its pictures is there?
 - Do you hear when a data grid is loading rows from a server, how many there are, and what went wrong?

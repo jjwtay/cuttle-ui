@@ -1,5 +1,5 @@
 /** Checks a color theme that comes from outside: a file, or what the browser kept. */
-import { BASICS, INTENTS, nameOf } from "./colors.js";
+import { BASICS, INTENTS, nameOf, seriesOn } from "./colors.js";
 import { labelOf, OTHER_LABELS } from "./names.js";
 
 const MOST_LETTERS = 100_000;
@@ -30,7 +30,9 @@ export const checkTheme = (value) => {
     return { problem: "This file is from a newer version. Reload the page, and try again." };
   if (value.scheme !== "light" && value.scheme !== "dark")
     return { problem: 'The scheme has to be "light" or "dark".' };
-  const colors = Object(value.colors);
+  const given = Object(value.colors);
+  // A file from before there were colors for series gets ours.
+  const colors = HEX.test(given.surface) ? { ...seriesOn(given.surface), ...given } : given;
   const wrong = Object.entries(RULES)
     .filter(([name, rule]) => {
       const color = Object.hasOwn(colors, name) ? colors[name] : undefined;

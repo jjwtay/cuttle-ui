@@ -46,7 +46,8 @@ if (process.argv[1] === import.meta.filename) {
   const roboto = [400, 500].map(
     (weight) => `node_modules/@fontsource/roboto/files/roboto-latin-${weight}-normal.woff2`,
   );
-  const modules = [...modulesIn(await read("demo/playground/index.html")), ...roboto];
+  const pages = ["index.html", "needs.js"].map((name) => read(`demo/playground/${name}`));
+  const modules = [...modulesIn((await Promise.all(pages)).join("\n")), ...roboto];
   const styles = modulesIn(await read(`${ORIGINALS}/src/main.jsx`)).map(
     (path) => `${ORIGINALS}/${path}`,
   );

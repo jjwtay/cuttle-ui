@@ -1,8 +1,10 @@
 /** The menu of the components: groups that open and close, and a field to find one. */
+import "cuttle-ui/badge.js";
 import "cuttle-ui/nav.js";
 import "cuttle-ui/text-field.js";
 
 import { CATEGORIES, COMPONENTS } from "./examples.js";
+import { needsBadge } from "./needs.js";
 
 /** One line in a menu. */
 export const navItem = (text, href) => {
@@ -16,9 +18,10 @@ const makeGroup = (category) => {
   const group = document.createElement("cuttle-nav-group");
   group.label = category;
   group.collapsible = true;
-  for (const { name, title } of COMPONENTS.filter((one) => one.category === category)) {
+  for (const { name, title, needs } of COMPONENTS.filter((one) => one.category === category)) {
     const item = navItem(title, "");
     item.dataset.name = name;
+    if (needs) item.append(" ", needsBadge());
     group.append(item);
   }
   return group;

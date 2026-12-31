@@ -39,6 +39,7 @@
     "./dist/button-group.js",
     "./dist/calendar.js",
     "./dist/card.js",
+    "./dist/chart.js",
     "./dist/checkbox.js",
     "./dist/chip.js",
     "./dist/carousel.js",
@@ -54,10 +55,12 @@
     "./dist/date-time-picker.js",
     "./dist/dialog.js",
     "./dist/divider.js",
+    "./dist/donut.js",
     "./dist/drawer.js",
     "./dist/file-field.js",
     "./dist/list.js",
     "./dist/menu.js",
+    "./dist/meter.js",
     "./dist/nav.js",
     "./dist/pagination.js",
     "./dist/player.js",
@@ -67,6 +70,7 @@
     "./dist/select.js",
     "./dist/skeleton.js",
     "./dist/slider.js",
+    "./dist/sparkline.js",
     "./dist/switch.js",
     "./dist/tab-bar.js",
     "./dist/table.js",
@@ -90,6 +94,7 @@
     "./src/button-group.ts",
     "./src/calendar.ts",
     "./src/card.ts",
+    "./src/chart.ts",
     "./src/checkbox.ts",
     "./src/chip.ts",
     "./src/carousel.ts",
@@ -105,10 +110,12 @@
     "./src/date-time-picker.ts",
     "./src/dialog.ts",
     "./src/divider.ts",
+    "./src/donut.ts",
     "./src/drawer.ts",
     "./src/file-field.ts",
     "./src/list.ts",
     "./src/menu.ts",
+    "./src/meter.ts",
     "./src/nav.ts",
     "./src/pagination.ts",
     "./src/player.ts",
@@ -118,6 +125,7 @@
     "./src/select.ts",
     "./src/skeleton.ts",
     "./src/slider.ts",
+    "./src/sparkline.ts",
     "./src/switch.ts",
     "./src/tab-bar.ts",
     "./src/table.ts",
@@ -172,6 +180,10 @@
     "./card.js": {
       "types": "./dist/card.d.ts",
       "import": "./dist/card.js"
+    },
+    "./chart.js": {
+      "types": "./dist/chart.d.ts",
+      "import": "./dist/chart.js"
     },
     "./checkbox.js": {
       "types": "./dist/checkbox.d.ts",
@@ -233,6 +245,10 @@
       "types": "./dist/divider.d.ts",
       "import": "./dist/divider.js"
     },
+    "./donut.js": {
+      "types": "./dist/donut.d.ts",
+      "import": "./dist/donut.js"
+    },
     "./drawer.js": {
       "types": "./dist/drawer.d.ts",
       "import": "./dist/drawer.js"
@@ -248,6 +264,10 @@
     "./menu.js": {
       "types": "./dist/menu.d.ts",
       "import": "./dist/menu.js"
+    },
+    "./meter.js": {
+      "types": "./dist/meter.d.ts",
+      "import": "./dist/meter.js"
     },
     "./nav.js": {
       "types": "./dist/nav.d.ts",
@@ -288,6 +308,10 @@
     "./slider.js": {
       "types": "./dist/slider.d.ts",
       "import": "./dist/slider.js"
+    },
+    "./sparkline.js": {
+      "types": "./dist/sparkline.d.ts",
+      "import": "./dist/sparkline.js"
     },
     "./switch.js": {
       "types": "./dist/switch.d.ts",
@@ -405,11 +429,15 @@
     "@codemirror/lang-html": "^6.4.12",
     "@codemirror/theme-one-dark": "^6.1.3",
     "@fontsource/roboto": "^6.0.1",
+    "@types/d3-array": "^3.2.2",
+    "@types/d3-shape": "^3.2.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@vitest/browser-playwright": "^5.1.2",
     "axe-core": "^4.14.1",
     "codemirror": "^6.0.2",
+    "d3-array": "^3.2.5",
+    "d3-shape": "^3.2.1",
     "esbuild": "^0.28.2",
     "lit": "^3.3.3",
     "mingo": "^7.2.8",
@@ -420,6 +448,18 @@
     "vite": "^8.4.6",
     "vitepress": "^2.0.0-alpha.21",
     "vitest": "^5.1.2"
+  },
+  "peerDependencies": {
+    "d3-array": "^3.2.0",
+    "d3-shape": "^3.2.0"
+  },
+  "peerDependenciesMeta": {
+    "d3-array": {
+      "optional": true
+    },
+    "d3-shape": {
+      "optional": true
+    }
   },
   "devEngines": {
     "runtime": {

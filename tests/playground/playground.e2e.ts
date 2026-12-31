@@ -153,6 +153,17 @@ describe.concurrent.each(BROWSERS)("the playground in %s", (_, type) => {
     await page.close();
   });
 
+  it("marks what needs another package, and says what to install", async ({ expect }) => {
+    const { page } = await open("?component=chart");
+    const marked = page.locator("#components cuttle-nav-item", { hasText: "Needs d3" });
+    expect((await marked.allInnerTexts())[0]).toContain("Chart");
+    await page.locator("h2:visible", { hasText: "Needs d3" }).waitFor();
+    const box = await page.locator(".needs:visible").innerText();
+    expect(box).toContain("npm install d3-shape d3-array");
+    expect(box).toContain('"d3-path": "/node_modules/d3-path/dist/d3-path.mjs"');
+    await page.close();
+  });
+
   it("finds a component by a part of its name, or by its group", async ({ expect }) => {
     const { page } = await open();
     const menu = page.locator("#components");
@@ -569,6 +580,18 @@ const codeIn = (): string[] =>
     return lost.join();
   });
 
+/** The web components that a grid on a page waits for. It shows a text instead, and no error. */
+const missingIn = (): unknown[] =>
+  [...document.querySelectorAll("cuttle-data-grid")]
+    .flatMap((grid) =>
+      ["cellWidgets", "headerWidgets", "filterMenus", "toolbarWidgets"].flatMap((name) => {
+        const widgets: unknown = Reflect.get(grid, name);
+        const tags: unknown[] = widgets instanceof Object ? Object.values(widgets) : [];
+        return tags;
+      }),
+    )
+    .filter((tag) => typeof tag === "string" && !customElements.get(tag));
+
 describe("every example of every component", () => {
   it.concurrent.for(BROWSERS)(
     "shows without an error in the playground in %s",
@@ -581,7 +604,7 @@ describe("every example of every component", () => {
         while ((await closed.count()) > 0) await closed.first().click();
         const links = page.locator("#components").getByRole("link");
         const count = await links.count();
-        expect(count).toBe(51);
+        expect(count).toBe(55);
         for (let index = 0; index < count; index++) {
           await links.nth(index).click();
           const article = page.locator("article:not([hidden])");
@@ -590,6 +613,14 @@ describe("every example of every component", () => {
             .poll(() => article.locator("iframe.loading").count(), { timeout: 5000 })
             .toBe(0);
           expect(await article.locator(".error:not([hidden])").allTextContents()).toEqual([]);
+          await expect
+            .poll(async () => {
+              const missing = await Promise.all(
+                page.frames().map((one) => one.evaluate(missingIn)),
+              );
+              return missing.flat();
+            })
+            .toEqual([]);
           if ((await links.nth(index).textContent())?.trim() !== "Data grid") continue;
           // The settings of the columns can be saved, so there is no code in them.
           const settings = await Promise.all(page.frames().map((frame) => frame.evaluate(codeIn)));

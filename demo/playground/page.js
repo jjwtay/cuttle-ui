@@ -2,6 +2,7 @@
 import "cuttle-ui/table.js";
 
 import { makeBox } from "./box.js";
+import { needsBadge, needsBox } from "./needs.js";
 import { REFERENCE } from "./reference.js";
 
 export const idOf = (title) => title.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-");
@@ -74,8 +75,13 @@ const makeReference = (tag) => {
 /** Makes the page. It is kept while another one is shown, so that edited code stays. */
 export const makePage = (component, look) => {
   const element = document.createElement("article");
-  element.append(make("h2", component.title));
+  const heading = make("h2", component.title);
+  element.append(heading);
   if (component.text) element.append(make("p", component.text));
+  if (component.needs) {
+    heading.append(" ", needsBadge());
+    element.append(needsBox(component.needs));
+  }
   const boxes = component.examples.map((example) => {
     const box = makeBox(example, look);
     const section = document.createElement("section");

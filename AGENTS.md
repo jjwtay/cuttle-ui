@@ -7,7 +7,7 @@ Cuttle (`cuttle-ui`) is a library of web components that take on the look of dif
 - [PLAN.md](PLAN.md) has the scope, the principles, the phases and the decisions. Read it first.
 - [THEME-CONTRACT.md](THEME-CONTRACT.md) has the variables, the markup of the components and the format of a theme. Read it before working on a component or a theme.
 
-**Status:** the baseline (phases 0 and 1) and three more batches are built: 51 components, six framework themes, the playground, and demos in four frameworks. Version 0.1.0 is the first one on npm. How close the themes look still waits for a review by the maintainer.
+**Status:** the baseline (phases 0 and 1), three more batches and the charts are built: 55 components, six framework themes, the playground, and demos in four frameworks. Version 0.1.0 is the first one on npm. How close the themes look still waits for a review by the maintainer.
 
 ## Working Rules
 
@@ -101,7 +101,8 @@ One package at the root of the repository. It is not a monorepo.
 - **Import Maps Are the Baseline:** The published files work from a static server with an import map and no build step, and in a bundler without configuration.
 - **ECMAScript Modules Only.** Published files have no CSS imports, `process.env` or anything else that needs a build tool.
 - **Lit Stays Internal:** Published code and types never import `lit`. Other modules get it from `src/internal/lit.ts`.
-- **No Other Runtime Dependencies** unless explicitly requested.
+- **No Other Runtime Dependencies** unless explicitly requested. d3-shape and d3-array are optional peer dependencies, for charts only: they are never bundled, and only the files of those widgets import them.
+- **Mark Every Widget That Needs an Optional Dependency,** with what to install and what to add to the import map: in the playground, its guide, the table in `README.md` and its TSDoc.
 
 ### Playground
 
