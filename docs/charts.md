@@ -61,15 +61,16 @@ meter.segments = [
 ];
 ```
 
-## A chart
+## What the chart and the donut need
 
-`<cuttle-chart>` shows lines, areas, bars and dots, also together. **It needs two more packages, for the math of its lines and axes:**
+The math of their lines, axes and circles comes from [d3](https://d3js.org). Only these two widgets use it, so your app installs it itself:
 
 | Widget           | Install                         |
 | ---------------- | ------------------------------- |
 | `<cuttle-chart>` | `npm install d3-shape d3-array` |
+| `<cuttle-donut>` | `npm install d3-shape`          |
 
-In a page without a build step, also add them to the import map. `d3-path` comes with `d3-shape`. These files are in `d3-shape` 3.2.1 and `d3-array` 3.2.5, and newer:
+In a page without a build step, also add them to the import map. `d3-path` comes with `d3-shape`, and only the chart needs `d3-array`. These files are in `d3-shape` 3.2.1 and `d3-array` 3.2.5, and newer:
 
 ```html
 <script type="importmap">
@@ -84,7 +85,11 @@ In a page without a build step, also add them to the import map. `d3-path` comes
 </script>
 ```
 
-Then give it rows with the same keys, as from a database:
+## A chart
+
+`<cuttle-chart>` shows lines, areas, bars and dots, also together. It needs [two more packages](#what-the-chart-and-the-donut-need).
+
+Give it rows with the same keys, as from a database:
 
 ```html
 <cuttle-chart label="Sales in each month"></cuttle-chart>
@@ -141,6 +146,32 @@ player.addEventListener("cuttle-time", ({ detail }) => {
 
 - **Two scales for the values.** Where the lines cross then means nothing. Use two charts, one under the other.
 - **More than eight series.** The ninth has the first color again. Put small ones together, or use more charts.
+
+## A donut
+
+`<cuttle-donut>` shows the parts of a whole, with a legend that says how much each one is. It needs [one more package](#what-the-chart-and-the-donut-need).
+
+```html
+<cuttle-donut label="Visits by device"></cuttle-donut>
+
+<script type="module">
+  import "cuttle-ui/donut.js";
+
+  document.querySelector("cuttle-donut").segments = [
+    { label: "Phone", value: 58 },
+    { label: "Computer", value: 35 },
+    { label: "Tablet", value: 7 },
+  ];
+</script>
+```
+
+- **`shape="pie"`** has no hole.
+- **`other-below="5"`** puts all parts smaller than 5% together as "Other". The legend still names them.
+- **The middle has the sum.** The slots `value` and `note` replace it and the text under it.
+- **A press on a part** sends `cuttle-click`, with the part in `detail.segments`.
+- **Its size** is that of its part `plot`: `cuttle-donut::part(plot) { width: 300px; }`.
+
+A circle is good for a few parts that differ a lot. To compare many parts, or some that are almost the same, use a chart with bars that lie down.
 
 ## How numbers are written
 

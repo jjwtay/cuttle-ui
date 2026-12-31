@@ -185,6 +185,19 @@ const collect = async (name: string): Promise<Record<"parts" | "slots" | "states
         look(element);
       }
     }
+    if (name === "donut") {
+      Object.assign(element, { segments: [{ label: "A", value: 1 }], label: "A" });
+      await rendered(element);
+      element.focus();
+      element.shadowRoot
+        ?.querySelector('[part="plot"]')
+        ?.dispatchEvent(new KeyboardEvent("keydown", { key: "End", cancelable: true }));
+      await rendered(element);
+      look(element);
+      Reflect.set(element, "active", undefined);
+      await rendered(element);
+      look(element);
+    }
     if (name === "meter") {
       Object.assign(element, { value: 80, limits: [{ from: 50, label: "A" }] });
       await rendered(element);

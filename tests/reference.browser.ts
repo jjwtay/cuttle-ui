@@ -21,6 +21,7 @@ import "../src/date-picker.js";
 import "../src/date-range-picker.js";
 import "../src/dialog.js";
 import "../src/divider.js";
+import "../src/donut.js";
 import "../src/drawer.js";
 import "../src/file-field.js";
 import "../src/list.js";

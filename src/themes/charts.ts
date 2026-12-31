@@ -55,3 +55,8 @@ export const chartCss = ({ bars, axis, tip, isTipDark, isAtEnd }: ChartLook): st
       : ""
   }
 `;
+
+/** For the donut. `corner` is how round its slices are, where a circle has a radius of 100. */
+export const donutCss = (corner: number): string => `
+  [part="base"] { --_corner: ${corner}; }
+`;

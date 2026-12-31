@@ -39,6 +39,7 @@ import type { CuttleDateRangePicker, CuttleDateShortcut } from "./date-range-pic
 import type { CuttleDateTimePicker } from "./date-time-picker.js";
 import type { CuttleDialog, DialogCloseReason } from "./dialog.js";
 import type { CuttleDivider } from "./divider.js";
+import type { CuttleDonut, DonutClickDetail } from "./donut.js";
 import type { CuttleDrawer } from "./drawer.js";
 import type { CuttleFileField, FileRejectDetail } from "./file-field.js";
 import type { CuttleList, CuttleListItem } from "./list.js";
@@ -131,6 +132,9 @@ interface TreeEvents extends Closing<TreeToggleDetail> {
 }
 interface ChartEvents {
   "oncuttle-click": (event: CustomEvent<ChartClickDetail>) => void;
+}
+interface DonutEvents {
+  "oncuttle-click": (event: CustomEvent<DonutClickDetail>) => void;
 }
 interface GridEvents {
   "oncuttle-click": (event: CustomEvent<GridClickDetail>) => void;
@@ -379,6 +383,11 @@ declare module "react" {
         | "time"
         | "labels",
         ChartEvents
+      >;
+      "cuttle-donut": Props<
+        CuttleDonut,
+        "label" | "shape" | "otherBelow" | "patterns" | "locale" | "segments" | "format" | "labels",
+        DonutEvents
       >;
       "cuttle-meter": Props<
         CuttleMeter,

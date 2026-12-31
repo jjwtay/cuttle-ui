@@ -3,10 +3,12 @@
  * so the build does not bundle it. The types are our own, as those of d3-array.
  */
 import {
+  arc,
   area,
   curveLinear,
   curveMonotoneX,
   line,
+  pie,
   symbol,
   symbolCircle,
   symbolDiamond,
@@ -49,3 +51,21 @@ const SYMBOLS = [symbolCircle, symbolSquare, symbolTriangle, symbolDiamond] as c
 /** A dot. Every series has another shape, so that the color is not the only difference. */
 export const dotPath = (series: number, size: number): string =>
   symbol(SYMBOLS[series % SYMBOLS.length], size)() ?? "";
+
+/** The outside of a donut, around its middle. The drawing gets larger with its element. */
+export const DONUT_RADIUS = 100;
+
+/** The paths of the slices of a donut, from the top and in their order. */
+export const slicePaths = (
+  values: readonly number[],
+  { inner, corner }: { readonly inner: number; readonly corner: number },
+): readonly string[] => {
+  const slice = arc<{ readonly startAngle: number; readonly endAngle: number }>()
+    .innerRadius(inner)
+    .outerRadius(DONUT_RADIUS)
+    .cornerRadius(corner);
+  const angles = pie<number>().sortValues(null)([...values]);
+  return angles.map(({ startAngle, endAngle }) =>
+    endAngle > startAngle ? (slice({ startAngle, endAngle }) ?? "") : "",
+  );
+};

@@ -77,7 +77,7 @@ import {
 } from "./shadcn/surfaces.js";
 import { derived, variables } from "./shadcn/style.js";
 import { touch } from "./shadcn/touch.js";
-import { chart, meter, sparkline } from "./shadcn/charts.js";
+import { chart, donut, meter, sparkline } from "./shadcn/charts.js";
 import { vibrant } from "./vibrant.js";
 
 /** The theme for Tailwind. It looks like shadcn/ui, and does not need Tailwind itself. */
@@ -136,6 +136,7 @@ export const shadcn: StyleTheme = {
     sparkline,
     meter,
     chart,
+    donut,
     ribbon,
     "ribbon-tab": ribbonTab,
     "ribbon-group": ribbonGroup,

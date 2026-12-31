@@ -55,6 +55,7 @@
     "./dist/date-time-picker.js",
     "./dist/dialog.js",
     "./dist/divider.js",
+    "./dist/donut.js",
     "./dist/drawer.js",
     "./dist/file-field.js",
     "./dist/list.js",
@@ -109,6 +110,7 @@
     "./src/date-time-picker.ts",
     "./src/dialog.ts",
     "./src/divider.ts",
+    "./src/donut.ts",
     "./src/drawer.ts",
     "./src/file-field.ts",
     "./src/list.ts",
@@ -242,6 +244,10 @@
     "./divider.js": {
       "types": "./dist/divider.d.ts",
       "import": "./dist/divider.js"
+    },
+    "./donut.js": {
+      "types": "./dist/donut.d.ts",
+      "import": "./dist/donut.js"
     },
     "./drawer.js": {
       "types": "./dist/drawer.d.ts",

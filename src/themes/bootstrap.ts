@@ -77,7 +77,7 @@ import {
 } from "./bootstrap/surfaces.js";
 import { derived, variables } from "./bootstrap/style.js";
 import { touch } from "./bootstrap/touch.js";
-import { chart, meter, sparkline } from "./bootstrap/charts.js";
+import { chart, donut, meter, sparkline } from "./bootstrap/charts.js";
 import { vibrant } from "./vibrant.js";
 
 /** The theme for Bootstrap. It does not need the CSS of Bootstrap. */
@@ -136,6 +136,7 @@ export const bootstrap: StyleTheme = {
     sparkline,
     meter,
     chart,
+    donut,
     ribbon,
     "ribbon-tab": ribbonTab,
     "ribbon-group": ribbonGroup,

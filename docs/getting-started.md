@@ -35,9 +35,9 @@ This is how a page uses Cuttle, without a build step. In a bundler, the import m
 - **Feedback:** alert, toast, progress, skeleton
 - **Content:** accordion, avatar, badge, card, chip, divider, list, table
 - **Data:** data grid, player
-- **Charts:** sparkline, meter, chart
+- **Charts:** sparkline, meter, chart, donut
 
-The chart [needs another package](./charts.md#a-chart), and nothing else does.
+The chart and the donut [need another package](./charts.md#what-the-chart-and-the-donut-need), and nothing else does.
 
 The page of each component in the playground ends with its attributes, events, slots and parts.
 

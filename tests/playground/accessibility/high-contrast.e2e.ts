@@ -5,7 +5,7 @@ import process from "node:process";
 import { describe, it } from "vitest";
 
 import { useBrowser } from "./browser.ts";
-import { CHARTS, chartOf } from "./examples/charts.ts";
+import { CHARTS, chartOf, donutOf } from "./examples/charts.ts";
 import { PLAYER, TAB_BAR } from "./examples/bars.ts";
 import { CONTENT, CONTROLS, EVERYTHING, TOUCH } from "./examples/components.ts";
 import { SHEET, TIMES } from "./examples/popups.ts";
@@ -116,6 +116,10 @@ const PAIRS = {
     `<div style="margin-top: -90px">${chartOf("few", `shape="bars"`, `rows: [{ a: 1, b: 9 }]`)}</div>`,
     `<div style="margin-top: -90px">${chartOf("many", `shape="bars"`, `rows: [{ a: 1, b: 2 }]`)}</div>`,
   ],
+  "a donut": [
+    `<div style="margin-top: -90px">${donutOf("half", "", `segments: [{ label: "", value: 1 }]`)}</div>`,
+    `<div style="margin-top: -90px">${donutOf("whole", "", `segments: [{ label: "", value: 1 }, { label: "", value: 1 }]`)}</div>`,
+  ],
   "a hidden series of a chart": [
     `<div style="margin-top: -30px">${chartOf("all", "", "")}</div>`,
     `<div style="margin-top: -30px">${chartOf("some", "", `hiddenSeries: ["web"]`)}</div>`,
@@ -171,7 +175,7 @@ describe.concurrent.each(Object.keys(THEMES))("high contrast mode in %s", (theme
     );
     const missing = await page.evaluate(async () => {
       const names =
-        "button checkbox switch text-field textarea select combobox tab toggle slider file-field date-picker date-range-picker time-picker date-time-picker color-picker color-panel calendar pagination breadcrumb-item nav-item tab-bar-item accordion-item tree-item data-grid chip[selectable] list-item[href] swipe-action[slot=end] carousel sheet refresh chart".split(
+        "button checkbox switch text-field textarea select combobox tab toggle slider file-field date-picker date-range-picker time-picker date-time-picker color-picker color-panel calendar pagination breadcrumb-item nav-item tab-bar-item accordion-item tree-item data-grid chip[selectable] list-item[href] swipe-action[slot=end] carousel sheet refresh chart donut".split(
           " ",
         );
       const without: string[] = [];

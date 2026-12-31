@@ -592,7 +592,7 @@ describe("every example of every component", () => {
         while ((await closed.count()) > 0) await closed.first().click();
         const links = page.locator("#components").getByRole("link");
         const count = await links.count();
-        expect(count).toBe(54);
+        expect(count).toBe(55);
         for (let index = 0; index < count; index++) {
           await links.nth(index).click();
           const article = page.locator("article:not([hidden])");

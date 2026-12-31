@@ -165,7 +165,7 @@ Each widget is its own feature, starting from a written plan and reference image
    2. A field for a date and a time together, `<cuttle-date-time-picker>`. It is built. See [the plan](plans/date-time-picker.md). It shares six designs to choose a time from with the time picker. See [their plan](plans/time-views.md)
    3. A player, that goes through a period of data, `<cuttle-player>`. It is built. Live data comes later. See [the plan](plans/player.md)
    4. A ribbon, that takes the place of the app bar, `<cuttle-ribbon>`. It is built. See [the plan](plans/ribbon.md)
-5. Charts: a sparkline, a meter, a chart with lines, areas, bars and dots, and a donut. They are being built. See [their plan](plans/charts.md)
+5. Done: charts. A sparkline, a meter, a chart with lines, areas, bars and dots, and a donut. Only the last two need d3. See [their plan](plans/charts.md)
 6. WYSIWYG editor, last
 
 ### 3. Widget platform (separate library)

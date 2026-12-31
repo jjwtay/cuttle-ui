@@ -1517,6 +1517,57 @@ export const REFERENCE = {
       empty: "What shows without rows",
     }),
   },
+  "cuttle-donut": {
+    attributes: {
+      label: ["text", "What it is about, above it"],
+      shape: ["donut, pie", "Default: donut"],
+      "other-below": [
+        "number",
+        "Parts smaller than this many percent go together as Other, when there are at least two. Default: 0, so all of them show",
+      ],
+      patterns: [YES, "Gives each part a pattern too"],
+      locale: LOCALE,
+    },
+    properties: {
+      segments: [
+        "list of objects",
+        "The parts: label, value, and color for another one than that of the series. Set another list to change them",
+      ],
+      format: [
+        "object or function",
+        "How the values are written: the options of Intl.NumberFormat, or a function that gets a number",
+      ],
+      labels: [
+        "object",
+        'The texts, for another language, such as { total: "Totalt", other: "Annet", empty: "Ingen data" }',
+      ],
+    },
+    events: {
+      "cuttle-click":
+        "The reader presses a part, also with Enter. detail.segments has it, or several when small ones are together",
+    },
+    slots: {
+      label: "The label, when it has markup",
+      value: "What to show in the middle instead of the sum",
+      note: "The text under that, instead of Total",
+      empty: "What to show without parts",
+    },
+    parts: parts("base, label", {
+      plot: "Around the drawing. It gets the focus, and has the size: 220px wide by default",
+      slice: "One part of the circle",
+      "slice-active": "Also on the one that the reader looks at",
+      middle: "Around the texts in the hole",
+      "middle-value": "The sum, or the value of the part that the reader looks at",
+      "middle-label": "What that value is of",
+      legend: "Around the names of the parts",
+      "legend-item": "One of them",
+      "legend-item-active": "Also on the one that the reader looks at",
+      "legend-value": "Its value",
+      "legend-share": "How much of the whole that is",
+      mark: "The square in its color",
+      empty: "What shows without parts",
+    }),
+  },
   "cuttle-sparkline": {
     attributes: {
       shape: ["line, area, bars", "Default: line"],

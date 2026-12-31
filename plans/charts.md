@@ -1,6 +1,6 @@
 # Plan: charts
 
-Status: **decided**, and being built. The drafts are in `demo/drafts/`, and a draft goes away when its component exists.
+Status: **built.** How close the charts look to those of the frameworks still waits for a review by the maintainer.
 
 Four widgets that show numbers: a sparkline, a meter, a chart and a donut. They are for the charts that most apps need, and not for exploring data.
 
@@ -64,6 +64,8 @@ The intents cannot be the colors of a series: six of them were checked in all si
 6. **Small parts of a donut all show.** An app can let them go together as "Other".
 
 ## Steps
+
+All of them are done.
 
 1. The eight colors, in every color theme, with their test
 2. The sparkline

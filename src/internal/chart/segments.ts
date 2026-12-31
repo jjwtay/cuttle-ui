@@ -14,7 +14,12 @@ export interface ChartSegment {
 }
 
 /** A box in the color of a segment, with its pattern over it. */
-const box = (part: string, { color }: ChartSegment, at: number, size = ""): unknown =>
+export const segmentBox = (
+  part: string,
+  { color }: Pick<ChartSegment, "color">,
+  at: number,
+  size = "",
+): unknown =>
   html`<span part=${part} style="--_series: ${colorOf(at, color)}; ${size}"
     ><svg class="over" width="100%" height="100%" aria-hidden="true">
       <rect width="100%" height="100%" fill=${patternOf(at)} /></svg
@@ -23,7 +28,7 @@ const box = (part: string, { color }: ChartSegment, at: number, size = ""): unkn
 /** The segments beside each other, each with its share of `whole`. */
 export const segmentBoxes = (segments: readonly ChartSegment[], whole: number): unknown =>
   segments.map((segment, at) =>
-    box("segment", segment, at, `width: ${(100 * Math.max(0, segment.value)) / whole}%`),
+    segmentBox("segment", segment, at, `width: ${(100 * Math.max(0, segment.value)) / whole}%`),
   );
 
 /** A list with the name and the value of each. */
@@ -35,7 +40,7 @@ export const segmentLegend = (
     ${segments.map(
       (segment, at) =>
         html`<li part="legend-item">
-          ${box("mark", segment, at)}
+          ${segmentBox("mark", segment, at)}
           <span>${segment.label}</span>
           <b part="legend-value">${write(segment.value)}</b>
         </li>`,
