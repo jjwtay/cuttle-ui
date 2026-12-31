@@ -1,5 +1,31 @@
 # cuttle-ui
 
+## 0.4.0
+
+**Charts, that look like the rest of your theme.** There are 55 components now. Nothing looks different after the update, until you use something new.
+
+### New
+
+- **Sparkline,** `<cuttle-sparkline>`: where a number is going, as a line, an area or bars in the size of a word. It is for in a card, a text or a table, and it can be the component of a cell in the data grid.
+- **Meter,** `<cuttle-meter>`: a value in a range, such as how full a disk is, as a bar or as an arc. Its `limits` change the color and say in words what that means. With `segments` it is a bar with several parts and a legend.
+- **Chart,** `<cuttle-chart>`: lines, areas, bars and dots, also together, beside or on each other. The reader hides series in the legend, sees the values with the mouse, a finger or the arrow keys, and gets a table of everything. It can follow the player.
+- **Donut,** `<cuttle-donut>`: the parts of a whole, as a donut or as a pie, with a legend that has every value and its share. With `other-below` small parts go together.
+- **Eight colors for the series in a chart,** `--cuttle-color-series-1` to `--cuttle-color-series-8`, in every color theme. Neighbors look different, also to somebody who does not see red or green. A color theme of your own can set them with `series`, and gets those of the library without it.
+- **[A guide for charts](https://jjwtay.github.io/cuttle-ui/charts),** with examples to copy.
+
+### The chart and the donut need another package
+
+They use [d3](https://d3js.org), which is not in our package. Only an app that shows one of these two installs it:
+
+| Widget           | Install                         |
+| ---------------- | ------------------------------- |
+| `<cuttle-chart>` | `npm install d3-shape d3-array` |
+| `<cuttle-donut>` | `npm install d3-shape`          |
+
+Without a build step it also goes in the import map. [The guide](https://jjwtay.github.io/cuttle-ui/charts#what-the-chart-and-the-donut-need) has the lines to copy. Everything else works without d3.
+
+The charts work with a keyboard and have texts for a screen reader, but nobody has tried them with a real screen reader yet.
+
 ## 0.3.0
 
 **Widgets for a finger, that also work with a mouse, a keyboard and a screen reader.** There are 51 components now. Nothing looks different after the update, until you use something new.
