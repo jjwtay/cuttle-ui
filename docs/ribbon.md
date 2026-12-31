@@ -1,6 +1,6 @@
 # The Ribbon
 
-`<cuttle-ribbon>` has tabs with groups of commands under them, at the top of an app. It is for an app with so many commands that a title bar has no room for them, and takes the place of `<cuttle-app-bar>`. The [playground](https://jjwtay.github.io/cuttle-ui/demo/playground/index.html#ribbon) has live examples of everything on this page.
+`<cuttle-ribbon>` has tabs with groups of commands under them, at the top of an app. It is for an app with so many commands that a title bar has no room for them, and takes the place of `<cuttle-app-bar>`. The [playground](https://jjwtay.github.io/cuttle-ui/demo/playground/index.html?component=ribbon) has live examples of everything on this page.
 
 ```html
 <cuttle-ribbon label="Station report">
