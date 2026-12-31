@@ -1,0 +1,96 @@
+/* A draft of `<cuttle-sparkline>`. */
+draft-sparkline {
+  display: inline-block;
+  position: relative;
+  width: 96px;
+  height: 24px;
+  vertical-align: middle;
+}
+draft-sparkline svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+draft-sparkline .line {
+  fill: none;
+  stroke: var(--cuttle-color-series-1);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+draft-sparkline .area {
+  fill: color-mix(in srgb, var(--cuttle-color-series-1) 16%, transparent);
+}
+draft-sparkline .bars {
+  fill: color-mix(in srgb, var(--cuttle-color-series-1) 45%, var(--cuttle-color-surface));
+}
+draft-sparkline .last {
+  fill: var(--cuttle-color-series-1);
+}
+draft-sparkline i {
+  position: absolute;
+  inset-inline-start: 100%;
+  width: 6px;
+  height: 6px;
+  margin: -5px;
+  border: 2px solid var(--cuttle-color-surface);
+  border-radius: 50%;
+  background: var(--cuttle-color-series-1);
+}
+.spark-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+.spark-cards draft-sparkline {
+  display: block;
+  width: auto;
+  height: 56px;
+  margin: 12px 6px 4px 0;
+}
+.number {
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.change {
+  font-size: 0.875rem;
+}
+.change[data-good="true"] {
+  color: var(--cuttle-color-success-text);
+}
+.change[data-good="false"] {
+  color: var(--cuttle-color-danger-text);
+}
+.spark-text {
+  max-width: 60ch;
+  margin: 0;
+  line-height: 2;
+}
+.spark-text draft-sparkline {
+  width: 72px;
+  height: 20px;
+  margin-inline: 4px 8px;
+}
+#sparkline cuttle-data-grid {
+  max-width: 700px;
+  height: 300px;
+}
+@media (forced-colors: active) {
+  draft-sparkline {
+    forced-color-adjust: none;
+  }
+  draft-sparkline .line {
+    stroke: CanvasText;
+  }
+  draft-sparkline .bars {
+    fill: GrayText;
+  }
+  draft-sparkline .last,
+  draft-sparkline i {
+    background: CanvasText;
+    fill: CanvasText;
+  }
+}

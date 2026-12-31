@@ -1,0 +1,328 @@
+/* A draft of `<cuttle-chart>`. The themes at the end only set variables. */
+.charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+  gap: 40px 48px;
+}
+.charts > * {
+  min-width: 0;
+}
+.charts > .wide {
+  grid-column: 1 / -1;
+}
+.charts .choice,
+.wide cuttle-player {
+  margin-top: 12px;
+}
+.chart {
+  --_bar-radius: 4;
+  --_grid: color-mix(in srgb, var(--cuttle-color-on-surface) 12%, var(--cuttle-color-surface));
+  --_axis: var(--_grid);
+  --_label: var(--cuttle-color-on-surface-muted);
+  --_tip-back: var(--cuttle-color-surface-raised);
+  --_tip-ink: var(--cuttle-color-on-surface);
+  --_tip-border: var(--cuttle-color-border);
+  --_areas: "y plot" ". x";
+  --_columns: var(--_gutter, 40px) minmax(0, 1fr);
+  --_side: end;
+  margin: 0;
+  font-size: 0.875rem;
+}
+.chart figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.chart button {
+  border: 0;
+  border-radius: var(--cuttle-radius-control);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.chart button:hover,
+.chart .as-table[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--cuttle-color-on-surface) 8%, transparent);
+}
+.chart button:active {
+  background: color-mix(in srgb, var(--cuttle-color-on-surface) 14%, transparent);
+}
+.chart button:focus-visible,
+.plot:focus-visible {
+  outline: 2px solid var(--cuttle-color-focus);
+  outline-offset: 2px;
+}
+.as-table {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+}
+.as-table svg {
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 12px -8px;
+}
+.legend[hidden],
+.chart .body[hidden] {
+  display: none;
+}
+.legend button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 8px;
+}
+.legend button[aria-pressed="false"] {
+  color: var(--cuttle-color-on-surface-muted);
+  text-decoration: line-through;
+}
+.legend button[aria-pressed="false"] .key {
+  opacity: 0.35;
+}
+.legend b {
+  min-width: 4.5em;
+  font-variant-numeric: tabular-nums;
+  text-align: start;
+}
+.legend b:empty {
+  display: none;
+}
+.key {
+  flex: none;
+  width: 18px;
+  height: 12px;
+}
+.chart .body {
+  display: grid;
+  grid-template: var(--_areas);
+  grid-template-rows: 260px 28px;
+  grid-template-columns: var(--_columns);
+}
+.y-axis,
+.x-axis {
+  position: relative;
+  color: var(--_label);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.y-axis {
+  grid-area: y;
+}
+.x-axis {
+  grid-area: x;
+}
+.y-axis span,
+.x-axis span,
+.names span {
+  position: absolute;
+  white-space: nowrap;
+}
+.y-axis span {
+  inset-inline-end: 8px;
+  transform: translateY(-50%);
+}
+.x-axis span {
+  top: 8px;
+  transform: translateX(-50%);
+}
+.plot {
+  position: relative;
+  grid-area: plot;
+  touch-action: pan-y;
+}
+.plot > svg {
+  display: block;
+  overflow: visible;
+}
+.names span {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  transform: translateY(-50%);
+}
+.chart .grid,
+.chart .axis {
+  fill: none;
+  stroke: var(--_grid);
+  shape-rendering: crispEdges;
+}
+.chart .axis {
+  stroke: var(--_axis);
+}
+.chart .line {
+  fill: none;
+  stroke: var(--_series);
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+.chart .edge {
+  fill: none;
+  stroke: var(--cuttle-color-surface);
+  stroke-width: 6;
+}
+.chart .fill,
+.chart .bar:not(.over),
+.chart .dot {
+  fill: var(--_series);
+}
+.chart .area:not(.over) {
+  fill: color-mix(in srgb, var(--_series) 28%, var(--cuttle-color-surface));
+}
+.chart .pattern {
+  fill: none;
+  stroke: var(--cuttle-color-surface);
+  stroke-width: 1.5;
+}
+.chart .dot {
+  fill-opacity: 0.8;
+  stroke: var(--cuttle-color-surface);
+  stroke-width: 1;
+}
+.chart .later {
+  opacity: 0.22;
+}
+.chart .now,
+.chart .cross {
+  fill: none;
+  stroke: var(--cuttle-color-on-surface);
+}
+.chart .cross {
+  stroke: var(--_label);
+}
+.chart .limit {
+  fill: none;
+  stroke: var(--_label);
+  stroke-dasharray: 6 4;
+  stroke-width: 1.5;
+}
+.chart .limit-text {
+  fill: var(--cuttle-color-on-surface);
+  stroke: var(--cuttle-color-surface);
+  stroke-width: 4;
+  paint-order: stroke;
+  font-size: 0.75rem;
+}
+.chart .band {
+  fill: var(--cuttle-color-on-surface);
+  fill-opacity: 0.06;
+  pointer-events: none;
+}
+.chart .point {
+  fill: var(--_series);
+  stroke: var(--cuttle-color-surface);
+  stroke-width: 2;
+}
+.tip {
+  position: absolute;
+  z-index: 3;
+  min-width: 120px;
+  padding: 8px 12px;
+  border: 1px solid var(--_tip-border);
+  border-radius: var(--cuttle-radius-control);
+  background: var(--_tip-back);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--cuttle-color-shadow) 18%, transparent);
+  color: var(--_tip-ink);
+  font-size: 0.8125rem;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.tip strong {
+  display: block;
+  margin-bottom: 2px;
+}
+.tip div {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.tip div b {
+  flex: 1;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+/* How each theme looks. In the real component, these are in the theme. */
+[data-theme="material-2"] .chart {
+  --_bar-radius: 0;
+  --_axis: var(--cuttle-color-on-surface-muted);
+}
+[data-theme="material-3"] .chart {
+  --_bar-radius: 8;
+}
+[data-theme="material-3"] .tip {
+  border-radius: 12px;
+}
+[data-theme="bootstrap"] .chart {
+  --_bar-radius: 2;
+  --_tip-back: color-mix(in srgb, var(--cuttle-color-on-surface) 92%, var(--cuttle-color-surface));
+  --_tip-ink: var(--cuttle-color-surface);
+  --_tip-border: transparent;
+}
+[data-theme="bootstrap"] .tip .key {
+  padding: 1px;
+  border-radius: 2px;
+  background: var(--cuttle-color-surface);
+}
+[data-theme="shadcn"] .chart {
+  --_bar-radius: 6;
+}
+[data-theme="shadcn"] .y-axis,
+[data-theme="shadcn"] .chart .axis {
+  stroke-opacity: 0;
+}
+[data-theme="fluent"] .chart {
+  --_bar-radius: 3;
+}
+[data-theme="ios"] .chart:not([data-lying]) {
+  --_areas: "plot y" "x .";
+  --_columns: minmax(0, 1fr) var(--_gutter, 40px);
+}
+[data-theme="ios"] .chart:not([data-lying]) .y-axis span {
+  inset-inline: 8px auto;
+}
+[data-theme="ios"] .tip {
+  border-radius: 12px;
+}
+
+@media (forced-colors: active) {
+  .chart svg {
+    forced-color-adjust: none;
+  }
+  .chart .line,
+  .chart .now,
+  .chart .cross,
+  .chart .limit {
+    stroke: CanvasText;
+  }
+  .chart .fill,
+  .chart .bar:not(.over),
+  .chart .dot,
+  .chart .point {
+    fill: CanvasText;
+    stroke: Canvas;
+  }
+  .chart .area:not(.over) {
+    fill: GrayText;
+  }
+  .chart .pattern {
+    stroke: Canvas;
+  }
+  .chart .limit-text {
+    fill: CanvasText;
+    stroke: Canvas;
+  }
+}

@@ -1,0 +1,134 @@
+/*
+ * Trial colors for eight series, in every theme. Calculated, and not final: each set was checked for
+ * color blindness (neighbors, and any two of the first three) and has 3:1 with its surface.
+ */
+[data-theme="bootstrap"][data-cuttle-color="dark"] {
+  --cuttle-color-series-1: #4a93fb;
+  --cuttle-color-series-2: #04a539;
+  --cuttle-color-series-3: #00b5b0;
+  --cuttle-color-series-4: #a36ff2;
+  --cuttle-color-series-5: #fa6154;
+  --cuttle-color-series-6: #c73471;
+  --cuttle-color-series-7: #cc9103;
+  --cuttle-color-series-8: #be5300;
+}
+[data-theme="bootstrap"][data-cuttle-color="light"] {
+  --cuttle-color-series-1: #0d6efd;
+  --cuttle-color-series-2: #c38a01;
+  --cuttle-color-series-3: #00a6a3;
+  --cuttle-color-series-4: #b85100;
+  --cuttle-color-series-5: #a1005e;
+  --cuttle-color-series-6: #01a744;
+  --cuttle-color-series-7: #a07afe;
+  --cuttle-color-series-8: #f25a51;
+}
+[data-theme="fluent"][data-cuttle-color="dark"] {
+  --cuttle-color-series-1: #479ef5;
+  --cuttle-color-series-2: #c98e00;
+  --cuttle-color-series-3: #d44384;
+  --cuttle-color-series-4: #be5200;
+  --cuttle-color-series-5: #00b4b4;
+  --cuttle-color-series-6: #fd6457;
+  --cuttle-color-series-7: #9472f6;
+  --cuttle-color-series-8: #09b552;
+}
+[data-theme="fluent"][data-cuttle-color="light"] {
+  --cuttle-color-series-1: #0f6cbd;
+  --cuttle-color-series-2: #d05803;
+  --cuttle-color-series-3: #00a794;
+  --cuttle-color-series-4: #ab0218;
+  --cuttle-color-series-5: #b78e00;
+  --cuttle-color-series-6: #a17afe;
+  --cuttle-color-series-7: #ec568b;
+  --cuttle-color-series-8: #00941b;
+}
+[data-theme="ios"][data-cuttle-color="dark"] {
+  --cuttle-color-series-1: #2f95f0;
+  --cuttle-color-series-2: #c02538;
+  --cuttle-color-series-3: #f06a01;
+  --cuttle-color-series-4: #9b78fc;
+  --cuttle-color-series-5: #f6619d;
+  --cuttle-color-series-6: #bb9600;
+  --cuttle-color-series-7: #00b3b1;
+  --cuttle-color-series-8: #00a437;
+}
+[data-theme="ios"][data-cuttle-color="light"] {
+  --cuttle-color-series-1: #1b65e0;
+  --cuttle-color-series-2: #a98700;
+  --cuttle-color-series-3: #009b9c;
+  --cuttle-color-series-4: #c25100;
+  --cuttle-color-series-5: #9f6ef1;
+  --cuttle-color-series-6: #009c3d;
+  --cuttle-color-series-7: #a9001d;
+  --cuttle-color-series-8: #e55088;
+}
+[data-theme="material-2"][data-cuttle-color="dark"] {
+  --cuttle-color-series-1: #4a9be8;
+  --cuttle-color-series-2: #f76195;
+  --cuttle-color-series-3: #bd9701;
+  --cuttle-color-series-4: #c8322d;
+  --cuttle-color-series-5: #00b6a0;
+  --cuttle-color-series-6: #f16902;
+  --cuttle-color-series-7: #9b70f4;
+  --cuttle-color-series-8: #009f35;
+}
+[data-theme="material-2"][data-cuttle-color="light"] {
+  --cuttle-color-series-1: #1976d2;
+  --cuttle-color-series-2: #f46053;
+  --cuttle-color-series-3: #00a69f;
+  --cuttle-color-series-4: #bc4d00;
+  --cuttle-color-series-5: #9d76fb;
+  --cuttle-color-series-6: #c28800;
+  --cuttle-color-series-7: #a30056;
+  --cuttle-color-series-8: #07a83d;
+}
+[data-theme="material-3"][data-cuttle-color="dark"] {
+  --cuttle-color-series-1: #9a7de3;
+  --cuttle-color-series-2: #bb2464;
+  --cuttle-color-series-3: #fd6459;
+  --cuttle-color-series-4: #00b3b4;
+  --cuttle-color-series-5: #01a23b;
+  --cuttle-color-series-6: #0590f9;
+  --cuttle-color-series-7: #cd9100;
+  --cuttle-color-series-8: #bf4f00;
+}
+[data-theme="material-3"][data-cuttle-color="light"] {
+  --cuttle-color-series-1: #6750a4;
+  --cuttle-color-series-2: #028ef5;
+  --cuttle-color-series-3: #00a292;
+  --cuttle-color-series-4: #ed6608;
+  --cuttle-color-series-5: #ac0028;
+  --cuttle-color-series-6: #b18c00;
+  --cuttle-color-series-7: #ee5b98;
+  --cuttle-color-series-8: #2c9501;
+}
+[data-theme="shadcn"][data-cuttle-color="dark"] {
+  --cuttle-color-series-1: #3b82f6;
+  --cuttle-color-series-2: #f27104;
+  --cuttle-color-series-3: #f25d97;
+  --cuttle-color-series-4: #a97900;
+  --cuttle-color-series-5: #ac7bff;
+  --cuttle-color-series-6: #00b3b1;
+  --cuttle-color-series-7: #be2521;
+  --cuttle-color-series-8: #00b451;
+}
+[data-theme="shadcn"][data-cuttle-color="light"] {
+  --cuttle-color-series-1: #155dfc;
+  --cuttle-color-series-2: #00a441;
+  --cuttle-color-series-3: #a375f9;
+  --cuttle-color-series-4: #e96201;
+  --cuttle-color-series-5: #ac0520;
+  --cuttle-color-series-6: #00a4a5;
+  --cuttle-color-series-7: #ac8b00;
+  --cuttle-color-series-8: #e8548e;
+}
+[data-cuttle-color="vibrant"] {
+  --cuttle-color-series-1: #7c3aed;
+  --cuttle-color-series-2: #00a846;
+  --cuttle-color-series-3: #0289f4;
+  --cuttle-color-series-4: #c48800;
+  --cuttle-color-series-5: #a50754;
+  --cuttle-color-series-6: #bc4d00;
+  --cuttle-color-series-7: #00a5a6;
+  --cuttle-color-series-8: #f65c54;
+}

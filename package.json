@@ -410,6 +410,8 @@
     "@vitest/browser-playwright": "^5.1.2",
     "axe-core": "^4.14.1",
     "codemirror": "^6.0.2",
+    "d3-array": "^3.2.5",
+    "d3-shape": "^3.2.1",
     "esbuild": "^0.28.2",
     "lit": "^3.3.3",
     "mingo": "^7.2.8",

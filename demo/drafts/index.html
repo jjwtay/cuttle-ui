@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cuttle: drafts of charts</title>
+    <link rel="icon" type="image/svg+xml" href="../../docs/public/logo.svg" />
+    <link rel="stylesheet" href="./drafts.css" />
+    <link rel="stylesheet" href="./series-colors.css" />
+    <link rel="stylesheet" href="./sparkline.css" />
+    <link rel="stylesheet" href="./meter.css" />
+    <link rel="stylesheet" href="./chart.css" />
+    <link rel="stylesheet" href="./donut.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "cuttle-ui/": "../../dist/",
+          "d3-array": "../../node_modules/d3-array/dist/d3-array.mjs",
+          "d3-path": "../../node_modules/d3-path/dist/d3-path.mjs",
+          "d3-shape": "../../node_modules/d3-shape/dist/d3-shape.mjs"
+        }
+      }
+    </script>
+    <script type="module" src="./drafts.js"></script>
+  </head>
+  <body>
+    <header class="page-bar">
+      <strong>Drafts of charts</strong>
+      <nav aria-label="Drafts">
+        <a href="?item=sparkline">1 Sparkline</a>
+        <a href="?item=meter">2 Meter</a>
+        <a href="?item=chart">3 Chart</a>
+        <a href="?item=donut">4 Donut</a>
+        <a href="?item=colors">5 Colors</a>
+      </nav>
+      <cuttle-select id="theme" aria-label="Theme" size="small">
+        <cuttle-option value="material-2">Material 2</cuttle-option>
+        <cuttle-option value="material-3">Material 3</cuttle-option>
+        <cuttle-option value="bootstrap">Bootstrap</cuttle-option>
+        <cuttle-option value="shadcn">Tailwind (shadcn/ui)</cuttle-option>
+        <cuttle-option value="fluent">Fluent</cuttle-option>
+        <cuttle-option value="ios">iOS</cuttle-option>
+      </cuttle-select>
+      <cuttle-toggle-group id="color" aria-label="Colors" size="small">
+        <cuttle-toggle value="light">Light</cuttle-toggle>
+        <cuttle-toggle value="dark">Dark</cuttle-toggle>
+        <cuttle-toggle value="vibrant">Vibrant</cuttle-toggle>
+      </cuttle-toggle-group>
+    </header>
+    <main>
+      <section id="sparkline" hidden>
+        <h1>1. Sparkline</h1>
+        <p>A tiny chart without axes. It shows where a number is going, not its exact values.</p>
+        <ul class="look">
+          <li>Is it right in all three places: a card, a text and a data grid?</li>
+          <li>Which kinds do we need: line, area, bars?</li>
+        </ul>
+        <div class="options"></div>
+        <div class="stage"></div>
+      </section>
+      <section id="meter" hidden>
+        <h1>2. Meter</h1>
+        <p>
+          A value in a range. Move the slider: the color and the word change at 75% and at 90%.
+          Progress is for something that goes on, and this is for how things are.
+        </p>
+        <ul class="look">
+          <li>Do we want both the bar and the arc?</li>
+          <li>Does the bar with parts belong here, or in a component of its own?</li>
+        </ul>
+        <div class="options"></div>
+        <div class="stage"></div>
+      </section>
+      <section id="chart" hidden>
+        <h1>3. Chart</h1>
+        <p>
+          Point at a chart, or go to it with Tab and use the arrow keys. Press a name in the legend
+          to hide a series, and the button at the top right for a table of the data.
+        </p>
+        <ul class="look">
+          <li>Names in a legend, or at the end of the lines?</li>
+          <li>Patterns always, or only in high contrast mode?</li>
+          <li>Does each theme feel at home, such as the values at the right in iOS?</li>
+        </ul>
+        <div class="options"></div>
+        <div class="stage"></div>
+      </section>
+      <section id="donut" hidden>
+        <h1>4. Donut</h1>
+        <p>
+          Parts of a whole. Point at a part or its name, or go to it with Tab and use the arrow
+          keys.
+        </p>
+        <ul class="look">
+          <li>Should small parts go together as "Other" by themselves?</li>
+          <li>Do we also want the pie, without the hole?</li>
+        </ul>
+        <div class="options"></div>
+        <div class="stage"></div>
+      </section>
+      <section id="colors" hidden>
+        <h1>5. The eight colors</h1>
+        <p>
+          Trial colors, and not the final ones. The first is close to the main color of the theme.
+          "Seen by" shows them as somebody with a color blindness sees them.
+        </p>
+        <ul class="look">
+          <li>Does the first color fit the theme, and do the others fit with it?</li>
+        </ul>
+        <div class="options"></div>
+        <div class="stage"></div>
+      </section>
+    </main>
+  </body>
+</html>
