@@ -138,9 +138,34 @@ A site that is opened from the home screen can use the whole screen, also behind
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 ```
 
-Our app bar, tab bar, drawer, dialog, toasts and popups then keep away from the edges that the phone needs for itself. The color of an app bar goes on behind the clock. For your own parts of the page, use `env(safe-area-inset-bottom)` and the others.
+Our app bar, tab bar, toolbar, drawer, dialog, toasts and popups then keep away from the edges that the phone needs for itself. The color of an app bar goes on behind the clock. For your own parts of the page, use `env(safe-area-inset-bottom)` and the others.
 
 An app bar expects to be at the top of the window. Has your page one somewhere else, then set `--cuttle-safe-top: 0px` on it. The other two are `--cuttle-safe-bottom` and `--cuttle-safe-inline`, for both sides. They need a unit.
+
+## Tools at the sides of an app
+
+`<cuttle-toolbar>` holds the tools of a page, at any of its sides. Your page places it, for example with flex:
+
+```html
+<body style="display: flex; flex-direction: column; height: 100dvh; margin: 0">
+  <cuttle-app-bar size="small">…</cuttle-app-bar>
+  <div style="display: flex; flex: 1; min-height: 0">
+    <cuttle-toolbar size="small" label="Tools">
+      <cuttle-button variant="text" icon-only aria-label="Draw">…</cuttle-button>
+      <cuttle-divider></cuttle-divider>
+      <cuttle-button slot="end" variant="text" icon-only aria-label="Settings">…</cuttle-button>
+    </cuttle-toolbar>
+    <main style="flex: 1; overflow: auto">…</main>
+    <cuttle-toolbar side="end" size="small" label="Panels">…</cuttle-toolbar>
+  </div>
+</body>
+```
+
+- **`side`** is `start`, `end`, `top` or `bottom`. Menus, popovers and tooltips in the bar open to the inside of the page.
+- **`size="small"` makes a skinny bar of 32px,** as on the app bar. The buttons in it are extra small then, 24px. That is for a mouse: keep the normal size for apps on a phone.
+- **Your page says which button is `active`,** and shows what a button opens, such as a panel. The bar has no events of its own.
+- **Tab goes into the bar once,** and back to the button that had the focus. The arrow keys, Home and End go through it. A text field or a select in the bar keeps the arrows for itself, and Tab goes to it too.
+- **When it is too long** it scrolls. So the element around it needs `min-height: 0`.
 
 ## The main pages of an app on a phone
 

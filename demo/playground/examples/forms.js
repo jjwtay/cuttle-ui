@@ -398,6 +398,17 @@ export const toggleGroup = {
 </cuttle-toggle-group>`,
     },
     {
+      title: "Sizes",
+      code: `${COLUMN}${["extra-small", "small", "medium", "large"]
+        .map(
+          (size) => `<cuttle-toggle-group size="${size}" aria-label="${size}" value="day">
+  <cuttle-toggle value="day">Day</cuttle-toggle>
+  <cuttle-toggle value="week">Week</cuttle-toggle>
+</cuttle-toggle-group>`,
+        )
+        .join("\n")}`,
+    },
+    {
       title: "Several, with a label",
       code: `<cuttle-toggle-group label="Toppings" multiple help="As many as you like.">
   <cuttle-toggle value="cheese" selected>Cheese</cuttle-toggle>
@@ -612,6 +623,71 @@ export const timePicker = {
   minute-step="15"
   help="Between 9 and 5."
 ></cuttle-time-picker>`,
+    },
+  ],
+};
+
+export const dateTimePicker = {
+  name: "date-time-picker",
+  title: "Date and time picker",
+  category: "Dates and times",
+  examples: [
+    {
+      title: "Basic",
+      text: "Type a day with a time, or press the button. The popup stays open until you are done, and each choice counts at once. The value is always such as 2026-12-30T14:30, without a time zone.",
+      height: 620,
+      code: `${COLUMN}<cuttle-date-time-picker label="Starts" value="2026-12-30T14:30"></cuttle-date-time-picker>
+<cuttle-date-time-picker label="Ends"></cuttle-date-time-picker>`,
+    },
+    {
+      title: "With seconds",
+      text: "For data. Any second can be typed, and the list has every fifth, or what you say.",
+      height: 560,
+      code: `${COLUMN}<cuttle-date-time-picker
+  label="Measured at"
+  value="2026-12-30T14:30:15"
+  seconds
+  second-step="15"
+></cuttle-date-time-picker>`,
+    },
+    {
+      title: "Limits and other languages",
+      text: "On the first and the last day only the times that are allowed can be chosen. The button Now is there when this moment is allowed.",
+      height: 620,
+      code: `${COLUMN}<cuttle-date-time-picker
+  label="Pick it up"
+  value="2026-12-28T12:00"
+  min="2026-12-28T09:30"
+  max="2026-12-30T17:00"
+  minute-step="15"
+  help="Until Wednesday at 5."
+></cuttle-date-time-picker>
+<cuttle-date-time-picker
+  label="Beginn"
+  locale="de"
+  value="2026-12-30T14:30"
+  now-label="Jetzt"
+  done-label="Fertig"
+></cuttle-date-time-picker>
+<cuttle-date-time-picker label="Disabled" value="2026-12-30T14:30" disabled></cuttle-date-time-picker>`,
+    },
+    {
+      ...inForm(
+        `<cuttle-date-time-picker name="start" label="Starts" required></cuttle-date-time-picker>`,
+      ),
+      height: 620,
+    },
+    {
+      title: "Changing the look",
+      text: "It has the parts of the date picker and of the time picker.",
+      height: 560,
+      code: `${COLUMN}<style>
+  cuttle-date-time-picker::part(calendar-day-selected),
+  cuttle-date-time-picker::part(cell-selected),
+  cuttle-date-time-picker::part(done-base) { background: rebeccapurple; color: white; }
+</style>
+
+<cuttle-date-time-picker label="Starts" value="2026-12-30T14:30"></cuttle-date-time-picker>`,
     },
   ],
 };

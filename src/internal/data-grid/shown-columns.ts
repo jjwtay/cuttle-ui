@@ -7,7 +7,7 @@ import { formatOf, ZONED } from "./formatters.js";
 import type { FormatColumn, Formatters } from "./formatters.js";
 import { pinnedSide } from "./pins.js";
 import type { GridState } from "./state.js";
-import { timeZoneOf } from "./time-zone.js";
+import { timeZoneOf } from "../time/time-zone.js";
 import { valueAt } from "./values.js";
 import type { WidgetHost, Widgets } from "./widgets.js";
 

@@ -1,4 +1,5 @@
 /** The menu: a list of things to do, with submenus of any depth. */
+import { sideInBar } from "../bar.js";
 import { icon } from "../icon.js";
 import { CuttleElement } from "../element.js";
 import { html, nothing } from "../lit.js";
@@ -31,6 +32,9 @@ const base = `
     outline-offset: calc(-1 * var(--cuttle-focus-width));
   }
 `;
+
+/** The items with the type `radio` that belong together are in the same one of these, or in none. */
+const groupOf = (item: CuttleMenuItem): Element | null => item.closest("cuttle-menu-group");
 
 const HOVER_MS = 150;
 const HEADING_MS = 300;
@@ -92,7 +96,8 @@ export class CuttleMenu extends CuttleElement {
     anchor: () =>
       this.#parentItem && this.covers ? this.#parentPanel : (this.#parentItem ?? this.#trigger),
     placement: () => {
-      if (!this.#parentItem) return { side: "bottom", align: this.align };
+      if (!this.#parentItem)
+        return { side: sideInBar(this, "bottom", "bottom"), align: this.align };
       return { side: this.#isRtl ? "left" : "right", align: "start" };
     },
     covers: () => this.covers,
@@ -271,11 +276,15 @@ export class CuttleMenu extends CuttleElement {
     }
     const checkbox = item.type === "checkbox";
     if (checkbox) item.checked = !item.checked;
+    else if (item.type === "radio")
+      for (const other of this.#items)
+        if (other.type === "radio" && groupOf(other) === groupOf(item))
+          other.checked = other === item;
     const stays = !item.dispatchEvent(
       new CustomEvent("cuttle-select", {
         bubbles: true,
         cancelable: true,
-        detail: { value: item.value, checked: checkbox ? item.checked : undefined },
+        detail: { value: item.value, checked: item.type === "normal" ? undefined : item.checked },
       }),
     );
     // Several checkable items are often changed after each other.

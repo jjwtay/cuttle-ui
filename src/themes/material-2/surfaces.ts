@@ -1,5 +1,7 @@
 /** From `Divider.js`, `Accordion.js`, `Popover.js`, `Drawer.js`, `Chip.js`, `ToggleButton.js` and others. */
+import { UNDER } from "../../internal/bar-variables.js";
 import { chosenChip, ink, mix, space, tint } from "../../internal/css.js";
+import { extraSmall } from "../skinny.js";
 import { lowShadow } from "./others.js";
 import { paper } from "./popups.js";
 import { rippleCss } from "./ripple-css.js";
@@ -122,10 +124,11 @@ export const toggle = `
   }
   [data-size="small"] { padding: ${space(7)}; font-size: 0.8125rem; }
   [data-size="large"] { padding: ${space(15)}; font-size: 0.9375rem; }
+  ${extraSmall({ side: 7 })}
   [data-place="middle"], [data-place="end"] { margin-inline-start: calc(-1 * var(--cuttle-border-width)); }
-  @media (hover: hover) { [part="base"]:not([data-disabled]):hover { background-color: ${tint("var(--cuttle-color-on-surface)", 4)}; } }
-  [data-selected] { background-color: ${ink("8%")}; color: var(--cuttle-color-on-surface); }
-  @media (hover: hover) { [data-selected]:not([data-disabled]):hover { background-color: ${ink("12%")}; } }
+  @media (hover: hover) { [part="base"]:not([data-disabled]):hover { background-color: ${tint("var(--cuttle-color-on-surface)", 4, UNDER)}; } }
+  [data-selected] { background-color: ${ink("8%", UNDER)}; color: var(--cuttle-color-on-surface); }
+  @media (hover: hover) { [data-selected]:not([data-disabled]):hover { background-color: ${ink("12%", UNDER)}; } }
   [data-disabled] { color: ${ink("30%")}; }
   ${rippleCss}
 `;

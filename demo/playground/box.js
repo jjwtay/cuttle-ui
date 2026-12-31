@@ -137,7 +137,8 @@ export const makeBox = (example, look) => {
 
   const box = make(
     "div",
-    "box",
+    // What needs the width of the page has its code below it.
+    example.wide ? "box wide" : "box",
     make("div", "results", result, error, original),
     make("div", "code", editor.dom, reset),
   );

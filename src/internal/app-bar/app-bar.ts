@@ -1,4 +1,7 @@
 /** The app bar: the name of an app, its main pages and actions, at the top of the window. */
+import { onColor } from "../bar-variables.js";
+import { barChanged } from "../bar.js";
+import type { BarSize } from "../bar.js";
 import { CuttleElement } from "../element.js";
 import { intentStylesFor } from "../intents.js";
 import { html } from "../lit.js";
@@ -31,7 +34,7 @@ const base = `
     height: ${SAFE.top};
     background: inherit;
   }
-  [part="base"]:not([data-intent="neutral"]) { background: var(--cuttle-intent); color: var(--cuttle-on-intent); }
+  [part="base"]:not([data-intent="neutral"]) { ${onColor} background: var(--cuttle-intent); color: var(--cuttle-on-intent); }
   [part="title"] { flex: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   [part="content"] { display: flex; flex: 1 1 auto; align-items: center; min-width: 0; }
   [part="end"] { display: flex; flex: none; align-items: center; margin-inline-start: auto; }
@@ -55,11 +58,17 @@ const base = `
 export class CuttleAppBar extends CuttleElement {
   static override properties: Readonly<Record<string, PropertyOptions>> = {
     intent: { reflect: true, useDefault: true },
+    size: { reflect: true, useDefault: true },
     sticky: { type: Boolean, reflect: true },
   };
 
   /** Default: `neutral`, which is the color of the page. */
   declare intent: Intent;
+  /**
+   * Default: `medium`. `small` is a skinny one of 32px. Its buttons are extra small then, unless they
+   * have a size of their own.
+   */
+  declare size: BarSize;
   /** Whether it stays at the top while the page scrolls. */
   declare sticky: boolean;
 
@@ -72,10 +81,20 @@ export class CuttleAppBar extends CuttleElement {
   constructor() {
     super();
     this.intent = "neutral";
+    this.size = "medium";
     this.sticky = false;
   }
+  protected override updated(changed: ReadonlyMap<PropertyKey, unknown>): void {
+    super.updated(changed);
+    if (changed.has("size")) barChanged(this);
+  }
   protected override render(): unknown {
-    return html`<header part="base" data-intent=${this.intent} @slotchange=${this.#slotChanged}>
+    return html`<header
+      part="base"
+      data-intent=${this.intent}
+      data-size=${this.size}
+      @slotchange=${this.#slotChanged}
+    >
       <slot name="start"></slot>
       <div part="title"><slot name="title"></slot></div>
       <div part="content"><slot></slot></div>

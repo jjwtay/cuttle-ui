@@ -16,6 +16,9 @@ interface PressedOptions {
 /** A button that is pressed now, or that the page keeps pressed with `active`. */
 export const HELD = ":is(:active, [data-active])";
 
+/** The text of the page, or of the bar with a color that a button is in. */
+export const INK = "var(--_bar-ink, var(--cuttle-color-on-surface))";
+
 /** Goes after the hover styles. */
 export const pressedCss = ({
   solid,
@@ -33,11 +36,14 @@ export const pressedCss = ({
     color: ${mix("var(--cuttle-color-on-surface)", "60%", "var(--cuttle-on-intent-soft)")};
   }
   :is([data-variant="outline"], [data-variant="text"])${HELD} {
-    background-color: ${mix("var(--cuttle-intent-text)", tint)};
-    color: ${mix("var(--cuttle-color-on-surface)", "60%", "var(--cuttle-intent-text)")};
+    background-color: var(--_bar-held, ${mix("var(--cuttle-intent-text)", tint)});
+    color: ${mix(INK, "60%", "var(--cuttle-intent-text)")};
   }
 `;
 
+/** The button of a field with a time, and the choices in its lists. */
+const PRESSED_TIME =
+  ':is([part="toggle"], [part~="cell"]):not(:disabled, [aria-disabled="true"]):active';
 /** The parts of other components that are pressed like a button. */
 const PRESSED: Readonly<Partial<Record<ComponentName, string>>> = {
   toggle: '[part="base"]:not([data-disabled]):active',
@@ -48,14 +54,15 @@ const PRESSED: Readonly<Partial<Record<ComponentName, string>>> = {
   combobox: '[part="clear"]:active',
   "date-range-picker": '[part="toggle"]:not(:disabled):active',
   "date-shortcut": '[part="base"]:enabled:active',
-  "time-picker":
-    ':is([part="toggle"], [part~="cell"]):not(:disabled, [aria-disabled="true"]):active',
+  "time-picker": PRESSED_TIME,
+  "date-time-picker": PRESSED_TIME,
   "tab-bar-item": '[part="base"]:has([part="action"]:active) [part="effects"]',
   "tree-item":
     '[part="base"]:not([data-disabled]) > [part="row"]:active, [part="arrow"]:active, [part="retry"]:active',
   "grid-header": '[part="filter"]:active',
   "data-grid":
     '[data-sortable]:not([data-on-filter], [part~="header-moving"]):active, [part="retry"]:active, [data-choosable]:active::after, [data-choose]:active .choice',
+  "ribbon-item": '[part="base"]:enabled:active',
   chip: '[part="remove"]:active, [part="base"]:has([part="action"]:active) [part="effects"]',
   alert: '[part="close"]:active',
   toast: '[part="close"]:active',

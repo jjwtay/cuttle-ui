@@ -4,6 +4,7 @@ import { page } from "vitest/browser";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { COMPONENT_NAMES } from "../src/internal/theme-registry.js";
+import type { CuttlePlayer } from "../src/player.js";
 import { setStyleTheme } from "../src/theme.js";
 import { inside, mount, rendered } from "./helpers.js";
 import { THEMES } from "./themes.js";
@@ -53,6 +54,11 @@ const MORE: Readonly<Record<string, readonly string[]>> = {
   radio: [
     `<cuttle-radio-group value="a"><cuttle-radio value="a">A</cuttle-radio></cuttle-radio-group>`,
   ],
+  ribbon: [
+    `<cuttle-ribbon layout="tabs"><cuttle-ribbon-tab label="A"></cuttle-ribbon-tab><cuttle-ribbon-tab label="B" context></cuttle-ribbon-tab></cuttle-ribbon>`,
+  ],
+  "ribbon-group": [`<cuttle-ribbon-group label="A" more-label="B">C</cuttle-ribbon-group>`],
+  "ribbon-item": [`<cuttle-ribbon-item aria-haspopup="menu">A</cuttle-ribbon-item>`],
   slider: [`<cuttle-slider value="1" end="4"></cuttle-slider>`],
   tab: [`<cuttle-tabs><cuttle-tab value="a">A</cuttle-tab></cuttle-tabs>`],
   toggle: [
@@ -68,6 +74,10 @@ const MORE: Readonly<Record<string, readonly string[]>> = {
   ],
   "time-picker": [
     `<cuttle-time-picker value="12:30" min="12:00" max="13:00"></cuttle-time-picker>`,
+  ],
+  "date-time-picker": [
+    `<cuttle-date-time-picker value="2026-12-30T12:30" min="2026-12-30T12:00" max="2099-12-30T13:00"></cuttle-date-time-picker>`,
+    `<cuttle-date-time-picker></cuttle-date-time-picker>`,
   ],
 };
 const markupOf = (name: string): readonly string[] => {
@@ -97,6 +107,26 @@ const collect = async (name: string): Promise<Record<"parts" | "slots" | "states
   for (const html of markupOf(name)) {
     const element = await mount(html, `cuttle-${name}`);
     look(element);
+    if (name === "player") {
+      // Lists are not attributes.
+      Object.assign(element, {
+        min: 1,
+        max: 9e7,
+        time: 2,
+        open: true,
+        waiting: false,
+        spans: [0, 1],
+        bars: [1],
+        marks: [{ time: 3, label: "A" }],
+      });
+      await vi.waitFor(() => inside(element, '[part="timeline"]'));
+      await rendered(element);
+      look(element);
+      (element as CuttlePlayer).play();
+      await rendered(element);
+      look(element);
+      element.remove();
+    }
     if (name === "grid-header") {
       // The grid gives it this.
       Reflect.set(element, "header", {
@@ -160,6 +190,7 @@ const collect = async (name: string): Promise<Record<"parts" | "slots" | "states
       await rendered(element);
       look(element);
     };
+    if (name === "ribbon") await press("tab");
     if (name === "calendar") await press("title");
     if (name.endsWith("picker")) await press("toggle");
     if (name === "date-shortcut") {
@@ -196,7 +227,7 @@ const collect = async (name: string): Promise<Record<"parts" | "slots" | "states
   };
 };
 const STATES =
-  "active checked current disabled endless expanded filled focused indeterminate invalid loading open selected".split(
+  "active checked current disabled endless expanded filled focused indeterminate invalid loading open playing selected shown waiting".split(
     " ",
   );
 

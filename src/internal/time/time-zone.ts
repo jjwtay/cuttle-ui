@@ -1,4 +1,4 @@
-/** Finds the time zone that all times of a grid are in. */
+/** Finds the time zone that all times of a component are in. */
 
 /** A time zone, and whether it is the one that was asked for. */
 export interface TimeZone {

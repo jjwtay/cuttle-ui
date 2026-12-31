@@ -1,6 +1,7 @@
 /** The form components of Material UI, from `OutlinedInput.js`, `InputLabel.js` and others. */
 import { ink, mix, space, strong, tint } from "../../internal/css.js";
 import { rippleCss } from "./ripple-css.js";
+import { extraSmallField } from "../skinny.js";
 
 const DISABLED = ink("38%");
 const PRIMARY = "var(--cuttle-color-primary-text)";
@@ -102,6 +103,7 @@ export const field = `
   [data-disabled] :is([part="label"], [part~="input"]) { color: ${DISABLED}; }
   ${helpText}
   @media (prefers-reduced-motion: reduce) { [part="label"], legend { transition: none; } }
+  ${extraSmallField}
 `;
 
 /** For the textarea. */

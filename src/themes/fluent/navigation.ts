@@ -1,5 +1,9 @@
 /** From the styles of its list, breadcrumb, nav and table. The pagination and the app bar are ours. */
-import { ink, space, strong } from "../../internal/css.js";
+import { ink, mix, space, strong } from "../../internal/css.js";
+import { attachedPlayer } from "../player.js";
+import { ribbonCard, ribbonCss, ribbonGroupCss, ribbonItem as item } from "../ribbon.js";
+import { skinnyBar } from "../skinny.js";
+import { innerLine, skinnyToolbar } from "../toolbar.js";
 import { WIDE } from "../../internal/tab-bar/wide.js";
 import { surface } from "./popups.js";
 
@@ -45,6 +49,26 @@ export const appBar = `
   [part="base"] { gap: ${space(8)}; min-height: 48px; padding: 0 ${space(16)}; box-shadow: var(--cuttle-shadow-1); ${text} }
   [part="title"] { margin-inline-end: ${space(12)}; font-size: 1rem; line-height: 1.375rem; ${STRONG} }
   [part="content"], [part="end"] { gap: ${space(4)}; }
+  ${skinnyBar}
+`;
+/** For the toolbar, from `useToolbarStyles.styles.raw.js` and `useToolbarDividerStyles.styles.raw.js`. */
+export const toolbar = `
+  [part="base"] { --_pad: ${space(8)}; --_ends: ${space(8)}; }
+  ::slotted(cuttle-divider) { margin-block: ${space(4)}; }
+  :is([data-side="top"], [data-side="bottom"]) { --_pad: ${space(4)}; }
+  :is([data-side="top"], [data-side="bottom"]) ::slotted(cuttle-divider) { margin: 0 ${space(12)}; }
+  [data-size="small"]:is([data-side="top"], [data-side="bottom"]) ::slotted(cuttle-divider) { margin: 0 ${space(4)}; }
+  ${skinnyToolbar}
+  ${innerLine("1px solid var(--cuttle-color-border)")}
+`;
+/** For the player. The framework has none: its toolbar, with its slider in it. */
+export const player = `
+  [part="base"] { --_ring: 3px; ${text} }
+  [part="track"] { background-color: var(--cuttle-border-control); }
+  [part="thumb"] { border: 1px solid var(--cuttle-border-control); box-shadow: inset 0 0 0 var(--_ring) var(--cuttle-color-surface); }
+  ${attachedPlayer("1px solid var(--cuttle-color-border)")}
+  [data-size="small"] { --_ring: 2px; }
+  [part="loading"]::part(track) { stroke: ${mix("currentColor", "35%")}; }
 `;
 /** For the navigation. */
 export const nav = `[part="base"] { padding: ${space(4)} ${space(8)}; }`;
@@ -144,3 +168,16 @@ export const treeItem = `
   [data-selected] > [part="row"] { background-color: ${ink("8%")}; }
   [data-disabled] > [part="row"] > [part="text"] { color: ${ink("30%")}; }
 `;
+/** For the ribbon. It has no original on the web. */
+export const ribbon = ribbonCss({
+  tab: 34,
+  more: `[part="base"] { background: ${ink("5%", "var(--cuttle-color-surface)")}; } ${ribbonCard(
+    `margin: 0 ${space(8)} ${space(8)}; border-radius: 8px; box-shadow: var(--cuttle-shadow-2);`,
+  )}`,
+});
+/** For what one tab of it shows. */
+export const ribbonTab = "";
+/** For a group of commands. */
+export const ribbonGroup = ribbonGroupCss();
+/** For a command. */
+export const ribbonItem = item;

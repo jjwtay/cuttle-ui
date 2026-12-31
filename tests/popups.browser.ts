@@ -35,6 +35,10 @@ const native = (dialog: CuttleDialog): HTMLDialogElement => inside(dialog, "dial
 const send = (target: Element, type: string): boolean =>
   target.dispatchEvent(new MouseEvent(type, { bubbles: true, composed: true }));
 
+/** An item of which one is chosen. */
+const radio = (id: string, checked = ""): string =>
+  `<cuttle-menu-item id="${id}" type="radio" value="${id}" ${checked}>${id}</cuttle-menu-item>`;
+
 beforeEach(async () => {
   setStyleTheme(material2);
   await page.viewport(1000, 700);
@@ -210,6 +214,43 @@ describe("a menu", () => {
     return [...document.querySelectorAll("cuttle-menu")] as [CuttleMenu, CuttleMenu, CuttleMenu];
   };
 
+  it("has items with the name that is shown, without the comments of a framework", async () => {
+    const one = await mount<CuttleMenuItem>(
+      '<cuttle-menu-item><!--x-->Save<!----> as<span slot="end">S</span></cuttle-menu-item>',
+    );
+    expect(one.label).toBe("Save as");
+    expect(Reflect.get(one, "internals")).toMatchObject({ ariaLabel: "Save as" });
+  });
+  it("has items of which one is chosen, in each group", async () => {
+    const menu = await mount<CuttleMenu>(`<cuttle-menu>
+      <cuttle-button slot="trigger">View</cuttle-button>
+      ${radio("a", "checked")}${radio("b")}
+      <cuttle-menu-group label="Color">${radio("red", "checked")}${radio("blue")}</cuttle-menu-group>
+      <cuttle-menu-item id="grid" type="checkbox" checked>Grid</cuttle-menu-item>
+    </cuttle-menu>`);
+    const checked = (): string[] =>
+      [...menu.querySelectorAll("cuttle-menu-item")]
+        .filter((one) => one.checked)
+        .map(({ id }) => id);
+    const selected = vi.fn();
+    menu.addEventListener("cuttle-select", (event) => selected((event as CustomEvent).detail));
+    menu.show();
+    await rendered(menu);
+    expect(Reflect.get(item("a"), "internals")).toMatchObject({
+      role: "menuitemradio",
+      ariaChecked: "true",
+    });
+    expect(getComputedStyle(inside(item("a"), '[part="mark"]')).visibility).toBe("visible");
+    expect(getComputedStyle(inside(item("b"), '[part="mark"]')).visibility).toBe("hidden");
+    item("b").click();
+    expect(checked()).toEqual(["b", "red", "grid"]);
+    expect(selected).toHaveBeenLastCalledWith({ value: "b", checked: true });
+    // One is enough, so that it closes.
+    expect(menu.open).toBe(false);
+    menu.show();
+    item("b").click();
+    expect(checked()).toEqual(["b", "red", "grid"]);
+  });
   it("opens submenus of any depth with the keyboard, and goes back", async () => {
     const [menu, sub, deep] = await all();
     const selected = vi.fn();

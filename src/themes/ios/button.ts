@@ -1,5 +1,6 @@
 /** The button of iOS 26: a capsule, 44px high. */
 import { ink, mix, space } from "../../internal/css.js";
+import { extraSmall } from "../skinny.js";
 import { HELD, pressedCss } from "../pressed.js";
 
 /** The CSS of the button. */
@@ -47,6 +48,7 @@ export const button = `
   [part="base"]:enabled${HELD} { scale: 1.03; }
   [data-icon-only]:enabled${HELD} { scale: 1.1; }
 
+  ${extraSmall({ side: 9 })}
   [part="base"]:disabled { border-color: transparent; color: ${ink("30%")}; }
   [part="base"]:is([data-variant="solid"], [data-variant="soft"]):disabled:disabled { background-color: ${ink("8%")}; }
   @media (prefers-reduced-motion: reduce) { [part="base"] { transition: none; } [part="base"]:enabled${HELD} { scale: none; } }

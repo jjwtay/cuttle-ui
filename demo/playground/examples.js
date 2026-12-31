@@ -3,12 +3,15 @@ import { button, buttonGroup } from "./examples/button.js";
 import { accordion, avatar, card, chip, divider, list, table } from "./examples/content.js";
 import { dataGrid } from "./examples/data-grid.js";
 import { alert, badge, progress, skeleton, toast } from "./examples/feedback.js";
+import { player } from "./examples/player.js";
+import { ribbon } from "./examples/ribbon.js";
 import {
   calendar,
   checkbox,
   combobox,
   datePicker,
   dateRangePicker,
+  dateTimePicker,
   fileField,
   radioGroup,
   select,
@@ -20,6 +23,7 @@ import {
   toggleGroup,
 } from "./examples/forms.js";
 import { appBar, breadcrumb, nav, pagination, tabBar, tabs, tree } from "./examples/navigation.js";
+import { toolbar } from "./examples/toolbar.js";
 import { dialog, drawer, menu, popover, tooltip } from "./examples/popups.js";
 
 /** The groups of the menu. Keep each at seven or less: only that of the shown component is open. */
@@ -51,10 +55,12 @@ export const COMPONENTS = [
   datePicker,
   dateRangePicker,
   timePicker,
+  dateTimePicker,
   dataGrid,
   table,
   list,
   tree,
+  player,
   accordion,
   avatar,
   badge,
@@ -62,6 +68,8 @@ export const COMPONENTS = [
   chip,
   divider,
   appBar,
+  ribbon,
+  toolbar,
   nav,
   breadcrumb,
   pagination,

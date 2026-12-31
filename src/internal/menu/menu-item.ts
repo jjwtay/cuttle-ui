@@ -5,10 +5,13 @@ import { intentStylesFor } from "../intents.js";
 import { html, nothing } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
 import { itemBase, itemForcedColors } from "../popup/styles.js";
+import { defaultText } from "../slots.js";
 import type { Intent } from "../variables.js";
 
-/** Whether an item does something, or can be on and off. */
-export type MenuItemType = "normal" | "checkbox";
+/** Whether an item does something, can be on and off, or is one of several to choose from. */
+export type MenuItemType = "normal" | "checkbox" | "radio";
+
+const ROLES = { normal: "menuitem", checkbox: "menuitemcheckbox", radio: "menuitemradio" } as const;
 
 /**
  * One item of a `<cuttle-menu>`.
@@ -31,9 +34,11 @@ export class CuttleMenuItem extends CuttleElement {
 
   /** Tells items apart in the event. */
   declare value: string;
-  /** Default: `normal`. */
+  /**
+   * Default: `normal`. Of the items with `radio` in the same group, or in the menu, one is chosen.
+   */
   declare type: MenuItemType;
-  /** Whether it is on, for the type `checkbox`. */
+  /** Whether it is on, for the types `checkbox` and `radio`. */
   declare checked: boolean;
   /** Whether it cannot be used. */
   declare disabled: boolean;
@@ -63,18 +68,14 @@ export class CuttleMenuItem extends CuttleElement {
 
   /** The text of the item itself, without that of its submenu. */
   get label(): string {
-    return [...this.childNodes]
-      .filter((node) => !(node instanceof Element && node.slot))
-      .map((node) => node.textContent)
-      .join("")
-      .trim();
+    return defaultText(this);
   }
 
   protected override render(): unknown {
-    const checkbox = this.type === "checkbox";
+    const isCheckable = this.type === "checkbox" || this.type === "radio";
     const internals = this.internals;
-    internals.role = checkbox ? "menuitemcheckbox" : "menuitem";
-    internals.ariaChecked = checkbox ? String(this.checked) : null;
+    internals.role = ROLES[this.type] ?? ROLES.normal;
+    internals.ariaChecked = isCheckable ? String(this.checked) : null;
     internals.ariaDisabled = String(this.disabled);
     internals.ariaHasPopup = this.hasSubmenu ? "menu" : null;
     internals.ariaExpanded = this.hasSubmenu ? String(this.expanded) : null;
@@ -82,13 +83,13 @@ export class CuttleMenuItem extends CuttleElement {
     return html`<div
         part="base"
         data-intent=${this.intent}
-        ?data-checkbox=${checkbox}
-        ?data-checked=${checkbox && this.checked}
+        ?data-checkbox=${isCheckable}
+        ?data-checked=${isCheckable && this.checked}
         ?data-disabled=${this.disabled}
         ?data-expanded=${this.expanded}
       >
         <span part="effects" aria-hidden="true"></span>
-        ${checkbox ? icon("mark", "M5 12.5l4.5 4.5L19 7.5") : nothing}
+        ${isCheckable ? icon("mark", "M5 12.5l4.5 4.5L19 7.5") : nothing}
         <slot name="start"></slot>
         <span part="label"><slot @slotchange=${this.#textChanged}></slot></span>
         <slot name="end"></slot>

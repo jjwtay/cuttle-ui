@@ -1,5 +1,6 @@
 /** The buttons of Material 3, from the tokens of `filled-button` and the others. */
 import { ink, mix, space } from "../../internal/css.js";
+import { extraSmall } from "../skinny.js";
 import { HELD, pressedCss } from "../pressed.js";
 import { rippleCss } from "./ripple-css.js";
 
@@ -35,7 +36,7 @@ export const button = `
   @media (hover: hover) {
     [data-variant="solid"]:hover { background-color: ${layer("8%", "var(--cuttle-intent)")}; box-shadow: var(--cuttle-shadow-1); }
     [data-variant="soft"]:hover { background-color: ${layer("8%", "var(--cuttle-intent-soft)")}; box-shadow: var(--cuttle-shadow-1); }
-    [data-variant="outline"]:hover, [data-variant="text"]:hover { background-color: ${layer("8%", "transparent")}; }
+    [data-variant="outline"]:hover, [data-variant="text"]:hover { background-color: var(--_bar-hover, ${layer("8%", "transparent")}); }
   }
   ${pressedCss({ solid: "20%", toward: "black", soft: "16%", tint: "18%" })}
   [part="base"]${HELD} { box-shadow: none; }
@@ -47,6 +48,7 @@ export const button = `
   [data-icon-only] ::slotted(svg) { width: 24px; height: 24px; }
   [data-icon-only][data-size="small"] ::slotted(svg) { width: 18px; height: 18px; }
 
+  ${extraSmall({ side: 9 })}
   [part="base"]:disabled { color: ${ink("38%")}; box-shadow: none; }
   /* Twice, to win from an active one. */
   [part="base"]:is([data-variant="solid"], [data-variant="soft"]):disabled:disabled { background-color: ${ink("12%")}; }

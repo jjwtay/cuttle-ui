@@ -48,6 +48,8 @@ export default defineConfig({
       { text: "Getting started", link: "/getting-started" },
       { text: "Using it in your app", link: "/frameworks" },
       { text: "The data grid", link: "/data-grid" },
+      { text: "The player", link: "/player" },
+      { text: "The ribbon", link: "/ribbon" },
       { text: "Making a theme", link: "/custom-theme" },
       { text: "Reviewing the themes", link: "/review" },
       { text: "Playground", ...PLAYGROUND },

@@ -1,7 +1,8 @@
 /** One button of a toggle group. The group does everything but drawing it. */
+import { UNDER } from "../bar-variables.js";
+import type { ButtonSize } from "../button/button.js";
 import { strong } from "../css.js";
 import { CuttleElement } from "../element.js";
-import type { ControlSize } from "../form/field.js";
 import { html } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
 
@@ -14,6 +15,7 @@ const base = `
     flex: 1 1 auto;
     align-items: center;
     justify-content: center;
+    background-color: ${UNDER};
     font-family: var(--cuttle-font-family);
     white-space: nowrap;
     cursor: pointer;
@@ -22,8 +24,13 @@ const base = `
     -webkit-tap-highlight-color: transparent;
   }
   [data-disabled] { cursor: default; }
-  ${strong('[data-place="start"], [data-place="middle"]')} { border-start-end-radius: 0; border-end-end-radius: 0; }
-  ${strong('[data-place="end"], [data-place="middle"]')} { border-start-start-radius: 0; border-end-start-radius: 0; }
+  ${strong(':is([data-place="start"], [data-place="middle"]):not([data-stacked])')} { border-start-end-radius: 0; border-end-end-radius: 0; }
+  ${strong(':is([data-place="end"], [data-place="middle"]):not([data-stacked])')} { border-start-start-radius: 0; border-end-start-radius: 0; }
+  ${strong(':is([data-place="start"], [data-place="middle"])[data-stacked]')} { border-end-start-radius: 0; border-end-end-radius: 0; }
+  ${strong(':is([data-place="end"], [data-place="middle"])[data-stacked]')} { border-start-start-radius: 0; border-start-end-radius: 0; }
+  /* Under each other, in a toolbar at a side of the page. */
+  ${strong('[data-stacked]:not([data-place="only"])')} { margin-inline-start: 0; }
+  ${strong('[data-stacked]:is([data-place="middle"], [data-place="end"])')} { margin-block-start: calc(-1 * var(--cuttle-border-width)); }
   :host(:focus-visible) { z-index: 1; }
   :host(:focus-visible) [part="base"] {
     z-index: 1;
@@ -53,6 +60,7 @@ export class CuttleToggle extends CuttleElement {
     disabledByGroup: { state: true },
     size: { state: true },
     place: { state: true },
+    stacked: { state: true },
   };
 
   /** The value of the group when this one is chosen. */
@@ -64,9 +72,11 @@ export class CuttleToggle extends CuttleElement {
   /** Set by the group. */
   declare disabledByGroup: boolean;
   /** Set by the group. */
-  declare size: ControlSize;
+  declare size: ButtonSize;
   /** Set by the group. */
   declare place: TogglePlace;
+  /** Set by the group: whether they lie under each other. */
+  declare stacked: boolean;
 
   protected override readonly component = "toggle";
   protected override readonly componentStyles = { base, forcedColors };
@@ -79,6 +89,7 @@ export class CuttleToggle extends CuttleElement {
     this.disabledByGroup = false;
     this.size = "medium";
     this.place = "only";
+    this.stacked = false;
     this.internals.role = "button";
   }
   /** Whether it can be chosen now. */
@@ -93,6 +104,7 @@ export class CuttleToggle extends CuttleElement {
       part="base"
       data-size=${this.size}
       data-place=${this.place}
+      ?data-stacked=${this.stacked}
       ?data-selected=${this.selected}
       ?data-disabled=${!this.usable}
       ><span part="effects" aria-hidden="true"></span><slot></slot

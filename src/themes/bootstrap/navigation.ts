@@ -1,5 +1,9 @@
 /** From `list-group`, `breadcrumb`, `pagination`, `navbar`, `nav-pills` and `table`. */
 import { ink, mix, space, strong } from "../../internal/css.js";
+import { attachedPlayer } from "../player.js";
+import { ribbonCss, ribbonGroupCss, ribbonItem as item } from "../ribbon.js";
+import { skinnyBar } from "../skinny.js";
+import { innerLine, skinnyToolbar } from "../toolbar.js";
 import { WIDE } from "../../internal/tab-bar/wide.js";
 import { surface } from "./popups.js";
 
@@ -60,6 +64,27 @@ export const appBar = `
   [part="base"] { gap: ${space(8)}; min-height: 56px; padding: ${space(8)} ${space(12)}; background-color: ${ink("3%", "var(--cuttle-color-surface)")}; ${text} }
   [part="title"] { margin-inline-end: ${space(16)}; font-size: 1.25rem; }
   [part="content"], [part="end"] { gap: ${space(8)}; }
+  ${skinnyBar}
+`;
+/** For the toolbar. The framework has none, so it is made from the navbar. */
+export const toolbar = `
+  [part="base"] {
+    --_pad: ${space(8)};
+    --_ends: ${space(8)};
+    --_bar-decoration: none;
+    gap: ${space(4)};
+    background-color: ${ink("3%", "var(--cuttle-color-surface)")};
+  }
+  ${skinnyToolbar}
+  ${innerLine(LINE)}
+`;
+/** For the player. The framework has none: its navbar, with its range and the bar of its progress. */
+export const player = `
+  [part="base"] { --_track: 6px; background-color: ${ink("3%", "var(--cuttle-color-surface)")}; font-size: 0.875rem; }
+  [part="bar"] { --_bar-decoration: none; }
+  [part="track"] { background-color: ${ink("10%", "var(--cuttle-color-surface)")}; }
+  :is([part="fill"], [part="thumb"]) { background-color: var(--cuttle-color-primary); }
+  ${attachedPlayer(LINE)}
 `;
 /** For the navigation: `nav-pills` that lie under each other. */
 export const nav = "";
@@ -136,3 +161,14 @@ export const treeItem = `
   :host(:focus-visible) [data-selected] > [part="row"] { outline-color: currentColor; }
   [data-disabled] > [part="row"] > [part="text"] { opacity: 0.5; }
 `;
+/** For the ribbon. It has no original on the web. */
+export const ribbon = ribbonCss({
+  tab: 34,
+  more: `[part="base"] { background: ${ink("3%", "var(--cuttle-color-surface)")}; } [part="commands"] { border-top: 0; }`,
+});
+/** For what one tab of it shows. */
+export const ribbonTab = "";
+/** For a group of commands. */
+export const ribbonGroup = ribbonGroupCss();
+/** For a command. */
+export const ribbonItem = item;

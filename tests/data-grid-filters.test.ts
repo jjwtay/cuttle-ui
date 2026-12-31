@@ -1,7 +1,7 @@
 /** The filters of a data grid: their queries, the way back, days, and which rows match. */
 import { describe, expect, expectTypeOf, it } from "vitest";
 
-import { dayOf, nextDay, startOfDay } from "../src/internal/data-grid/days.js";
+import { dayOf, nextDay, startOfDay } from "../src/internal/time/days.js";
 import { escapePattern, filterTypes } from "../src/internal/data-grid/filter-types.js";
 import type { FilterContext, FilterTypes } from "../src/internal/data-grid/filter-types.js";
 import { filteredRows, withFilters } from "../src/internal/data-grid/filtering.js";

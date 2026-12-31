@@ -1,4 +1,6 @@
 /** The button: its attributes, its markup, and what it does in a form. */
+import { ARIA_ATTRIBUTES, ariaOf, pressedOf } from "../aria.js";
+import { sizeInBar } from "../bar.js";
 import { CuttleElement } from "../element.js";
 import { html, nothing } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
@@ -8,19 +10,9 @@ import { base, forcedColors } from "./styles.js";
 /** How much a button stands out. */
 export type ButtonVariant = "solid" | "soft" | "outline" | "text";
 /** The size of a button. */
-export type ButtonSize = "small" | "medium" | "large";
+export type ButtonSize = "extra-small" | "small" | "medium" | "large";
 /** What a button does in a form. */
 export type ButtonType = "button" | "submit" | "reset";
-
-/** Belong on the real button, since the element around it has no role. */
-const ARIA_ATTRIBUTES = [
-  "aria-label",
-  "aria-description",
-  "aria-expanded",
-  "aria-haspopup",
-  "aria-pressed",
-  "aria-current",
-] as const;
 
 const isFilled = (slot: HTMLSlotElement): boolean => slot.assignedNodes().length > 0;
 
@@ -44,6 +36,7 @@ export class CuttleButton extends CuttleElement {
     iconOnly: { type: Boolean, reflect: true, attribute: "icon-only" },
     name: { reflect: true, useDefault: true },
     value: {},
+    tabStop: { state: true },
   };
 
   static override get observedAttributes(): string[] {
@@ -54,7 +47,10 @@ export class CuttleButton extends CuttleElement {
   declare intent: Intent;
   /** How much it stands out. Default: `solid`. */
   declare variant: ButtonVariant;
-  /** Default: `medium`. */
+  /**
+   * Default: `medium`. `extra-small` is 24px high in every theme, for a mouse. In a skinny bar a
+   * medium button looks extra small.
+   */
   declare size: ButtonSize;
   /** Default: `button`, so that a button only submits a form when asked to. */
   declare type: ButtonType;
@@ -74,6 +70,8 @@ export class CuttleButton extends CuttleElement {
 
   protected override readonly component = "button";
   protected override readonly componentStyles = { base, forcedColors };
+  /** Set by a toolbar, which Tab only goes into once: whether Tab goes to this one. */
+  declare tabStop: boolean;
   /** Whether it was ever active, because then a screen reader also hears that it is not. */
   #goesOnAndOff = false;
   #disabledByForm = false;
@@ -89,6 +87,7 @@ export class CuttleButton extends CuttleElement {
     this.active = false;
     this.disabled = false;
     this.iconOnly = false;
+    this.tabStop = true;
     this.name = "";
     this.value = "";
     this.addEventListener("click", this.#afterClick);
@@ -110,6 +109,12 @@ export class CuttleButton extends CuttleElement {
     this.requestUpdate();
   }
 
+  override connectedCallback(): void {
+    super.connectedCallback();
+    // It can have moved into a skinny bar, or out of one.
+    this.requestUpdate();
+  }
+
   override attributeChangedCallback(name: string, old: string | null, value: string | null): void {
     super.attributeChangedCallback(name, old, value);
     if ((ARIA_ATTRIBUTES as readonly string[]).includes(name)) this.requestUpdate();
@@ -126,32 +131,24 @@ export class CuttleButton extends CuttleElement {
     // an update, after the component has rendered.
     if (this.#shownDisabledByForm !== this.#disabledByForm) this.requestUpdate();
   }
-  /** What the page says goes first. A button that opens something, or is a page, is not pressed. */
-  get #pressed(): unknown {
-    const given = this.getAttribute("aria-pressed");
-    if (given !== null) return given;
-    const other = this.hasAttribute("aria-expanded") || this.hasAttribute("aria-current");
-    return this.#goesOnAndOff && !other ? String(this.active) : nothing;
-  }
   protected override render(): unknown {
     const disabled = this.disabled || this.#disabledByForm;
-    const aria = (name: (typeof ARIA_ATTRIBUTES)[number]): unknown =>
-      this.getAttribute(name) ?? nothing;
     return html`<button
       part="base"
       type="button"
+      tabindex=${this.tabStop ? nothing : "-1"}
       ?disabled=${disabled}
       data-intent=${this.intent}
       data-variant=${this.variant}
-      data-size=${this.size}
+      data-size=${sizeInBar(this, this.size)}
       ?data-active=${this.active}
       ?data-icon-only=${this.iconOnly}
-      aria-label=${aria("aria-label")}
-      aria-description=${aria("aria-description")}
-      aria-expanded=${aria("aria-expanded")}
-      aria-haspopup=${aria("aria-haspopup")}
-      aria-pressed=${this.#pressed}
-      aria-current=${aria("aria-current")}
+      aria-label=${ariaOf(this, "aria-label")}
+      aria-description=${ariaOf(this, "aria-description")}
+      aria-expanded=${ariaOf(this, "aria-expanded")}
+      aria-haspopup=${ariaOf(this, "aria-haspopup")}
+      aria-pressed=${pressedOf(this, this.#goesOnAndOff)}
+      aria-current=${ariaOf(this, "aria-current")}
     >
       <span part="effects" aria-hidden="true"></span>
       <slot name="start" @slotchange=${this.#slotChanged}></slot>

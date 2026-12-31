@@ -3,7 +3,7 @@ import { dateShortcutCss } from "../date-shortcut.js";
 import { ink, mix, space } from "../../internal/css.js";
 import { calendar as olderCalendar, slider as olderSlider } from "../material-2/inputs.js";
 import { field } from "./forms.js";
-import { surface } from "./popups.js";
+import { MENU, surface } from "./popups.js";
 
 const HOVER = ink("8%");
 
@@ -45,6 +45,11 @@ export const timePicker = `
   [part~="cell"] { padding: ${space(8)} ${space(10)}; border-radius: 8px; }
   @media (hover: hover) { [part~="cell"]:not([aria-disabled="true"]):hover { background-color: ${HOVER}; } }
   [part~="cell"][aria-selected="true"] { background-color: var(--cuttle-color-primary); color: var(--cuttle-color-on-primary); }
+`;
+/** For the date and time picker. */
+export const dateTimePicker = `${timePicker}
+  [part="popup"] { border-radius: 16px; }
+  [part="actions"] { background: ${MENU}; }
 `;
 /** For the date range picker. */
 export const dateRangePicker = `${datePicker}

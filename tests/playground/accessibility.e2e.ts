@@ -22,7 +22,7 @@ const THEMES = {
 };
 const COLORS = ["light", "dark", "vibrant"];
 const MODULES =
-  "accordion alert app-bar avatar badge breadcrumb button button-group calendar card checkbox chip combobox data-grid date-picker date-range-picker dialog divider drawer file-field list menu nav pagination popover progress radio-group select skeleton slider switch tab-bar table tabs text-field textarea time-picker toast toggle-group tooltip tree";
+  "accordion alert app-bar avatar badge breadcrumb button button-group calendar card checkbox chip combobox data-grid date-picker date-range-picker date-time-picker dialog divider drawer file-field list menu nav pagination player popover progress radio-group ribbon select skeleton slider switch tab-bar table tabs text-field textarea time-picker toast toggle-group toolbar tooltip tree";
 const INTENTS = ["neutral", "primary", "secondary", "success", "warning", "danger", "info"];
 const AXE = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 
@@ -124,6 +124,12 @@ const CONTENT = `
   </table></cuttle-table>`;
 /** The components to find the way with, and the newer controls. */
 const CONTROLS = `
+  <cuttle-toolbar side="top" label="Text"><cuttle-button variant="text">Bold</cuttle-button>
+    <cuttle-divider></cuttle-divider><cuttle-button variant="text" active>Italic</cuttle-button></cuttle-toolbar>
+  <cuttle-toolbar label="Tools" size="small"><cuttle-button variant="text" icon-only aria-label="Add">${ICON}</cuttle-button>
+    <cuttle-toggle-group aria-label="Mode" value="a"><cuttle-toggle value="a">A</cuttle-toggle><cuttle-toggle value="b">B</cuttle-toggle></cuttle-toggle-group>
+    <cuttle-menu><cuttle-button slot="trigger" variant="text">More</cuttle-button><cuttle-menu-item>One</cuttle-menu-item></cuttle-menu>
+    <cuttle-button slot="end" variant="text">Help</cuttle-button></cuttle-toolbar>
   <cuttle-app-bar><span slot="title">Notes</span>
     <cuttle-button variant="text">Mine</cuttle-button></cuttle-app-bar>
   <cuttle-app-bar intent="primary"><span slot="title">Notes</span>
@@ -158,6 +164,7 @@ const CONTROLS = `
   <cuttle-date-picker label="Return" error="This is wrong"></cuttle-date-picker>
   <cuttle-date-range-picker label="Holiday" value="2026-12-24" end="2027-01-03"></cuttle-date-range-picker>
   <cuttle-time-picker label="Alarm" value="14:30"></cuttle-time-picker>
+  <cuttle-date-time-picker label="Starts" value="2026-12-30T14:30"></cuttle-date-time-picker>
   <cuttle-calendar value="2026-12-24" min="2026-12-05"></cuttle-calendar>
   ${GRID}${CHOICE}`;
 const POPOVER = `<cuttle-popover open><cuttle-button slot="trigger">More</cuttle-button>
@@ -176,6 +183,52 @@ const PERIOD = `<cuttle-date-range-picker label="Holiday" value="2026-12-24" end
   <cuttle-date-shortcut value="2026-12-24" end="2027-01-03">Christmas</cuttle-date-shortcut>
   <cuttle-date-shortcut value="0" end="6">A week</cuttle-date-shortcut></cuttle-date-range-picker>`;
 const TIMES = `<cuttle-time-picker label="Time" value="14:30" locale="en-US"></cuttle-time-picker>`;
+const DATE_TIMES = `<cuttle-date-time-picker label="Starts" value="2026-12-30T14:30:15" min="2026-12-05T10:00" locale="en-US" seconds></cuttle-date-time-picker>`;
+/** Ribbons: with everything in it, in one line, and with a title above only the tabs. */
+const RIBBON_TABS = `<cuttle-menu slot="start"><cuttle-button slot="trigger" intent="primary">File</cuttle-button>
+    <cuttle-menu-item>New</cuttle-menu-item></cuttle-menu><span slot="title">Report</span>
+  <cuttle-button slot="quick" variant="text" icon-only aria-label="Save">${ICON}</cuttle-button>
+  <cuttle-button slot="end" intent="primary">Share</cuttle-button>
+  <cuttle-ribbon-tab label="Home">
+    <cuttle-ribbon-group label="Data">
+      <cuttle-ribbon-item large>${ICON}Refresh</cuttle-ribbon-item>
+      <cuttle-ribbon-item active description="Ctrl + F">${ICON}Filter</cuttle-ribbon-item>
+      <cuttle-ribbon-item disabled>${ICON}Sort</cuttle-ribbon-item>
+      <cuttle-menu><cuttle-ribbon-item slot="trigger">${ICON}Group</cuttle-ribbon-item>
+        <cuttle-menu-item>By day</cuttle-menu-item></cuttle-menu></cuttle-ribbon-group>
+    <cuttle-ribbon-group label="Text" more-label="All about the text">
+      <div><cuttle-select aria-label="Font" value="a"><cuttle-option value="a">Inter</cuttle-option></cuttle-select>
+        <cuttle-text-field aria-label="Size" value="14"></cuttle-text-field></div>
+      <div><cuttle-ribbon-item aria-label="Bold" active>${ICON}</cuttle-ribbon-item>
+        <cuttle-ribbon-item aria-label="Italic">${ICON}</cuttle-ribbon-item></div></cuttle-ribbon-group>
+  </cuttle-ribbon-tab>
+  <cuttle-ribbon-tab label="View" disabled></cuttle-ribbon-tab>
+  <cuttle-ribbon-tab label="Chart" context></cuttle-ribbon-tab>`;
+const RIBBON = ["", 'layout="line"', 'layout="tabs" title-above']
+  .map(
+    (more, place) =>
+      `<cuttle-ribbon label="Ribbon ${place}" ${more}>${RIBBON_TABS}</cuttle-ribbon>`,
+  )
+  .join("");
+/** Players: closed, skinny, waiting, and open with everything in it. */
+const PLAYER = `
+  <cuttle-player></cuttle-player>
+  <cuttle-player size="small" label="Skinny"><cuttle-button slot="end" variant="text">Report</cuttle-button></cuttle-player>
+  <cuttle-player label="Waiting" waiting loop></cuttle-player>
+  <cuttle-player label="Open" open>
+    <cuttle-menu slot="tools"><cuttle-button slot="trigger" variant="outline" size="small">Stations</cuttle-button>
+      <cuttle-menu-item type="radio" checked>All</cuttle-menu-item></cuttle-menu>
+    <cuttle-switch slot="content">Compare</cuttle-switch></cuttle-player>
+  <script>
+    const [min, hour] = [Date.parse("2026-12-29T00:00Z"), 3600000];
+    for (const one of document.querySelectorAll("cuttle-player"))
+      Object.assign(one, {
+        min, max: min + 24 * hour, start: min + 4 * hour, end: min + 20 * hour, time: min + 9 * hour,
+        timeZone: "UTC", locale: "en-US", spans: [0, hour], bars: [3, 9, 4, 7, 2, 8],
+        marks: ["neutral", "primary", "secondary", "success", "warning", "danger", "info"].map(
+          (intent, index) => ({ time: min + (2 + index * 3) * hour, label: intent, intent })),
+      });
+  </script>`;
 const COMBOBOX = `<cuttle-combobox label="Fruit" multiple clearable>
   <cuttle-option value="a" selected>Apple</cuttle-option><cuttle-option value="b">Banana</cuttle-option>
   <cuttle-option value="c">Cherry</cuttle-option></cuttle-combobox>`;
@@ -279,6 +332,11 @@ describe.concurrent.each(
     ["an open drawer", DRAWER],
     ["open days", DATES],
     ["open times", TIMES],
+    ["open days and times", DATE_TIMES],
+    ["the player", PLAYER],
+    ["the player on a phone", PLAYER],
+    ["the ribbon", RIBBON],
+    ["the ribbon on a phone", RIBBON],
     ["an open period", PERIOD],
     ["an open combobox", COMBOBOX],
     ["an open filter", FILTER],
@@ -309,7 +367,7 @@ describe.concurrent.each(
       await page.locator("cuttle-grid-filter cuttle-text-field").nth(1).waitFor();
       await page.waitForTimeout(400);
     }
-    if (html === DATES || html === TIMES || html === PERIOD)
+    if ([DATES, TIMES, DATE_TIMES, PERIOD].includes(html))
       await page.locator("[part=toggle]").click();
     const found = await problems(page);
     await page.close();
@@ -544,6 +602,7 @@ describe("what a screen reader gets", () => {
     ["tablist", EVERYTHING, ["tab A", "tab B"]],
     ["group", MENU, ["menuitemcheckbox Grid"]],
     ["menu", MENU, ["group Group", "separator ", "menuitem Delete"]],
+    ["group", MENU.replace("checkbox", "radio"), ["menuitemradio Grid"]],
     [
       "listbox",
       `<cuttle-select label="Fruit"><cuttle-option value="a">Apple</cuttle-option></cuttle-select>`,
@@ -694,6 +753,14 @@ const PAIRS = {
     `<cuttle-pagination page="2" pages="3"></cuttle-pagination>`,
     `<cuttle-pagination page="3" pages="4"></cuttle-pagination>`,
   ],
+  "a command that is on": [
+    `<cuttle-ribbon-item>A</cuttle-ribbon-item>`,
+    `<cuttle-ribbon-item active>A</cuttle-ribbon-item>`,
+  ],
+  "a command that is disabled": [
+    `<cuttle-ribbon-item>A</cuttle-ribbon-item>`,
+    `<cuttle-ribbon-item disabled>A</cuttle-ribbon-item>`,
+  ],
   "a skeleton": ["<div></div>", "<cuttle-skeleton></cuttle-skeleton>"],
   "a divider": ["<div></div>", "<cuttle-divider></cuttle-divider>"],
   "an avatar": ["<span>A</span>", `<cuttle-avatar name="A"></cuttle-avatar>`],
@@ -733,13 +800,13 @@ describe.concurrent.each(Object.keys(THEMES))("high contrast mode in %s", (theme
   });
 
   it("shows the keyboard focus on every control", async ({ expect: check }) => {
-    const page = await show(EVERYTHING + CONTROLS + CONTENT + TAB_BAR, {
+    const page = await show(EVERYTHING + CONTROLS + CONTENT + TAB_BAR + PLAYER, {
       theme,
       forced: true,
     });
     const missing = await page.evaluate(async () => {
       const names =
-        "button checkbox switch text-field textarea select combobox tab toggle slider file-field date-picker date-range-picker time-picker calendar pagination breadcrumb-item nav-item tab-bar-item accordion-item tree-item data-grid chip[selectable] list-item[href]".split(
+        "button checkbox switch text-field textarea select combobox tab toggle slider file-field date-picker date-range-picker time-picker date-time-picker calendar pagination breadcrumb-item nav-item tab-bar-item accordion-item tree-item data-grid chip[selectable] list-item[href]".split(
           " ",
         );
       const without: string[] = [];
@@ -757,6 +824,24 @@ describe.concurrent.each(Object.keys(THEMES))("high contrast mode in %s", (theme
       return without;
     });
     check(missing).toEqual([]);
+    await page.close();
+  });
+
+  it("shows on every slider of a player", async ({ expect: check }) => {
+    const page = await show(PLAYER, { theme, forced: true });
+    const sliders = page.locator("cuttle-player[label=Open] [data-handle] > input");
+    await check.poll(() => sliders.count()).toBe(3);
+    for (const slider of await sliders.all()) {
+      await slider.press("ArrowRight");
+      // The slider itself is invisible, and the handle around it has the ring.
+      const widest = await slider.evaluate((element) => {
+        const drawn = [element, element.parentElement ?? element]
+          .map((one) => getComputedStyle(one))
+          .filter(({ outlineStyle }) => outlineStyle !== "none");
+        return Math.max(0, ...drawn.map(({ outlineWidth }) => Number.parseFloat(outlineWidth)));
+      });
+      check(widest).toBeGreaterThanOrEqual(2);
+    }
     await page.close();
   });
 });
@@ -780,11 +865,25 @@ const cutOff = (page: Page): Promise<readonly string[]> =>
   });
 
 describe("the spacing of a theme", () => {
+  const pages = {
+    everything: EVERYTHING,
+    "the controls": CONTENT + CONTROLS,
+    "a drawer": DRAWER,
+    "a dialog": DIALOG,
+    "a menu": MENU,
+    "a tab bar": TAB_BAR,
+    "the player": PLAYER,
+    "the ribbon": RIBBON,
+  };
+  // A test for each page, so that none comes near its limit on a busy computer.
   const cases = Object.keys(THEMES).flatMap((theme) =>
-    [0.75, 1.5].map((spacing) => [theme, spacing] as const),
+    [0.75, 1.5].flatMap((spacing) =>
+      Object.entries(pages).map(([name, html]) => [theme, spacing, name, html] as const),
+    ),
   );
-  it.concurrent.for(cases)("in %s can be %f times as large", async ([theme, spacing], context) => {
-    for (const html of [EVERYTHING, CONTENT + CONTROLS, DRAWER, DIALOG, MENU, TAB_BAR]) {
+  it.concurrent.for(cases)(
+    "in %s can be %f times as large, with %s",
+    async ([theme, spacing, , html], context) => {
       const usual = await show(html, { theme });
       const before = await cutOff(usual);
       await usual.close();
@@ -792,6 +891,6 @@ describe("the spacing of a theme", () => {
       context.expect(await problems(page)).toEqual([]);
       context.expect(await cutOff(page)).toEqual(before);
       await page.close();
-    }
-  });
+    },
+  );
 });

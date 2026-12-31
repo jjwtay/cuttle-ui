@@ -1,5 +1,6 @@
 /** The form controls of Bootstrap: `form-control`, `form-select`, `form-check` and `form-switch`. */
 import { ink, mix, space } from "../../internal/css.js";
+import { extraSmallField } from "../skinny.js";
 
 const DANGER = "var(--cuttle-color-danger-text)";
 const RING = `border-color: var(--cuttle-focus);
@@ -33,6 +34,7 @@ export const field = `
   [data-invalid] [part="status-icon"] { display: block; color: ${DANGER}; }
   [data-disabled] [part="control"] { background-color: ${ink("8%")}; }
   ${helpText}
+  ${extraSmallField}
 `;
 /** For the textarea. */
 export const textarea = field;

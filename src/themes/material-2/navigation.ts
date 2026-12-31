@@ -1,5 +1,9 @@
 /** From `ListItemButton.js`, `Breadcrumbs.js`, `PaginationItem.js`, `AppBar.js` and `TableCell.js`. */
 import { ink, mix, space, strong, tint } from "../../internal/css.js";
+import { attachedPlayer } from "../player.js";
+import { ribbonCss, ribbonGroupCss, ribbonItem as item } from "../ribbon.js";
+import { skinnyBar } from "../skinny.js";
+import { skinnyToolbar } from "../toolbar.js";
 import { WIDE } from "../../internal/tab-bar/wide.js";
 import { paper } from "./popups.js";
 import { rippleCss } from "./ripple-css.js";
@@ -64,6 +68,27 @@ export const appBar = `
   @media (min-width: 600px) { [part="base"] { min-height: 64px; padding: 0 ${space(24)}; } }
   [part="title"] { margin-inline-end: ${space(16)}; font-size: 1.25rem; font-weight: 500; line-height: 1.6; letter-spacing: 0.0075em; }
   [part="content"], [part="end"] { gap: ${space(8)}; }
+  ${skinnyBar}
+`;
+/** For the toolbar: the dense one at the top, 48px, on a `Paper`. */
+export const toolbar = `
+  :host { position: relative; z-index: 1; }
+  [part="base"] {
+    --_pad: ${space(4)};
+    --_ends: ${space(8)};
+    gap: ${space(4)};
+    background-color: ${mix("white", "5%", "var(--cuttle-color-surface)")};
+    box-shadow: var(--cuttle-shadow-1);
+  }
+  ${skinnyToolbar}
+`;
+/** For the player. The framework has none: the bar of its toolbar, with its slider in it. */
+export const player = `
+  [part="base"] { background-color: ${mix("white", "5%", "var(--cuttle-color-surface)")}; box-shadow: var(--cuttle-shadow-3); ${text} font-size: 0.875rem; }
+  [part="track"] { background-color: ${mix(PRIMARY, "38%", "var(--cuttle-color-surface)")}; }
+  [part="thumb"] { box-shadow: var(--cuttle-shadow-1); }
+  ${attachedPlayer("0 solid")}
+  [part="base"] { --_edge: 0px; }
 `;
 /** For the navigation. */
 export const nav = `[part="base"] { padding: ${space(8)} 0; }`;
@@ -152,3 +177,14 @@ export const treeItem = `
   [data-disabled] > [part="row"] > [part="text"] { opacity: 0.38; }
   ${rippleCss}
 `;
+/** For the ribbon. It has no original on the web. */
+export const ribbon = ribbonCss({
+  tab: 34,
+  more: `[part="base"] { box-shadow: var(--cuttle-shadow-2); } [part="commands"] { border-bottom: 0; }`,
+});
+/** For what one tab of it shows. */
+export const ribbonTab = "";
+/** For a group of commands. */
+export const ribbonGroup = ribbonGroupCss();
+/** For a command. */
+export const ribbonItem = item;

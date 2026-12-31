@@ -1,7 +1,9 @@
 /** Groups, sheets and small pieces, from Apple's guidelines and from Framework7. */
+import { UNDER } from "../../internal/bar-variables.js";
 import { chosenChip, ink, mix, space } from "../../internal/css.js";
+import { extraSmall } from "../skinny.js";
 import { closeButton, surface } from "./popups.js";
-import { pill, segment, TROUGH } from "./segments.js";
+import { pill, segment } from "./segments.js";
 
 const text = "font-size: var(--cuttle-font-size-md); line-height: 1.375rem;";
 const HOVER = ink("calc(3% * var(--cuttle-color-tint-scale))");
@@ -99,11 +101,12 @@ export const buttonGroup = `[part="base"] { gap: 2px; }`;
 /** For one of the segments. Each of them has its own capsule, because several can be chosen. */
 export const toggle = `
   ${segment}
-  [part="base"] { isolation: isolate; border-radius: 99px; background-color: ${TROUGH}; }
+  [part="base"] { isolation: isolate; border-radius: 99px; background-color: ${ink("calc(9% * var(--cuttle-color-tint-scale))", UNDER)}; }
   [data-size="small"] { min-height: 32px; padding: ${space(4)} ${space(12)}; font-size: 0.8125rem; }
   [data-size="large"] { min-height: 44px; padding: ${space(10)} ${space(20)}; font-size: var(--cuttle-font-size-md); }
+  ${extraSmall({ side: 9 })}
   [data-selected]::before { position: absolute; z-index: -1; inset: 2px; ${pill} content: ""; }
-  @media (hover: hover) { [part="base"]:not([data-disabled], [data-selected]):hover { background-color: ${ink("calc(13% * var(--cuttle-color-tint-scale))")}; } }
+  @media (hover: hover) { [part="base"]:not([data-disabled], [data-selected]):hover { background-color: ${ink("calc(13% * var(--cuttle-color-tint-scale))", UNDER)}; } }
 `;
 /** For the group of them. */
 export const toggleGroup = `[part="label"] { color: var(--cuttle-color-on-surface-muted); font-size: var(--cuttle-font-size-sm); }`;

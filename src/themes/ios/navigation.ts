@@ -1,5 +1,9 @@
 /** The list and the app bar of iOS 26, and what looks like their parts: navigation, table, grid and tree. */
 import { ink, space, strong } from "../../internal/css.js";
+import { floatingPlayer } from "../player.js";
+import { ribbonCard, ribbonCss, ribbonGroupCss, ribbonItem as item } from "../ribbon.js";
+import { skinnyBar } from "../skinny.js";
+import { floating, skinnyToolbar } from "../toolbar.js";
 import { SAFE } from "../../internal/safe-area.js";
 import { WIDE } from "../../internal/tab-bar/wide.js";
 import { fadeUnderBar, glass, glassButtons, solidGlass } from "./glass.js";
@@ -66,6 +70,25 @@ export const appBar = `
   [part="base"]:not([data-has-content]) slot[name="start"] { display: flex; flex: 1 1 0; align-items: center; gap: ${space(8)}; }
   [part="base"]:not([data-has-content]) [part="title"] { flex: 0 1 auto; }
   ${strong('[part="base"]:not([data-has-content]) [part="end"]')} { display: flex; flex: 1 1 0; justify-content: flex-end; }
+  ${skinnyBar}
+`;
+/** For the toolbar: a capsule of glass, as the tools of an app on an iPad. The buttons have none. */
+export const toolbar = `
+  ${floating({ away: 12, round: 28 })}
+  [part="base"] { --_pad: ${space(6)}; --_ends: ${space(6)}; gap: ${space(4)}; ${glass("75%")} }
+  ${solidGlass('[part="base"]')}
+  ${skinnyToolbar}
+`;
+/** For the player: a card of glass, as the one of Music while something plays. Its slider is of iOS. */
+export const player = `
+  [part="base"] { --_thumb: 28px; --_tall: 18px; ${glass("75%")} font-size: 0.9375rem; line-height: 1.25rem; }
+  ${solidGlass('[part="base"]')}
+  [part="track"] { background-color: ${ink("calc(12% * var(--cuttle-color-tint-scale))")}; }
+  [part="fill"] { background-color: var(--cuttle-color-primary); }
+  [part="thumb"] { border: 1px solid var(--cuttle-border-control); background-color: white; box-shadow: var(--cuttle-shadow-2); }
+  ${floatingPlayer({ away: 12, round: 28 })}
+  [data-size="small"] { --_thumb: 20px; --_tall: 14px; }
+  @container (max-width: 400px) { [part="line"] { --_thumb: 20px; --_tall: 14px; } }
 `;
 
 /** For the breadcrumb. */
@@ -206,3 +229,17 @@ export const treeItem = `
   ${strong('[data-selected] > [part="row"]')} { ${CHOSEN} }
   [data-disabled] > [part="row"] > [part="text"] { color: ${DISABLED}; }
 `;
+/** For the ribbon. It has no original on the web. */
+export const ribbon = ribbonCss({
+  tab: 26,
+  row: 42,
+  more: ribbonCard(
+    `margin: ${space(4)} ${space(8)} ${space(8)}; border-radius: 22px; background: var(--cuttle-color-surface-raised); box-shadow: var(--cuttle-shadow-2);`,
+  ),
+});
+/** For what one tab of it shows. */
+export const ribbonTab = "";
+/** For a group of commands. */
+export const ribbonGroup = ribbonGroupCss(12);
+/** For a command. */
+export const ribbonItem = item;

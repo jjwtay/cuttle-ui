@@ -32,6 +32,7 @@ import type {
 } from "./data-grid.js";
 import type { CuttleDatePicker } from "./date-picker.js";
 import type { CuttleDateRangePicker, CuttleDateShortcut } from "./date-range-picker.js";
+import type { CuttleDateTimePicker } from "./date-time-picker.js";
 import type { CuttleDialog, DialogCloseReason } from "./dialog.js";
 import type { CuttleDivider } from "./divider.js";
 import type { CuttleDrawer } from "./drawer.js";
@@ -40,10 +41,19 @@ import type { CuttleList, CuttleListItem } from "./list.js";
 import type { CuttleMenu, CuttleMenuDivider, CuttleMenuGroup, CuttleMenuItem } from "./menu.js";
 import type { CuttleNav, CuttleNavGroup, CuttleNavItem } from "./nav.js";
 import type { CuttlePagination } from "./pagination.js";
+import type { CuttlePlayer, PlayerPeriodDetail, PlayerTimeDetail } from "./player.js";
 import type { CuttlePopover } from "./popover.js";
 import type { CuttleProgress } from "./progress.js";
 import type { CuttleRadio, CuttleRadioGroup } from "./radio-group.js";
 import type { CuttleOption, CuttleSelect } from "./select.js";
+import type {
+  CuttleRibbon,
+  CuttleRibbonGroup,
+  CuttleRibbonItem,
+  CuttleRibbonTab,
+  RibbonLayoutDetail,
+  RibbonTabDetail,
+} from "./ribbon.js";
 import type { CuttleSkeleton } from "./skeleton.js";
 import type { CuttleSlider } from "./slider.js";
 import type { CuttleSwitch } from "./switch.js";
@@ -55,6 +65,7 @@ import type { CuttleTextarea } from "./textarea.js";
 import type { CuttleTimePicker } from "./time-picker.js";
 import type { CuttleToast, CuttleToaster } from "./toast.js";
 import type { CuttleToggle, CuttleToggleGroup } from "./toggle-group.js";
+import type { CuttleToolbar } from "./toolbar.js";
 import type { CuttleTooltip } from "./tooltip.js";
 import type { CuttleTree, CuttleTreeItem, TreeLoadDetail, TreeToggleDetail } from "./tree.js";
 
@@ -83,6 +94,19 @@ interface MenuEvents extends OpenEvents {
 
 interface OpenEvents extends Closing {
   "oncuttle-open": (event: CustomEvent) => void;
+}
+interface PlayerEvents extends OpenEvents {
+  "oncuttle-play": (event: CustomEvent) => void;
+  "oncuttle-pause": (event: CustomEvent) => void;
+  "oncuttle-time": (event: CustomEvent<PlayerTimeDetail>) => void;
+  "oncuttle-period": (event: CustomEvent<PlayerPeriodDetail>) => void;
+}
+interface RibbonEvents {
+  "oncuttle-tab": (event: CustomEvent<RibbonTabDetail>) => void;
+  "oncuttle-layout": (event: CustomEvent<RibbonLayoutDetail>) => void;
+}
+interface RibbonGroupEvents extends OpenEvents {
+  "oncuttle-more": (event: CustomEvent) => void;
 }
 interface TreeEvents extends Closing<TreeToggleDetail> {
   "oncuttle-open": (event: CustomEvent<TreeToggleDetail>) => void;
@@ -134,6 +158,7 @@ type PeriodName =
   | "lengthError";
 type MonthName = "previousLabel" | "nextLabel" | "yearLabel";
 type PickerName = FieldName | "value" | "min" | "max" | "locale" | "openLabel" | "formatError";
+type TimeName = "minuteStep" | "hourLabel" | "minuteLabel" | "halfLabel";
 type ToggleName = FormName | "checked" | "value" | "size" | "intent";
 
 declare module "react" {
@@ -145,7 +170,7 @@ declare module "react" {
         "open" | "disabled" | "level",
         OpenEvents
       >;
-      "cuttle-app-bar": Props<CuttleAppBar, "intent" | "sticky">;
+      "cuttle-app-bar": Props<CuttleAppBar, "intent" | "size" | "sticky">;
       "cuttle-avatar": Props<CuttleAvatar, "src" | "name" | "size" | "shape" | "intent">;
       "cuttle-breadcrumb": Props<CuttleBreadcrumb, "label">;
       "cuttle-breadcrumb-item": Props<CuttleBreadcrumbItem, "href">;
@@ -185,6 +210,18 @@ declare module "react" {
         OpenEvents
       >;
       "cuttle-date-shortcut": Props<CuttleDateShortcut, "value" | "end">;
+      "cuttle-date-time-picker": Props<
+        CuttleDateTimePicker,
+        | PickerName
+        | MonthName
+        | TimeName
+        | "seconds"
+        | "secondStep"
+        | "secondLabel"
+        | "nowLabel"
+        | "doneLabel",
+        OpenEvents
+      >;
       "cuttle-divider": Props<CuttleDivider, "orientation">;
       "cuttle-drawer": Props<
         CuttleDrawer,
@@ -214,7 +251,46 @@ declare module "react" {
         | "previousLabel"
         | "nextLabel"
       >;
+      "cuttle-player": Props<
+        CuttlePlayer,
+        | "min"
+        | "max"
+        | "start"
+        | "end"
+        | "time"
+        | "speed"
+        | "speeds"
+        | "step"
+        | "span"
+        | "spans"
+        | "waiting"
+        | "loop"
+        | "open"
+        | "size"
+        | "bars"
+        | "marks"
+        | "timeZone"
+        | "locale"
+        | "label"
+        | "labels",
+        PlayerEvents
+      >;
       "cuttle-popover": Props<CuttlePopover, "open" | "side" | "align" | "label", OpenEvents>;
+      "cuttle-ribbon": Props<
+        CuttleRibbon,
+        "label" | "value" | "layout" | "titleAbove" | "labels",
+        RibbonEvents
+      >;
+      "cuttle-ribbon-tab": Props<CuttleRibbonTab, "value" | "label" | "context" | "disabled">;
+      "cuttle-ribbon-group": Props<
+        CuttleRibbonGroup,
+        "label" | "keep" | "moreLabel",
+        RibbonGroupEvents
+      >;
+      "cuttle-ribbon-item": Props<
+        CuttleRibbonItem,
+        "large" | "active" | "disabled" | "description"
+      >;
       "cuttle-skeleton": Props<CuttleSkeleton, "shape">;
       "cuttle-slider": Props<
         CuttleSlider,
@@ -291,11 +367,7 @@ declare module "react" {
       "cuttle-tab-bar": Props<CuttleTabBar, "label">;
       "cuttle-tab-bar-item": Props<CuttleTabBarItem, "href" | "current" | "disabled">;
       "cuttle-table": Props<CuttleTable, "size" | "borders" | "striped" | "hover" | "label">;
-      "cuttle-time-picker": Props<
-        CuttleTimePicker,
-        PickerName | "minuteStep" | "hourLabel" | "minuteLabel" | "halfLabel",
-        OpenEvents
-      >;
+      "cuttle-time-picker": Props<CuttleTimePicker, PickerName | TimeName, OpenEvents>;
       "cuttle-tree": Props<
         CuttleTree,
         | "label"
@@ -380,6 +452,7 @@ declare module "react" {
         Closing
       >;
       "cuttle-toaster": Props<CuttleToaster, "placement" | "label">;
+      "cuttle-toolbar": Props<CuttleToolbar, "side" | "size" | "label">;
       "cuttle-tooltip": Props<CuttleTooltip, "content" | "side" | "delay">;
     }
   }

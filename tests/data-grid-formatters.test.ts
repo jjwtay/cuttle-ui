@@ -3,7 +3,7 @@ import { describe, expect, expectTypeOf, it } from "vitest";
 
 import { textOf } from "../src/internal/data-grid/formatters.js";
 import type { FormatColumn, Formatters } from "../src/internal/data-grid/formatters.js";
-import { timeZoneOf } from "../src/internal/data-grid/time-zone.js";
+import { timeZoneOf } from "../src/internal/time/time-zone.js";
 
 const NOW = Date.UTC(2026, 0, 8, 13, 5, 9);
 const column = (more: Partial<FormatColumn> = {}): FormatColumn => ({

@@ -51,6 +51,7 @@ export const COMPONENT_NAMES = [
   "nav",
   "nav-item",
   "nav-group",
+  "toolbar",
   "tab-bar",
   "tab-bar-item",
   "table",
@@ -65,6 +66,12 @@ export const COMPONENT_NAMES = [
   "date-range-picker",
   "date-shortcut",
   "time-picker",
+  "date-time-picker",
+  "player",
+  "ribbon",
+  "ribbon-tab",
+  "ribbon-group",
+  "ribbon-item",
 ] as const;
 
 /** What a behavior gets to work with. */

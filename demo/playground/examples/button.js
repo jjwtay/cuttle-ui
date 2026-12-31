@@ -32,8 +32,10 @@ ${INTENTS.map((intent) =>
     },
     {
       title: "Sizes",
+      text: "Extra small is 24px high in every theme. It is for a mouse, in an app that has little room.",
       original: "button-sizes",
-      code: `<cuttle-button intent="primary" size="small">Small</cuttle-button>
+      code: `<cuttle-button intent="primary" size="extra-small">Extra small</cuttle-button>
+<cuttle-button intent="primary" size="small">Small</cuttle-button>
 <cuttle-button intent="primary">Medium</cuttle-button>
 <cuttle-button intent="primary" size="large">Large</cuttle-button>`,
     },

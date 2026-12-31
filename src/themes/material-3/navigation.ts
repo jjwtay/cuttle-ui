@@ -1,5 +1,9 @@
 /** From the tokens of `list`, `navigation-drawer`, `top-app-bar` and others. The rest is made of those. */
 import { ink, mix, space, strong } from "../../internal/css.js";
+import { floatingPlayer } from "../player.js";
+import { ribbonCard, ribbonCss, ribbonGroupCss, ribbonItem as item } from "../ribbon.js";
+import { skinnyBar } from "../skinny.js";
+import { floating, skinnyToolbar } from "../toolbar.js";
 import { WIDE } from "../../internal/tab-bar/wide.js";
 import { MENU, surface } from "./popups.js";
 import { rippleCss } from "./ripple-css.js";
@@ -56,6 +60,25 @@ export const appBar = `
   [part="title"] { margin-inline-end: ${space(16)}; font-size: 1.375rem; line-height: 1.75rem; letter-spacing: 0; }
   [part="content"], [part="end"] { gap: ${space(4)}; }
   :host([sticky]) [data-intent="neutral"] { background-color: ${LOW}; }
+  ${skinnyBar}
+`;
+/** For the toolbar: the floating one, from `md-comp-toolbar-floating`. */
+export const toolbar = `
+  ${floating({ away: 16, round: 32 })}
+  [part="base"] {
+    --_pad: ${space(12)};
+    --_ends: ${space(8)};
+    gap: ${space(4)};
+    background-color: ${MENU};
+    box-shadow: var(--cuttle-shadow-3);
+  }
+  ${skinnyToolbar}
+`;
+/** For the player. The framework has none: a card as its floating toolbar, with its slider in it. */
+export const player = `
+  [part="base"] { background-color: ${MENU}; box-shadow: var(--cuttle-shadow-2); ${body} }
+  [part="track"] { background-color: ${mix("var(--cuttle-color-primary-text)", "24%", "var(--cuttle-color-surface)")}; }
+  ${floatingPlayer({ away: 12, round: 28 })}
 `;
 /** For the navigation. */
 export const nav = `[part="base"] { padding: ${space(12)}; }`;
@@ -144,3 +167,16 @@ export const treeItem = `
   [data-disabled] > [part="row"] > [part="text"] { opacity: 0.38; }
   ${rippleCss}
 `;
+/** For the ribbon. It has no original on the web. */
+export const ribbon = ribbonCss({
+  tab: 34,
+  more: ribbonCard(
+    `margin: ${space(4)} ${space(8)} ${space(8)}; border-radius: 16px; background: var(--cuttle-color-surface-raised);`,
+  ),
+});
+/** For what one tab of it shows. */
+export const ribbonTab = "";
+/** For a group of commands. */
+export const ribbonGroup = ribbonGroupCss(12);
+/** For a command. */
+export const ribbonItem = item;

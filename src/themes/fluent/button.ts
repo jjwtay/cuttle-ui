@@ -1,5 +1,6 @@
 /** The button of Fluent, from `useButtonStyles`. */
 import { ink, mix, space } from "../../internal/css.js";
+import { extraSmall } from "../skinny.js";
 import { HELD, pressedCss } from "../pressed.js";
 
 const TOWARD = "var(--cuttle-color-hover-toward)";
@@ -36,13 +37,14 @@ export const button = `
     [data-variant="solid"]:hover { background-color: var(--cuttle-intent-hover); }
     [data-variant="solid"][data-intent="neutral"]:hover { border-color: ${mix(TOWARD, "8%", "var(--cuttle-color-border)")}; }
     [data-variant="soft"]:hover { background-color: ${mix("var(--cuttle-on-intent-soft)", "8%", "var(--cuttle-intent-soft)")}; }
-    [data-variant="text"]:hover { background-color: ${mix("var(--cuttle-intent-text)", "calc(4% * var(--cuttle-color-tint-scale))")}; }
+    [data-variant="text"]:hover { background-color: var(--_bar-hover, ${mix("var(--cuttle-intent-text)", "calc(4% * var(--cuttle-color-tint-scale))")}); }
     [data-variant="outline"]:hover { border-color: var(--cuttle-intent-text); }
   }
   ${pressedCss({ solid: "45%", soft: "20%", tint: "16%" })}
   [part="base"][data-variant="solid"][data-intent="neutral"]${HELD} { background-color: ${ink("12%", "var(--cuttle-intent)")}; }
   [part="base"]:focus-visible { box-shadow: inset 0 0 0 1px var(--cuttle-color-surface); }
 
+  ${extraSmall({ side: 5, weight: 400 })}
   [part="base"]:disabled { border-color: ${ink("14%")}; color: ${ink("30%")}; }
   /* Twice, to win from an active one. */
   [part="base"]:is([data-variant="solid"], [data-variant="soft"]):disabled:disabled { background-color: ${ink("7%")}; }

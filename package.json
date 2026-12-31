@@ -31,6 +31,7 @@
     "./dist/data-grid.js",
     "./dist/date-picker.js",
     "./dist/date-range-picker.js",
+    "./dist/date-time-picker.js",
     "./dist/dialog.js",
     "./dist/divider.js",
     "./dist/drawer.js",
@@ -39,6 +40,7 @@
     "./dist/menu.js",
     "./dist/nav.js",
     "./dist/pagination.js",
+    "./dist/player.js",
     "./dist/popover.js",
     "./dist/progress.js",
     "./dist/radio-group.js",
@@ -55,6 +57,8 @@
     "./dist/toast.js",
     "./dist/toggle-group.js",
     "./dist/tree.js",
+    "./dist/ribbon.js",
+    "./dist/toolbar.js",
     "./dist/tooltip.js",
     "./src/accordion.ts",
     "./src/alert.ts",
@@ -72,6 +76,7 @@
     "./src/data-grid.ts",
     "./src/date-picker.ts",
     "./src/date-range-picker.ts",
+    "./src/date-time-picker.ts",
     "./src/dialog.ts",
     "./src/divider.ts",
     "./src/drawer.ts",
@@ -80,6 +85,7 @@
     "./src/menu.ts",
     "./src/nav.ts",
     "./src/pagination.ts",
+    "./src/player.ts",
     "./src/popover.ts",
     "./src/progress.ts",
     "./src/radio-group.ts",
@@ -96,7 +102,9 @@
     "./src/toast.ts",
     "./src/toggle-group.ts",
     "./src/tree.ts",
-    "./src/tooltip.ts"
+    "./src/tooltip.ts",
+    "./src/ribbon.ts",
+    "./src/toolbar.ts"
   ],
   "exports": {
     "./accordion.js": {
@@ -163,6 +171,10 @@
       "types": "./dist/date-range-picker.d.ts",
       "import": "./dist/date-range-picker.js"
     },
+    "./date-time-picker.js": {
+      "types": "./dist/date-time-picker.d.ts",
+      "import": "./dist/date-time-picker.js"
+    },
     "./dialog.js": {
       "types": "./dist/dialog.d.ts",
       "import": "./dist/dialog.js"
@@ -194,6 +206,10 @@
     "./pagination.js": {
       "types": "./dist/pagination.d.ts",
       "import": "./dist/pagination.js"
+    },
+    "./player.js": {
+      "types": "./dist/player.d.ts",
+      "import": "./dist/player.js"
     },
     "./popover.js": {
       "types": "./dist/popover.d.ts",
@@ -294,6 +310,14 @@
     "./tree.js": {
       "types": "./dist/tree.d.ts",
       "import": "./dist/tree.js"
+    },
+    "./ribbon.js": {
+      "types": "./dist/ribbon.d.ts",
+      "import": "./dist/ribbon.js"
+    },
+    "./toolbar.js": {
+      "types": "./dist/toolbar.d.ts",
+      "import": "./dist/toolbar.js"
     },
     "./tooltip.js": {
       "types": "./dist/tooltip.d.ts",

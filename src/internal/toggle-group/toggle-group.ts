@@ -1,6 +1,7 @@
 /** The toggle group: joined buttons that show what is chosen, also known as a segmented button. */
+import { isStacked, sizeInBar, toolbarSideOf } from "../bar.js";
+import type { ButtonSize } from "../button/button.js";
 import { space } from "../css.js";
-import type { ControlSize } from "../form/field.js";
 import { FormControl } from "../form/form-control.js";
 import type { Problem } from "../form/form-control.js";
 import { missing } from "../form/required.js";
@@ -17,6 +18,7 @@ const base = `
   [data-invalid] [part="help"] { color: var(--cuttle-color-danger-text); }
   [part="required"] { margin-inline-start: 0.25em; }
   [part="items"] { box-sizing: border-box; display: inline-flex; max-width: 100%; }
+  [data-stacked] [part="items"] { display: flex; flex-direction: column; }
 `;
 const STEPS: Readonly<Record<string, number>> = {
   ArrowRight: 1,
@@ -42,8 +44,8 @@ export class CuttleToggleGroup extends FormControl {
 
   /** What the choice is about. */
   declare label: string;
-  /** Default: `medium`. */
-  declare size: ControlSize;
+  /** Default: `medium`. In a skinny bar that looks extra small. */
+  declare size: ButtonSize;
   /** Whether several can be chosen. */
   declare multiple: boolean;
   /** The values of the chosen ones. */
@@ -66,6 +68,11 @@ export class CuttleToggleGroup extends FormControl {
 
   static override get observedAttributes(): string[] {
     return [...super.observedAttributes, "value"];
+  }
+  override connectedCallback(): void {
+    super.connectedCallback();
+    // It can have moved into a skinny bar, or out of one.
+    this.requestUpdate();
   }
   override attributeChangedCallback(name: string, old: string | null, value: string | null): void {
     super.attributeChangedCallback(name, old, value);
@@ -114,7 +121,10 @@ export class CuttleToggleGroup extends FormControl {
   }
   /** Focuses the chosen one, or the first. */
   override focus(options?: FocusOptions): void {
-    this.#toggles.find((toggle) => toggle.tabIndex === 0)?.focus(options);
+    const usable = this.#toggles.filter((toggle) => toggle.usable);
+    // In a toolbar, Tab can go to something else in it.
+    const reachable = usable.find((toggle) => toggle.tabIndex === 0);
+    (reachable ?? usable.find((toggle) => toggle.selected) ?? usable[0])?.focus(options);
   }
 
   protected override render(): unknown {
@@ -123,7 +133,8 @@ export class CuttleToggleGroup extends FormControl {
     internals.ariaDescription = this.helpText;
     return html`<div
       part="base"
-      data-size=${this.size}
+      data-size=${sizeInBar(this, this.size)}
+      ?data-stacked=${isStacked(this)}
       ?data-invalid=${error !== ""}
       ?data-disabled=${this.isDisabled}
     >
@@ -145,18 +156,23 @@ export class CuttleToggleGroup extends FormControl {
   #sync(): void {
     const toggles = this.#toggles;
     const last = toggles.length - 1;
+    const size = sizeInBar(this, this.size);
+    const stacked = isStacked(this);
     for (const [index, toggle] of toggles.entries()) {
       toggle.selected = this.values.includes(toggle.value);
       toggle.disabledByGroup = this.isDisabled;
-      toggle.size = this.size;
+      toggle.size = size;
+      toggle.stacked = stacked;
       toggle.place =
         last === 0 ? "only" : index === 0 ? "start" : index === last ? "end" : "middle";
     }
+    this.syncForm();
+    // A toolbar has one for all that is in it.
+    if (toolbarSideOf(this)) return;
     const usable = toggles.filter((toggle) => toggle.usable);
     const current = usable.find((toggle) => toggle.matches(":focus"));
     const reachable = current ?? usable.find((toggle) => toggle.selected) ?? usable[0];
     for (const toggle of toggles) toggle.tabIndex = toggle === reachable ? 0 : -1;
-    this.syncForm();
   }
 
   #choose({ value }: CuttleToggle): void {

@@ -301,6 +301,18 @@ describe("a time picker", () => {
     expect(inside(picker, '[part="toggle"]').ariaExpanded).toBe("false");
   });
 
+  it("has one stop for Tab in each list", async () => {
+    const picker = await mountTimePicker('locale="en-GB" value="14:30"');
+    const focused = (): string | undefined =>
+      picker.shadowRoot?.activeElement?.textContent.trim() ?? undefined;
+    await openTimes(picker);
+    await vi.waitFor(() => expect(focused()).toBe("14"));
+    await userEvent.tab();
+    expect(focused()).toBe("30");
+    await userEvent.tab({ shift: true });
+    expect(focused()).toBe("14");
+  });
+
   it("offers what its limits allow, in both halves of the day", async () => {
     const picker = await mountTimePicker('locale="en-US" min="09:30" max="17:00" minute-step="15"');
     await openTimes(picker);

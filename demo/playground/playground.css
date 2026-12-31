@@ -128,6 +128,16 @@ cuttle-nav-item::part(action) {
   border: 1px solid var(--line);
   border-radius: var(--cuttle-radius-container);
 }
+.box.wide {
+  grid-template-columns: minmax(0, 1fr);
+}
+.box.wide .code {
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.box.wide .cm-editor {
+  max-height: 240px;
+}
 .results {
   display: flex;
   flex-direction: column;

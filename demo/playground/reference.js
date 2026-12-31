@@ -5,6 +5,18 @@ const SIZE = "small, medium, large";
 
 const intent = (standard) => ({ intent: [INTENT, `What it is about. Default: ${standard}`] });
 const size = { size: [SIZE, "Default: medium"] };
+const buttonSize = {
+  size: [
+    `extra-small, ${SIZE}`,
+    "extra-small is 24px high. In a skinny bar, medium is too. Default: medium",
+  ],
+};
+const fieldSize = {
+  size: [
+    `extra-small, ${SIZE}`,
+    "extra-small is 24px high. In a skinny bar and a ribbon, medium is too. Default: medium",
+  ],
+};
 const disabled = { disabled: [YES, "Cannot be used"] };
 const close = {
   closable: [YES, "Has a button with a cross"],
@@ -20,7 +32,7 @@ const form = {
 const field = {
   label: ["text", "Its name"],
   ...form,
-  ...size,
+  ...fieldSize,
   placeholder: ["text", "An example"],
 };
 const text = {
@@ -57,6 +69,12 @@ const picker = (example, open, problem) => ({
   "open-label": ["text", `The name of its button. Default: ${open}`],
   "format-error": ["text", `The problem when it cannot be read. Default: ${problem}`],
 });
+const times = {
+  "minute-step": ["number", "The minutes between the choices in the list. Default: 5"],
+  "hour-label": ["text", "The name of the list of hours. Default: Hour"],
+  "minute-label": ["text", "The name of the list of minutes. Default: Minute"],
+  "half-label": ["text", "The name of the list with AM and PM. Default: Half of the day"],
+};
 const LABEL = { default: "The label" };
 const ICON = { start: "An icon" };
 const HELP = { help: "The explanation, when it has markup. An error replaces it" };
@@ -130,7 +148,9 @@ const STATES = {
   invalid: "It shows an error",
   loading: "The page is still getting choices",
   open: "It is open",
+  playing: "It plays, also while it waits for data",
   selected: "It is chosen",
+  waiting: "The page is still getting data",
 };
 const states = (names) => Object.fromEntries(names.split(", ").map((name) => [name, STATES[name]]));
 const FIELD_STATES = "disabled, filled, focused, invalid";
@@ -143,6 +163,12 @@ const CALENDAR_PARTS = {
   year: "Every year to choose from",
   "year-selected": "Also on the year that is shown",
 };
+const TIME_PARTS = {
+  column: "A list, such as that of the hours",
+  cell: "Every choice in a list",
+  "cell-selected": "Also on what is chosen",
+  "cell-disabled": "Also on what cannot be chosen",
+};
 const CALENDAR_ICONS = icons("arrow, previous-icon, next-icon");
 const TYPING = { input: "On every change", change: "When a change is complete" };
 const CLOSING = { "cuttle-close": "When it closes. preventDefault() keeps it" };
@@ -152,7 +178,7 @@ export const REFERENCE = {
     attributes: {
       variant: ["solid, soft, outline, text", "Default: solid"],
       ...intent("neutral"),
-      ...size,
+      ...buttonSize,
       active: [
         YES,
         "Whether it stays pressed, for something that is on. Your page sets and removes it",
@@ -374,8 +400,11 @@ export const REFERENCE = {
   "cuttle-menu-item": {
     attributes: {
       value: ["text", "Its value, for the event"],
-      type: ["normal, checkbox", "Default: normal"],
-      checked: [YES, "For the type checkbox"],
+      type: [
+        "normal, checkbox, radio",
+        "Of the items with radio in a group, or in the menu, one is chosen. Default: normal",
+      ],
+      checked: [YES, "For the types checkbox and radio"],
       ...disabled,
       ...intent("neutral"),
     },
@@ -517,7 +546,7 @@ export const REFERENCE = {
       value: ["text", "The value of the chosen one"],
       multiple: [YES, "Several can be chosen. The property values has all of them"],
       ...form,
-      ...size,
+      ...buttonSize,
     },
     events: { change: "When another one is chosen" },
     slots: {
@@ -678,10 +707,7 @@ export const REFERENCE = {
   "cuttle-time-picker": {
     attributes: {
       ...picker("14:30", "Choose a time", "Write a time like this"),
-      "minute-step": ["number", "The minutes between the choices in the list. Default: 5"],
-      "hour-label": ["text", "The name of the list of hours. Default: Hour"],
-      "minute-label": ["text", "The name of the list of minutes. Default: Minute"],
-      "half-label": ["text", "The name of the list with AM and PM. Default: Half of the day"],
+      ...times,
     },
     events: {
       "cuttle-open": "When its popup opens",
@@ -694,15 +720,49 @@ export const REFERENCE = {
     parts: {
       ...FIELD_PARTS,
       ...parts("toggle, toggle-icon, popup"),
-      column: "A list, such as that of the hours",
-      cell: "Every choice in a list",
-      "cell-selected": "Also on what is chosen",
-      "cell-disabled": "Also on what cannot be chosen",
+      ...TIME_PARTS,
+    },
+  },
+  "cuttle-date-time-picker": {
+    attributes: {
+      ...picker("2026-12-30T14:30", "Choose a date and time", "Write a date and time like this"),
+      seconds: [YES, "Shows seconds. The value has them too, such as 2026-12-30T14:30:15"],
+      ...times,
+      "second-step": ["number", "The seconds between the choices in the list. Default: 5"],
+      "second-label": ["text", "The name of the list of seconds. Default: Second"],
+      "now-label": ["text", "The button that chooses this moment. Default: Now"],
+      "done-label": ["text", "The button that closes the popup. Default: Done"],
+      ...calendar,
+    },
+    events: {
+      "cuttle-open": "When its popup opens",
+      "cuttle-close": "When its popup closes",
+      input: "As change",
+      change: "When there is another day or time, or no longer one. Each choice counts at once",
+    },
+    slots: {
+      ...FIELD_SLOTS,
+      ...icons("toggle-icon"),
+      ...CALENDAR_ICONS,
+      now: "The text of the button that chooses this moment",
+      done: "The text of the button that closes the popup",
+    },
+    states: states(`${FIELD_STATES}, open`),
+    parts: {
+      ...FIELD_PARTS,
+      ...parts("toggle, toggle-icon, popup"),
+      calendar:
+        "The calendar. Its own parts are here too, such as calendar-day and calendar-day-selected",
+      ...TIME_PARTS,
+      actions: "Around its two buttons",
+      now: "The button that chooses this moment. It is there when that is allowed. Its base is now-base",
+      done: "The button that closes the popup. Its base is done-base",
     },
   },
   "cuttle-app-bar": {
     attributes: {
       ...intent("neutral, the color of the page"),
+      size: ["small or medium", "small is 32px high, with extra small buttons. Default: medium"],
       sticky: [YES, "Stays at the top while the page scrolls"],
     },
     slots: {
@@ -712,6 +772,118 @@ export const REFERENCE = {
       end: "Actions",
     },
     parts: parts("base, title, content", { end: "Around the actions" }),
+  },
+  "cuttle-ribbon": {
+    attributes: {
+      label: ["text", "Its name for a screen reader, such as that of the app"],
+      value: ["text", "The tab that shows. Default: the first one"],
+      layout: [
+        "full, line or tabs",
+        "How high it is. tabs shows the commands only after a press on a tab. Default: full",
+      ],
+      "title-above": [YES, "The title has a row of its own, above the tabs"],
+    },
+    properties: {
+      labels: ["object", 'The texts of its button, such as { hide: "Skjul", show: "Vis" }'],
+    },
+    events: {
+      "cuttle-tab": "When the reader has chosen another tab. detail has its value",
+      "cuttle-layout":
+        "When the reader has made it smaller or larger. detail has the layout, for your app to save",
+    },
+    slots: {
+      start: "A menu or a logo, before the tabs",
+      title: "The name of the app or the page",
+      quick: "A few icon buttons that always show",
+      end: "Other actions",
+      shown: "The tab that shows. The ribbon puts it there itself",
+      ...icons("toggle-icon"),
+    },
+    states: { shown: "The commands show over the page, with the layout tabs" },
+    parts: parts("base", {
+      "title-row": "The row above the tabs, with title-above",
+      "tab-row": "The row with the tabs",
+      title: PARTS.title,
+      quick: "Around the icon buttons",
+      end: "Around the actions",
+      tabs: "The tabs. Around them is tab-list, and the line under the current one is indicator",
+      tab: "Every tab. Its base is tab-base, and :state(selected) is the current one",
+      "tab-context": "Also on a tab with context",
+      toggle: "The button that leaves only the tabs. Its base is toggle-base",
+      "toggle-icon": PARTS["toggle-icon"],
+      commands: "What the commands lie on",
+    }),
+  },
+  "cuttle-ribbon-tab": {
+    attributes: {
+      label: ["text", "Its text"],
+      value: ["text", "What the ribbon has as its value then. Default: the label"],
+      context: [YES, "It is for what is chosen now, and has a color of its own"],
+      hidden: [YES, "The tab is not there. Your app shows it when it is useful"],
+      ...disabled,
+    },
+    slots: { default: "The groups" },
+    parts: parts("base"),
+  },
+  "cuttle-ribbon-group": {
+    attributes: {
+      label: ["text", "Its name"],
+      keep: [YES, "It is the last to get smaller"],
+      "more-label": ["text", "What the button in its corner does. Without it there is none"],
+    },
+    events: {
+      "cuttle-more": "A press on the button in its corner, to open a dialog for example",
+      "cuttle-open": "When it is one button, and opens",
+      "cuttle-close": "When that closes",
+    },
+    slots: {
+      default:
+        "The commands, and fields. A <div> is a row of small ones, and two of them lie under each other",
+      icon: "Its icon for when it is one button",
+      ...icons("more-icon"),
+    },
+    parts: parts("base, content, label", {
+      caption: "Around its name and the button in the corner",
+      more: "The button in the corner. Its base is more-base",
+      "more-icon": PARTS["toggle-icon"],
+      trigger:
+        "The button that it becomes. Its base is trigger-base, its text trigger-label, and what it opens popup",
+    }),
+  },
+  "cuttle-ribbon-item": {
+    attributes: {
+      large: [YES, "As high as its group, with its text under a large icon"],
+      active: [YES, "It is on. Your app decides that"],
+      description: ["text", "More about it for its tooltip, such as its shortcut"],
+      ...disabled,
+    },
+    events: { click: "As on every button" },
+    slots: {
+      ...LABEL,
+      ...ICON,
+      description: "The description, when it has markup",
+      ...icons("arrow-icon"),
+    },
+    states: states("active, disabled"),
+    parts: parts("label", {
+      base: "The whole component, inside the element. Its tooltip is the part tooltip",
+      "arrow-icon": "The arrow of one that opens a menu",
+    }),
+  },
+  "cuttle-toolbar": {
+    attributes: {
+      side: [
+        "start, end, top or bottom",
+        "The side of the page that it is at. What opens from it goes to the other side. Default: start",
+      ],
+      size: ["small or medium", "small is 32px wide, with extra small buttons. Default: medium"],
+      label: ["text", "What the tools are for, for a screen reader"],
+    },
+    slots: {
+      default: "Buttons, toggles, menus and dividers",
+      end: "Those at the other end",
+    },
+    parts: parts("base", { content: "Around the first buttons", end: "Around those at the end" }),
   },
   "cuttle-nav": {
     attributes: { label: ["text", "Its name for a screen reader"] },
@@ -997,6 +1169,115 @@ export const REFERENCE = {
     },
     states: states("disabled, selected"),
     parts: parts("base, action, text, description, effects"),
+  },
+  "cuttle-player": {
+    attributes: {
+      min: ["timestamp", "The first moment that there is data for, in milliseconds since 1970"],
+      max: ["timestamp", "The last one"],
+      start: ["timestamp", "Where the period starts. Default: min"],
+      end: ["timestamp", "Where the period ends. Default: max"],
+      time: ["timestamp", "Where the clock is. Default: the start of the period"],
+      speed: [
+        "number",
+        "How much faster than real time it plays. 3600 is one hour in a second. Default: 60",
+      ],
+      step: [
+        "milliseconds",
+        "How far one step goes, and the shortest period. Default: a round time that fits",
+      ],
+      span: ["milliseconds", "How much before the clock shows. Default: 0, for all from the start"],
+      waiting: [YES, "Set it while you load data. The clock stands still until it is off"],
+      loop: [YES, "Starts again at the end"],
+      open: [YES, "Shows the period and the timeline"],
+      size: ["small or medium", "small is 32px high, with extra small buttons. Default: medium"],
+      "time-zone": ["Europe/Oslo, UTC+3…", "Of all times. Default: that of the reader"],
+      locale: LOCALE,
+      label: ["text", "Its name for a screen reader. Default: Player"],
+    },
+    properties: {
+      speeds: ["list of numbers", "The speeds to choose from. Default: [1, 60, 600, 1800, 3600]"],
+      spans: [
+        "list of milliseconds",
+        "What the reader can choose for span, such as [0, 3600000]. Without two of them there is no menu",
+      ],
+      bars: [
+        "list of numbers",
+        "How much data there is, for equal parts of all the time. Any number of them",
+      ],
+      marks: [
+        "list of objects",
+        "What happened: time, label and intent. A press on one brings the clock there",
+      ],
+      labels: ["object", 'The texts, for another language, such as { play: "Spill av" }'],
+      from: ["timestamp", "Where what shows begins, as in cuttle-time. Only to read"],
+      playing: [YES, "Whether it plays. Only to read: use the methods play() and pause()"],
+    },
+    events: {
+      "cuttle-time":
+        "When the clock has moved, by itself or by the reader. While it plays that is once for each frame. detail has time, and from, where what shows begins",
+      "cuttle-period":
+        "When the reader has chosen another period, and let go. detail has start and end",
+      "cuttle-play": "Before it plays. preventDefault() stops it",
+      "cuttle-pause": "When it stops, also at the end",
+      "cuttle-open": "When the reader opens it",
+      "cuttle-close": "When the reader closes it",
+    },
+    slots: {
+      tools:
+        "Menus, buttons and other controls of your app, at the end of the period. When it is open",
+      content: "A line of its own above the timeline, for anything. When it is open",
+      end: "In the bar, before the speed. Always. A button there gets the size of the others",
+      ...icons(
+        "play-icon, pause-icon, to-start-icon, to-end-icon, back-icon, forward-icon, loop-icon, open-icon, close-icon",
+      ),
+    },
+    states: states("open, playing, waiting"),
+    parts: {
+      base: PARTS.base,
+      bar: "The bar with the buttons",
+      buttons: "Around the buttons that move the clock",
+      button: "Every button, except for that to play. Its base is button-base",
+      play: "The button to play and to pause. Its base is play-base",
+      "to-start": "Also on the button to the start",
+      "to-end": "Also on the button to the end",
+      back: "Also on the button for one step back",
+      forward: "Also on the button for one step on",
+      loop: "Also on the button that lets it start again",
+      span: "Also on the button for what shows",
+      speed: "Also on the button for the speed",
+      toggle: "Also on the button that opens it",
+      "menu-item": "A choice in those two menus. The menu itself is menu",
+      loading: "What turns in the button to play while it waits",
+      time: "The day and the time",
+      line: "The line in the bar, around the next three",
+      ...parts("track, thumb"),
+      fill: "The line up to the handle",
+      form: "What is above the bar when it is open",
+      period: "Around the fields and the tools",
+      fields: "Around the two fields",
+      field:
+        "The fields for the period. Their own parts are field-label, field-control, field-input, field-toggle and field-popup",
+      "field-start": "Also on the first field",
+      "field-end": "Also on the second one",
+      tools: "Around what is in the slot tools",
+      timeline: "The timeline, with the times under it",
+      plot: "Its background",
+      bars: "The bars",
+      "bars-chosen": "The same once more, for the part in the period",
+      chosen: "The lines above and under the period",
+      shown: "What shows, up to the clock",
+      mark: "Something that happened. Its color is that of its intent",
+      tick: "A time under the timeline",
+      edge: "The two handles of the period",
+      "edge-start": "Also on the first one",
+      "edge-end": "Also on the second one",
+      head: "The line of the clock",
+      ...Object.fromEntries(
+        "play, pause, to-start, to-end, back, forward, loop, open, close"
+          .split(", ")
+          .map((name) => [`${name}-icon`, "The icon in that button"]),
+      ),
+    },
   },
   "cuttle-data-grid": {
     attributes: {

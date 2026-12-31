@@ -1,5 +1,9 @@
 /** From `item.tsx`, `breadcrumb.tsx`, `pagination.tsx`, `sidebar.tsx` and `table.tsx`. */
 import { ink, space, tint } from "../../internal/css.js";
+import { attachedPlayer } from "../player.js";
+import { ribbonCss, ribbonGroupCss, ribbonItem as item } from "../ribbon.js";
+import { skinnyBar } from "../skinny.js";
+import { innerLine, skinnyToolbar } from "../toolbar.js";
 import { WIDE } from "../../internal/tab-bar/wide.js";
 import { surface } from "./popups.js";
 
@@ -45,6 +49,20 @@ export const appBar = `
   [part="base"] { gap: ${space(8)}; min-height: 56px; padding: 0 ${space(16)}; border-bottom: 1px solid var(--cuttle-color-border); ${text} }
   [part="title"] { margin-inline-end: ${space(8)}; font-size: 1rem; font-weight: var(--cuttle-font-weight-strong); }
   [part="content"], [part="end"] { gap: ${space(4)}; }
+  ${skinnyBar}
+`;
+/** For the toolbar: the sidebar while it only shows icons, 48px. */
+export const toolbar = `
+  [part="base"] { --_pad: ${space(6)}; --_ends: ${space(8)}; gap: ${space(4)}; }
+  ${skinnyToolbar}
+  ${innerLine("1px solid var(--cuttle-color-border)")}
+`;
+/** For the player. The framework has none: its slider, in a bar with its line. */
+export const player = `
+  [part="base"] { --_track: 6px; ${text} }
+  [part="track"] { background-color: ${ink("10%", "var(--cuttle-color-surface)")}; }
+  [part="thumb"] { border: 1px solid var(--cuttle-color-primary-text); background-color: white; box-shadow: var(--cuttle-shadow-2); }
+  ${attachedPlayer("1px solid var(--cuttle-color-border)")}
 `;
 /** For the navigation: the sidebar. */
 export const nav = `[part="base"] { padding: ${space(8)}; }`;
@@ -133,3 +151,11 @@ export const treeItem = `
   [data-selected] > [part="row"] { background-color: ${ink("7%")}; }
   [data-disabled] > [part="row"] > [part="text"] { opacity: 0.5; }
 `;
+/** For the ribbon. It has no original on the web. */
+export const ribbon = ribbonCss({ tab: 26, row: 42 });
+/** For what one tab of it shows. */
+export const ribbonTab = "";
+/** For a group of commands. */
+export const ribbonGroup = ribbonGroupCss();
+/** For a command. */
+export const ribbonItem = item;

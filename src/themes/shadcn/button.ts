@@ -1,5 +1,6 @@
 /** The button of shadcn/ui, from `button.tsx` in the style `new-york`. */
-import { space } from "../../internal/css.js";
+import { space, tint } from "../../internal/css.js";
+import { extraSmall } from "../skinny.js";
 import { HELD, pressedCss } from "../pressed.js";
 
 /** The CSS of the button. */
@@ -32,7 +33,7 @@ export const button = `
     padding: 0 var(--_x);
     border-color: var(--cuttle-color-border);
     background: linear-gradient(var(--cuttle-color-field-fill), var(--cuttle-color-field-fill))
-      border-box var(--cuttle-color-surface);
+      border-box var(--_bar-clear, var(--cuttle-color-surface));
     box-shadow: var(--cuttle-shadow-1);
   }
   [data-variant="outline"][data-icon-only] { padding: 0; }
@@ -48,8 +49,7 @@ export const button = `
       background-color: color-mix(in srgb, var(--cuttle-intent-soft) 80%, transparent);
     }
     [data-variant="outline"]:hover, [data-variant="text"]:hover {
-      background-color: color-mix(in srgb,
-        var(--cuttle-intent-text) calc(4% * var(--cuttle-color-tint-scale)), var(--cuttle-color-surface));
+      background-color: var(--_bar-hover, ${tint("var(--cuttle-intent-text)", 4, "var(--cuttle-color-surface)")});
     }
   }
 
@@ -57,6 +57,9 @@ export const button = `
   ${pressedCss({ solid: "24%", soft: "20%", tint: "16%" })}
   [data-variant="outline"]${HELD} { background-image: none; }
   [part="base"]:focus-visible { border-color: var(--cuttle-focus); }
+  ${extraSmall({ side: 7, icon: 12 })}
+  /* As the original, which has less room at the sides beside an icon. */
+  [data-size="extra-small"][data-size]:is([data-has-start], [data-has-end]) { padding: 0 ${space(5)}; }
   [part="base"]:disabled { opacity: 0.5; }
   @media (prefers-reduced-motion: reduce) {
     [part="base"] { transition: none; }
