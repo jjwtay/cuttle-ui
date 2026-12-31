@@ -42,7 +42,7 @@ const VALUES = "Give each choice a `value`. Without one it is empty, and not its
 /** What to know about a component that its attributes do not say. */
 export const NOTES: Readonly<Record<string, readonly string[]>> = {
   button: [
-    "An icon is an `<svg>` directly in the button. In a `<span>` it gets no size, and nothing shows. For a button that switches, change the `d` of the `<path>`, or put `hidden` on one of two `<svg>`.",
+    "An icon is an `<svg>` directly in the button. In a `<span>` it gets no size, and nothing shows. For a button that switches, change the `d` of the `<path>`, or give one of two `<svg>` the style `display: none`. The attribute `hidden` does nothing on an `<svg>`.",
     'Two buttons in a form: `type="submit"` sends it, and `type="reset"` puts it back. The default is `button`, which does neither.',
   ],
   "text-field": [
@@ -85,7 +85,7 @@ export const NOTES: Readonly<Record<string, readonly string[]>> = {
   chart: [
     `Its \`label\` ${HEADING.replace('slot="title"', 'slot="label"')}.`,
     "It is as wide as its place. Set `height` with CSS for another height than about 340px.",
-    "To switch between lines and bars, set `shape`. A control for that goes in the slot `tools`.",
+    "To switch between lines and bars, set `shape`. One small control for that goes in the slot `tools`. The header does not wrap, so put more of them above the chart.",
   ],
   donut: [`Its \`label\` ${HEADING.replace('slot="title"', 'slot="label"')}.`],
   card: [`Its title ${HEADING}.`],

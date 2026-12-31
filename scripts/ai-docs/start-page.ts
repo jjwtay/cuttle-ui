@@ -66,7 +66,7 @@ body {
 
 ## The same everywhere
 
-- **Attributes and properties:** \`minute-step\` in HTML is \`minuteStep\` in JavaScript. Lists and objects are only properties. A boolean attribute is there or not.
+- **Attributes and properties:** \`minute-step\` in HTML is \`minuteStep\` in JavaScript. Lists and objects are only properties. A boolean attribute is there or not. All of them can change at any time, also \`aria-label\`.
 - **\`intent\`** says what something is about: neutral, primary, secondary, success, warning, danger, info. **\`variant\`** says how much it stands out: solid, soft, outline, text.
 - **Events of the browser** work as usual: \`click\`, \`input\`, \`change\`. Read the value from the element: \`event.target.value\`. As in the browser, they only come from the reader, and not when your code sets a value.
 - **Our own events** start with \`cuttle-\` and have their data in \`detail\`. They do not bubble, except \`cuttle-select\`, so listen on the element itself.
