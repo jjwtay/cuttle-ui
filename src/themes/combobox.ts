@@ -21,6 +21,10 @@ export const comboboxCss = ({ select, around, radius, text }: ComboboxOptions): 
   [data-size="small"] [part="chips"][data-filled] { padding-block: ${around.small}; }
   [data-size="large"] [part="chips"][data-filled] { padding-block: ${around.large}; }
   [part="chips"][data-filled] [part~="input"] { height: 24px; padding-block: 0; }
+  [data-size="extra-small"] [part="chips"][data-filled] { padding-block: 0; }
+  [data-size="extra-small"] [part="chips"][data-filled] [part~="input"] { height: auto; }
+  /* It stays 24px high, and lies over the border. */
+  [data-size="extra-small"] [part="clear"] { margin-block: -1px; }
   [part="clear"] { border-radius: ${radius}; color: var(--cuttle-color-on-surface-muted); font-size: 0.875rem; }
   @media (hover: hover) { [part="clear"]:hover { background-color: ${ink("8%")}; } }
   [part="empty"], [part="loading"] {

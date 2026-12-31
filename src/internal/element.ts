@@ -30,6 +30,7 @@ const STATES = [
   "invalid",
   "playing",
   "selected",
+  "shown",
   "waiting",
 ] as const;
 

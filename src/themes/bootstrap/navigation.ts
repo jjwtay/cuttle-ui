@@ -1,6 +1,7 @@
 /** From `list-group`, `breadcrumb`, `pagination`, `navbar`, `nav-pills` and `table`. */
 import { ink, mix, space, strong } from "../../internal/css.js";
 import { attachedPlayer } from "../player.js";
+import { ribbonCss, ribbonGroupCss, ribbonItem as item } from "../ribbon.js";
 import { skinnyBar } from "../skinny.js";
 import { innerLine, skinnyToolbar } from "../toolbar.js";
 import { WIDE } from "../../internal/tab-bar/wide.js";
@@ -160,3 +161,14 @@ export const treeItem = `
   :host(:focus-visible) [data-selected] > [part="row"] { outline-color: currentColor; }
   [data-disabled] > [part="row"] > [part="text"] { opacity: 0.5; }
 `;
+/** For the ribbon. It has no original on the web. */
+export const ribbon = ribbonCss({
+  tab: 34,
+  more: `[part="base"] { background: ${ink("3%", "var(--cuttle-color-surface)")}; } [part="commands"] { border-top: 0; }`,
+});
+/** For what one tab of it shows. */
+export const ribbonTab = "";
+/** For a group of commands. */
+export const ribbonGroup = ribbonGroupCss();
+/** For a command. */
+export const ribbonItem = item;

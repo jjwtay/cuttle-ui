@@ -5,10 +5,10 @@ import { stacked } from "../bar-variables.js";
 import { CuttleElement } from "../element.js";
 import { html, nothing } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
-import { indexAfter } from "../popup/list-keys.js";
+import { keyAlong, Roving } from "../roving.js";
 import { SAFE } from "../safe-area.js";
 import { flagSlot } from "../slots.js";
-import { isUsable, release, setReachable, stopsOf } from "./stops.js";
+import { stopsOf } from "./stops.js";
 
 const AT_A_SIDE = ':is([data-side="start"], [data-side="end"])';
 const base = `
@@ -87,10 +87,7 @@ export class CuttleToolbar extends CuttleElement {
   };
   readonly #tools = new MutationObserver(() => this.#sync());
   readonly #sizes = new ResizeObserver(() => this.#sync());
-  /** What it changed, to give it back when it leaves the bar. */
-  #stops: readonly HTMLElement[] = [];
-  /** Where Tab goes to. */
-  #current: HTMLElement | undefined;
+  readonly #stops = new Roving(() => stopsOf(this));
 
   constructor() {
     super();
@@ -154,39 +151,16 @@ export class CuttleToolbar extends CuttleElement {
     for (const child of this.children)
       if (child.localName === "cuttle-divider") child.setAttribute("orientation", across);
 
-    const stops = stopsOf(this);
-    for (const stop of this.#stops) if (!stops.includes(stop)) release(stop);
-    this.#stops = stops;
-    const { activeElement } = document;
-    const usable = stops.filter(isUsable);
-    this.#current =
-      usable.find((stop) => stop === activeElement) ??
-      usable.find((stop) => stop === this.#current) ??
-      usable[0];
-    for (const stop of stops) setReachable(stop, stop === this.#current);
+    this.#stops.sync();
   }
 
-  readonly #focused = ({ target }: Event): void => {
-    if (this.#stops.some((stop) => stop === target)) this.#sync();
+  readonly #focused = (): void => {
+    if (this.#stops.focused) this.#sync();
   };
   readonly #keyPressed = (event: KeyboardEvent): void => {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
-    const usable = this.#stops.filter(isUsable);
-    const index = usable.findIndex((stop) => stop === event.target);
-    if (index === -1) return;
-    const next = usable[indexAfter(this.#keyOf(event), index, usable.length) ?? -1];
-    if (!next) return;
-    next.focus();
+    if (!this.#stops.move(this.#isAtASide ? event.key : keyAlong(this, event.key))) return;
     event.preventDefault();
     event.stopPropagation();
   };
-  /** The key as if the bar was a list from top to bottom. */
-  #keyOf({ key }: KeyboardEvent): string {
-    if (this.#isAtASide || !key.startsWith("Arrow")) return key;
-    const [next, previous] =
-      getComputedStyle(this).direction === "rtl"
-        ? ["ArrowLeft", "ArrowRight"]
-        : ["ArrowRight", "ArrowLeft"];
-    return key === next ? "ArrowDown" : key === previous ? "ArrowUp" : "";
-  }
 }

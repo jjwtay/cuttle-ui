@@ -11,6 +11,12 @@ const buttonSize = {
     "extra-small is 24px high. In a skinny bar, medium is too. Default: medium",
   ],
 };
+const fieldSize = {
+  size: [
+    `extra-small, ${SIZE}`,
+    "extra-small is 24px high. In a skinny bar and a ribbon, medium is too. Default: medium",
+  ],
+};
 const disabled = { disabled: [YES, "Cannot be used"] };
 const close = {
   closable: [YES, "Has a button with a cross"],
@@ -26,7 +32,7 @@ const form = {
 const field = {
   label: ["text", "Its name"],
   ...form,
-  ...size,
+  ...fieldSize,
   placeholder: ["text", "An example"],
 };
 const text = {
@@ -766,6 +772,103 @@ export const REFERENCE = {
       end: "Actions",
     },
     parts: parts("base, title, content", { end: "Around the actions" }),
+  },
+  "cuttle-ribbon": {
+    attributes: {
+      label: ["text", "Its name for a screen reader, such as that of the app"],
+      value: ["text", "The tab that shows. Default: the first one"],
+      layout: [
+        "full, line or tabs",
+        "How high it is. tabs shows the commands only after a press on a tab. Default: full",
+      ],
+      "title-above": [YES, "The title has a row of its own, above the tabs"],
+    },
+    properties: {
+      labels: ["object", 'The texts of its button, such as { hide: "Skjul", show: "Vis" }'],
+    },
+    events: {
+      "cuttle-tab": "When the reader has chosen another tab. detail has its value",
+      "cuttle-layout":
+        "When the reader has made it smaller or larger. detail has the layout, for your app to save",
+    },
+    slots: {
+      start: "A menu or a logo, before the tabs",
+      title: "The name of the app or the page",
+      quick: "A few icon buttons that always show",
+      end: "Other actions",
+      shown: "The tab that shows. The ribbon puts it there itself",
+      ...icons("toggle-icon"),
+    },
+    states: { shown: "The commands show over the page, with the layout tabs" },
+    parts: parts("base", {
+      "title-row": "The row above the tabs, with title-above",
+      "tab-row": "The row with the tabs",
+      title: PARTS.title,
+      quick: "Around the icon buttons",
+      end: "Around the actions",
+      tabs: "The tabs. Around them is tab-list, and the line under the current one is indicator",
+      tab: "Every tab. Its base is tab-base, and :state(selected) is the current one",
+      "tab-context": "Also on a tab with context",
+      toggle: "The button that leaves only the tabs. Its base is toggle-base",
+      "toggle-icon": PARTS["toggle-icon"],
+      commands: "What the commands lie on",
+    }),
+  },
+  "cuttle-ribbon-tab": {
+    attributes: {
+      label: ["text", "Its text"],
+      value: ["text", "What the ribbon has as its value then. Default: the label"],
+      context: [YES, "It is for what is chosen now, and has a color of its own"],
+      hidden: [YES, "The tab is not there. Your app shows it when it is useful"],
+      ...disabled,
+    },
+    slots: { default: "The groups" },
+    parts: parts("base"),
+  },
+  "cuttle-ribbon-group": {
+    attributes: {
+      label: ["text", "Its name"],
+      keep: [YES, "It is the last to get smaller"],
+      "more-label": ["text", "What the button in its corner does. Without it there is none"],
+    },
+    events: {
+      "cuttle-more": "A press on the button in its corner, to open a dialog for example",
+      "cuttle-open": "When it is one button, and opens",
+      "cuttle-close": "When that closes",
+    },
+    slots: {
+      default:
+        "The commands, and fields. A <div> is a row of small ones, and two of them lie under each other",
+      icon: "Its icon for when it is one button",
+      ...icons("more-icon"),
+    },
+    parts: parts("base, content, label", {
+      caption: "Around its name and the button in the corner",
+      more: "The button in the corner. Its base is more-base",
+      "more-icon": PARTS["toggle-icon"],
+      trigger:
+        "The button that it becomes. Its base is trigger-base, its text trigger-label, and what it opens popup",
+    }),
+  },
+  "cuttle-ribbon-item": {
+    attributes: {
+      large: [YES, "As high as its group, with its text under a large icon"],
+      active: [YES, "It is on. Your app decides that"],
+      description: ["text", "More about it for its tooltip, such as its shortcut"],
+      ...disabled,
+    },
+    events: { click: "As on every button" },
+    slots: {
+      ...LABEL,
+      ...ICON,
+      description: "The description, when it has markup",
+      ...icons("arrow-icon"),
+    },
+    states: states("active, disabled"),
+    parts: parts("label", {
+      base: "The whole component, inside the element. Its tooltip is the part tooltip",
+      "arrow-icon": "The arrow of one that opens a menu",
+    }),
   },
   "cuttle-toolbar": {
     attributes: {

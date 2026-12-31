@@ -23,7 +23,7 @@ This is how a page uses it, without a build step:
 
 - **Actions:** button, button group, toolbar
 - **Forms:** text field, textarea, select, combobox, checkbox, radio group, switch, toggle group, slider, file field, calendar, date picker, date range picker, time picker, date and time picker
-- **Navigation:** app bar, navigation, tab bar, breadcrumb, pagination, tabs, tree view
+- **Navigation:** app bar, ribbon, navigation, tab bar, breadcrumb, pagination, tabs, tree view
 - **Popups:** dialog, drawer, popover, menu, tooltip
 - **Feedback:** alert, toast, progress, skeleton
 - **Content:** accordion, avatar, badge, card, chip, divider, list, table
@@ -51,4 +51,5 @@ Each has the color themes `light`, `dark` and `vibrant`. Put `data-cuttle-color=
 - [Using Cuttle in your app](./frameworks.md), with React, Angular, Vue or Svelte
 - [The data grid](./data-grid.md)
 - [The player](./player.md)
+- [The ribbon](./ribbon.md)
 - [Making a theme](./custom-theme.md)

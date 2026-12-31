@@ -6,7 +6,7 @@ import type { PropertyOptions } from "../lit.js";
 import { Popup } from "../popup/popup.js";
 import type { Align, Side } from "../popup/position.js";
 import { popupBase, popupForcedColors } from "../popup/styles.js";
-import { flagSlot } from "../slots.js";
+import { flagSlot, shownIn } from "../slots.js";
 
 const base = `
   :host { display: inline-block; vertical-align: middle; }
@@ -136,6 +136,6 @@ export class CuttlePopover extends CuttleElement {
     else this.show();
   };
   readonly #focusLeft = ({ relatedTarget: next }: FocusEvent): void => {
-    if (this.open && next instanceof Node && !this.contains(next)) this.close({ focus: false });
+    if (this.open && next instanceof Node && !shownIn(this, next)) this.close({ focus: false });
   };
 }

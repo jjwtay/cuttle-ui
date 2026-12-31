@@ -1,6 +1,7 @@
 /** From `ListItemButton.js`, `Breadcrumbs.js`, `PaginationItem.js`, `AppBar.js` and `TableCell.js`. */
 import { ink, mix, space, strong, tint } from "../../internal/css.js";
 import { attachedPlayer } from "../player.js";
+import { ribbonCss, ribbonGroupCss, ribbonItem as item } from "../ribbon.js";
 import { skinnyBar } from "../skinny.js";
 import { skinnyToolbar } from "../toolbar.js";
 import { WIDE } from "../../internal/tab-bar/wide.js";
@@ -176,3 +177,14 @@ export const treeItem = `
   [data-disabled] > [part="row"] > [part="text"] { opacity: 0.38; }
   ${rippleCss}
 `;
+/** For the ribbon. It has no original on the web. */
+export const ribbon = ribbonCss({
+  tab: 34,
+  more: `[part="base"] { box-shadow: var(--cuttle-shadow-2); } [part="commands"] { border-bottom: 0; }`,
+});
+/** For what one tab of it shows. */
+export const ribbonTab = "";
+/** For a group of commands. */
+export const ribbonGroup = ribbonGroupCss();
+/** For a command. */
+export const ribbonItem = item;

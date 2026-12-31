@@ -29,6 +29,17 @@ export const extraSmall = ({ side, icon = 16, weight }: ExtraSmallOptions): stri
   [data-size="extra-small"][data-size] ::slotted(svg) { width: ${icon}px; height: ${icon}px; margin-inline: 0; }
 `;
 
+/** The extra small size of a field: 24px high. Goes after the other sizes. */
+export const extraSmallField = `
+  [data-size="extra-small"] [part="control"] { height: auto; min-height: 24px; padding-block: 0; font-size: 0.75rem; line-height: 1rem; }
+  [data-size="extra-small"] [part~="input"] { height: auto; min-height: 0; padding-block: 0; font-size: 0.75rem; line-height: 1rem; }
+  [data-size="extra-small"] textarea { padding-block: 3px; }
+  [data-size="extra-small"] [part="browse"] { font-size: 0.75rem; line-height: 1rem; }
+  [data-size="extra-small"] :is([part="arrow"], [part="toggle-icon"]) { width: 16px; height: 16px; }
+  /* The button of a picker stays 24px, and lies over the border. */
+  [data-size="extra-small"] [part="toggle"] { min-width: 24px; min-height: 24px; margin-block: -1px; }
+`;
+
 /** An app bar of 32px. Goes after its normal size. */
 export const skinnyBar = `
   [part="base"][data-size="small"] { gap: ${space(4)}; min-height: 32px; padding: 0 ${space(8)}; }

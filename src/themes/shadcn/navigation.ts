@@ -1,6 +1,7 @@
 /** From `item.tsx`, `breadcrumb.tsx`, `pagination.tsx`, `sidebar.tsx` and `table.tsx`. */
 import { ink, space, tint } from "../../internal/css.js";
 import { attachedPlayer } from "../player.js";
+import { ribbonCss, ribbonGroupCss, ribbonItem as item } from "../ribbon.js";
 import { skinnyBar } from "../skinny.js";
 import { innerLine, skinnyToolbar } from "../toolbar.js";
 import { WIDE } from "../../internal/tab-bar/wide.js";
@@ -150,3 +151,11 @@ export const treeItem = `
   [data-selected] > [part="row"] { background-color: ${ink("7%")}; }
   [data-disabled] > [part="row"] > [part="text"] { opacity: 0.5; }
 `;
+/** For the ribbon. It has no original on the web. */
+export const ribbon = ribbonCss({ tab: 26, row: 42 });
+/** For what one tab of it shows. */
+export const ribbonTab = "";
+/** For a group of commands. */
+export const ribbonGroup = ribbonGroupCss();
+/** For a command. */
+export const ribbonItem = item;

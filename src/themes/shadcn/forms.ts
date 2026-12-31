@@ -1,5 +1,6 @@
 /** The form components of shadcn/ui, from `input.tsx`, `checkbox.tsx` and others. */
 import { mix, space } from "../../internal/css.js";
+import { extraSmallField } from "../skinny.js";
 
 const DANGER = "var(--cuttle-color-danger-text)";
 const RING = `border-color: var(--cuttle-focus);
@@ -42,6 +43,7 @@ export const field = `
   [data-focused] [part="control"] { ${RING} }
   [data-invalid] [part="control"] { border-color: ${DANGER}; }
   [data-disabled] { opacity: 0.5; }
+  ${extraSmallField}
 `;
 
 /** For the textarea. */

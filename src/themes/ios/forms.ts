@@ -1,5 +1,6 @@
 /** The form controls of iOS 26, from Apple's guidelines and from Framework7. */
 import { ink, space, strong } from "../../internal/css.js";
+import { extraSmallField } from "../skinny.js";
 
 const DANGER = "var(--cuttle-color-danger-text)";
 const DISABLED = ink("30%");
@@ -36,6 +37,7 @@ export const field = `
   [data-disabled] [part="control"] { border-color: ${ink("14%")}; background-color: transparent; color: ${DISABLED}; }
   ${texts}
   [part="help"] { margin-inline: ${space(16)}; }
+  ${extraSmallField}
 `;
 /** For the textarea. */
 export const textarea = `${field} [part="control"] { padding: ${space(10)} ${space(15)}; }`;

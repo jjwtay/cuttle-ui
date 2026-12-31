@@ -1,6 +1,7 @@
 /** From the styles of its list, breadcrumb, nav and table. The pagination and the app bar are ours. */
 import { ink, mix, space, strong } from "../../internal/css.js";
 import { attachedPlayer } from "../player.js";
+import { ribbonCard, ribbonCss, ribbonGroupCss, ribbonItem as item } from "../ribbon.js";
 import { skinnyBar } from "../skinny.js";
 import { innerLine, skinnyToolbar } from "../toolbar.js";
 import { WIDE } from "../../internal/tab-bar/wide.js";
@@ -167,3 +168,16 @@ export const treeItem = `
   [data-selected] > [part="row"] { background-color: ${ink("8%")}; }
   [data-disabled] > [part="row"] > [part="text"] { color: ${ink("30%")}; }
 `;
+/** For the ribbon. It has no original on the web. */
+export const ribbon = ribbonCss({
+  tab: 34,
+  more: `[part="base"] { background: ${ink("5%", "var(--cuttle-color-surface)")}; } ${ribbonCard(
+    `margin: 0 ${space(8)} ${space(8)}; border-radius: 8px; box-shadow: var(--cuttle-shadow-2);`,
+  )}`,
+});
+/** For what one tab of it shows. */
+export const ribbonTab = "";
+/** For a group of commands. */
+export const ribbonGroup = ribbonGroupCss();
+/** For a command. */
+export const ribbonItem = item;

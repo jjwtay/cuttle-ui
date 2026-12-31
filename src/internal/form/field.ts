@@ -1,4 +1,5 @@
 /** The base of what looks like a box with a label: the text field, the textarea and the select. */
+import { sizeInBar } from "../bar.js";
 import { icon } from "../icon.js";
 import { html, nothing } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
@@ -6,6 +7,8 @@ import { FormControl } from "./form-control.js";
 
 /** The size of a control. */
 export type ControlSize = "small" | "medium" | "large";
+/** The size of a field. `extra-small` is 24px high, for a mouse. */
+export type FieldSize = "extra-small" | ControlSize;
 
 const isFilled = (slot: HTMLSlotElement): boolean => slot.assignedNodes().length > 0;
 
@@ -27,8 +30,8 @@ export abstract class Field extends FormControl {
 
   /** Its name for the reader. */
   declare label: string;
-  /** Default: `medium`. */
-  declare size: ControlSize;
+  /** Default: `medium`. In a skinny bar and in a ribbon that is `extra-small`. */
+  declare size: FieldSize;
   /** An example, shown while it is empty. */
   declare placeholder: string;
   declare protected focused: boolean;
@@ -64,7 +67,7 @@ export abstract class Field extends FormControl {
     const mark = required ? html`<span part="required" aria-hidden="true">*</span>` : nothing;
     return html`<div
       part="base"
-      data-size=${this.size}
+      data-size=${sizeInBar(this, this.size)}
       ?data-filled=${this.filled}
       ?data-focused=${this.focused}
       ?data-invalid=${error !== ""}

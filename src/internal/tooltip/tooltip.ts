@@ -70,9 +70,15 @@ export class CuttleTooltip extends CuttleElement {
     return [...this.children].find(({ slot }) => slot === "");
   }
 
-  /** Shows it now. */
+  /** What it says. */
+  get #text(): string {
+    return this.content || (this.querySelector('[slot="content"]')?.textContent.trim() ?? "");
+  }
+
+  /** Shows it now, unless it has nothing to say. */
   show(): void {
     clearTimeout(this.#timer);
+    if (!this.#text) return;
     this.#popup.open();
   }
   /** Hides it. */
@@ -101,12 +107,11 @@ export class CuttleTooltip extends CuttleElement {
   /** For a screen reader, which does not see the popup. */
   readonly #describe = (): void => {
     const subject = this.#subject;
-    const text = this.content || (this.querySelector('[slot="content"]')?.textContent.trim() ?? "");
     if (this.#described !== subject) this.#described?.removeAttribute("aria-description");
     if (!subject || (subject.hasAttribute("aria-description") && this.#described !== subject))
       return;
     this.#described = subject;
-    subject.setAttribute("aria-description", text);
+    subject.setAttribute("aria-description", this.#text);
   };
 
   readonly #entered = (event: PointerEvent): void => {

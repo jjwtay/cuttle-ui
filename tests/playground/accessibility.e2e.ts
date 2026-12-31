@@ -22,7 +22,7 @@ const THEMES = {
 };
 const COLORS = ["light", "dark", "vibrant"];
 const MODULES =
-  "accordion alert app-bar avatar badge breadcrumb button button-group calendar card checkbox chip combobox data-grid date-picker date-range-picker date-time-picker dialog divider drawer file-field list menu nav pagination player popover progress radio-group select skeleton slider switch tab-bar table tabs text-field textarea time-picker toast toggle-group toolbar tooltip tree";
+  "accordion alert app-bar avatar badge breadcrumb button button-group calendar card checkbox chip combobox data-grid date-picker date-range-picker date-time-picker dialog divider drawer file-field list menu nav pagination player popover progress radio-group ribbon select skeleton slider switch tab-bar table tabs text-field textarea time-picker toast toggle-group toolbar tooltip tree";
 const INTENTS = ["neutral", "primary", "secondary", "success", "warning", "danger", "info"];
 const AXE = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 
@@ -184,6 +184,32 @@ const PERIOD = `<cuttle-date-range-picker label="Holiday" value="2026-12-24" end
   <cuttle-date-shortcut value="0" end="6">A week</cuttle-date-shortcut></cuttle-date-range-picker>`;
 const TIMES = `<cuttle-time-picker label="Time" value="14:30" locale="en-US"></cuttle-time-picker>`;
 const DATE_TIMES = `<cuttle-date-time-picker label="Starts" value="2026-12-30T14:30:15" min="2026-12-05T10:00" locale="en-US" seconds></cuttle-date-time-picker>`;
+/** Ribbons: with everything in it, in one line, and with a title above only the tabs. */
+const RIBBON_TABS = `<cuttle-menu slot="start"><cuttle-button slot="trigger" intent="primary">File</cuttle-button>
+    <cuttle-menu-item>New</cuttle-menu-item></cuttle-menu><span slot="title">Report</span>
+  <cuttle-button slot="quick" variant="text" icon-only aria-label="Save">${ICON}</cuttle-button>
+  <cuttle-button slot="end" intent="primary">Share</cuttle-button>
+  <cuttle-ribbon-tab label="Home">
+    <cuttle-ribbon-group label="Data">
+      <cuttle-ribbon-item large>${ICON}Refresh</cuttle-ribbon-item>
+      <cuttle-ribbon-item active description="Ctrl + F">${ICON}Filter</cuttle-ribbon-item>
+      <cuttle-ribbon-item disabled>${ICON}Sort</cuttle-ribbon-item>
+      <cuttle-menu><cuttle-ribbon-item slot="trigger">${ICON}Group</cuttle-ribbon-item>
+        <cuttle-menu-item>By day</cuttle-menu-item></cuttle-menu></cuttle-ribbon-group>
+    <cuttle-ribbon-group label="Text" more-label="All about the text">
+      <div><cuttle-select aria-label="Font" value="a"><cuttle-option value="a">Inter</cuttle-option></cuttle-select>
+        <cuttle-text-field aria-label="Size" value="14"></cuttle-text-field></div>
+      <div><cuttle-ribbon-item aria-label="Bold" active>${ICON}</cuttle-ribbon-item>
+        <cuttle-ribbon-item aria-label="Italic">${ICON}</cuttle-ribbon-item></div></cuttle-ribbon-group>
+  </cuttle-ribbon-tab>
+  <cuttle-ribbon-tab label="View" disabled></cuttle-ribbon-tab>
+  <cuttle-ribbon-tab label="Chart" context></cuttle-ribbon-tab>`;
+const RIBBON = ["", 'layout="line"', 'layout="tabs" title-above']
+  .map(
+    (more, place) =>
+      `<cuttle-ribbon label="Ribbon ${place}" ${more}>${RIBBON_TABS}</cuttle-ribbon>`,
+  )
+  .join("");
 /** Players: closed, skinny, waiting, and open with everything in it. */
 const PLAYER = `
   <cuttle-player></cuttle-player>
@@ -309,6 +335,8 @@ describe.concurrent.each(
     ["open days and times", DATE_TIMES],
     ["the player", PLAYER],
     ["the player on a phone", PLAYER],
+    ["the ribbon", RIBBON],
+    ["the ribbon on a phone", RIBBON],
     ["an open period", PERIOD],
     ["an open combobox", COMBOBOX],
     ["an open filter", FILTER],
@@ -725,6 +753,14 @@ const PAIRS = {
     `<cuttle-pagination page="2" pages="3"></cuttle-pagination>`,
     `<cuttle-pagination page="3" pages="4"></cuttle-pagination>`,
   ],
+  "a command that is on": [
+    `<cuttle-ribbon-item>A</cuttle-ribbon-item>`,
+    `<cuttle-ribbon-item active>A</cuttle-ribbon-item>`,
+  ],
+  "a command that is disabled": [
+    `<cuttle-ribbon-item>A</cuttle-ribbon-item>`,
+    `<cuttle-ribbon-item disabled>A</cuttle-ribbon-item>`,
+  ],
   "a skeleton": ["<div></div>", "<cuttle-skeleton></cuttle-skeleton>"],
   "a divider": ["<div></div>", "<cuttle-divider></cuttle-divider>"],
   "an avatar": ["<span>A</span>", `<cuttle-avatar name="A"></cuttle-avatar>`],
@@ -837,6 +873,7 @@ describe("the spacing of a theme", () => {
     "a menu": MENU,
     "a tab bar": TAB_BAR,
     "the player": PLAYER,
+    "the ribbon": RIBBON,
   };
   // A test for each page, so that none comes near its limit on a busy computer.
   const cases = Object.keys(THEMES).flatMap((theme) =>

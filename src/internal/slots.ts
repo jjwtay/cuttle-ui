@@ -9,6 +9,17 @@ export const flagSlot = (event: Event, base: Element | null | undefined): void =
   base?.toggleAttribute(`data-has-${slot.name || "content"}`, used);
 };
 
+/** Whether something shows in an element, also when that has a slot in it, or a component. */
+export const shownIn = (outer: Element, node: Node): boolean => {
+  let inner: Node | null = node;
+  while (inner && inner !== outer)
+    inner =
+      (inner instanceof Element ? inner.assignedSlot : null) ??
+      inner.parentNode ??
+      (inner instanceof ShadowRoot ? inner.host : null);
+  return inner !== null;
+};
+
 /** The text in the slot without a name. Frameworks leave comments there, which are no text. */
 export const defaultText = (host: Element): string =>
   [...host.childNodes]

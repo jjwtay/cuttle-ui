@@ -1,6 +1,6 @@
 # Plan: a ribbon
 
-Status: **proposed, and waits for the maintainer.** A working draft is in `demo/drafts/`, under "Ribbon".
+Status: **built.** The [guide](../docs/ribbon.md) says how to use it. What differs from this plan is at the end.
 
 Tabs with groups of commands under them, at the top of an app, as in Office. For apps with so many commands that a title bar has no room for them, it takes the place of `<cuttle-app-bar>`.
 
@@ -132,10 +132,21 @@ It is done when it passes the completion gate in `AGENTS.md`, and also:
 - **A reader who moves commands around,** or makes their own tab
 - **A list of pictures that opens to a larger one.** A menu or a popover does it
 
-## For the maintainer to decide
+## Decided by the maintainer
 
-1. **The look** in each theme, from the draft.
-2. **The title in the row of the tabs,** or above them. Proposed: in the row, because it saves 36px.
-3. **The three heights,** and that `full` is the default.
-4. **The order in which groups get smaller:** from the end, except those with `keep`.
+The draft is right as it is, with all its options:
+
+1. **The look** in each theme is that of the draft.
+2. **The title** is in the row of the tabs, or above them with `title-above`. Both stay.
+3. **All three heights** stay, and `full` is the default.
+4. **Groups get smaller** from the end, except those with `keep`.
 5. **No letters with Alt.**
+
+## What building it showed
+
+- **`cuttle-tab` instead of `change`.** The fields in a ribbon also send `change`, and it goes up through the ribbon. A page could not tell them from each other.
+- **A menu is around its command,** with the command as its `trigger`, as everywhere in the library. The slot `menu` is not there.
+- **On a phone only the title goes.** The draft also hid what is in `quick` and `end`, and then a reader could not reach it. The tabs scroll when there is no room for all.
+- **The ribbon stays as high** when all its groups are one button. In the draft it became lower, and the page under it moved.
+- **`extra-small` is for every field,** because they share their code. In a combobox with chips it is 26px high.
+- **All groups are measured at the same time,** at each size, and only when something in them changes. So the browser lays them out twice, and not once for each group.

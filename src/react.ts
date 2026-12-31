@@ -46,6 +46,14 @@ import type { CuttlePopover } from "./popover.js";
 import type { CuttleProgress } from "./progress.js";
 import type { CuttleRadio, CuttleRadioGroup } from "./radio-group.js";
 import type { CuttleOption, CuttleSelect } from "./select.js";
+import type {
+  CuttleRibbon,
+  CuttleRibbonGroup,
+  CuttleRibbonItem,
+  CuttleRibbonTab,
+  RibbonLayoutDetail,
+  RibbonTabDetail,
+} from "./ribbon.js";
 import type { CuttleSkeleton } from "./skeleton.js";
 import type { CuttleSlider } from "./slider.js";
 import type { CuttleSwitch } from "./switch.js";
@@ -92,6 +100,13 @@ interface PlayerEvents extends OpenEvents {
   "oncuttle-pause": (event: CustomEvent) => void;
   "oncuttle-time": (event: CustomEvent<PlayerTimeDetail>) => void;
   "oncuttle-period": (event: CustomEvent<PlayerPeriodDetail>) => void;
+}
+interface RibbonEvents {
+  "oncuttle-tab": (event: CustomEvent<RibbonTabDetail>) => void;
+  "oncuttle-layout": (event: CustomEvent<RibbonLayoutDetail>) => void;
+}
+interface RibbonGroupEvents extends OpenEvents {
+  "oncuttle-more": (event: CustomEvent) => void;
 }
 interface TreeEvents extends Closing<TreeToggleDetail> {
   "oncuttle-open": (event: CustomEvent<TreeToggleDetail>) => void;
@@ -261,6 +276,21 @@ declare module "react" {
         PlayerEvents
       >;
       "cuttle-popover": Props<CuttlePopover, "open" | "side" | "align" | "label", OpenEvents>;
+      "cuttle-ribbon": Props<
+        CuttleRibbon,
+        "label" | "value" | "layout" | "titleAbove" | "labels",
+        RibbonEvents
+      >;
+      "cuttle-ribbon-tab": Props<CuttleRibbonTab, "value" | "label" | "context" | "disabled">;
+      "cuttle-ribbon-group": Props<
+        CuttleRibbonGroup,
+        "label" | "keep" | "moreLabel",
+        RibbonGroupEvents
+      >;
+      "cuttle-ribbon-item": Props<
+        CuttleRibbonItem,
+        "large" | "active" | "disabled" | "description"
+      >;
       "cuttle-skeleton": Props<CuttleSkeleton, "shape">;
       "cuttle-slider": Props<
         CuttleSlider,

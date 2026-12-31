@@ -1,5 +1,6 @@
 /** The form controls of Fluent, from `useInputStyles`, `useCheckboxStyles` and others. */
 import { ink, space, strong } from "../../internal/css.js";
+import { extraSmallField } from "../skinny.js";
 
 const DANGER = "var(--cuttle-color-danger-text)";
 const DISABLED = ink("30%");
@@ -43,6 +44,7 @@ export const field = `
   [data-disabled] [part="control"] { border-color: ${ink("14%")}; background-color: transparent; color: ${DISABLED}; }
   ${texts}
   @media (prefers-reduced-motion: reduce) { [part="control"]::after { transition: none !important; } }
+  ${extraSmallField}
 `;
 /** For the textarea. */
 export const textarea = `${field} [part="control"] { padding: ${space(5)} ${space(11)}; }`;

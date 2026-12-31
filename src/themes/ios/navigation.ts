@@ -1,6 +1,7 @@
 /** The list and the app bar of iOS 26, and what looks like their parts: navigation, table, grid and tree. */
 import { ink, space, strong } from "../../internal/css.js";
 import { floatingPlayer } from "../player.js";
+import { ribbonCard, ribbonCss, ribbonGroupCss, ribbonItem as item } from "../ribbon.js";
 import { skinnyBar } from "../skinny.js";
 import { floating, skinnyToolbar } from "../toolbar.js";
 import { SAFE } from "../../internal/safe-area.js";
@@ -228,3 +229,17 @@ export const treeItem = `
   ${strong('[data-selected] > [part="row"]')} { ${CHOSEN} }
   [data-disabled] > [part="row"] > [part="text"] { color: ${DISABLED}; }
 `;
+/** For the ribbon. It has no original on the web. */
+export const ribbon = ribbonCss({
+  tab: 26,
+  row: 42,
+  more: ribbonCard(
+    `margin: ${space(4)} ${space(8)} ${space(8)}; border-radius: 22px; background: var(--cuttle-color-surface-raised); box-shadow: var(--cuttle-shadow-2);`,
+  ),
+});
+/** For what one tab of it shows. */
+export const ribbonTab = "";
+/** For a group of commands. */
+export const ribbonGroup = ribbonGroupCss(12);
+/** For a command. */
+export const ribbonItem = item;

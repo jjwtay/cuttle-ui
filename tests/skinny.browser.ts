@@ -6,18 +6,44 @@ import "../src/app-bar.js";
 import type { CuttleButton } from "../src/button.js";
 import "../src/button.js";
 import "../src/button-group.js";
+import "../src/combobox.js";
+import "../src/date-picker.js";
+import "../src/date-range-picker.js";
+import "../src/date-time-picker.js";
+import "../src/file-field.js";
 import "../src/menu.js";
 import "../src/popover.js";
+import "../src/select.js";
+import "../src/text-field.js";
+import "../src/textarea.js";
 import { setStyleTheme } from "../src/theme.js";
 import { material2 } from "../src/themes/material-2.js";
 import type { CuttleToggleGroup } from "../src/toggle-group.js";
 import "../src/toggle-group.js";
+import "../src/time-picker.js";
 import { inside, mount, rendered } from "./helpers.js";
 import { THEMES } from "./themes.js";
 
 const ICON = '<svg viewBox="0 0 24 24"><path d="M4 7h16" /></svg>';
 const START = ICON.replace("<svg", '<svg slot="start"');
 const VARIANTS = ["solid", "soft", "outline", "text"];
+/** The fields of one line, each with something filled in. */
+const FIELDS: Readonly<Record<string, string>> = {
+  "text-field": 'value="Text"',
+  select: 'value="a"',
+  combobox: 'value="a" clearable',
+  "date-picker": 'value="2026-12-30"',
+  "date-range-picker": 'value="2026-12-30" end="2026-12-31"',
+  "time-picker": 'value="12:30"',
+  "date-time-picker": 'value="2026-12-30T12:30"',
+};
+const fieldsWith = (more: string): string =>
+  Object.entries(FIELDS)
+    .map(
+      ([name, filled]) =>
+        `<cuttle-${name} aria-label="A" ${filled} ${more}><cuttle-option value="a">Apple</cuttle-option></cuttle-${name}>`,
+    )
+    .join("");
 
 const find = <T extends HTMLElement = HTMLElement>(selector: string): T => {
   const found = document.body.querySelector<T>(selector);
@@ -27,6 +53,8 @@ const find = <T extends HTMLElement = HTMLElement>(selector: string): T => {
 /** How large a button looks, which can differ from its attribute. */
 const shownSize = (selector: string): string | undefined =>
   inside(find(selector), '[part="base"]').dataset["size"];
+const fieldSizes = (): readonly unknown[] =>
+  Object.keys(FIELDS).map((name) => shownSize(`cuttle-${name}`));
 const boxOf = (element: Element): readonly [number, number] => {
   const { width, height } = element.getBoundingClientRect();
   return [Math.round(width * 100) / 100, Math.round(height * 100) / 100];
@@ -93,6 +121,28 @@ describe.each(THEMES)("in $name", (theme) => {
       const [width, height] = boxOf(toggle);
       expect(height).toBe(24);
       expect(width).toBeGreaterThanOrEqual(24);
+    }
+  });
+
+  it("an extra small field of one line is 24px high, and its text is not cut off", async () => {
+    await mount(fieldsWith('size="extra-small"'));
+    for (const name of Object.keys(FIELDS)) {
+      const field = find(`cuttle-${name}`);
+      const input = inside(field, '[part~="input"]');
+      expect(boxOf(inside(field, '[part="control"]'))[1], name).toBe(24);
+      expect(input.clientHeight, name).toBeGreaterThanOrEqual(15);
+      expect(input.scrollHeight - input.clientHeight, name).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it("an extra small textarea and file field are not higher than small ones", async () => {
+    for (const name of ["textarea", "file-field"]) {
+      await mount(`<cuttle-${name} aria-label="A" size="small"></cuttle-${name}>
+        <cuttle-${name} aria-label="B" size="extra-small"></cuttle-${name}>`);
+      const [small = 0, extraSmall = 0] = [...document.querySelectorAll(`cuttle-${name}`)].map(
+        (one) => boxOf(one)[1],
+      );
+      expect(extraSmall, name).toBeLessThanOrEqual(small);
     }
   });
 
@@ -173,6 +223,14 @@ describe("a skinny app bar", () => {
     expect(shownSize("#content")).toBe("medium");
   });
 
+  it("makes the fields in it extra small, and follows when its size changes", async () => {
+    const bar = await mount<CuttleAppBar>(
+      `<cuttle-app-bar size="small">${fieldsWith("")}</cuttle-app-bar>`,
+    );
+    expect(new Set(fieldSizes())).toEqual(new Set(["extra-small"]));
+    bar.size = "medium";
+    await vi.waitFor(() => expect(new Set(fieldSizes())).toEqual(new Set(["medium"])));
+  });
   it("changes its buttons when its own size changes", async () => {
     const bar = await mount<CuttleAppBar>(`<cuttle-app-bar>
       <cuttle-button id="one">File</cuttle-button>

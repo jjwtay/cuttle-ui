@@ -4,6 +4,7 @@ import { accordion, avatar, card, chip, divider, list, table } from "./examples/
 import { dataGrid } from "./examples/data-grid.js";
 import { alert, badge, progress, skeleton, toast } from "./examples/feedback.js";
 import { player } from "./examples/player.js";
+import { ribbon } from "./examples/ribbon.js";
 import {
   calendar,
   checkbox,
@@ -67,6 +68,7 @@ export const COMPONENTS = [
   chip,
   divider,
   appBar,
+  ribbon,
   toolbar,
   nav,
   breadcrumb,

@@ -57,6 +57,7 @@
     "./dist/toast.js",
     "./dist/toggle-group.js",
     "./dist/tree.js",
+    "./dist/ribbon.js",
     "./dist/toolbar.js",
     "./dist/tooltip.js",
     "./src/accordion.ts",
@@ -102,6 +103,7 @@
     "./src/toggle-group.ts",
     "./src/tree.ts",
     "./src/tooltip.ts",
+    "./src/ribbon.ts",
     "./src/toolbar.ts"
   ],
   "exports": {
@@ -308,6 +310,10 @@
     "./tree.js": {
       "types": "./dist/tree.d.ts",
       "import": "./dist/tree.js"
+    },
+    "./ribbon.js": {
+      "types": "./dist/ribbon.d.ts",
+      "import": "./dist/ribbon.js"
     },
     "./toolbar.js": {
       "types": "./dist/toolbar.d.ts",

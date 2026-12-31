@@ -41,6 +41,7 @@ import "../src/time-picker.js";
 import "../src/date-time-picker.js";
 import "../src/toast.js";
 import "../src/toggle-group.js";
+import "../src/ribbon.js";
 import "../src/toolbar.js";
 import "../src/tooltip.js";
 import "../src/tree.js";

@@ -68,6 +68,10 @@ export const COMPONENT_NAMES = [
   "time-picker",
   "date-time-picker",
   "player",
+  "ribbon",
+  "ribbon-tab",
+  "ribbon-group",
+  "ribbon-item",
 ] as const;
 
 /** What a behavior gets to work with. */

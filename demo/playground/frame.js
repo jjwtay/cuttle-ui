@@ -24,6 +24,9 @@ const MODULES = {
   "cuttle-tab-bar-item": "tab-bar",
   "cuttle-tree-item": "tree",
   "cuttle-grid-header": "data-grid",
+  "cuttle-ribbon-tab": "ribbon",
+  "cuttle-ribbon-group": "ribbon",
+  "cuttle-ribbon-item": "ribbon",
 };
 const report = (message) => parent.postMessage(message, "*");
 

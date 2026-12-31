@@ -62,6 +62,7 @@ const PRESSED: Readonly<Partial<Record<ComponentName, string>>> = {
   "grid-header": '[part="filter"]:active',
   "data-grid":
     '[data-sortable]:not([data-on-filter], [part~="header-moving"]):active, [part="retry"]:active, [data-choosable]:active::after, [data-choose]:active .choice',
+  "ribbon-item": '[part="base"]:enabled:active',
   chip: '[part="remove"]:active, [part="base"]:has([part="action"]:active) [part="effects"]',
   alert: '[part="close"]:active',
   toast: '[part="close"]:active',

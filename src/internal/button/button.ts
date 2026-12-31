@@ -1,4 +1,5 @@
 /** The button: its attributes, its markup, and what it does in a form. */
+import { ARIA_ATTRIBUTES, ariaOf, pressedOf } from "../aria.js";
 import { sizeInBar } from "../bar.js";
 import { CuttleElement } from "../element.js";
 import { html, nothing } from "../lit.js";
@@ -12,16 +13,6 @@ export type ButtonVariant = "solid" | "soft" | "outline" | "text";
 export type ButtonSize = "extra-small" | "small" | "medium" | "large";
 /** What a button does in a form. */
 export type ButtonType = "button" | "submit" | "reset";
-
-/** Belong on the real button, since the element around it has no role. */
-const ARIA_ATTRIBUTES = [
-  "aria-label",
-  "aria-description",
-  "aria-expanded",
-  "aria-haspopup",
-  "aria-pressed",
-  "aria-current",
-] as const;
 
 const isFilled = (slot: HTMLSlotElement): boolean => slot.assignedNodes().length > 0;
 
@@ -140,17 +131,8 @@ export class CuttleButton extends CuttleElement {
     // an update, after the component has rendered.
     if (this.#shownDisabledByForm !== this.#disabledByForm) this.requestUpdate();
   }
-  /** What the page says goes first. A button that opens something, or is a page, is not pressed. */
-  get #pressed(): unknown {
-    const given = this.getAttribute("aria-pressed");
-    if (given !== null) return given;
-    const other = this.hasAttribute("aria-expanded") || this.hasAttribute("aria-current");
-    return this.#goesOnAndOff && !other ? String(this.active) : nothing;
-  }
   protected override render(): unknown {
     const disabled = this.disabled || this.#disabledByForm;
-    const aria = (name: (typeof ARIA_ATTRIBUTES)[number]): unknown =>
-      this.getAttribute(name) ?? nothing;
     return html`<button
       part="base"
       type="button"
@@ -161,12 +143,12 @@ export class CuttleButton extends CuttleElement {
       data-size=${sizeInBar(this, this.size)}
       ?data-active=${this.active}
       ?data-icon-only=${this.iconOnly}
-      aria-label=${aria("aria-label")}
-      aria-description=${aria("aria-description")}
-      aria-expanded=${aria("aria-expanded")}
-      aria-haspopup=${aria("aria-haspopup")}
-      aria-pressed=${this.#pressed}
-      aria-current=${aria("aria-current")}
+      aria-label=${ariaOf(this, "aria-label")}
+      aria-description=${ariaOf(this, "aria-description")}
+      aria-expanded=${ariaOf(this, "aria-expanded")}
+      aria-haspopup=${ariaOf(this, "aria-haspopup")}
+      aria-pressed=${pressedOf(this, this.#goesOnAndOff)}
+      aria-current=${ariaOf(this, "aria-current")}
     >
       <span part="effects" aria-hidden="true"></span>
       <slot name="start" @slotchange=${this.#slotChanged}></slot>

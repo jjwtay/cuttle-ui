@@ -54,6 +54,11 @@ const MORE: Readonly<Record<string, readonly string[]>> = {
   radio: [
     `<cuttle-radio-group value="a"><cuttle-radio value="a">A</cuttle-radio></cuttle-radio-group>`,
   ],
+  ribbon: [
+    `<cuttle-ribbon layout="tabs"><cuttle-ribbon-tab label="A"></cuttle-ribbon-tab><cuttle-ribbon-tab label="B" context></cuttle-ribbon-tab></cuttle-ribbon>`,
+  ],
+  "ribbon-group": [`<cuttle-ribbon-group label="A" more-label="B">C</cuttle-ribbon-group>`],
+  "ribbon-item": [`<cuttle-ribbon-item aria-haspopup="menu">A</cuttle-ribbon-item>`],
   slider: [`<cuttle-slider value="1" end="4"></cuttle-slider>`],
   tab: [`<cuttle-tabs><cuttle-tab value="a">A</cuttle-tab></cuttle-tabs>`],
   toggle: [
@@ -185,6 +190,7 @@ const collect = async (name: string): Promise<Record<"parts" | "slots" | "states
       await rendered(element);
       look(element);
     };
+    if (name === "ribbon") await press("tab");
     if (name === "calendar") await press("title");
     if (name.endsWith("picker")) await press("toggle");
     if (name === "date-shortcut") {
@@ -221,7 +227,7 @@ const collect = async (name: string): Promise<Record<"parts" | "slots" | "states
   };
 };
 const STATES =
-  "active checked current disabled endless expanded filled focused indeterminate invalid loading open playing selected waiting".split(
+  "active checked current disabled endless expanded filled focused indeterminate invalid loading open playing selected shown waiting".split(
     " ",
   );
 
