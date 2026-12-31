@@ -118,6 +118,7 @@ export interface Themed {
 }
 
 const sheets = new Map<string, CSSStyleSheet>();
+const layered = new Map<string, CSSStyleSheet>();
 const connected = new Set<Themed>();
 let active: StyleTheme | undefined;
 let installed: readonly CSSStyleSheet[] = [];
@@ -131,6 +132,19 @@ export const sheetOf = (css: string): CSSStyleSheet => {
     sheet = new CSSStyleSheet();
     sheet.replaceSync(css);
     sheets.set(css, sheet);
+  }
+  return sheet;
+};
+
+/**
+ * A style sheet with this text, in a layer. What is in no layer wins from it, whatever selectors it
+ * has. In the layer everything goes as usual.
+ */
+export const layeredSheetOf = (css: string): CSSStyleSheet => {
+  let sheet = layered.get(css);
+  if (!sheet) {
+    sheet = sheetOf(`@layer cuttle { ${css} }`);
+    layered.set(css, sheet);
   }
   return sheet;
 };

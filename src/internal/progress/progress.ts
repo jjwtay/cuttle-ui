@@ -47,7 +47,10 @@ const base = `
 const forcedColors = `
   [data-shape="bar"] { box-sizing: content-box; min-height: 4px; border: 1px solid CanvasText; }
   [data-shape="bar"] [part="indicator"] { forced-color-adjust: none; background: Highlight; }
-  svg [part="indicator"] { stroke: Highlight; }
+  /* In the color of the text around it, because it can be in a button or a chosen row. */
+  :host([shape="circle"]) { forced-color-adjust: inherit; }
+  svg [part="indicator"] { stroke: currentColor; }
+  svg [part="track"] { stroke: none; }
 `;
 
 /** A bar, or a circle, which is also what others call a spinner. */

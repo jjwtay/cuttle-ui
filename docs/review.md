@@ -82,3 +82,4 @@ Automatic tests cover contrast, names and roles, but they do not replace a perso
 - Can you see the edges of every control?
 - Can you see where the keyboard focus is?
 - Can you tell what is checked, chosen or disabled?
+- Can you read what is chosen, such as a day, a page, a chip and a row of a list?

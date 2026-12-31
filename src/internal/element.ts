@@ -1,15 +1,16 @@
 /** The base of every component: puts the CSS and the behavior of the theme into its shadow root. */
+import { forcedColorsBase } from "./forced-colors.js";
 import { sharedStyles } from "./intents.js";
 import { iconStyles } from "./icon.js";
 import { LitElement } from "./lit.js";
-import { connect, disconnect, getStyleTheme, sheetOf } from "./theme-registry.js";
+import { connect, disconnect, getStyleTheme, layeredSheetOf, sheetOf } from "./theme-registry.js";
 import type { ComponentName, Themed } from "./theme-registry.js";
 
 /** The styles of a component that are the same in every theme. */
 export interface ComponentStyles {
   /** Layout and what the browser does by itself, before the theme. */
   readonly base: string;
-  /** Windows high contrast mode, after the theme. */
+  /** Windows high contrast mode. It wins from the theme, whatever selectors that has. */
   readonly forcedColors: string;
 }
 
@@ -72,12 +73,14 @@ export abstract class CuttleElement extends LitElement implements Themed {
     const { base, forcedColors } = this.componentStyles;
     if (this.shadowRoot) {
       this.shadowRoot.adoptedStyleSheets = [
-        sharedStyles + iconStyles,
-        base,
-        theme ? `:host { ${theme.derived} }` : "",
-        theme?.components[this.component] ?? "",
-        `@media (forced-colors: active) { ${forcedColors} }`,
-      ].map(sheetOf);
+        ...[
+          sharedStyles + iconStyles,
+          base,
+          theme ? `:host { ${theme.derived} }` : "",
+          theme?.components[this.component] ?? "",
+        ].map(layeredSheetOf),
+        sheetOf(`@media (forced-colors: active) { ${forcedColorsBase} ${forcedColors} }`),
+      ];
     }
     this.#behavior?.abort();
     const behavior = theme?.behaviors?.[this.component];

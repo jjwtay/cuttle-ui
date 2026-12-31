@@ -234,6 +234,8 @@ export const dataGridForcedColors = `
   [part="moving-frame"] { outline: 2px solid Highlight; }
   [part="drop-line"] { background-color: Highlight; }
   [part~="row"][aria-selected="true"] { --_tint: Highlight; }
+  /* A cell that stays in view has a background of its own under it. */
+  [part~="row"] > .cell { box-shadow: inset 0 0 0 100vmax var(--_tint); }
   [aria-selected="true"] > .cell > * { color: HighlightText; }
   [aria-selected="true"] .cell:focus-visible { outline-color: HighlightText; }
   [part="checkbox"] { border-color: ButtonText; }
