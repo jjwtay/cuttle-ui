@@ -46,6 +46,7 @@ One package at the root of the repository. It is not a monorepo.
 │   └── react/, angular/, vue/, svelte/  # The same small app in each. Each has its own package.json
 ├── docs/                     # The documentation site, in VitePress: guides for users. The playground is put into it
 ├── scripts/                  # Repository scripts and their tests
+│   └── ai-docs/              # Makes the docs for AI in ai/, which is built and published, and not in git
 ├── PLAN.md
 ├── THEME-CONTRACT.md
 ├── AGENTS.md
@@ -129,5 +130,6 @@ How close a theme looks to its original cannot be tested first. Compare it side 
 3. The component has live, editable examples in the playground for all its variants and states, works there in every theme and color theme that exists, and its attributes, events, slots and parts are in `demo/playground/reference.js`. When it takes part in forms, it is also in `src/react.ts` and in `demo/angular/src/cuttle-forms.ts`.
 4. `README.md`, `PLAN.md` and `THEME-CONTRACT.md` are updated to reflect any changes to public APIs, behavior, variables or decisions.
 5. Every part, slot and state is described in `demo/playground/reference.js`. `tests/customize.browser.ts` checks this in the browser.
-6. Every custom event is documented in the same change: in the table in `README.md`, in `demo/playground/reference.js`, in the TSDoc of the component and in `src/react.ts`. `tests/events.test.ts` checks this.
-7. A change that affects the published package has a changeset: run `npm run changeset`.
+6. What the reference does not say about a component, such as where the focus goes or what a reader can still type, is a short note in `scripts/ai-docs/notes.ts`. Try it in a browser first. `tests/ai-docs.test.ts` checks that the pages stay short and complete.
+7. Every custom event is documented in the same change: in the list in `README.md`, in `demo/playground/reference.js`, in the TSDoc of the component and in `src/react.ts`. `tests/events.test.ts` checks this.
+8. A change that affects the published package has a changeset: run `npm run changeset`.

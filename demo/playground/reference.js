@@ -27,7 +27,10 @@ const form = {
   ...disabled,
   required: [YES, "Has to be filled in before the form is sent"],
   help: ["text", "A short explanation"],
-  error: ["text", "A problem that your app found. It also stops the form"],
+  error: [
+    "text",
+    "A problem that your app found, such as on a server. It only shows. setCustomValidity() also stops the form",
+  ],
 };
 const field = {
   label: ["text", "Its name"],

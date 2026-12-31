@@ -17,15 +17,14 @@ const matches = (text: string, pattern: RegExp): string[] =>
   [...text.matchAll(pattern)].map((match) => match[1] ?? "");
 
 it("lists every custom event of every component in the README, and no others", () => {
-  const rows = readFileSync("README.md", "utf8")
+  let event = "";
+  const listed = readFileSync("README.md", "utf8")
     .split("\n")
-    .filter((line) => line.startsWith("| `cuttle-"));
-  const listed = rows.flatMap((row) => {
-    const [, event = "", tags = ""] = row.split("|");
-    return matches(tags, /`<([\w-]+)>`/g).map(
-      (tag) => `${tag} ${event.trim().replaceAll("`", "")}`,
-    );
-  });
+    .flatMap((line) => {
+      event = /^- \*\*`(cuttle-[\w-]+)`\*\*$/.exec(line)?.[1] ?? event;
+      const [, tags = ""] = /^ {2}- ((?:`<cuttle-[\w-]+>`(?:, )?)+): /.exec(line) ?? [];
+      return matches(tags, /`<([\w-]+)>`/g).map((tag) => `${tag} ${event}`);
+    });
   expect(listed.toSorted()).toEqual(documented.toSorted());
 });
 

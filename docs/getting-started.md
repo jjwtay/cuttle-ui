@@ -41,6 +41,16 @@ The chart and the donut [need another package](./charts.md#what-the-chart-and-th
 
 The page of each component in the playground ends with its attributes, events, slots and parts.
 
+## With an AI
+
+An AI that writes your code finds docs of its own in the package, in `node_modules/cuttle-ui/ai/index.md`: short, with a page for each component that has examples and everything the component has. The README leads it there. When yours does not look, say it in your request, or in the file with your instructions, such as `AGENTS.md` or `CLAUDE.md`:
+
+```text
+For the user interface, use cuttle-ui. Read node_modules/cuttle-ui/ai/index.md first.
+```
+
+For an AI without your files, the same is online in [llms.txt](https://jjwtay.github.io/cuttle-ui/llms.txt).
+
 ## Themes and colors
 
 A page has one theme, which gives the components the look of one framework:

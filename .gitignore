@@ -1,5 +1,6 @@
 node_modules/
 dist/
+/ai/
 .angular/
 docs/.vitepress/cache/
 demo/originals/meta.json
