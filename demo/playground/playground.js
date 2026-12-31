@@ -32,6 +32,10 @@ const drawer = find("drawer");
 const editorDrawer = find("editor");
 const EDITOR_WIDTH = 320;
 const root = document.documentElement;
+const bar = find("bar");
+/** The menus stay below the title bar, whose height depends on the theme and the window. */
+const measureBar = () =>
+  root.style.setProperty("--bar", bar.sticky ? `${bar.offsetHeight}px` : "0px");
 
 const themes = new Map(
   await Promise.all(
@@ -60,7 +64,9 @@ const options = (select, entries, value) => {
 
 /** The section at the top of what is visible. */
 const sectionInView = (sections) => {
-  const line = find("layout").getBoundingClientRect().top + scrollY + 120;
+  // Below the bars that stay at the top. On a phone, the title bar does not.
+  const bars = ["bar", "sections-bar"].map((id) => find(id).getBoundingClientRect().bottom);
+  const line = Math.max(...bars) + 120;
   const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
   if (atEnd && scrollY > 0) return sections.at(-1);
   return sections.findLast((one) => one.getBoundingClientRect().top <= line) ?? sections[0];
@@ -163,6 +169,12 @@ const place = () => {
   root.classList.toggle("editing", beside);
   root.classList.toggle("narrow", width <= 1250);
   root.classList.toggle("small", width <= 1050);
+  const isPhone = width <= 600;
+  root.classList.toggle("phone", isPhone);
+  bar.sticky = !isPhone;
+  if (isPhone) find("sections-bar").prepend(menuButton);
+  else if (menuButton.parentElement !== bar) bar.prepend(menuButton);
+  measureBar();
   const target = width <= 1050 ? drawer : find("side");
   if (target !== drawer) drawer.close();
   if (componentMenu.parentElement !== target) target.append(componentMenu);
@@ -259,11 +271,7 @@ addEventListener(
   { passive: true },
 );
 
-// The menus stay below the title bar, whose height depends on the theme and the window.
-const bar = find("bar");
-new ResizeObserver(() =>
-  document.documentElement.style.setProperty("--bar", `${bar.offsetHeight}px`),
-).observe(bar);
+new ResizeObserver(measureBar).observe(bar);
 
 show();
 await Promise.all(menu.items.map((one) => one.updateComplete));

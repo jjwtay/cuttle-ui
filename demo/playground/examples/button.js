@@ -22,6 +22,7 @@ export const button = {
       original: "button-variants",
       code: `<style>
   body { display: grid; grid-template-columns: repeat(4, max-content); gap: 12px; }
+  @media (max-width: 480px) { body { grid-template-columns: repeat(2, max-content); } }
 </style>
 
 ${INTENTS.map((intent) =>

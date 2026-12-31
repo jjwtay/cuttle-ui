@@ -31,6 +31,7 @@ const page = (code, look) => `<!doctype html>
   html { background: var(--cuttle-color-surface); color: var(--cuttle-color-on-surface);
     font-family: var(--cuttle-font-family); }
   body { margin: 0; padding: 24px; }
+  @media (max-width: 480px) { body { padding: 16px; } }
   :not(:defined) { visibility: hidden; }
 </style>
 <script>

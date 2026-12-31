@@ -274,7 +274,7 @@ describe.concurrent.each(BROWSERS)("the playground in %s", (_, type) => {
 
   it("has both menus in a small window too", async ({ expect }) => {
     const { page } = await open();
-    await page.setViewportSize({ width: 500, height: 800 });
+    await page.setViewportSize({ width: 700, height: 800 });
     const components = page.locator("#components");
     await components.waitFor({ state: "hidden" });
     await page.getByRole("button", { name: "Components" }).click();
@@ -286,6 +286,45 @@ describe.concurrent.each(BROWSERS)("the playground in %s", (_, type) => {
     const bar = await page.locator("#bar").boundingBox();
     const sections = await page.locator("#sections-bar").boundingBox();
     expect(sections?.y, "below the title bar").toBeCloseTo(bar?.height ?? 0, 0);
+    await page.close();
+  });
+
+  it("gives an example the width of a phone, and most of its height", async ({ expect }) => {
+    const { page } = await open();
+    await page.setViewportSize({ width: 390, height: 844 });
+    const frame = page.locator("#button-sizes iframe:not(.loading)");
+    await choose(page, "Section", "Sizes");
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(300);
+    expect(await frame.boundingBox()).toMatchObject({ x: 0, width: 390 });
+
+    // Only one low bar stays at the top, with both menus.
+    const bar = await page.locator("#sections-bar").boundingBox();
+    expect(bar?.y).toBe(0);
+    expect(bar?.height).toBeLessThanOrEqual(64);
+    await expect.poll(() => valueOf(page, "#section")).toBe("button-sizes");
+    const title = await page.locator("#bar").boundingBox();
+    expect((title?.y ?? 0) + (title?.height ?? 0), "the title bar is gone").toBeLessThanOrEqual(0);
+    await page.getByRole("button", { name: "Components" }).click();
+    await page.locator("#components").getByRole("link", { name: "Button", exact: true }).waitFor();
+    await page.close();
+  });
+
+  it("knows how high an example is before the reader gets there", async ({ expect }) => {
+    const { page } = await open();
+    await page.setViewportSize({ width: 390, height: 844 });
+    const heights = (): Promise<readonly number[]> =>
+      page
+        .locator("article:not([hidden]) .result iframe:not(.loading)")
+        .evaluateAll((frames) => frames.map((frame) => frame.getBoundingClientRect().height));
+    // One row of buttons is lower than the 150px that a frame has by itself.
+    await expect.poll(async () => (await heights())[0]).toBeLessThan(130);
+    await page.goto(`${address}/demo/playground/?component=meter`);
+    await expect.poll(async () => (await heights()).length).toBeGreaterThan(5);
+    const before = await heights();
+    for (const section of await page.locator("article section:has(.box)").all())
+      await section.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+    expect(await heights()).toEqual(before);
     await page.close();
   });
 

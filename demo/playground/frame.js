@@ -31,6 +31,8 @@ const MODULES = {
   "cuttle-carousel-item": "carousel",
 };
 const report = (message) => parent.postMessage(message, "*");
+const reportHeight = () =>
+  report({ type: "height", height: document.documentElement.offsetHeight });
 
 /** Loads only the components that the example uses, as an app does. */
 const load = () => {
@@ -59,7 +61,9 @@ addEventListener("message", (event) => {
 await apply(JSON.parse(document.documentElement.dataset.look));
 await load();
 new MutationObserver(() => void load()).observe(document.body, { childList: true, subtree: true });
-new ResizeObserver(() =>
-  report({ type: "height", height: document.documentElement.offsetHeight }),
-).observe(document.documentElement);
+new ResizeObserver(reportHeight).observe(document.documentElement);
+// A browser does not draw a frame that is out of view, so that observer says nothing there yet.
+await Promise.all([...document.querySelectorAll("*")].map((one) => one.updateComplete));
+reportHeight();
+document.fonts.addEventListener("loadingdone", reportHeight);
 report({ type: "ready" });
