@@ -1,5 +1,24 @@
 # cuttle-ui
 
+## 0.3.0
+
+**Widgets for a finger, that also work with a mouse, a keyboard and a screen reader.** There are 51 components now. Nothing looks different after the update, until you use something new.
+
+### New
+
+- **Swipe actions,** `<cuttle-swipe>`: a row with buttons behind it, for a finger that goes to the side. A menu with three dots has the same buttons for everybody else. With `full-swipe` one of them happens at once when the row goes all the way, and with `removes` the row then closes.
+- **Pull to refresh,** `<cuttle-refresh>`: pull a list down to load it again. The page listens to `cuttle-refresh`, and sets `loading` to false when it is done.
+- **Bottom sheet,** `<cuttle-sheet>`: a sheet at the bottom of a page that stops at some heights, while the page beside it stays usable.
+- **Carousel,** `<cuttle-carousel>`: pictures or cards beside each other, one at a time or several. It never moves by itself.
+- **A menu can come from the bottom of the window,** with `from-bottom="phone"` or `from-bottom="always"`. With `hold-for` it opens when a reader holds something down.
+- **A guide for motion [from page to page](https://jjwtay.github.io/cuttle-ui/page-transitions),** with CSS to copy. Browsers do this themselves, so there is no component for it.
+
+A mouse only swipes a row or pulls a list with the attribute `mouse`, because a reader could not select a text then. These widgets were tried with real touches in a browser, and not on a phone yet.
+
+### Fixed
+
+- **The Back button in a menu shows that it is pressed,** as everything else does.
+
 ## 0.2.0
 
 **Color pickers, and six designs to choose a time from.** There are 47 components now.
