@@ -28,6 +28,39 @@ grid.uiSchema = { trend: { cell: "trend" } };
 grid.rows = [{ id: 1, city: "Bergen", trend: [60, 74, 69, 88, 97, 120] }];
 ```
 
+## A meter
+
+`<cuttle-meter>` is a value in a range, as a bar or as an arc: how full a disk is, or how warm a room. For something that goes on until it is done, use `<cuttle-progress>`.
+
+```html
+<cuttle-meter label="Disk" value="310" max="500" shows="value" unit=" GB"></cuttle-meter>
+<cuttle-meter label="Memory" value="62" shape="arc"></cuttle-meter>
+```
+
+**`limits` say from where on something else is true.** They change the color, and write in words what it means:
+
+```js
+meter.limits = [
+  { from: 0, label: "Enough room" },
+  { from: 375, intent: "warning", label: "Almost full" },
+  { from: 450, intent: "danger", label: "Full soon" },
+];
+```
+
+- **`from` is a value,** as `value` and `max` are, and not a percentage.
+- **Give every limit a `label`.** The color alone says nothing to somebody who does not see it.
+- **Too little can be bad too:** give the lowest one `intent: "danger"`, and a higher one `intent: "success"`.
+
+**`segments` show what fills it,** as one bar with several parts and a legend. All of them together are the value:
+
+```js
+meter.segments = [
+  { label: "Photos", value: 82 },
+  { label: "Apps", value: 54 },
+  { label: "Mail", value: 21, color: "var(--cuttle-color-series-5)" },
+];
+```
+
 ## How numbers are written
 
 They follow the language of the page, or `locale`. For a currency or a unit, give `format` the options of [`Intl.NumberFormat`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat), or a function:
@@ -36,6 +69,12 @@ They follow the language of the page, or `locale`. For a currency or a unit, giv
 sparkline.format = { style: "currency", currency: "EUR" };
 sparkline.format = (value) => `${value} km`;
 ```
+
+The texts of ours can be in another language with `labels`, such as `meter.labels = { value: "{value} av {max}" }`.
+
+## Patterns
+
+With the attribute `patterns` each part or series gets a pattern too, such as stripes. Then they can be told apart without colors, also in print. In Windows high contrast mode they always have one.
 
 ## Colors
 

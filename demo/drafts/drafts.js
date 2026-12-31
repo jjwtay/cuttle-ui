@@ -1,6 +1,6 @@
 /**
  * Drafts of charts, to look at before they are built. Each one goes away when its component
- * exists. `?item=meter` shows one of them, and `theme` and `color` are in the address too.
+ * exists. `?item=chart` shows one of them, and `theme` and `color` are in the address too.
  */
 import { setStyleTheme } from "cuttle-ui/theme.js";
 import { make } from "./tools.js";
@@ -14,10 +14,10 @@ const THEMES = {
   ios: async () => (await import("cuttle-ui/themes/ios.js")).ios,
 };
 const COLORS = ["light", "dark", "vibrant"];
-const ITEMS = ["meter", "chart", "donut", "colors"];
+const ITEMS = ["chart", "donut", "colors"];
 /** What an app has to add for a widget. The others need nothing. */
 const NEEDS = { chart: ["d3-shape", "d3-path", "d3-array"], donut: ["d3-shape", "d3-path"] };
-const COMPONENTS = "badge player select slider table toggle-group";
+const COMPONENTS = "badge player select table toggle-group";
 
 const query = new URLSearchParams(location.search);
 const root = document.documentElement;

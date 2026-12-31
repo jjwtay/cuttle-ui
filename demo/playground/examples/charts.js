@@ -1,5 +1,5 @@
 /** The examples of the charts. */
-import { COLUMN } from "./shared.js";
+import { COLUMN, ROW } from "./shared.js";
 
 /** One value for each week. */
 const REVENUE = "38 41 39 44 47 43 46 52 50 49 55 53 58";
@@ -88,6 +88,104 @@ export const sparkline = {
   sparkline.values = [4, 6, 5, 8, null, null, 9, 12, 11, 7];
   sparkline.format = { style: "unit", unit: "celsius" };
 </script>`,
+    },
+  ],
+};
+
+const LIMITS = `[
+    { from: 0, label: "Enough room" },
+    { from: 75, intent: "warning", label: "Almost full" },
+    { from: 90, intent: "danger", label: "Full soon" },
+  ]`;
+
+export const meter = {
+  name: "meter",
+  title: "Meter",
+  category: "Charts",
+  text: "A value in a range, such as how full a disk is. For something that goes on until it is done, use the progress.",
+  examples: [
+    {
+      title: "Bar",
+      text: "It shows how much of the range it is, or the value and the most that it can be.",
+      code: `${COLUMN}<cuttle-meter label="Battery" value="62"></cuttle-meter>
+<cuttle-meter label="Disk" value="310" max="500" shows="value" unit=" GB"></cuttle-meter>`,
+    },
+    {
+      title: "Arc",
+      code: `${ROW}<cuttle-meter shape="arc" label="Memory" value="40" max="64"></cuttle-meter>
+<cuttle-meter shape="arc" label="Room" value="21" min="10" max="30" shows="value"></cuttle-meter>
+
+<script type="module">
+  // Only the value, with its unit.
+  const room = document.querySelector("[shows=value]");
+  room.labels = { value: "{value}" };
+  room.format = { style: "unit", unit: "celsius" };
+</script>`,
+    },
+    {
+      title: "Limits",
+      text: "Move the slider. At a limit the color changes, and a text says what that means, because the color alone does not. The lines in the bar show where the limits are.",
+      code: `<style>
+  body { display: grid; gap: 24px; max-width: 360px; }
+</style>
+
+<cuttle-slider label="How full" unit="%" show-value value="62"></cuttle-slider>
+<cuttle-meter label="Disk"></cuttle-meter>
+<cuttle-meter label="Memory" shape="arc"></cuttle-meter>
+
+<script type="module">
+  const slider = document.querySelector("cuttle-slider");
+  const limits = ${LIMITS};
+  const show = () => {
+    for (const meter of document.querySelectorAll("cuttle-meter")) meter.value = slider.value;
+  };
+  for (const meter of document.querySelectorAll("cuttle-meter")) meter.limits = limits;
+  slider.addEventListener("input", show);
+  await customElements.whenDefined("cuttle-slider");
+  show();
+</script>`,
+    },
+    {
+      title: "With parts",
+      text: "segments makes one bar with several parts, and a legend. With patterns they can also be told apart without colors. In high contrast mode they always have them.",
+      code: `${COLUMN}<cuttle-meter label="Storage" max="256" shows="value" unit=" GB"></cuttle-meter>
+<cuttle-meter label="Storage, with patterns" patterns size="large" max="256" unit=" GB"></cuttle-meter>
+
+<script type="module">
+  for (const meter of document.querySelectorAll("cuttle-meter"))
+    meter.segments = [
+      { label: "Photos", value: 82 },
+      { label: "Apps", value: 54 },
+      { label: "Mail", value: 21 },
+      { label: "Other", value: 13 },
+    ];
+</script>`,
+    },
+    {
+      title: "Sizes",
+      code: `<style>
+  body { display: flex; flex-wrap: wrap; gap: 24px; align-items: end; }
+  [shape="bar"] { flex: 1 1 160px; }
+</style>
+
+${["small", "medium", "large"]
+  .map(
+    (size) => `<cuttle-meter shape="bar" size="${size}" label="${size}" value="62"></cuttle-meter>`,
+  )
+  .join("\n")}
+${["small", "medium", "large"]
+  .map(
+    (size) => `<cuttle-meter shape="arc" size="${size}" label="${size}" value="62"></cuttle-meter>`,
+  )
+  .join("\n")}`,
+    },
+    {
+      title: "Texts with markup",
+      code: `${COLUMN}<cuttle-meter value="80" intent="warning">
+  <span slot="label">Seats in <a href="#hall">the large hall</a></span>
+  <span slot="value"><b>80</b> of 100</span>
+  <span slot="state">Only a few left</span>
+</cuttle-meter>`,
     },
   ],
 };

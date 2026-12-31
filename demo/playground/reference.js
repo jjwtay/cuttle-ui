@@ -1456,6 +1456,59 @@ export const REFERENCE = {
       dot: "The dot at the last value",
     }),
   },
+  "cuttle-meter": {
+    attributes: {
+      label: ["text", "What it is about"],
+      shape: ["bar, arc", "Default: bar. With segments it is always a bar"],
+      value: ["number", "Without it, it says No value. With segments it is all of them together"],
+      min: ["number", "Default: 0"],
+      max: ["number", "Default: 100"],
+      shows: [
+        "share, value",
+        "The text: how much of the range it is, in percent, or the value and the maximum. Default: share",
+      ],
+      unit: ["text", "What the numbers are of, such as GB. It follows the last one"],
+      patterns: [YES, "Gives each segment a pattern too"],
+      locale: LOCALE,
+      ...intent("primary"),
+      ...size,
+    },
+    properties: {
+      limits: [
+        "list of objects",
+        "From where on something else is true: from, intent for the color, and label for what it means",
+      ],
+      segments: [
+        "list of objects",
+        "The parts of the bar: label, value, and color for another one than that of the series",
+      ],
+      format: [
+        "object or function",
+        "How the numbers are written: the options of Intl.NumberFormat, or a function that gets a number",
+      ],
+      labels: [
+        "object",
+        'The texts, for another language, such as { value: "{value} av {max}", empty: "Ingen" }',
+      ],
+    },
+    slots: {
+      label: "The label, when it has markup",
+      value: "What to show instead of the value",
+      state: "What the value means, instead of the label of its limit",
+    },
+    parts: parts("base, header, label", {
+      value: "The number",
+      track: "The bar or the arc behind it",
+      fill: "The part up to the value",
+      limit: "The line where a limit is",
+      state: "The text that says what the value means",
+      segment: "One of the parts of the bar",
+      legend: "The list with the names of the segments",
+      "legend-item": "One of them, with its color, its name and its value",
+      "legend-value": "The value in it",
+      mark: "The color in it",
+    }),
+  },
   "cuttle-player": {
     attributes: {
       min: ["timestamp", "The first moment that there is data for, in milliseconds since 1970"],

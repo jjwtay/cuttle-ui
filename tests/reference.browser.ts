@@ -24,6 +24,7 @@ import "../src/drawer.js";
 import "../src/file-field.js";
 import "../src/list.js";
 import "../src/menu.js";
+import "../src/meter.js";
 import "../src/nav.js";
 import "../src/pagination.js";
 import "../src/player.js";

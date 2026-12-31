@@ -58,6 +58,7 @@
     "./dist/file-field.js",
     "./dist/list.js",
     "./dist/menu.js",
+    "./dist/meter.js",
     "./dist/nav.js",
     "./dist/pagination.js",
     "./dist/player.js",
@@ -110,6 +111,7 @@
     "./src/file-field.ts",
     "./src/list.ts",
     "./src/menu.ts",
+    "./src/meter.ts",
     "./src/nav.ts",
     "./src/pagination.ts",
     "./src/player.ts",
@@ -250,6 +252,10 @@
     "./menu.js": {
       "types": "./dist/menu.d.ts",
       "import": "./dist/menu.js"
+    },
+    "./meter.js": {
+      "types": "./dist/meter.d.ts",
+      "import": "./dist/meter.js"
     },
     "./nav.js": {
       "types": "./dist/nav.d.ts",

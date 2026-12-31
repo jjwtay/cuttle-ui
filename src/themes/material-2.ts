@@ -77,7 +77,7 @@ import {
 } from "./material-2/surfaces.js";
 import { derived, variables } from "./material-2/style.js";
 import { touch } from "./material-2/touch.js";
-import { sparkline } from "./material-2/charts.js";
+import { meter, sparkline } from "./material-2/charts.js";
 import { vibrant } from "./vibrant.js";
 import { centeredRipple, pressRipple, ripple } from "./material-2/ripple.js";
 
@@ -135,6 +135,7 @@ export const material2: StyleTheme = {
     "nav-group": navGroup,
     player,
     sparkline,
+    meter,
     ribbon,
     "ribbon-tab": ribbonTab,
     "ribbon-group": ribbonGroup,

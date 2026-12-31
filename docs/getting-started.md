@@ -35,7 +35,7 @@ This is how a page uses Cuttle, without a build step. In a bundler, the import m
 - **Feedback:** alert, toast, progress, skeleton
 - **Content:** accordion, avatar, badge, card, chip, divider, list, table
 - **Data:** data grid, player
-- **Charts:** sparkline
+- **Charts:** sparkline, meter
 
 The page of each component in the playground ends with its attributes, events, slots and parts.
 

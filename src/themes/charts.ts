@@ -13,3 +13,8 @@ export const sparklineCss = ({ line, area }: { line: number; area: number }): st
   [part~="bar-last"] { fill: ${SERIES}; }
   [part="dot"] { border: 2px solid ${SURFACE}; background-color: ${SERIES}; }
 `;
+
+/** For the meter. `radius` is that of the bar, and the arc has round ends too when it has one. */
+export const meterCss = (radius: string): string => `
+  [part="base"] { --_radius: ${radius}; --_cap: ${radius === "0" ? "butt" : "round"}; }
+`;

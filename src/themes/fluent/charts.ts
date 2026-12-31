@@ -1,5 +1,8 @@
 /** The charts of Fluent, compared with `@fluentui/react-charts` 9.3.30. */
-import { sparklineCss } from "../charts.js";
+import { meterCss, sparklineCss } from "../charts.js";
 
 /** For the sparkline. */
 export const sparkline: string = sparklineCss({ line: 2, area: 16 });
+
+/** For the meter. Its bar has the corners of the progress. */
+export const meter: string = meterCss("var(--cuttle-radius-control)");

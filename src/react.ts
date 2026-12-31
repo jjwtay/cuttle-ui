@@ -42,6 +42,7 @@ import type { CuttleDrawer } from "./drawer.js";
 import type { CuttleFileField, FileRejectDetail } from "./file-field.js";
 import type { CuttleList, CuttleListItem } from "./list.js";
 import type { CuttleMenu, CuttleMenuDivider, CuttleMenuGroup, CuttleMenuItem } from "./menu.js";
+import type { CuttleMeter } from "./meter.js";
 import type { CuttleNav, CuttleNavGroup, CuttleNavItem } from "./nav.js";
 import type { CuttlePagination } from "./pagination.js";
 import type { CuttlePlayer, PlayerPeriodDetail, PlayerTimeDetail } from "./player.js";
@@ -349,6 +350,24 @@ declare module "react" {
         "large" | "active" | "disabled" | "description"
       >;
       "cuttle-skeleton": Props<CuttleSkeleton, "shape">;
+      "cuttle-meter": Props<
+        CuttleMeter,
+        | "label"
+        | "shape"
+        | "value"
+        | "min"
+        | "max"
+        | "shows"
+        | "unit"
+        | "intent"
+        | "size"
+        | "patterns"
+        | "locale"
+        | "limits"
+        | "segments"
+        | "format"
+        | "labels"
+      >;
       "cuttle-sparkline": Props<
         CuttleSparkline,
         "shape" | "values" | "label" | "locale" | "format" | "labels"

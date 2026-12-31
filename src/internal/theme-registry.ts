@@ -71,6 +71,7 @@ export const COMPONENT_NAMES = [
   "color-picker",
   "player",
   "sparkline",
+  "meter",
   "ribbon",
   "ribbon-tab",
   "ribbon-group",

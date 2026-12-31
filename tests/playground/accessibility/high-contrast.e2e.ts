@@ -98,6 +98,14 @@ const PAIRS = {
     `<cuttle-ribbon-item disabled>A</cuttle-ribbon-item>`,
   ],
   "a skeleton": ["<div></div>", "<cuttle-skeleton></cuttle-skeleton>"],
+  "a meter": [
+    `<cuttle-meter value="20"><i slot="value">A</i></cuttle-meter>`,
+    `<cuttle-meter value="80"><i slot="value">A</i></cuttle-meter>`,
+  ],
+  "the arc of a meter": [
+    `<cuttle-meter shape="arc" size="small" value="20"><i slot="value">A</i></cuttle-meter>`,
+    `<cuttle-meter shape="arc" size="small" value="80"><i slot="value">A</i></cuttle-meter>`,
+  ],
   "a sparkline": ["<div></div>", `<cuttle-sparkline values="1 3 2"></cuttle-sparkline>`],
   "the bars of a sparkline": [
     `<cuttle-sparkline shape="bars" values="1 3 0"></cuttle-sparkline>`,

@@ -156,6 +156,14 @@ const collect = async (name: string): Promise<Record<"parts" | "slots" | "states
       look(element);
       element.remove();
     }
+    if (name === "meter") {
+      Object.assign(element, { value: 80, limits: [{ from: 50, label: "A" }] });
+      await rendered(element);
+      look(element);
+      Object.assign(element, { segments: [{ label: "A", value: 80 }] });
+      await rendered(element);
+      look(element);
+    }
     if (name === "grid-header") {
       // The grid gives it this.
       Reflect.set(element, "header", {
