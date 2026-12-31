@@ -1,5 +1,5 @@
 /** How the designs to choose a time from are laid out. The themes give them their colors. */
-import { space, strong } from "../css.js";
+import { space } from "../css.js";
 import { CHOSEN } from "./chosen.js";
 import { FACE } from "./clock-face.js";
 import { ACROSS } from "./time-keys.js";
@@ -223,7 +223,7 @@ export const timeBase = `
 `;
 /** Windows high contrast mode, after the theme. */
 export const timeForcedColors = `
-  ${strong(`${CHOSEN}, [part~="number-current"]`)} { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  ${CHOSEN}, [part~="number-current"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   [data-view] [part~="cell"]:not([data-minor]) { opacity: 1; }
   [part~="cell"][aria-disabled="true"] { color: GrayText; }
   :is([part~="number"], [part="dial"], [data-view="tiles"] [part~="cell"]) { border: 1px solid ButtonBorder; }

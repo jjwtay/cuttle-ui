@@ -42,7 +42,7 @@ export const rowBase = `
 export const rowForcedColors = `
   :is([data-selected], [data-current]) { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   a[part="action"], button[part="action"] { color: LinkText; }
-  :is([data-selected], [data-current]) [part="action"] { color: HighlightText; }
+  :is([data-selected], [data-current]) :is([part="action"], [part="description"]) { color: HighlightText; }
   [data-disabled] :is([part="action"], [part="text"]) { color: GrayText; opacity: 1; }
   [part="effects"] { display: none; }
 `;

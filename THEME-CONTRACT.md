@@ -267,11 +267,15 @@ A checked checkbox or switch with the intent `neutral` uses the text color, beca
 
 ### Windows high contrast mode
 
-In this mode (`forced-colors: active`) Windows replaces colors with the user's own and removes shadows. The library handles it, not the themes, in a small stylesheet applied after the theme's:
+In this mode (`forced-colors: active`) Windows replaces colors with the user's own and removes shadows. The library handles it, not the themes, in a small stylesheet that always wins: the CSS of the component and of the theme is in the layer `cuttle` (`@layer`), and this is in none. So a theme cannot get in its way, whatever selectors it has, and a page still changes everything with `::part()`.
 
 - Focus is always shown with an `outline`. Themes that draw focus rings with `box-shadow` would otherwise show nothing.
 - Every control and dialog has a visible border, even in themes that don't normally draw one.
 - States use system colors such as `Highlight` and `GrayText`.
+- Windows leaves the colors alone where a component has `forced-color-adjust: none`, such as on what is selected. So `src/internal/forced-colors.ts` takes away shadows and decorations of themes everywhere, and gives icons the color of the text around them. What a component needs of these, its own part of the stylesheet says again.
+- A component in a selected row does not take over that this row chooses its own colors. Only a round progress does, because it is in the color of the text.
+
+`tests/playground/accessibility/system-colors.e2e.ts` looks into every component, also under the pointer and while it is pressed. It finds colors that are not those of the system, and texts and icons that do not stand out.
 
 ## 6. Theme format
 

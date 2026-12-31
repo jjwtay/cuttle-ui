@@ -198,6 +198,7 @@ export const base = `
 
 export const forcedColors = `
   [part="base"] { border: 1px solid CanvasText; }
+  [part="loading"]::part(track) { stroke: none; }
   [part="track"] { box-sizing: border-box; min-height: 4px; border: 1px solid ButtonBorder; background: Canvas; }
   [part="fill"] { forced-color-adjust: none; background: Highlight; }
   [part="thumb"] { forced-color-adjust: none; border: 2px solid ButtonText; background: ButtonFace; }
@@ -209,6 +210,7 @@ export const forcedColors = `
   [part="chosen"] { border-color: Highlight; }
   [part="shown"] { background: none; border-inline-start: 2px dashed CanvasText; }
   [part~="edge"] { background: Highlight; }
+  [part~="edge"]::before { background: none; }
   [part~="edge"]::after { background: HighlightText; }
   [part="head"] { background: CanvasText; }
   [part="mark"] { background: CanvasText; box-shadow: 0 0 0 1px Canvas; }
