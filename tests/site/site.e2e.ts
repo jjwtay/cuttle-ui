@@ -122,10 +122,12 @@ it.each(["getting-started", "frameworks", "custom-theme", "review"])(
 );
 
 it("leads from the guide about going from page to page to its small app", async () => {
-  const { page, problems } = await open("page-transitions.html");
+  const { page, problems, pending } = await open("page-transitions.html");
   const link = page.getByRole("link", { name: "Try the three motions" });
   // The guide has the public address. Here the same page comes from this server.
   const [, path = ""] = (await link.getAttribute("href"))?.split("/cuttle-ui/") ?? [];
+  // The guide loads other pages ahead, and leaving would cancel that.
+  await expect.poll(pending, { timeout: 10_000 }).toBe("");
   await page.goto(`${site}${path}`);
   await page.locator(".trip").first().click();
   await page.getByRole("heading", { name: "A day in Reine" }).waitFor();
