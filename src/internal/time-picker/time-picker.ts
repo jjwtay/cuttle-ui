@@ -1,64 +1,81 @@
-/** The time picker: a time to type, or to choose from lists of hours and minutes. */
+/** The time picker: a time to type, or to choose in one of several designs. */
 import type { PropertyOptions } from "../lit.js";
 import { PickerField } from "../picker/picker-field.js";
 import { pickerBase, pickerForcedColors } from "../picker/popup-field.js";
-import { timeColumns } from "./time-columns.js";
-import { TimeLists, timeListsBase, timeListsForcedColors } from "./time-lists.js";
+import { TIME_PROPERTIES, TimePane } from "./time-pane.js";
+import type { TimeChoices } from "./time-pane.js";
+import { timeBase, timeForcedColors } from "./time-styles.js";
+import type { TimeView } from "./time-view.js";
 import { isTime, readTime, timePattern, writeTime } from "./times.js";
 
 const base = `
   ${pickerBase}
-  [part="popup"] { width: max-content; overflow: hidden; }
-  [part="popup"]:popover-open { display: flex; }
-  ${timeListsBase}
+  [part="popup"] { width: max-content; max-width: calc(100vw - 16px); }
+  ${timeBase}
 `;
-const forcedColors = pickerForcedColors + timeListsForcedColors;
+const forcedColors = pickerForcedColors + timeForcedColors;
 
 /**
  * A time picker. Its value is always such as `14:30`, and it shows the time as people write it in
- * their language.
+ * their language. `time-view` says what a time is chosen from: tiles, wheels, a clock, one list,
+ * numbers with arrows, or lists of hours and minutes.
  *
- * Slots: those of the text field, and `toggle-icon`. Events: `input` and `change`, when the time is complete,
- * and `cuttle-open` and `cuttle-close` for its popup.
- * Parts: those of the text field, and `toggle`, `toggle-icon`, `popup`, `column` and `cell`,
- * also `cell-selected` and `cell-disabled`.
+ * Slots: those of the text field, `toggle-icon`, and `hour` and `minute` for the names above them.
+ * Events: `input` and `change`, when the time is complete, and `cuttle-open` and `cuttle-close` for
+ * its popup.
+ * Parts: those of the text field, and `toggle`, `toggle-icon`, `popup` and `time`. In that, each
+ * design has some of these: `heading`, `column`, `cell`, also `cell-selected` and `cell-disabled`,
+ * `band`, `dial`, `hand`, `number`, also `number-current`, `step`, also `step-later` and
+ * `step-earlier`, `step-icon`, and `halves` and `half` with `halves-items` and `half-base`.
  */
 export class CuttleTimePicker extends PickerField {
-  static override properties: Readonly<Record<string, PropertyOptions>> = {
-    minuteStep: { type: Number, attribute: "minute-step" },
-    hourLabel: { attribute: "hour-label" },
-    minuteLabel: { attribute: "minute-label" },
-    halfLabel: { attribute: "half-label" },
-  };
+  static override properties: Readonly<Record<string, PropertyOptions>> = TIME_PROPERTIES;
 
-  /** The minutes between the choices in the list. Any minute can be typed. Default: 5. */
+  /** What a time is chosen from. Default: `auto`, which is tiles, and wheels on a phone. */
+  declare timeView: TimeView | "auto";
+  /** The minutes between two choices. Any minute can be typed. Default: 5. */
   declare minuteStep: number;
-  /** The name of the list of hours. Default: `Hour`. */
+  /** The minutes between two times in the design `list`. Default: 30. */
+  declare listStep: number;
+  /** The name of the hours. Default: `Hour`. */
   declare hourLabel: string;
-  /** The name of the list of minutes. Default: `Minute`. */
+  /** The name of the minutes. Default: `Minute`. */
   declare minuteLabel: string;
-  /** The name of the list with AM and PM. Default: `Half of the day`. */
+  /** The name of the choice between AM and PM. Default: `Half of the day`. */
   declare halfLabel: string;
+  /** The name of the list with whole times. Default: `Time`. */
+  declare timeLabel: string;
+  /** The name of the arrows up, after that of the number. Default: `Later`. */
+  declare laterLabel: string;
+  /** The name of the arrows down. Default: `Earlier`. */
+  declare earlierLabel: string;
 
   protected override readonly component = "time-picker";
   protected override readonly componentStyles = { base, forcedColors };
   protected override readonly nativeType = "time";
   protected override readonly icon = "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l3 2";
 
-  readonly #lists = new TimeLists({
+  readonly #pane = new TimePane({
     host: this,
-    choose: (time) => this.choose(time),
+    choices: () => this.#choices,
+    choose: (time, isComplete) => this.choose(time || this.value, isComplete),
     close: () => this.closePicker(true),
+    closesWithList: true,
   });
 
   constructor() {
     super();
     this.openLabel = "Choose a time";
     this.formatError = "Write a time like this";
+    this.timeView = "auto";
     this.minuteStep = 5;
+    this.listStep = 30;
     this.hourLabel = "Hour";
     this.minuteLabel = "Minute";
     this.halfLabel = "Half of the day";
+    this.timeLabel = "Time";
+    this.laterLabel = "Later";
+    this.earlierLabel = "Earlier";
   }
 
   protected override read(text: string): string | undefined {
@@ -81,27 +98,36 @@ export class CuttleTimePicker extends PickerField {
       ? late || early
       : late && early;
   }
+  get #choices(): TimeChoices {
+    return {
+      view: this.timeView,
+      value: isTime(this.value) ? this.value : "",
+      // Without a value it starts at the first time that is allowed.
+      start: isTime(this.min) ? this.min : "00:00",
+      limits: [this.min, this.max].filter((limit) => isTime(limit)),
+      isAllowed: (time) => this.#isAllowed(time),
+      locale: this.language,
+      minuteStep: this.minuteStep,
+      listStep: this.listStep,
+      names: {
+        hour: this.hourLabel,
+        minute: this.minuteLabel,
+        second: "",
+        half: this.halfLabel,
+        time: this.timeLabel,
+        later: this.laterLabel,
+        earlier: this.earlierLabel,
+      },
+    };
+  }
   protected override picker(): unknown {
-    const isGiven = isTime(this.value);
-    return this.#lists.render(
-      timeColumns({
-        value: isGiven ? this.value : "",
-        // Without a value the lists start at the first time that is allowed.
-        start: isTime(this.min) ? this.min : "00:00",
-        limits: [this.min, this.max].filter((limit) => isTime(limit)),
-        isAllowed: (time) => this.#isAllowed(time),
-        locale: this.language,
-        minuteStep: this.minuteStep,
-        names: {
-          hour: this.hourLabel,
-          minute: this.minuteLabel,
-          second: "",
-          half: this.halfLabel,
-        },
-      }),
-    );
+    return this.#pane.render();
+  }
+  protected override updated(changed: ReadonlyMap<PropertyKey, unknown>): void {
+    super.updated(changed);
+    this.#pane.updated(this.open);
   }
   protected override focusPicker(): void {
-    this.#lists.focus();
+    this.#pane.focus();
   }
 }

@@ -2,8 +2,8 @@
 import { animationsEnded } from "../animations.js";
 import { eachFrame, edgeSpeed, limited, placeFor, shiftsTo } from "../arrange.js";
 import type { Slot } from "../arrange.js";
+import { isCalm } from "../media.js";
 import { PointerDrag } from "../pointer-drag.js";
-import { isCalm } from "./column-motion.js";
 
 /** What it needs from the list. */
 export interface ListDragOptions {

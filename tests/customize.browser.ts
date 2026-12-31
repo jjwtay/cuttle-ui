@@ -26,6 +26,7 @@ beforeAll(async () => {
   ).REFERENCE;
 });
 
+const TIME_VIEWS = ["tiles", "wheels", "clock", "list", "arrows", "columns"];
 /** Markup that shows what attributes alone do not. */
 const MORE: Readonly<Record<string, readonly string[]>> = {
   avatar: [
@@ -72,11 +73,15 @@ const MORE: Readonly<Record<string, readonly string[]>> = {
     `<cuttle-tree multiple value="a"><cuttle-tree-item value="a">A</cuttle-tree-item></cuttle-tree>`,
     `<cuttle-tree multiple value="b"><cuttle-tree-item>A<cuttle-tree-item value="b">B</cuttle-tree-item><cuttle-tree-item>C</cuttle-tree-item></cuttle-tree-item></cuttle-tree>`,
   ],
-  "time-picker": [
-    `<cuttle-time-picker value="12:30" min="12:00" max="13:00"></cuttle-time-picker>`,
-  ],
+  "time-picker": TIME_VIEWS.map(
+    (view) =>
+      `<cuttle-time-picker value="12:30" min="12:00" max="13:00" locale="en-US" time-view="${view}"></cuttle-time-picker>`,
+  ),
   "date-time-picker": [
-    `<cuttle-date-time-picker value="2026-12-30T12:30" min="2026-12-30T12:00" max="2099-12-30T13:00"></cuttle-date-time-picker>`,
+    ...TIME_VIEWS.map(
+      (view) =>
+        `<cuttle-date-time-picker value="2026-12-30T12:30" min="2026-12-30T12:00" max="2099-12-30T13:00" locale="en-US" seconds time-view="${view}"></cuttle-date-time-picker>`,
+    ),
     `<cuttle-date-time-picker></cuttle-date-time-picker>`,
   ],
 };

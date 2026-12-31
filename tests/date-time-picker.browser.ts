@@ -14,11 +14,13 @@ import { material3 } from "../src/themes/material-3.js";
 import { shadcn } from "../src/themes/shadcn.js";
 import { entries, inside, mount, rendered } from "./helpers.js";
 
-beforeEach(() => setStyleTheme(fluent));
+beforeEach(async () => {
+  setStyleTheme(fluent);
+  await page.viewport(1000, 800);
+});
 afterEach(async () => {
   document.body.innerHTML = "";
   vi.useRealTimers();
-  await page.viewport(1000, 800);
 });
 
 const mountPicker = async (attributes = ""): Promise<CuttleDateTimePicker> => {
@@ -58,6 +60,11 @@ const isOpen = (picker: Element): boolean =>
 const openPicker = async (picker: Element): Promise<void> => {
   await userEvent.click(inside(picker, '[part="toggle"]'));
   await vi.waitFor(() => expect(daysOf(picker).length).toBeGreaterThan(0));
+};
+/** Waits until the popup has its size. A busy WebKit can draw nothing for more than a second. */
+const standsStill = async (picker: Element): Promise<void> => {
+  const popup = inside(picker, '[part="popup"]');
+  await vi.waitFor(() => expect(popup.getAnimations()).toEqual([]), { timeout: 8000 });
 };
 const press = async (
   picker: CuttleDateTimePicker,
@@ -243,7 +250,7 @@ describe("now", () => {
 
 describe("the keyboard", () => {
   it("goes from the days to the lists and the buttons, and Enter in a list closes it", async () => {
-    const picker = await mountPicker('value="2026-12-30T14:30"');
+    const picker = await mountPicker('value="2026-12-30T14:30" time-view="columns"');
     inputOf(picker).focus();
     await userEvent.keyboard("{Alt>}{ArrowDown}{/Alt}");
     await vi.waitFor(() =>
@@ -289,34 +296,22 @@ describe("its texts and parts", () => {
   });
 });
 
-const boxes = (picker: Element): Record<"days" | "lists" | "popup" | "done", DOMRect> => ({
+const boxes = (picker: Element): Record<"days" | "time" | "popup" | "done", DOMRect> => ({
   days: calendarOf(picker).getBoundingClientRect(),
-  lists: inside(picker, ".times").getBoundingClientRect(),
+  time: inside(picker, ".times").getBoundingClientRect(),
   popup: inside(picker, '[part="popup"]').getBoundingClientRect(),
   done: inside(picker, '[part="done"]').getBoundingClientRect(),
 });
 
 describe.each([material2, material3, bootstrap, shadcn, fluent, ios])("in $name", (theme) => {
   beforeEach(() => setStyleTheme(theme));
-  it.each([
-    ['locale="en-GB"', 1000],
-    ['locale="en-US" seconds', 1000],
-    ['locale="en-GB" seconds', 580],
-    ['locale="en-US" seconds', 660],
-  ])("has the lists beside the days, and as high: %s, %i px", async (attributes, width) => {
-    await page.viewport(width, 800);
-    const picker = await mount<CuttleDateTimePicker>(
-      `<cuttle-date-time-picker label="Starts" value="2026-12-30T14:30" ${attributes}></cuttle-date-time-picker>`,
-    );
+  it("has the time beside the days, and as high", async () => {
+    const picker = await mountPicker('value="2026-12-30T14:30"');
     await openPicker(picker);
     await vi.waitFor(() => {
-      const { days, lists, popup } = boxes(picker);
-      expect(lists.left).toBeGreaterThanOrEqual(days.right - 1);
-      expect(Math.abs(lists.height - days.height)).toBeLessThanOrEqual(1);
-      expect(lists.right).toBeLessThanOrEqual(popup.right + 1);
-      expect(popup.right).toBeLessThanOrEqual(width);
-      const box = inside(picker, '[part="popup"]');
-      expect(box.scrollWidth).toBeLessThanOrEqual(box.clientWidth);
+      const { days, time } = boxes(picker);
+      expect(time.left).toBeGreaterThanOrEqual(days.right - 1);
+      expect(Math.abs(time.height - days.height)).toBeLessThanOrEqual(1);
     });
   });
   it("has the buttons on the color of the popup", async () => {
@@ -328,27 +323,23 @@ describe.each([material2, material3, bootstrap, shadcn, fluent, ios])("in $name"
     if (theme === ios) expect(colorOf("actions")).not.toMatch(/\/|rgba/);
     else expect(colorOf("actions")).toBe(colorOf("popup"));
   });
-  it.each([
-    ['locale="en-GB"', 360],
-    ['locale="en-US" seconds', 360],
-    ['locale="en-GB" seconds', 560],
-    ['locale="en-US" seconds', 640],
-  ])("has them under the days when there is no room: %s, %i px", async (attributes, width) => {
-    await page.viewport(width, 740);
-    const picker = await mount<CuttleDateTimePicker>(
-      `<cuttle-date-time-picker label="Starts" value="2026-12-30T14:30" ${attributes}></cuttle-date-time-picker>`,
-    );
+  it.each([360, 480])("can be closed in a low window, and has all of it: %i px", async (height) => {
+    await page.viewport(360, height);
+    const picker = await mountPicker('value="2026-12-30T14:30"');
     await openPicker(picker);
+    await standsStill(picker);
     await vi.waitFor(() => {
-      const { days, lists, popup, done } = boxes(picker);
-      expect(lists.top).toBeGreaterThanOrEqual(days.bottom - 1);
-      expect(popup.left).toBeGreaterThanOrEqual(0);
-      expect(popup.right).toBeLessThanOrEqual(width);
-      const box = inside(picker, '[part="popup"]');
-      expect(box.scrollWidth).toBeLessThanOrEqual(box.clientWidth);
-      // It can always be closed, also when there is more than fits.
+      const { popup, done } = boxes(picker);
       expect(done.bottom).toBeLessThanOrEqual(popup.bottom + 1);
-      expect(done.bottom).toBeLessThanOrEqual(740);
+      expect(done.bottom).toBeLessThanOrEqual(height);
+    });
+    // The rest of it scrolls. Before, the time was cut off here.
+    await vi.waitFor(() => {
+      const box = inside(picker, '[part="popup"]');
+      box.scrollTop = box.scrollHeight;
+      const { time, done } = boxes(picker);
+      expect(time.height).toBeGreaterThan(200);
+      expect(time.bottom).toBeLessThanOrEqual(done.top + 1);
     });
   });
 });

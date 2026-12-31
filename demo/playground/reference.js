@@ -70,10 +70,24 @@ const picker = (example, open, problem) => ({
   "format-error": ["text", `The problem when it cannot be read. Default: ${problem}`],
 });
 const times = {
-  "minute-step": ["number", "The minutes between the choices in the list. Default: 5"],
-  "hour-label": ["text", "The name of the list of hours. Default: Hour"],
-  "minute-label": ["text", "The name of the list of minutes. Default: Minute"],
-  "half-label": ["text", "The name of the list with AM and PM. Default: Half of the day"],
+  "time-view": [
+    "auto, tiles, wheels, clock, list, arrows or columns",
+    "What a time is chosen from. Default: auto, which is tiles, and wheels on a phone",
+  ],
+  "minute-step": ["number", "The minutes between two choices. Default: 5"],
+  "list-step": ["number", "The minutes between two times in the design list. Default: 30"],
+  "hour-label": ["text", "The name of the hours. Default: Hour"],
+  "minute-label": ["text", "The name of the minutes. Default: Minute"],
+  "half-label": [
+    "text",
+    "The name of the choice between AM and PM, for a screen reader. Default: Half of the day",
+  ],
+  "later-label": ["text", "The name of the arrows up in the design arrows. Default: Later"],
+  "earlier-label": ["text", "The name of the arrows down. Default: Earlier"],
+};
+const TIME_SLOTS = {
+  hour: "The name above the hours, in the designs tiles and columns",
+  minute: "The name above the minutes",
 };
 const LABEL = { default: "The label" };
 const ICON = { start: "An icon" };
@@ -164,10 +178,23 @@ const CALENDAR_PARTS = {
   "year-selected": "Also on the year that is shown",
 };
 const TIME_PARTS = {
-  column: "A list, such as that of the hours",
-  cell: "Every choice in a list",
+  time: "Around the hours and the minutes",
+  heading: "The name above them, in the designs tiles and columns",
+  column: "A list, a wheel or a group of tiles, such as that of the hours",
+  cell: "Every choice in it, and every number on the clock",
   "cell-selected": "Also on what is chosen",
   "cell-disabled": "Also on what cannot be chosen",
+  band: "Behind the middle of the wheels",
+  dial: "The round face of the clock",
+  hand: "The hand of the clock",
+  number: "A large number, in the designs clock and arrows",
+  "number-current": "Also on the one that the clock is for now",
+  step: "Every arrow, in the design arrows",
+  "step-later": "Also on the ones up",
+  "step-earlier": "Also on the ones down",
+  "step-icon": "The icon in an arrow",
+  halves: "The choice between AM and PM, in the designs tiles, clock and arrows",
+  half: "Each of the two. Its base is half-base, and around both is halves-items",
 };
 const CALENDAR_ICONS = icons("arrow, previous-icon, next-icon");
 const TYPING = { input: "On every change", change: "When a change is complete" };
@@ -708,6 +735,7 @@ export const REFERENCE = {
     attributes: {
       ...picker("14:30", "Choose a time", "Write a time like this"),
       ...times,
+      "time-label": ["text", "The name of the list with whole times. Default: Time"],
     },
     events: {
       "cuttle-open": "When its popup opens",
@@ -715,7 +743,7 @@ export const REFERENCE = {
       input: "As change",
       change: "When the time is complete",
     },
-    slots: { ...FIELD_SLOTS, ...icons("toggle-icon") },
+    slots: { ...FIELD_SLOTS, ...icons("toggle-icon"), ...TIME_SLOTS },
     states: states(`${FIELD_STATES}, open`),
     parts: {
       ...FIELD_PARTS,
@@ -728,8 +756,16 @@ export const REFERENCE = {
       ...picker("2026-12-30T14:30", "Choose a date and time", "Write a date and time like this"),
       seconds: [YES, "Shows seconds. The value has them too, such as 2026-12-30T14:30:15"],
       ...times,
-      "second-step": ["number", "The seconds between the choices in the list. Default: 5"],
-      "second-label": ["text", "The name of the list of seconds. Default: Second"],
+      "second-step": ["number", "The seconds between two choices. Default: 5"],
+      "second-label": ["text", "The name of the seconds. Default: Second"],
+      "day-label": [
+        "text",
+        "The tab with the days, where there is no room for all at once. Default: Day",
+      ],
+      "time-label": [
+        "text",
+        "The tab with the time, and the name of the list with whole times. Default: Time",
+      ],
       "now-label": ["text", "The button that chooses this moment. Default: Now"],
       "done-label": ["text", "The button that closes the popup. Default: Done"],
       ...calendar,
@@ -744,6 +780,10 @@ export const REFERENCE = {
       ...FIELD_SLOTS,
       ...icons("toggle-icon"),
       ...CALENDAR_ICONS,
+      ...TIME_SLOTS,
+      second: "The name above the seconds",
+      day: "The text of the tab with the days",
+      time: "The text of the tab with the time",
       now: "The text of the button that chooses this moment",
       done: "The text of the button that closes the popup",
     },
@@ -754,6 +794,8 @@ export const REFERENCE = {
       calendar:
         "The calendar. Its own parts are here too, such as calendar-day and calendar-day-selected",
       ...TIME_PARTS,
+      tabs: "The choice between the days and the time, where there is no room for both",
+      tab: "Each of the two. Its base is tab-base, and around both is tabs-items",
       actions: "Around its two buttons",
       now: "The button that chooses this moment. It is there when that is allowed. Its base is now-base",
       done: "The button that closes the popup. Its base is done-base",

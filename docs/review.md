@@ -38,7 +38,8 @@ Please do not report these, unless they look bad:
 - **Icons in alerts** are our own.
 - **Many components have no original** in some frameworks. Then **Show original** says so, and ours is made from the parts that the framework does have. Material 3 has the most of these, because its library for the web is small.
 - **Our calendar** has its month on the left, with the arrows beside each other on the right, in every theme. The month is a button that opens a list of years.
-- **iOS has switches and fields with an edge,** and a blue that is a bit darker. Its own have too little contrast. Our time picker is a list there too, and not a wheel.
+- **iOS has switches and fields with an edge,** and a blue that is a bit darker. Its own have too little contrast.
+- **A time** is chosen from tiles in every theme, and on a phone on wheels, as on an iPhone. A page can choose another design.
 - **The tab bar** always shows the text of every tab. In Material 2 only the current one has it, unless the app asks for all.
 - **The toolbar at a side** is our own in Bootstrap and iOS. In Material 3 it is the floating one, which the library for the web does not have.
 - **The player** has no original anywhere. It is made from the buttons, the fields, the menus and the slider of each framework.

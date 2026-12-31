@@ -12,7 +12,7 @@ Status: **built.** The maintainer has not looked at the finished component yet. 
 
 ## What it does
 
-- **One field and one popup:** the calendar of our date picker, and the lists of our time picker beside it. On a phone the lists are under it.
+- **One field and one popup:** the calendar of our date picker, and the time beside it, in any of the [six designs](time-views.md) of our time picker. Without the room for both, each has a tab.
 - **Its value** is such as `2026-12-30T14:30`, as in `<input type="datetime-local">`. It has no time zone, and the page knows which one it means.
 - **It shows the date and time as people write them** in their language, and a reader can type them that way.
 - **The popup stays open** after a choice, because there are two things to choose. Done, Escape and Enter in a list close it, and so does a press outside of it. Every choice counts at once, as in the time picker.
@@ -39,7 +39,7 @@ Attributes, slots, parts and events are those of the date picker and of the time
 - **Enter on a day chooses it and does not close the popup,** because there is still a time to choose.
 - **Seconds that are not shown stay** as long as nobody changes the value. They go away when the reader chooses something else.
 - **`second-step`** is new. Data can come every 10 or 15 seconds.
-- **The lists are beside the days when the window has room for them,** which depends on how many there are, and else under them. The buttons always stay in view.
+- **The time is beside the days when the window has room for it,** which depends on the design. At first it was under them else, but a low window cut it off, so now each has a tab. The buttons always stay in view.
 - **Firefox lets Tab go to each list that scrolls,** also in the time picker. Both now have one stop in each list.
 
 ## Not in this plan

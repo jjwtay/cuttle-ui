@@ -3,7 +3,7 @@ import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 
 import { devices, webkit } from "playwright";
-import type { Browser, BrowserContextOptions } from "playwright";
+import type { Browser, BrowserContextOptions, Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { serve } from "../../scripts/serve.ts";
@@ -128,5 +128,60 @@ describe.each(["ios", "material-3"])("the small app in %s", (theme) => {
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(scrolled);
     expect(problems).toEqual([]);
     await context.close();
+  });
+});
+
+/** A phone with one picker, that is open. */
+const openOnPhone = async (name: string, value: string): Promise<Page> => {
+  if (!browser || !server) throw new Error("The browser has not started");
+  const context = await browser.newContext(devices["iPhone 15"]);
+  const page = await context.newPage();
+  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  await page.goto(`${base}/demo/playground/reference.js`);
+  await page.setContent(`<meta name="viewport" content="width=device-width" />
+    <cuttle-${name} label="Starts" locale="en-GB" value="${value}"></cuttle-${name}>
+    <script type="module">
+      import { setStyleTheme } from "${base}/dist/theme.js";
+      import { ios } from "${base}/dist/themes/ios.js";
+      import "${base}/dist/${name}.js";
+      setStyleTheme(ios);
+    </script>`);
+  await page.locator("[part=toggle]").tap();
+  await page.locator("[part=time]").waitFor({ state: "attached" });
+  return page;
+};
+const valueOf = (page: Page, name: string): Promise<unknown> =>
+  page.locator(`cuttle-${name}`).evaluate((picker) => Reflect.get(picker, "value"));
+
+describe("a time on a phone", () => {
+  it("is chosen on wheels", async () => {
+    const page = await openOnPhone("time-picker", "14:30");
+    const wheels = page.locator("[data-view=wheels] [part=column]");
+    expect(await wheels.count()).toBe(2);
+    // Large enough for a finger.
+    const height = await wheels
+      .locator("[part~=cell-selected]")
+      .first()
+      .evaluate((cell) => (cell as HTMLElement).offsetHeight);
+    expect(height).toBeGreaterThanOrEqual(44);
+    await wheels.first().getByText("15", { exact: true }).tap();
+    await expect.poll(() => valueOf(page, "time-picker")).toBe("15:30");
+    await page.context().close();
+  });
+  it("has a tab of its own beside the days, and nothing is cut off", async () => {
+    const page = await openOnPhone("date-time-picker", "2026-12-30T14:30");
+    const seen = page.locator("[part=time]");
+    expect(await seen.isVisible()).toBe(false);
+    await page.locator("[part=tab]").last().tap();
+    await expect.poll(() => seen.isVisible()).toBe(true);
+    const popup = await page.locator("[part=popup]").evaluate((element) => {
+      const { bottom, right } = element.getBoundingClientRect();
+      const isWhole = element.scrollHeight <= element.clientHeight;
+      return { isWhole, fits: bottom <= innerHeight && right <= innerWidth };
+    });
+    expect(popup).toEqual({ isWhole: true, fits: true });
+    await seen.getByText("25", { exact: true }).tap();
+    await expect.poll(() => valueOf(page, "date-time-picker")).toBe("2026-12-30T14:25");
+    await page.context().close();
   });
 });

@@ -79,7 +79,7 @@ Measured in Safari's engine at the size of an iPhone, and read in our source. Th
 | Select: a button with a menu, and a mark at what is chosen                                                   | Table and data grid: a white group with thin lines                                                    |
 | Combobox: a search field with a list                                                                         | Alert, toast, tooltip, chip, avatar, skeleton, card, breadcrumb, pagination, button group, file field |
 
-**The features stay ours,** as everywhere. So a time picker is not a wheel that turns, and a calendar works as it does in the other themes.
+**The features stay ours,** as everywhere. So a calendar works as it does in the other themes. A time picker was a list at first. Now it has [six designs](time-views.md) in every theme, and wheels are one of them.
 
 ## Steps
 

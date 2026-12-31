@@ -1,6 +1,7 @@
 /** The slider, the calendar and the pickers, from Apple's guidelines and from Framework7. */
 import { ink, space, strong } from "../../internal/css.js";
 import { dateShortcutCss } from "../date-shortcut.js";
+import { timeCss } from "../time.js";
 import { field } from "./forms.js";
 import { surface } from "./popups.js";
 
@@ -62,14 +63,10 @@ export const calendar = `
 `;
 /** For the date picker. */
 export const datePicker = `${picker} [part="popup"] { padding: ${space(4)}; }`;
-/** For the time picker. It is not a wheel: it works as in the other themes. */
+/** For the time picker. Its corners are those of the other themes, because many choices are small. */
 export const timePicker = `
   ${picker}
-  [part="popup"] { min-width: 0; padding: 0; }
-  [part="column"] { padding: ${space(8)}; }
-  [part~="cell"] { min-width: 56px; padding: ${space(8)}; border-radius: 16px; }
-  @media (hover: hover) { [part~="cell"]:not([aria-disabled="true"]):hover { background-color: ${HOVER}; } }
-  ${chosen('[part~="cell"][aria-selected="true"]')}
+  ${timeCss(HOVER)}
 `;
 /** For the date and time picker. */
 export const dateTimePicker = timePicker;

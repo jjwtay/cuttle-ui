@@ -42,6 +42,9 @@ const SHARED = {
   "font-size-md": ["toggle-group", "time-picker", "date-time-picker", "slider", "calendar"],
   "space-1": ["time-picker", "date-time-picker", "toggle-group", "calendar"],
   "space-2": ["time-picker", "date-time-picker", "toggle-group", "slider", "table"],
+  "space-3": ["time-picker", "date-time-picker"],
+  "space-4": ["time-picker", "date-time-picker"],
+  "font-weight-strong": ["time-picker", "date-time-picker"],
   "duration-fast": ["nav-group", "calendar"],
   "duration-normal": ["accordion-item"],
 };

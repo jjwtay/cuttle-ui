@@ -8,6 +8,8 @@ export interface TimeNames {
   readonly second: string;
   readonly half: string;
 }
+/** What a list is about. `time` is for whole times. */
+export type TimeUnit = "hour" | "minute" | "second" | "half" | "time";
 /** What the lists follow. All times have seconds when there is a `secondStep`, and else none has. */
 export interface TimeColumnOptions {
   /** The chosen time, or an empty text. */
@@ -28,10 +30,13 @@ export interface TimeCell {
   readonly label: string;
   /** The whole time that it chooses, or an empty text when it cannot be chosen. */
   readonly time: string;
+  /** Its number: an hour goes to 23, and the halves of the day are 0 and 1. */
+  readonly value: number;
   readonly selected: boolean;
 }
 /** One list. */
 export interface TimeColumn {
+  readonly unit: TimeUnit;
   readonly name: string;
   readonly cells: readonly TimeCell[];
   /** The index of the one that the keyboard goes to first. */
@@ -41,11 +46,13 @@ export interface TimeColumn {
 /** Whether a time is in the part of the day that a choice stands for. */
 type IsInPart = (hour: number, minute: number, second: number) => boolean;
 interface Choice {
-  readonly label: string | number;
+  readonly label: string;
+  readonly value: number;
   readonly time: string;
   readonly isInPart: IsInPart;
 }
 
+const two = (number: number): string => String(number).padStart(2, "0");
 const stepOf = (step: number): number => Math.max(1, Math.min(60, Math.floor(step) || 1));
 const steps = (step: number): readonly number[] =>
   Array.from({ length: Math.ceil(60 / stepOf(step)) }, (_, index) => index * stepOf(step));
@@ -65,10 +72,11 @@ export const timeColumns = ({
   const [hour, minute, second] = now;
   const at = (toHour: number, toMinute: number, toSecond: number): string =>
     timeOf(toHour, toMinute, secondStep === undefined ? undefined : toSecond);
-  const column = (name: string, choices: readonly Choice[]): TimeColumn => {
+  const column = (unit: keyof TimeNames, choices: readonly Choice[]): TimeColumn => {
     const isNow = choices.map(({ isInPart }) => isInPart(...now));
-    const cells = choices.map(({ label, time, isInPart }, index) => ({
-      label: String(label).padStart(2, "0"),
+    const cells = choices.map(({ label, value: number, time, isInPart }, index) => ({
+      label,
+      value: number,
       // This time, or the limit in the same part of the day.
       time: [time, ...limits].find((one) => isInPart(...numbersOf(one)) && isAllowed(one)) ?? "",
       selected: value !== "" && isNow[index] === true,
@@ -78,38 +86,48 @@ export const timeColumns = ({
     );
     const current = isNow.findIndex((one, index) => one && cells[index]?.time !== "");
     const first = cells.findIndex(({ time }) => time !== "");
-    return { name, cells, reachable: [current, before, first].find((one) => one >= 0) ?? -1 };
+    return {
+      unit,
+      name: names[unit],
+      cells,
+      reachable: [current, before, first].find((one) => one >= 0) ?? -1,
+    };
   };
 
   const halves = halvesOf(locale);
   const hours = Array.from({ length: halves ? 12 : 24 }, (_, index) => {
     const to = halves && hour >= 12 ? index + 12 : index;
     return {
-      label: halves ? index || 12 : index,
+      // As people say it: 9 AM, but 09:00.
+      label: halves ? String(index || 12) : two(index),
+      value: to,
       time: at(to, minute, second),
       isInPart: (one: number): boolean => one === to,
     };
   });
   const minutes = steps(minuteStep).map((to) => ({
-    label: to,
+    label: two(to),
+    value: to,
     time: at(hour, to, second),
     isInPart: (one: number, other: number): boolean => one === hour && other === to,
   }));
   const seconds = steps(secondStep ?? 1).map((to) => ({
-    label: to,
+    label: two(to),
+    value: to,
     time: at(hour, minute, to),
     isInPart: (one: number, other: number, last: number): boolean =>
       one === hour && other === minute && last === to,
   }));
   const parts = (halves ?? []).map((label, index) => ({
     label,
+    value: index,
     time: at((hour % 12) + index * 12, minute, second),
     isInPart: (one: number): boolean => (one >= 12 ? 1 : 0) === index,
   }));
   return [
-    column(names.hour, hours),
-    column(names.minute, minutes),
-    ...(secondStep === undefined ? [] : [column(names.second, seconds)]),
-    ...(halves ? [column(names.half, parts)] : []),
+    column("hour", hours),
+    column("minute", minutes),
+    ...(secondStep === undefined ? [] : [column("second", seconds)]),
+    ...(halves ? [column("half", parts)] : []),
   ];
 };

@@ -1,6 +1,7 @@
 /** From `Slider.js` of Material UI, and the date and time pickers of MUI X. */
 import { dateShortcutCss } from "../date-shortcut.js";
 import { ink, mix, space, strong } from "../../internal/css.js";
+import { timeCss } from "../time.js";
 import { field } from "./forms.js";
 import { paper } from "./popups.js";
 import { rippleCss } from "./ripple-css.js";
@@ -59,9 +60,7 @@ export const datePicker = picker;
 /** For the time picker. */
 export const timePicker = `
   ${picker}
-  [part="popup"] { min-width: 0; padding: 0; }
-  @media (hover: hover) { [part~="cell"]:not([aria-disabled="true"]):hover { background-color: ${mix("var(--cuttle-color-primary-text)", "8%")}; } }
-  [part~="cell"][aria-selected="true"] { background-color: var(--cuttle-color-primary); color: var(--cuttle-color-on-primary); }
+  ${timeCss(mix("var(--cuttle-color-primary-text)", "8%"))}
   ${rippleCss}
 `;
 /** For the date and time picker. */

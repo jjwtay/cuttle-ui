@@ -60,7 +60,7 @@ jobs:
           # Spread so that each takes about as long. A test finds files that are in none of them.
           - { name: accessibility 1, tests: axe-components axe-grids axe-popups }
           - { name: accessibility 2, tests: axe-bars spacing }
-          - { name: accessibility 3, tests: high-contrast phone pressed screen-reader }
+          - { name: accessibility 3, tests: axe-times high-contrast phone pressed screen-reader }
     name: playground (${{ matrix.name }})
     runs-on: ubuntu-latest
     timeout-minutes: 10

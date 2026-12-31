@@ -41,9 +41,9 @@ export const pressedCss = ({
   }
 `;
 
-/** The button of a field with a time, and the choices in its lists. */
+/** The button of a field with a time, and what is pressed to choose one. */
 const PRESSED_TIME =
-  ':is([part="toggle"], [part~="cell"]):not(:disabled, [aria-disabled="true"]):active';
+  ':is([part="toggle"], [part~="cell"], [part~="step"], button[part~="number"]):not(:disabled, [aria-disabled="true"]):active';
 /** The parts of other components that are pressed like a button. */
 const PRESSED: Readonly<Partial<Record<ComponentName, string>>> = {
   toggle: '[part="base"]:not([data-disabled]):active',

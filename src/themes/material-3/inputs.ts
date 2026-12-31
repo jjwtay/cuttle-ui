@@ -2,6 +2,7 @@
 import { dateShortcutCss } from "../date-shortcut.js";
 import { ink, mix, space } from "../../internal/css.js";
 import { calendar as olderCalendar, slider as olderSlider } from "../material-2/inputs.js";
+import { timeCss } from "../time.js";
 import { field } from "./forms.js";
 import { MENU, surface } from "./popups.js";
 
@@ -41,16 +42,11 @@ export const datePicker = `${picker} [part="popup"] { border-radius: 16px; }`;
 /** For the time picker. */
 export const timePicker = `
   ${picker}
-  [part="popup"] { min-width: 0; padding: 0; border-radius: 12px; }
-  [part~="cell"] { padding: ${space(8)} ${space(10)}; border-radius: 8px; }
-  @media (hover: hover) { [part~="cell"]:not([aria-disabled="true"]):hover { background-color: ${HOVER}; } }
-  [part~="cell"][aria-selected="true"] { background-color: var(--cuttle-color-primary); color: var(--cuttle-color-on-primary); }
+  ${timeCss(HOVER)}
+  [part="popup"] { border-radius: 16px; }
 `;
 /** For the date and time picker. */
-export const dateTimePicker = `${timePicker}
-  [part="popup"] { border-radius: 16px; }
-  [part="actions"] { background: ${MENU}; }
-`;
+export const dateTimePicker = `${timePicker} [part="actions"] { background: ${MENU}; }`;
 /** For the date range picker. */
 export const dateRangePicker = `${datePicker}
   /* The label is there while it is empty. */
