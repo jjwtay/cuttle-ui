@@ -16,6 +16,8 @@ it.concurrent.each(Object.keys(THEMES))(
       `<cuttle-toggle-group label="View"><cuttle-toggle>List</cuttle-toggle></cuttle-toggle-group>
       <cuttle-pagination pages="3"></cuttle-pagination>
       <cuttle-calendar value="2026-12-24"></cuttle-calendar>
+      <cuttle-color-panel color-view="swatches"></cuttle-color-panel>
+      <cuttle-color-picker value="gold"></cuttle-color-picker>
       <cuttle-chip removable>Chip</cuttle-chip>
       <cuttle-tree><cuttle-tree-item lazy open error="No">Row</cuttle-tree-item></cuttle-tree>
       <cuttle-alert closable>Text</cuttle-alert>${CHOICE}
@@ -27,6 +29,9 @@ it.concurrent.each(Object.keys(THEMES))(
       "cuttle-pagination [part=page] >> nth=1",
       "cuttle-calendar [part=day] >> nth=9",
       "cuttle-calendar [part~=step] >> nth=0",
+      "cuttle-color-panel [part~=swatch] >> nth=9",
+      "cuttle-color-picker [part=sample]",
+      "cuttle-color-picker [part=toggle]",
       "cuttle-chip [part=remove]",
       "cuttle-tree-item [part=row]",
       "cuttle-tree-item [part=retry]",

@@ -102,4 +102,7 @@ export const CONTROLS: string = `
   <cuttle-time-picker label="Alarm" value="14:30"></cuttle-time-picker>
   <cuttle-date-time-picker label="Starts" value="2026-12-30T14:30"></cuttle-date-time-picker>
   <cuttle-calendar value="2026-12-24" min="2026-12-05"></cuttle-calendar>
+  <cuttle-color-picker label="Line" value="#2885fd"></cuttle-color-picker>
+  <cuttle-color-picker label="Paper" error="This is wrong"></cuttle-color-picker>
+  <cuttle-color-panel label="Paint" color-view="shades" value="#2885fd"></cuttle-color-panel>
   ${GRID}${CHOICE}`;

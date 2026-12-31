@@ -13,6 +13,8 @@ export interface Place {
 export const wrongColors = (place: Place | null): string[] => {
   const NAMES =
     "Canvas CanvasText LinkText VisitedText ActiveText GrayText Highlight HighlightText ButtonFace ButtonText ButtonBorder Field FieldText Mark MarkText";
+  /** Shows a color that a reader can choose, so that color is what it is about. */
+  const SHOWS_A_COLOR = /^(?:area|knob|rail|sample|swatch|wheel)\b/;
   /** For a color that cannot be seen. */
   const CLEAR = /[,/] 0\)$/;
   const sample = document.createElement("i");
@@ -95,8 +97,11 @@ export const wrongColors = (place: Place | null): string[] => {
         found.push(`${name}: drawn with ${drawn.join(" and ")} on ${behind(one)}`);
       return found;
     }
-    has("background", backgroundColor);
-    has("picture", style.backgroundImage);
+    const isAColor = SHOWS_A_COLOR.test(one.getAttribute("part") ?? "");
+    if (!isAColor) {
+      has("background", backgroundColor);
+      has("picture", style.backgroundImage);
+    }
     has("shadow", style.boxShadow);
     for (const drawn of ["::before", "::after"]) {
       const { content, opacity, ...more } = getComputedStyle(one, drawn);
@@ -109,7 +114,7 @@ export const wrongColors = (place: Place | null): string[] => {
       ({ nodeType, textContent }) => nodeType === Node.TEXT_NODE && textContent?.trim(),
     );
     if (!isText || one.localName === "style") return found;
-    has("text", color);
+    if (!isAColor) has("text", color);
     if (contrast(color, behind(one)) < 4.5) found.push(`${name}: ${color} on ${behind(one)}`);
     return found;
   });

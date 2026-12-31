@@ -15,6 +15,7 @@ import "../src/textarea.js";
 import { setStyleTheme } from "../src/theme.js";
 import { material2 } from "../src/themes/material-2.js";
 import "../src/time-picker.js";
+import "../src/color-picker.js";
 import "../src/date-time-picker.js";
 import "../src/toggle-group.js";
 import { mount, rendered } from "./helpers.js";
@@ -39,6 +40,7 @@ const TAGS = [
   ["textarea", ""],
   ["time-picker", ""],
   ["date-time-picker", ""],
+  ["color-picker", ""],
   ["toggle-group", '<cuttle-toggle value="a">A</cuttle-toggle>'],
 ] as const;
 

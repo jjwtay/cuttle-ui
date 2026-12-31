@@ -196,6 +196,51 @@ const TIME_PARTS = {
   halves: "The choice between AM and PM, in the designs tiles, clock and arrows",
   half: "Each of the two. Its base is half-base, and around both is halves-items",
 };
+const colors = {
+  value: ["#2885fd", "The color. Every color that CSS knows can be given, such as gold"],
+  "color-view": [
+    "area, swatches, shades, grid, wheel or sliders",
+    "What a color is chosen from. Default: area",
+  ],
+  alpha: [YES, "A color can let something through. Its code is then such as #2885fd80"],
+  swatches: [
+    "colors with a space between them",
+    "Your own colors. They replace ours in the design swatches, and are under the area, the wheel and the sliders. From JavaScript also a list of { value, label }",
+  ],
+};
+const COLOR_SLOTS = {
+  red: "The name of the first of the sliders. All other texts are in the property labels",
+  green: "The name of the second one",
+  blue: "The name of the third one",
+  ...icons("dropper-icon"),
+};
+const COLOR_PARTS = {
+  area: "The field with every strength and brightness of a hue",
+  wheel: "The circle with all hues",
+  knob: "The handle in them and on the sliders",
+  rail: "Every slider",
+  "rail-hue": "Also on that of the hue",
+  "rail-brightness": "Also on that of the brightness, in the design wheel",
+  "rail-opacity": "Also on that of the opacity",
+  "rail-red": "Also on that of the red, in the design sliders",
+  "rail-green": "Also on that of the green",
+  "rail-blue": "Also on that of the blue",
+  amount: "The name above each of these three",
+  number: "The field with its number. Its parts are here too, such as number-input",
+  swatches: "Around a few ready colors, or your own",
+  families: "Around the colors in the design shades",
+  shades: "Around the shades of one of them",
+  grid: "Around the many colors in the design grid",
+  swatch: "Every color that can be pressed",
+  family: "Also on a color in the design shades",
+  shade: "Also on a shade of it",
+  cell: "Also on a color in the design grid",
+  "swatch-selected": "Also on the chosen one",
+  code: "The field with the code. Its parts are here too, such as code-input",
+  dropper:
+    "The button to take a color from the screen, in Chrome and Edge. Its base is dropper-base",
+  "dropper-icon": "The icon in it",
+};
 const CALENDAR_ICONS = icons("arrow, previous-icon, next-icon");
 const TYPING = { input: "On every change", change: "When a change is complete" };
 const CLOSING = { "cuttle-close": "When it closes. preventDefault() keeps it" };
@@ -749,6 +794,42 @@ export const REFERENCE = {
       ...FIELD_PARTS,
       ...parts("toggle, toggle-icon, popup"),
       ...TIME_PARTS,
+    },
+  },
+  "cuttle-color-panel": {
+    attributes: { ...colors, label: ["text", "Its name for a screen reader"] },
+    events: {
+      input: "On every change, also while a reader drags",
+      change: "When a reader has chosen a color",
+    },
+    slots: COLOR_SLOTS,
+    parts: { ...parts("base"), sample: "The chosen color, beside its code", ...COLOR_PARTS },
+  },
+  "cuttle-color-picker": {
+    attributes: {
+      ...field,
+      ...colors,
+      placeholder: ["text", "What an empty field shows. Default: #rrggbb"],
+      "open-label": ["text", "The name of its button. Default: Choose a color"],
+      "format-error": [
+        "text",
+        "The problem when it cannot be read. Default: Write a color like this",
+      ],
+    },
+    events: {
+      "cuttle-open": "When its popup opens",
+      "cuttle-close": "When its popup closes",
+      input: "On every change, also while a reader drags",
+      change: "When a reader has chosen or typed a color",
+    },
+    slots: { ...FIELD_SLOTS, ...icons("toggle-icon"), ...COLOR_SLOTS },
+    states: states(`${FIELD_STATES}, open`),
+    parts: {
+      ...FIELD_PARTS,
+      ...parts("toggle, toggle-icon, popup"),
+      sample: "The color in the field. It opens the popup too",
+      panel:
+        "The color panel. Its own parts are here too, such as area, rail and swatch. Its base is panel-base, and the color beside its code panel-sample",
     },
   },
   "cuttle-date-time-picker": {

@@ -14,7 +14,7 @@ const PLAYER = "cuttle-player";
 const RIBBON = "cuttle-ribbon";
 const BARS = `cuttle-app-bar, ${TOOLBAR}, ${PLAYER}, ${RIBBON}`;
 const FIELDS =
-  "text-field, select, combobox, date-picker, date-range-picker, time-picker, date-time-picker, textarea, file-field";
+  "text-field, select, combobox, date-picker, date-range-picker, time-picker, date-time-picker, color-picker, textarea, file-field";
 const FOLLOWERS = `button, toggle-group, ${FIELDS}`.replaceAll(/[\w-]+/g, "cuttle-$&");
 /** What opens has room of its own. Only the button that opens it is in the bar. */
 const OPENING = "cuttle-dialog, cuttle-drawer, cuttle-menu, cuttle-popover";

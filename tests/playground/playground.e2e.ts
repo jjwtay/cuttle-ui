@@ -163,7 +163,13 @@ describe.concurrent.each(BROWSERS)("the playground in %s", (_, type) => {
     await find.fill("PICK");
     await expect
       .poll(names)
-      .toEqual(["Date picker", "Date range picker", "Time picker", "Date and time picker"]);
+      .toEqual([
+        "Date picker",
+        "Date range picker",
+        "Time picker",
+        "Date and time picker",
+        "Color picker",
+      ]);
     await find.fill("feedback");
     await expect.poll(names).toEqual(["Alert", "Toast", "Progress", "Skeleton"]);
     await find.fill("nothing like this");
@@ -575,7 +581,7 @@ describe("every example of every component", () => {
         while ((await closed.count()) > 0) await closed.first().click();
         const links = page.locator("#components").getByRole("link");
         const count = await links.count();
-        expect(count).toBe(45);
+        expect(count).toBe(47);
         for (let index = 0; index < count; index++) {
           await links.nth(index).click();
           const article = page.locator("article:not([hidden])");

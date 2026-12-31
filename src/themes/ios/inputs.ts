@@ -1,6 +1,7 @@
 /** The slider, the calendar and the pickers, from Apple's guidelines and from Framework7. */
 import { ink, space, strong } from "../../internal/css.js";
 import { dateShortcutCss } from "../date-shortcut.js";
+import { colorPanelCss, colorPickerCss } from "../color.js";
 import { timeCss } from "../time.js";
 import { field } from "./forms.js";
 import { surface } from "./popups.js";
@@ -77,3 +78,7 @@ export const dateShortcut = dateShortcutCss({
   radius: "99px",
   padding: `${space(8)} ${space(14)}`,
 });
+/** For the color panel. */
+export const colorPanel = colorPanelCss({ swatch: "50%", shade: "99px", sample: "50%" });
+/** For the color picker. */
+export const colorPicker = `${picker} ${colorPickerCss}`;

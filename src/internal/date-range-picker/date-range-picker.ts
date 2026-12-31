@@ -6,6 +6,7 @@ import { submitImplicitly } from "../form/submit.js";
 import { svg } from "../icon.js";
 import { html, live } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
+import { languageOf } from "../picker/language.js";
 import { PopupField, pickerBase, pickerForcedColors } from "../picker/popup-field.js";
 import { space } from "../css.js";
 import { CuttleDateShortcut } from "./date-shortcut.js";
@@ -75,6 +76,9 @@ export class CuttleDateRangePicker extends PopupField {
   static override properties: Readonly<Record<string, PropertyOptions>> = {
     value: {},
     end: {},
+    min: {},
+    max: {},
+    locale: {},
     endName: { attribute: "end-name" },
     minDays: { type: Number, attribute: "min-days" },
     maxDays: { type: Number, attribute: "max-days" },
@@ -94,6 +98,12 @@ export class CuttleDateRangePicker extends PopupField {
   declare value: string;
   /** The last day. */
   declare end: string;
+  /** The first day that is allowed. */
+  declare min: string;
+  /** The last day that is allowed. */
+  declare max: string;
+  /** The language, such as `en-GB`. Default: that of the page. */
+  declare locale: string;
   /** The name of the last day in a form. Default: that of `name`. */
   declare endName: string;
   /** The least number of days, with the first and the last one. */
@@ -138,6 +148,9 @@ export class CuttleDateRangePicker extends PopupField {
     super();
     this.value = "";
     this.end = "";
+    this.min = "";
+    this.max = "";
+    this.locale = "";
     this.endName = "";
     this.openLabel = "Choose a period";
     this.formatError = "Write a date like this";
@@ -167,6 +180,9 @@ export class CuttleDateRangePicker extends PopupField {
   }
   readonly #resized = (): void => this.requestUpdate();
 
+  protected get language(): string {
+    return languageOf(this, this.locale);
+  }
   get #isComplete(): boolean {
     return this.value !== "" && this.end !== "";
   }

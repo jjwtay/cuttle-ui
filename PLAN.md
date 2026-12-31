@@ -102,8 +102,9 @@ Done when reviewers who know Material and Tailwind well accept the result as "ve
   - Input: slider with one or two handles, file field, calendar, date picker, time picker
 - The tab bar: the main pages of an app at the bottom of a phone, in every theme. [Its plan](plans/tab-bar.md) says what it does, and what it leaves to the page
 - The toolbar: tools at any side of a page, also as a skinny one. [Its plan](plans/bars.md) also has the extra small buttons and the skinny app bar
+- The color picker, with six designs, and the panel in it for a page. [Its plan](plans/color-picker.md) says how they work
 - The ribbon: tabs with groups of commands, that get smaller by themselves. [Its plan](plans/ribbon.md) also has the extra small fields
-- Only when someone asks: stepper, rating, carousel, floating action button, color picker, one-time code field, command palette
+- Only when someone asks: stepper, rating, carousel, floating action button, one-time code field, command palette
 - Not planned, because it is about making apps, and not about components: a guide or an example for apps on the home screen of a phone. Our components only keep working well in them
 - Not planned, because CSS or another component does it: grid, container, typography, transitions, aspect ratio, scroll area, and autocomplete, which is the searchable select of phase 2
 - Required framework themes:

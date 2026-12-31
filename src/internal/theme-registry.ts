@@ -67,6 +67,8 @@ export const COMPONENT_NAMES = [
   "date-shortcut",
   "time-picker",
   "date-time-picker",
+  "color-panel",
+  "color-picker",
   "player",
   "ribbon",
   "ribbon-tab",

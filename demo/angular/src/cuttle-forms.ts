@@ -52,7 +52,8 @@ abstract class CuttleControl implements ControlValueAccessor, Validator {
     "cuttle-toggle-group[ngModel],cuttle-toggle-group[formControl],cuttle-toggle-group[formControlName]," +
     "cuttle-date-picker[ngModel],cuttle-date-picker[formControl],cuttle-date-picker[formControlName]," +
     "cuttle-time-picker[ngModel],cuttle-time-picker[formControl],cuttle-time-picker[formControlName]," +
-    "cuttle-date-time-picker[ngModel],cuttle-date-time-picker[formControl],cuttle-date-time-picker[formControlName]",
+    "cuttle-date-time-picker[ngModel],cuttle-date-time-picker[formControl],cuttle-date-time-picker[formControlName]," +
+    "cuttle-color-picker[ngModel],cuttle-color-picker[formControl],cuttle-color-picker[formControlName]",
   host: { "(input)": "read()", "(change)": "read()", "(focusout)": "touched()" },
   providers: [
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => CuttleValue), multi: true },

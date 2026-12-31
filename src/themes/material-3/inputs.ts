@@ -2,6 +2,7 @@
 import { dateShortcutCss } from "../date-shortcut.js";
 import { ink, mix, space } from "../../internal/css.js";
 import { calendar as olderCalendar, slider as olderSlider } from "../material-2/inputs.js";
+import { colorPanelCss, colorPickerCss } from "../color.js";
 import { timeCss } from "../time.js";
 import { field } from "./forms.js";
 import { MENU, surface } from "./popups.js";
@@ -57,3 +58,7 @@ export const dateShortcut = dateShortcutCss({
   radius: "99px",
   padding: `${space(8)} ${space(16)}`,
 });
+/** For the color panel. */
+export const colorPanel = colorPanelCss({ swatch: "50%", shade: "8px", sample: "50%" });
+/** For the color picker. */
+export const colorPicker = `${picker} ${colorPickerCss} [part="popup"] { border-radius: 16px; }`;
