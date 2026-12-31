@@ -60,6 +60,7 @@ import type {
 } from "./ribbon.js";
 import type { CuttleSheet, SheetCloseReason } from "./sheet.js";
 import type { CuttleSkeleton } from "./skeleton.js";
+import type { CuttleSparkline } from "./sparkline.js";
 import type { CuttleSlider } from "./slider.js";
 import type { CuttleSwipe, CuttleSwipeAction, SwipeSelectDetail } from "./swipe.js";
 import type { CuttleSwitch } from "./switch.js";
@@ -348,6 +349,10 @@ declare module "react" {
         "large" | "active" | "disabled" | "description"
       >;
       "cuttle-skeleton": Props<CuttleSkeleton, "shape">;
+      "cuttle-sparkline": Props<
+        CuttleSparkline,
+        "shape" | "values" | "label" | "locale" | "format" | "labels"
+      >;
       "cuttle-slider": Props<
         CuttleSlider,
         | FormName

@@ -1427,6 +1427,35 @@ export const REFERENCE = {
     states: states("disabled, selected"),
     parts: parts("base, action, text, description, effects"),
   },
+  "cuttle-sparkline": {
+    attributes: {
+      shape: ["line, area, bars", "Default: line"],
+      values: [
+        "numbers",
+        "With a space between them, such as 3 5 8, and a - for a gap. As a property also a list, with null for a gap",
+      ],
+      label: ["text", "What the numbers are, for a screen reader"],
+      locale: LOCALE,
+    },
+    properties: {
+      format: [
+        "object or function",
+        "How the numbers are written: the options of Intl.NumberFormat, or a function that gets a number",
+      ],
+      labels: [
+        "object",
+        'The texts, for another language, such as { summary: "Fra {first} til {last}", empty: "Ingen" }',
+      ],
+      cell: ["object", "What a data grid gives it as the component of a cell"],
+    },
+    parts: parts("base", {
+      line: "The line",
+      area: "What is under the line, with the shape area",
+      bar: "The bars, with the shape bars",
+      "bar-last": "Also on the last bar",
+      dot: "The dot at the last value",
+    }),
+  },
   "cuttle-player": {
     attributes: {
       min: ["timestamp", "The first moment that there is data for, in milliseconds since 1970"],

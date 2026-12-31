@@ -7,6 +7,7 @@ import {
   LitElement as OriginalLitElement,
   nothing as litNothing,
   render as litRender,
+  svg as litSvg,
 } from "lit";
 import { live as litLive } from "lit/directives/live.js";
 
@@ -50,6 +51,10 @@ export const LitElement: typeof LitElementShape =
 /** Makes a template. */
 export const html: (strings: TemplateStringsArray, ...values: readonly unknown[]) => unknown =
   litHtml;
+
+/** Makes a template for a part of an `<svg>`. */
+export const svg: (strings: TemplateStringsArray, ...values: readonly unknown[]) => unknown =
+  litSvg;
 
 /** Renders in an element that a component manages by itself. */
 export const render: (template: unknown, container: HTMLElement) => void = (

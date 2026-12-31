@@ -70,6 +70,7 @@ export const COMPONENT_NAMES = [
   "color-panel",
   "color-picker",
   "player",
+  "sparkline",
   "ribbon",
   "ribbon-tab",
   "ribbon-group",

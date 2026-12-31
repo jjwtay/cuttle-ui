@@ -19,6 +19,7 @@ The [documentation](https://jjwtay.github.io/cuttle-ui/) has the guides, and the
 - **Feedback:** alert, toast, progress, skeleton
 - **Content:** accordion, avatar, badge, card, chip, divider, list, table
 - **Data:** data grid, player
+- **Charts:** sparkline
 
 ## Try it
 

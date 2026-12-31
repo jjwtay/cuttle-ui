@@ -1,5 +1,6 @@
 /** All components of the playground, in the order of the menu. Add a new one here. */
 import { button, buttonGroup } from "./examples/button.js";
+import { sparkline } from "./examples/charts.js";
 import { accordion, avatar, card, chip, divider, list, table } from "./examples/content.js";
 import { colorPanel, colorPicker } from "./examples/colors.js";
 import { dataGrid } from "./examples/data-grid.js";
@@ -36,6 +37,7 @@ export const CATEGORIES = [
   "Dates and times",
   "Colors",
   "Data",
+  "Charts",
   "Content",
   "Navigation",
   "Popups",
@@ -67,6 +69,7 @@ export const COMPONENTS = [
   list,
   tree,
   player,
+  sparkline,
   accordion,
   avatar,
   badge,

@@ -36,6 +36,7 @@ import "../src/swipe.js";
 import "../src/combobox.js";
 import "../src/select.js";
 import "../src/skeleton.js";
+import "../src/sparkline.js";
 import "../src/slider.js";
 import "../src/switch.js";
 import "../src/tab-bar.js";

@@ -67,6 +67,7 @@ import {
 } from "./ios/surfaces.js";
 import { derived, variables } from "./ios/style.js";
 import { touch } from "./ios/touch.js";
+import { sparkline } from "./ios/charts.js";
 import { vibrant } from "./vibrant.js";
 
 /** The theme for iOS 26, the design of Apple, with its glass. */
@@ -122,6 +123,7 @@ export const ios: StyleTheme = {
     "nav-item": navItem,
     "nav-group": navGroup,
     player,
+    sparkline,
     ribbon,
     "ribbon-tab": ribbonTab,
     "ribbon-group": ribbonGroup,

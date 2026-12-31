@@ -76,6 +76,10 @@ const MORE: Readonly<Record<string, readonly string[]>> = {
   "ribbon-group": [`<cuttle-ribbon-group label="A" more-label="B">C</cuttle-ribbon-group>`],
   "ribbon-item": [`<cuttle-ribbon-item aria-haspopup="menu">A</cuttle-ribbon-item>`],
   slider: [`<cuttle-slider value="1" end="4"></cuttle-slider>`],
+  sparkline: [
+    `<cuttle-sparkline shape="area" values="1 2"></cuttle-sparkline>`,
+    `<cuttle-sparkline shape="bars" values="1 2"></cuttle-sparkline>`,
+  ],
   tab: [`<cuttle-tabs><cuttle-tab value="a">A</cuttle-tab></cuttle-tabs>`],
   toggle: [
     `<cuttle-toggle-group value="a"><cuttle-toggle value="a">A</cuttle-toggle></cuttle-toggle-group>`,

@@ -67,6 +67,7 @@
     "./dist/select.js",
     "./dist/skeleton.js",
     "./dist/slider.js",
+    "./dist/sparkline.js",
     "./dist/switch.js",
     "./dist/tab-bar.js",
     "./dist/table.js",
@@ -118,6 +119,7 @@
     "./src/select.ts",
     "./src/skeleton.ts",
     "./src/slider.ts",
+    "./src/sparkline.ts",
     "./src/switch.ts",
     "./src/tab-bar.ts",
     "./src/table.ts",
@@ -288,6 +290,10 @@
     "./slider.js": {
       "types": "./dist/slider.d.ts",
       "import": "./dist/slider.js"
+    },
+    "./sparkline.js": {
+      "types": "./dist/sparkline.d.ts",
+      "import": "./dist/sparkline.js"
     },
     "./switch.js": {
       "types": "./dist/switch.d.ts",

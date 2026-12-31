@@ -77,6 +77,7 @@ import {
 } from "./fluent/surfaces.js";
 import { derived, variables } from "./fluent/style.js";
 import { touch } from "./fluent/touch.js";
+import { sparkline } from "./fluent/charts.js";
 import { vibrant } from "./vibrant.js";
 
 /** The theme for Fluent 2, the design of Microsoft. */
@@ -132,6 +133,7 @@ export const fluent: StyleTheme = {
     "nav-item": navItem,
     "nav-group": navGroup,
     player,
+    sparkline,
     ribbon,
     "ribbon-tab": ribbonTab,
     "ribbon-group": ribbonGroup,

@@ -14,10 +14,10 @@ const THEMES = {
   ios: async () => (await import("cuttle-ui/themes/ios.js")).ios,
 };
 const COLORS = ["light", "dark", "vibrant"];
-const ITEMS = ["sparkline", "meter", "chart", "donut", "colors"];
+const ITEMS = ["meter", "chart", "donut", "colors"];
 /** What an app has to add for a widget. The others need nothing. */
 const NEEDS = { chart: ["d3-shape", "d3-path", "d3-array"], donut: ["d3-shape", "d3-path"] };
-const COMPONENTS = "badge card data-grid player select slider table toggle-group";
+const COMPONENTS = "badge player select slider table toggle-group";
 
 const query = new URLSearchParams(location.search);
 const root = document.documentElement;
