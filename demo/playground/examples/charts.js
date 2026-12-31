@@ -56,17 +56,20 @@ export const sparkline = {
     },
     {
       title: "In a data grid",
-      text: "It is ready to be the component of a cell. The value in the data is the list of numbers.",
+      text: "It is ready to be the component of a cell. Import it, because the grid does not. The value in the data is the list of numbers.",
+      wide: true,
       code: `<cuttle-data-grid label="Orders of each city" borders="rows" style="height: 240px"></cuttle-data-grid>
 
 <script type="module">
+  import "cuttle-ui/sparkline.js";
+
   const grid = document.querySelector("cuttle-data-grid");
   grid.cellWidgets = { trend: "cuttle-sparkline" };
   grid.uiSchema = {
     id: { hide: true },
     city: { title: "City", rowHeader: true, width: 140 },
     trend: { title: "Last weeks", cell: "trend", width: 140, sort: false, filter: false },
-    orders: { title: "Orders now", width: 140 },
+    orders: { title: "Orders now", width: 180 },
   };
   grid.rows = [
     { id: 1, city: "Bergen", trend: [60, 74, 69, 88, 97, 120], orders: 120 },

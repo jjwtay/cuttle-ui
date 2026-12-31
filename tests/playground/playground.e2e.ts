@@ -580,6 +580,18 @@ const codeIn = (): string[] =>
     return lost.join();
   });
 
+/** The web components that a grid on a page waits for. It shows a text instead, and no error. */
+const missingIn = (): unknown[] =>
+  [...document.querySelectorAll("cuttle-data-grid")]
+    .flatMap((grid) =>
+      ["cellWidgets", "headerWidgets", "filterMenus", "toolbarWidgets"].flatMap((name) => {
+        const widgets: unknown = Reflect.get(grid, name);
+        const tags: unknown[] = widgets instanceof Object ? Object.values(widgets) : [];
+        return tags;
+      }),
+    )
+    .filter((tag) => typeof tag === "string" && !customElements.get(tag));
+
 describe("every example of every component", () => {
   it.concurrent.for(BROWSERS)(
     "shows without an error in the playground in %s",
@@ -601,6 +613,14 @@ describe("every example of every component", () => {
             .poll(() => article.locator("iframe.loading").count(), { timeout: 5000 })
             .toBe(0);
           expect(await article.locator(".error:not([hidden])").allTextContents()).toEqual([]);
+          await expect
+            .poll(async () => {
+              const missing = await Promise.all(
+                page.frames().map((one) => one.evaluate(missingIn)),
+              );
+              return missing.flat();
+            })
+            .toEqual([]);
           if ((await links.nth(index).textContent())?.trim() !== "Data grid") continue;
           // The settings of the columns can be saved, so there is no code in them.
           const settings = await Promise.all(page.frames().map((frame) => frame.evaluate(codeIn)));

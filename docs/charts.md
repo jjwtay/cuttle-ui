@@ -20,9 +20,11 @@ Charts for what most apps show: where a number is going, how full something is, 
 - **`values` can also be a property,** with a list of numbers. `null` leaves a gap.
 - **Always give it a `label`.** A screen reader gets that, with the first, the last, the lowest and the highest value.
 
-In a [data grid](./data-grid.md) it can be a cell, without any code. The value in the data is the list of numbers:
+In a [data grid](./data-grid.md) it can be a cell. Import it, because the grid does not. The value in the data is the list of numbers:
 
 ```js
+import "cuttle-ui/sparkline.js";
+
 grid.cellWidgets = { trend: "cuttle-sparkline" };
 grid.uiSchema = { trend: { cell: "trend" } };
 grid.rows = [{ id: 1, city: "Bergen", trend: [60, 74, 69, 88, 97, 120] }];
