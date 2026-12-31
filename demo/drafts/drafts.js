@@ -14,9 +14,9 @@ const THEMES = {
   ios: async () => (await import("cuttle-ui/themes/ios.js")).ios,
 };
 const COLORS = ["light", "dark", "vibrant"];
-const ITEMS = ["chart", "donut", "colors"];
+const ITEMS = ["donut", "colors"];
 /** What an app has to add for a widget. The others need nothing. */
-const NEEDS = { chart: ["d3-shape", "d3-path", "d3-array"], donut: ["d3-shape", "d3-path"] };
+const NEEDS = { donut: ["d3-shape", "d3-path"] };
 const COMPONENTS = "badge player select table toggle-group";
 
 const query = new URLSearchParams(location.search);

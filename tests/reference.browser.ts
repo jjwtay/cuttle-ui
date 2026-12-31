@@ -11,6 +11,7 @@ import "../src/button-group.js";
 import "../src/calendar.js";
 import "../src/card.js";
 import "../src/carousel.js";
+import "../src/chart.js";
 import "../src/checkbox.js";
 import "../src/chip.js";
 import "../src/color-panel.js";

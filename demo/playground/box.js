@@ -4,6 +4,8 @@ import { Compartment } from "@codemirror/state";
 import { oneDark } from "@codemirror/theme-one-dark";
 import { basicSetup, EditorView } from "codemirror";
 
+import { FILES } from "./needs.js";
+
 const TYPING_MS = 250;
 const at = (path) => new URL(path, import.meta.url).href;
 const FONTS = [400, 500]
@@ -12,6 +14,12 @@ const FONTS = [400, 500]
     src: url("${at(`../../node_modules/@fontsource/roboto/files/roboto-latin-${weight}-normal.woff2`)}"); }`,
   )
   .join("\n");
+
+/** What every example can import. */
+const IMPORTS = {
+  "cuttle-ui/": at("../../dist/"),
+  ...Object.fromEntries(Object.entries(FILES).map(([name, path]) => [name, at(`../../${path}`)])),
+};
 
 /** The page in the frame. The code comes from the reader, so the frame has no access to this page. */
 const page = (code, look) => `<!doctype html>
@@ -30,7 +38,7 @@ const page = (code, look) => `<!doctype html>
   addEventListener("error", (event) => fail(event.message));
   addEventListener("unhandledrejection", (event) => fail(event.reason));
 </script>
-<script type="importmap">${JSON.stringify({ imports: { "cuttle-ui/": at("../../dist/") } })}</script>
+<script type="importmap">${JSON.stringify({ imports: IMPORTS })}</script>
 <script type="module" src="${at("./frame.js")}"></script>
 </head>
 <body>

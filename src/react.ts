@@ -15,6 +15,7 @@ import type { CuttleButtonGroup } from "./button-group.js";
 import type { CuttleCalendar } from "./calendar.js";
 import type { CuttleCard } from "./card.js";
 import type { CuttleCarousel, CuttleCarouselItem } from "./carousel.js";
+import type { ChartClickDetail, CuttleChart } from "./chart.js";
 import type { CuttleCheckbox } from "./checkbox.js";
 import type { CuttleChip } from "./chip.js";
 import type { CuttleColorPanel } from "./color-panel.js";
@@ -127,6 +128,9 @@ interface RibbonGroupEvents extends OpenEvents {
 interface TreeEvents extends Closing<TreeToggleDetail> {
   "oncuttle-open": (event: CustomEvent<TreeToggleDetail>) => void;
   "oncuttle-load": (event: CustomEvent<TreeLoadDetail>) => void;
+}
+interface ChartEvents {
+  "oncuttle-click": (event: CustomEvent<ChartClickDetail>) => void;
 }
 interface GridEvents {
   "oncuttle-click": (event: CustomEvent<GridClickDetail>) => void;
@@ -350,6 +354,32 @@ declare module "react" {
         "large" | "active" | "disabled" | "description"
       >;
       "cuttle-skeleton": Props<CuttleSkeleton, "shape">;
+      "cuttle-chart": Props<
+        CuttleChart,
+        | "label"
+        | "shape"
+        | "x"
+        | "xType"
+        | "xLabel"
+        | "stacked"
+        | "horizontal"
+        | "smooth"
+        | "names"
+        | "patterns"
+        | "table"
+        | "locale"
+        | "timeZone"
+        | "rows"
+        | "series"
+        | "targets"
+        | "hiddenSeries"
+        | "format"
+        | "xFormat"
+        | "from"
+        | "time"
+        | "labels",
+        ChartEvents
+      >;
       "cuttle-meter": Props<
         CuttleMeter,
         | "label"

@@ -61,6 +61,87 @@ meter.segments = [
 ];
 ```
 
+## A chart
+
+`<cuttle-chart>` shows lines, areas, bars and dots, also together. **It needs two more packages, for the math of its lines and axes:**
+
+| Widget           | Install                         |
+| ---------------- | ------------------------------- |
+| `<cuttle-chart>` | `npm install d3-shape d3-array` |
+
+In a page without a build step, also add them to the import map. `d3-path` comes with `d3-shape`. These files are in `d3-shape` 3.2.1 and `d3-array` 3.2.5, and newer:
+
+```html
+<script type="importmap">
+  {
+    "imports": {
+      "cuttle-ui/": "/node_modules/cuttle-ui/dist/",
+      "d3-shape": "/node_modules/d3-shape/dist/d3-shape.mjs",
+      "d3-path": "/node_modules/d3-path/dist/d3-path.mjs",
+      "d3-array": "/node_modules/d3-array/dist/d3-array.mjs"
+    }
+  }
+</script>
+```
+
+Then give it rows with the same keys, as from a database:
+
+```html
+<cuttle-chart label="Sales in each month"></cuttle-chart>
+
+<script type="module">
+  import "cuttle-ui/chart.js";
+
+  const chart = document.querySelector("cuttle-chart");
+  chart.format = { style: "currency", currency: "EUR", maximumFractionDigits: 0 };
+  chart.rows = [
+    { month: "Jan", web: 24000, shop: 36000 },
+    { month: "Feb", web: 27000, shop: 34000 },
+    { month: "Mar", web: 26000, shop: 35000 },
+  ];
+</script>
+```
+
+- **`x`** is the key of what the rows are about. Default: the first one.
+- **`series`** says which keys to show, in which order: `{ key, label, shape, color }`. Default: every key with numbers.
+- **`shape`** is `line`, `area`, `bars` or `dots`. A series can have one of its own, such as a line over bars.
+- **`stacked`** puts bars or areas on each other, and **`horizontal`** lets bars lie down, for long names.
+- **`targets`** are lines across the chart: `[{ value: 45000, label: "Goal" }]`.
+- **Set another list to change the data.** What you change inside a list does not show.
+
+**What goes from left to right** is a group by default, such as a month, and all have the same room. Numbers and times get a real axis, where a gap in the data is a gap in the chart:
+
+```html
+<cuttle-chart x="time" x-type="time" time-zone="Europe/Oslo"></cuttle-chart>
+```
+
+- **Times are numbers,** in milliseconds, as from `Date.now()`.
+- **`xFormat`** says how to write them: the options of `Intl.DateTimeFormat` or `Intl.NumberFormat`, or a function.
+- **A chart can have many rows:** a line of 100,000 takes less than a tenth of a second.
+
+**The reader** hides a series with a press on its name in the legend, and gets a table with every value from the button. Your page can follow both, and what is pressed:
+
+```js
+chart.addEventListener("change", () => save(chart.hiddenSeries));
+chart.addEventListener("cuttle-click", ({ detail }) => open(detail.row, detail.key));
+```
+
+### With the player
+
+A chart of times can follow the [player](./player.md). What is later shows faintly, and the legend has the values of now:
+
+```js
+player.addEventListener("cuttle-time", ({ detail }) => {
+  chart.from = detail.from;
+  chart.time = detail.time;
+});
+```
+
+### Not in it
+
+- **Two scales for the values.** Where the lines cross then means nothing. Use two charts, one under the other.
+- **More than eight series.** The ninth has the first color again. Put small ones together, or use more charts.
+
 ## How numbers are written
 
 They follow the language of the page, or `locale`. For a currency or a unit, give `format` the options of [`Intl.NumberFormat`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat), or a function:

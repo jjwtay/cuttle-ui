@@ -5,6 +5,7 @@ import { describe, it } from "vitest";
 
 import { useBrowser } from "./browser.ts";
 import { PLAYER, RIBBON, TAB_BAR } from "./examples/bars.ts";
+import { CHARTS } from "./examples/charts.ts";
 import { CONTENT, CONTROLS, EVERYTHING, TOUCH } from "./examples/components.ts";
 import {
   COLOR_VIEWS,
@@ -40,6 +41,7 @@ const PAGES: Readonly<Record<string, string>> = {
   "a tab bar": TAB_BAR,
   ribbons: RIBBON,
   players: PLAYER,
+  charts: CHARTS,
   "what is going on in something else": WAITING,
   "a menu": MENU,
   "a menu from the bottom": MENU_BELOW,

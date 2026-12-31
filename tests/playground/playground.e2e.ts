@@ -153,6 +153,17 @@ describe.concurrent.each(BROWSERS)("the playground in %s", (_, type) => {
     await page.close();
   });
 
+  it("marks what needs another package, and says what to install", async ({ expect }) => {
+    const { page } = await open("?component=chart");
+    const marked = page.locator("#components cuttle-nav-item", { hasText: "Needs d3" });
+    expect((await marked.allInnerTexts())[0]).toContain("Chart");
+    await page.locator("h2:visible", { hasText: "Needs d3" }).waitFor();
+    const box = await page.locator(".needs:visible").innerText();
+    expect(box).toContain("npm install d3-shape d3-array");
+    expect(box).toContain('"d3-path": "/node_modules/d3-path/dist/d3-path.mjs"');
+    await page.close();
+  });
+
   it("finds a component by a part of its name, or by its group", async ({ expect }) => {
     const { page } = await open();
     const menu = page.locator("#components");
@@ -581,7 +592,7 @@ describe("every example of every component", () => {
         while ((await closed.count()) > 0) await closed.first().click();
         const links = page.locator("#components").getByRole("link");
         const count = await links.count();
-        expect(count).toBe(51);
+        expect(count).toBe(54);
         for (let index = 0; index < count; index++) {
           await links.nth(index).click();
           const article = page.locator("article:not([hidden])");

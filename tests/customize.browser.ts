@@ -156,6 +156,35 @@ const collect = async (name: string): Promise<Record<"parts" | "slots" | "states
       look(element);
       element.remove();
     }
+    if (name === "chart") {
+      // Rows are not an attribute. This looks at everything that a chart can draw.
+      const rows = [
+        { at: 1, a: 1, b: 2, c: 3 },
+        { at: 2, a: 2, b: 3, c: 1 },
+      ];
+      const series = ["a", "b"].map((key) => ({ key }));
+      const settings = [
+        { rows, table: false, targets: [{ value: 2, label: "A" }], x: "at" },
+        { series, shape: "line", names: "lines" },
+        { shape: "area", names: "legend" },
+        { shape: "dots" },
+        { shape: "bars" },
+        { shape: "line", time: 1.5 },
+        { table: true },
+      ];
+      for (const one of settings) {
+        Object.assign(element, one);
+        await rendered(element);
+        if (!Reflect.get(element, "table"))
+          await vi.waitFor(() => inside(element, '[part="plot"]'));
+        element.focus();
+        element.shadowRoot
+          ?.querySelector('[part="plot"]')
+          ?.dispatchEvent(new KeyboardEvent("keydown", { key: "End", cancelable: true }));
+        await rendered(element);
+        look(element);
+      }
+    }
     if (name === "meter") {
       Object.assign(element, { value: 80, limits: [{ from: 50, label: "A" }] });
       await rendered(element);

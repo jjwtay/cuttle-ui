@@ -18,3 +18,40 @@ export const sparklineCss = ({ line, area }: { line: number; area: number }): st
 export const meterCss = (radius: string): string => `
   [part="base"] { --_radius: ${radius}; --_cap: ${radius === "0" ? "butt" : "round"}; }
 `;
+
+/** What a theme can change about a chart. */
+interface ChartLook {
+  /** The corners of bars, in pixels. */
+  readonly bars: number;
+  /** The line at zero. Default: as the grid. */
+  readonly axis?: string;
+  /** The corners of the box with the values. Default: those of a control. */
+  readonly tip?: string;
+  /** A dark box with light text, as the tooltip of the framework. */
+  readonly isTipDark?: boolean;
+  /** Has the values at the end instead of at the start. */
+  readonly isAtEnd?: boolean;
+}
+
+/** For the chart. */
+export const chartCss = ({ bars, axis, tip, isTipDark, isAtEnd }: ChartLook): string => `
+  [part="base"] {
+    --_bar-radius: ${bars};
+    --_values-at: ${isAtEnd ? "end" : "start"};
+    ${axis ? `--_axis: ${axis};` : ""}
+    ${tip ? `--_tip-radius: ${tip};` : ""}
+    ${
+      isTipDark
+        ? `--_tip: ${mix("var(--cuttle-color-on-surface)", "92%", SURFACE)};
+    --_tip-ink: ${SURFACE};
+    --_tip-border: transparent;`
+        : ""
+    }
+  }
+  ${
+    // On a dark box, the color of a series needs its own surface behind it.
+    isTipDark
+      ? `[part="tip"] [part="mark"] { padding: 1px; border-radius: 2px; background-color: ${SURFACE}; }`
+      : ""
+  }
+`;

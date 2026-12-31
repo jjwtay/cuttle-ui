@@ -52,6 +52,8 @@ export interface TickOptions {
   /** About how many there is room for. */
   readonly most: number;
   readonly zone: string;
+  /** Whether a time at one of the ends counts too. */
+  readonly withEnds?: boolean;
 }
 /** Round times, and how far they are from each other. */
 export interface Ticks {
@@ -59,16 +61,17 @@ export interface Ticks {
   readonly step: number;
 }
 
-/** Round times between two others, in the time zone, and not at the ends. */
-export const ticksOf = ({ min, max, most, zone }: TickOptions): Ticks => {
+/** Round times between two others, in the time zone. */
+export const ticksOf = ({ min, max, most, zone, withEnds }: TickOptions): Ticks => {
   const step = roundStep((max - min) / Math.max(1, most));
   const times: number[] = [];
   if (!(max > min)) return { times, step };
-  for (const clock of roundClocks(clockAt(min, zone), step)) {
+  const [from, to] = withEnds ? [min - 1, max + 1] : [min, max];
+  for (const clock of roundClocks(clockAt(from, zone), step)) {
     const time = timeAtClock(clock, zone);
     // Also stops when it is no time.
-    if (!(time < max)) break;
-    if (time > (times.at(-1) ?? min)) times.push(time);
+    if (!(time < to)) break;
+    if (time > (times.at(-1) ?? from)) times.push(time);
   }
   return { times, step };
 };

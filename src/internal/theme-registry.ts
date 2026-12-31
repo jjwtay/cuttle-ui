@@ -72,6 +72,7 @@ export const COMPONENT_NAMES = [
   "player",
   "sparkline",
   "meter",
+  "chart",
   "ribbon",
   "ribbon-tab",
   "ribbon-group",

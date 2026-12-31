@@ -1,4 +1,5 @@
 /** Calculates the drawing of a sparkline, in a square of 100 by 100 that is stretched later. */
+import { rangeOf } from "../chart/numbers.js";
 import { roundLine } from "../chart/round-line.js";
 import type { Point } from "../chart/round-line.js";
 
@@ -41,7 +42,7 @@ export const drawingOf = (
   if (known.length === 0) return undefined;
   const isBars = shape === "bars";
   const all = isBars ? [0, ...known] : known;
-  const [low, high] = [Math.min(...all), Math.max(...all)];
+  const [low, high] = rangeOf(all);
   const edge = isBars ? 0 : EDGE;
   const y = (value: number): number =>
     high === low

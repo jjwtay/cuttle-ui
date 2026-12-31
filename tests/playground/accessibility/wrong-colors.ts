@@ -15,8 +15,8 @@ export const wrongColors = (place: Place | null): string[] => {
     "Canvas CanvasText LinkText VisitedText ActiveText GrayText Highlight HighlightText ButtonFace ButtonText ButtonBorder Field FieldText Mark MarkText";
   /** Shows a color that a reader can choose, so that color is what it is about. */
   const SHOWS_A_COLOR = /^(?:area|knob|rail|sample|swatch|wheel)\b/;
-  /** For a color that cannot be seen. */
-  const CLEAR = /[,/] 0\)$/;
+  /** For a color that cannot be seen. Black ends with a 0 too. */
+  const CLEAR = /^rgba\(.*, 0\)$|\/ 0\)$/;
   const sample = document.createElement("i");
   sample.style.setProperty("forced-color-adjust", "none");
   document.body.append(sample);
@@ -90,9 +90,10 @@ export const wrongColors = (place: Place | null): string[] => {
         found.push(`${name}: ${what} ${value}`);
     };
     if (isDrawing) {
-      has("fill", fill);
-      has("stroke", stroke);
-      const drawn = [stroke, fill].filter((paint) => paint !== "none" && !CLEAR.test(paint));
+      // A pattern lies over a shape that has a color, and is looked at by itself.
+      const paints = [stroke, fill].filter((paint) => !paint.startsWith("url("));
+      for (const paint of paints) has("drawn", paint);
+      const drawn = paints.filter((paint) => paint !== "none" && !CLEAR.test(paint));
       if (drawn.length > 0 && drawn.every((paint) => contrast(paint, behind(one)) < 3))
         found.push(`${name}: drawn with ${drawn.join(" and ")} on ${behind(one)}`);
       return found;

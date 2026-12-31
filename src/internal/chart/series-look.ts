@@ -13,7 +13,8 @@ const PATTERNS = [
   "",
   "M-2 2L2 -2M0 8L8 0M6 10L10 6",
   "M-2 6L2 10M0 0L8 8M6 -2L10 2",
-  "M4 0V8",
+  // Two, so that a narrow bar has more than one.
+  "M2 0V8M6 0V8",
   "M0 4H8",
   "M4 0V8M0 4H8",
   "M0 8L8 0M0 0L8 8",
@@ -32,6 +33,18 @@ export const patternDefs: unknown = svg`<svg class="defs" width="0" height="0" a
 
 /** What to fill the shape with that lies over the one in the color of a series. */
 export const patternOf = (at: number): string => `url(#pattern-${at % COLORS})`;
+
+/** How the line of a series is broken, when patterns show. The first one is whole. */
+const DASHES = ["none", "7 5", "2 5", "12 4 2 4", "1 4", "16 5", "7 3 2 3 2 3", "4 3"] as const;
+
+/** What the CSS needs to draw a series. */
+export const lookOf = ({
+  at,
+  color,
+}: {
+  readonly at: number;
+  readonly color?: string | undefined;
+}): string => `--_series: ${colorOf(at, color)}; --_dash: ${DASHES[at % COLORS]}`;
 
 /**
  * Patterns show when the app wants them, with `data-patterns` on `base`, and always in high

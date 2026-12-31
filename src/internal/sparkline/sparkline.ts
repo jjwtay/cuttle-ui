@@ -1,5 +1,5 @@
 /** The sparkline: where a number is going, in the size of a word. */
-import { valuesFrom, writerOf } from "../chart/numbers.js";
+import { rangeOf, valuesFrom, writerOf } from "../chart/numbers.js";
 import type { ChartFormat, ChartValues } from "../chart/numbers.js";
 import type { CellInfo } from "../data-grid/widgets.js";
 import { CuttleElement } from "../element.js";
@@ -99,11 +99,12 @@ export class CuttleSparkline extends CuttleElement {
   #nameOf(values: readonly number[]): string {
     const texts = { ...LABELS, ...this.labels };
     const write = writerOf(this.format, this.cell?.language ?? languageOf(this, this.locale));
+    const [low, high] = rangeOf(values);
     const numbers: Readonly<Record<string, number | undefined>> = {
       first: values[0],
       last: values.at(-1),
-      low: Math.min(...values),
-      high: Math.max(...values),
+      low,
+      high,
     };
     const summary =
       values.length === 0

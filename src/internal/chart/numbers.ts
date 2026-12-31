@@ -26,3 +26,13 @@ export const writerOf = (
   const numbers = new Intl.NumberFormat(language, format);
   return (value) => numbers.format(value);
 };
+
+/** The lowest and the highest number. Without any, both are `NaN`. There can be a million of them. */
+export const rangeOf = (values: Iterable<number>): readonly [low: number, high: number] => {
+  let [low, high] = [Number.NaN, Number.NaN];
+  for (const value of values) {
+    if (!(value >= low)) low = Number.isNaN(value) ? low : value;
+    if (!(value <= high)) high = Number.isNaN(value) ? high : value;
+  }
+  return [low, high];
+};

@@ -1,7 +1,7 @@
 /** The calculations that the charts share, without a browser. */
 import { describe, expect, expectTypeOf, it } from "vitest";
 
-import { valuesFrom, writerOf } from "../src/internal/chart/numbers.js";
+import { rangeOf, valuesFrom, writerOf } from "../src/internal/chart/numbers.js";
 import { roundLine } from "../src/internal/chart/round-line.js";
 import type { ChartFormat, ChartValues, CuttleSparkline } from "../src/sparkline.js";
 
@@ -23,6 +23,12 @@ describe("the values of a chart", () => {
       2,
     ]);
     expect(valuesFrom("1 - 2")).toEqual([1, undefined, 2]);
+  });
+
+  it("have a lowest and a highest one, also when there are very many", () => {
+    expect(rangeOf([3, Number.NaN, -2, 8])).toEqual([-2, 8]);
+    expect(rangeOf([])).toEqual([Number.NaN, Number.NaN]);
+    expect(rangeOf(Float64Array.from({ length: 500_000 }, (_, at) => at))).toEqual([0, 499_999]);
   });
 
   it("are written in a language, and as the app wants", () => {

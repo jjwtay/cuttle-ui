@@ -73,6 +73,7 @@ const PRESSED: Readonly<Partial<Record<ComponentName, string>>> = {
   drawer: '[part="close"]:active',
   menu: '[part="back"]:active, [part="cancel"]:active',
   "swipe-action": '[part="base"]:enabled:active',
+  chart: '[part="legend-item"]:active',
   refresh: '[part="button"]:active',
   sheet: '[part="close"]:active',
   carousel: '[part~="arrow"]:enabled:active, [part~="dot"]:active',

@@ -19,7 +19,7 @@ The [documentation](https://jjwtay.github.io/cuttle-ui/) has the guides, and the
 - **Feedback:** alert, toast, progress, skeleton
 - **Content:** accordion, avatar, badge, card, chip, divider, list, table
 - **Data:** data grid, player
-- **Charts:** sparkline, meter
+- **Charts:** sparkline, meter, chart
 
 ## Try it
 
@@ -62,6 +62,29 @@ In a page without a build step:
 - **Angular, Vue and Svelte:** see [Using Cuttle in Your App](https://jjwtay.github.io/cuttle-ui/frameworks).
 - **Fonts:** Material 2 and Material 3 use Roboto, which the page loads itself.
 
+### Widgets that need another package
+
+Only these need more than Cuttle, and everything else works without it. They are also marked in the playground:
+
+| Widget           | Install                         |
+| ---------------- | ------------------------------- |
+| `<cuttle-chart>` | `npm install d3-shape d3-array` |
+
+In a page without a build step, also add it to the import map. `d3-path` comes with `d3-shape`:
+
+```html
+<script type="importmap">
+  {
+    "imports": {
+      "cuttle-ui/": "/node_modules/cuttle-ui/dist/",
+      "d3-shape": "/node_modules/d3-shape/dist/d3-shape.mjs",
+      "d3-path": "/node_modules/d3-path/dist/d3-path.mjs",
+      "d3-array": "/node_modules/d3-array/dist/d3-array.mjs"
+    }
+  }
+</script>
+```
+
 ## Events
 
 **Regular events** work as on any HTML element: `click`, `focus`, `keydown` and so on. Controls with a value also send `input` and `change`, as an `<input>` does.
@@ -88,6 +111,7 @@ In a page without a build step:
 | `cuttle-reject`   | `<cuttle-file-field>`                                                                                                                                                                                                                                                                                                                                                | Dropped files are of another type, or too many. `detail.files` has them                                                                                                                                        |
 | `cuttle-search`   | `<cuttle-combobox>`                                                                                                                                                                                                                                                                                                                                                  | The reader has typed another text to search for, and has paused. `detail.text` has it. Empty when the reader stops searching                                                                                   |
 | `cuttle-click`    | `<cuttle-data-grid>`                                                                                                                                                                                                                                                                                                                                                 | The reader presses a cell or a header, also with Enter. `detail` has the `area`, the `row`, the `key`, the `value`, the `text` and the `event` of the browser. Can be stopped, and nothing is sorted or chosen |
+| `cuttle-click`    | `<cuttle-chart>`                                                                                                                                                                                                                                                                                                                                                     | The reader presses a row, also with Enter. `detail` has the `row`, and the `key` and the `value` when a series is there                                                                                        |
 | `cuttle-dblclick` | `<cuttle-data-grid>`                                                                                                                                                                                                                                                                                                                                                 | The same for a double click, after two of `cuttle-click`                                                                                                                                                       |
 | `cuttle-export`   | `<cuttle-data-grid>`                                                                                                                                                                                                                                                                                                                                                 | The reader exports the data. `detail` has the `format`, `headers`, `rows`, `columns` and `values`. Stop it to make the file yourself                                                                           |
 | `cuttle-filter`   | `<cuttle-data-grid>`                                                                                                                                                                                                                                                                                                                                                 | The reader filters. `detail.filters` has the filter of each key, such as `{ age: { $gte: 30 } }`. Can be stopped                                                                                               |

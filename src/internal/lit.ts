@@ -9,6 +9,7 @@ import {
   render as litRender,
   svg as litSvg,
 } from "lit";
+import { guard as litGuard } from "lit/directives/guard.js";
 import { live as litLive } from "lit/directives/live.js";
 
 /** How one reactive property behaves. */
@@ -69,3 +70,7 @@ export const nothing: unknown = litNothing;
 
 /** Sets a property when the element has another value, also when a reader changed it. */
 export const live: (value: unknown) => unknown = litLive;
+
+/** Only makes a template again when one of these values is another one. */
+export const guard = (values: readonly unknown[], template: () => unknown): unknown =>
+  litGuard([...values], template);

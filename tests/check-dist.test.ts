@@ -10,6 +10,7 @@ it("accepts files that a browser can load by itself", () => {
 
 it("does not take a text for an import", () => {
   expect(problemsOf('fail("$from" must be a list"); fail("the from" must be a list")')).toEqual([]);
+  expect(problemsOf('new Set(["active","from","time"])')).toEqual([]);
 });
 
 it.each([

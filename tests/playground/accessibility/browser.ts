@@ -11,8 +11,15 @@ import { afterAll, beforeAll } from "vitest";
 import { serve } from "../../../scripts/serve.ts";
 import { THEMES } from "./looks.ts";
 
+/** Where the packages are that the charts need. */
+const FILES = Object.fromEntries(
+  ["d3-array", "d3-path", "d3-shape"].map((name) => [
+    name,
+    `/node_modules/${name}/dist/${name}.mjs`,
+  ]),
+);
 const MODULES =
-  "accordion alert app-bar avatar badge breadcrumb button button-group calendar card carousel checkbox chip color-panel color-picker combobox data-grid date-picker date-range-picker date-time-picker dialog divider drawer file-field list menu meter nav pagination player popover progress radio-group refresh ribbon select sheet skeleton slider sparkline swipe switch tab-bar table tabs text-field textarea time-picker toast toggle-group toolbar tooltip tree";
+  "accordion alert app-bar avatar badge breadcrumb button button-group calendar card carousel chart checkbox chip color-panel color-picker combobox data-grid date-picker date-range-picker date-time-picker dialog divider drawer file-field list menu meter nav pagination player popover progress radio-group refresh ribbon select sheet skeleton slider sparkline swipe switch tab-bar table tabs text-field textarea time-picker toast toggle-group toolbar tooltip tree";
 
 export interface Look {
   readonly theme: string;
@@ -47,7 +54,7 @@ export const useBrowser = (): Show => {
     const name = THEMES[theme];
     const body = `<!doctype html><html lang="en" data-cuttle-color="${color}"><title>Test</title>
       <style>body { background: var(--cuttle-color-surface); color: var(--cuttle-color-on-surface); }</style>
-      <script type="importmap">{ "imports": { "cuttle-ui/": "/dist/" } }</script>
+      <script type="importmap">${JSON.stringify({ imports: { "cuttle-ui/": "/dist/", ...FILES } })}</script>
       <script type="module">
         import { setStyleTheme } from "cuttle-ui/theme.js";
         import { ${name} } from "cuttle-ui/themes/${theme}.js";

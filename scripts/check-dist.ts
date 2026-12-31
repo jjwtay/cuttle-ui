@@ -3,15 +3,19 @@ import { existsSync, globSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import process from "node:process";
 
-/** The types for React need the types of React. No code does. */
-const ALLOWED: Readonly<Record<string, readonly string[]>> = { "dist/react.d.ts": ["react"] };
+/** The types for React need the types of React. No code does. Who uses a chart installs d3. */
+const ALLOWED: Readonly<Record<string, readonly string[]>> = {
+  "dist/react.d.ts": ["react"],
+  "dist/internal/d3-array.js": ["d3-array"],
+  "dist/internal/d3-shape.js": ["d3-shape"],
+};
 
 /** What is wrong with a published file: imports that a browser cannot find, or Node.js globals. */
 export function problemsOf(text: string, allowed: readonly string[] = []): readonly string[] {
   // Without white space, which a name never has, but an error text such as `from" must be` does.
-  const specifiers = [...text.matchAll(/\b(?:from|import)\s*\(?\s*["']([^"'\s]+)["']/g)].map(
-    (match) => match[1] ?? "",
-  );
+  const specifiers = [
+    ...text.matchAll(/(?<!["'])\b(?:from|import)\s*\(?\s*["']([^"'\s]+)["']/g),
+  ].map((match) => match[1] ?? "");
   return [
     ...specifiers
       .filter((specifier) => !/^\.{1,2}\/.*\.js$/.test(specifier) && !allowed.includes(specifier))
