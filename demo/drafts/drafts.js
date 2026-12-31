@@ -3,6 +3,7 @@
  * exists. `?item=meter` shows one of them, and `theme` and `color` are in the address too.
  */
 import { setStyleTheme } from "cuttle-ui/theme.js";
+import { make } from "./tools.js";
 
 const THEMES = {
   "material-2": async () => (await import("cuttle-ui/themes/material-2.js")).material2,
@@ -14,7 +15,9 @@ const THEMES = {
 };
 const COLORS = ["light", "dark", "vibrant"];
 const ITEMS = ["sparkline", "meter", "chart", "donut", "colors"];
-const COMPONENTS = "card data-grid player select slider table toggle-group";
+/** What an app has to add for a widget. The others need nothing. */
+const NEEDS = { chart: ["d3-shape", "d3-path", "d3-array"], donut: ["d3-shape", "d3-path"] };
+const COMPONENTS = "badge card data-grid player select slider table toggle-group";
 
 const query = new URLSearchParams(location.search);
 const root = document.documentElement;
@@ -49,7 +52,27 @@ for (const control of [theme, color])
     void show(theme.value, color.value);
   });
 
+/** The mark in the menu, and at the top what to do. */
+const mark = () => make(`<cuttle-badge variant="outline" intent="warning">Needs d3</cuttle-badge>`);
+for (const [at, link] of links.entries()) if (NEEDS[ITEMS[at]]) link.append(" ", mark());
 const section = document.getElementById(item);
+const needs = NEEDS[item];
+if (needs) {
+  section.querySelector("h1").append(" ", mark());
+  // d3-path comes with d3-shape, so it is only in the import map.
+  const packages = needs.filter((name) => name !== "d3-path").join(" ");
+  const lines = needs.map((name) => `  "${name}": "/node_modules/${name}/dist/${name}.mjs"`);
+  const box = make(`<div class="needs">
+    <p><strong>This widget needs another package.</strong> Install it:</p>
+    <pre></pre>
+    <p>Without a build step, also add this to the "imports" of your import map:</p>
+    <pre></pre>
+  </div>`);
+  const [install, map] = box.querySelectorAll("pre");
+  install.textContent = `npm install ${packages}`;
+  map.textContent = lines.join(",\n");
+  section.querySelector("p").after(box);
+}
 section.hidden = false;
 const { draw } = await import(`./${item}.js`);
 draw(section.querySelector(".stage"), section.querySelector(".options"));

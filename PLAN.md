@@ -22,6 +22,9 @@ Build our own web component library, rather than forcing one existing framework 
 - **TypeScript**, compiled to standard JavaScript.
 - **No decorators.** Declare reactive properties with Lit's `static properties`. The decorators proposal moved back to TC39 stage 2.7 in May 2026 and no browser engine ships it. Guard against class fields overwriting reactive properties (a missing `declare`) with a compiler setting, lint rule or test.
 - **Lit is the only default runtime dependency.** Anything else needs a specific justification, such as a rich text engine for the WYSIWYG editor. The data grid uses mingo, for filters that mean the same as on a server. It is bundled as Lit is, and only loaded with the grid.
+- **What only a few widgets need is an optional dependency.** Charts use d3-shape and d3-array, for the math of their lines, stacks and arcs. They are optional peer dependencies and not bundled. Who uses such a widget installs them, and without a build step also adds them to the import map. Every other widget works without them.
+  - **Each widget that needs one is clearly marked,** with what to install and what to add to the import map: in the menu and at the top of its page in the playground, in its guide, in the table of `README.md` and in its TSDoc. A test compares the marks with what the published files import.
+  - A widget only gets such a dependency when it saves much work. The sparkline and the meter do without.
 - **One package, not a monorepo.** Everything ships in `cuttle-ui`, with a separate import path for each component. The widget platform is a separate library.
 - **Import maps are the baseline.** We target modern browsers that support import maps, and the library must work from plain static files with an import map and no build step. Bundling it into an app is equally supported and must work out of the box.
   - Published as standard ECMAScript modules only, with no CommonJS or UMD versions.
@@ -162,7 +165,8 @@ Each widget is its own feature, starting from a written plan and reference image
    2. A field for a date and a time together, `<cuttle-date-time-picker>`. It is built. See [the plan](plans/date-time-picker.md). It shares six designs to choose a time from with the time picker. See [their plan](plans/time-views.md)
    3. A player, that goes through a period of data, `<cuttle-player>`. It is built. Live data comes later. See [the plan](plans/player.md)
    4. A ribbon, that takes the place of the app bar, `<cuttle-ribbon>`. It is built. See [the plan](plans/ribbon.md)
-5. WYSIWYG editor, last
+5. Charts: a sparkline, a meter, a chart with lines, areas, bars and dots, and a donut. They wait for a review of their drafts, in `demo/drafts/`. The theme contract gets eight colors for series, `--cuttle-color-series-1` to `-8`, with a test for color blindness
+6. WYSIWYG editor, last
 
 ### 3. Widget platform (separate library)
 

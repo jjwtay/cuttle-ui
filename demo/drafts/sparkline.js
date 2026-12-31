@@ -1,9 +1,32 @@
 /** Draws sparklines in the three places where they are used: a card, a text and a data grid. */
-import { extent } from "d3-array";
-import { area, curveMonotoneX, line } from "d3-shape";
 import { chance, choice, euro, make, whole } from "./tools.js";
 
 const SVG = "http://www.w3.org/2000/svg";
+
+/**
+ * A round line through points that are equally far apart. It never goes higher or lower than the
+ * points themselves. Our own, so that a sparkline needs no other package.
+ */
+const roundLine = (points) => {
+  const steps = points.slice(1).map(([, y], at) => y - points[at][1]);
+  const inner = steps.slice(1).map((step, at) => {
+    const before = steps[at];
+    if (before * step <= 0) return 0;
+    const least = Math.min(Math.abs(before), Math.abs(step), Math.abs(before + step) / 4);
+    return 2 * Math.sign(step) * least;
+  });
+  const slopes = [
+    inner.length ? (3 * steps[0] - inner[0]) / 2 : steps[0],
+    ...inner,
+    inner.length ? (3 * steps.at(-1) - inner.at(-1)) / 2 : steps.at(-1),
+  ];
+  const third = (points[1][0] - points[0][0]) / 3;
+  const curves = points.slice(1).map(([x, y], at) => {
+    const [x0, y0] = points[at];
+    return `C${x0 + third} ${y0 + slopes[at] / 3} ${x - third} ${y - slopes[at + 1] / 3} ${x} ${y}`;
+  });
+  return `M${points[0].join(" ")}${curves.join("")}`;
+};
 
 /** A sparkline as wide as its place. The dot is at the last value. */
 class DraftSparkline extends HTMLElement {
@@ -27,10 +50,10 @@ class DraftSparkline extends HTMLElement {
     const values = this.#values;
     if (values.length < 2) return;
     const isBars = this.#kind === "bars";
-    const [low, high] = isBars ? [Math.min(0, ...values), Math.max(...values)] : extent(values);
+    const low = Math.min(...values, ...(isBars ? [0] : []));
+    const high = Math.max(...values);
     // A little room, so that the line is not cut off.
     const y = (value) => 94 - (88 * (value - low)) / (high - low || 1);
-    const x = (_, at) => (100 * at) / (values.length - 1);
     const svg = document.createElementNS(SVG, "svg");
     svg.setAttribute("viewBox", "0 0 100 100");
     svg.setAttribute("preserveAspectRatio", "none");
@@ -47,9 +70,11 @@ class DraftSparkline extends HTMLElement {
       add("bars", values.slice(0, -1).map(bar).join(""));
       add("bars last", bar(values.at(-1), values.length - 1));
     } else {
-      const curve = curveMonotoneX;
-      if (this.#kind === "area") add("area", area(x, 100, y).curve(curve)(values));
-      add("line", line(x, y).curve(curve)(values));
+      const line = roundLine(
+        values.map((value, at) => [(100 * at) / (values.length - 1), y(value)]),
+      );
+      if (this.#kind === "area") add("area", `${line}V100H0Z`);
+      add("line", line);
     }
     this.replaceChildren(svg);
     if (!isBars) {

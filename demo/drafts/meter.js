@@ -1,5 +1,4 @@
 /** Draws meters: a value in a range, as a bar and as an arc, and a bar with parts. */
-import { arc } from "d3-shape";
 import { choice, colorOf, make, percent } from "./tools.js";
 
 /** From which share of the range something else is true. */
@@ -9,7 +8,9 @@ const LIMITS = [
   { from: 0.9, intent: "danger", text: "Full soon" },
 ];
 const TURN = (Math.PI * 2) / 3;
-const ring = arc().innerRadius(62).outerRadius(76).cornerRadius(7).startAngle(-TURN);
+/** The line of the arc. Its length counts as 100, so that a dash is as long as the value. */
+const [EDGE, DEEP] = [Math.sin(TURN) * 69, -Math.cos(TURN) * 69];
+const ARC = `d="M${-EDGE} ${DEEP}A69 69 0 1 1 ${EDGE} ${DEEP}" pathLength="100"`;
 
 /** A meter. `set` gives it another value. */
 const meter = (label, shape, max, unit) => {
@@ -18,7 +19,7 @@ const meter = (label, shape, max, unit) => {
     <div class="meter-head"><span>${label}</span><b class="meter-value"></b></div>
     ${
       shape === "arc"
-        ? `<svg viewBox="-80 -80 160 124" aria-hidden="true"><path class="track" d="${ring({ endAngle: TURN })}"/><path class="fill"/>${LIMITS.slice(
+        ? `<svg viewBox="-80 -80 160 124" aria-hidden="true"><path class="track" ${ARC}/><path class="fill" ${ARC}/>${LIMITS.slice(
             1,
           )
             .map(({ from }) => {
@@ -43,7 +44,7 @@ const meter = (label, shape, max, unit) => {
     element.querySelector(".meter-value").textContent =
       shape === "arc" ? percent(share) : `${value} of ${max} ${unit}`;
     element.querySelector(".meter-state").textContent = text;
-    if (shape === "arc") fill.setAttribute("d", ring({ endAngle: -TURN + 2 * TURN * share }));
+    if (shape === "arc") fill.setAttribute("stroke-dasharray", `${share * 100} 200`);
     else fill.style.width = `${share * 100}%`;
   };
   return { element, set };
