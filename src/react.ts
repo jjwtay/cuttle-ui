@@ -158,7 +158,16 @@ type PeriodName =
   | "lengthError";
 type MonthName = "previousLabel" | "nextLabel" | "yearLabel";
 type PickerName = FieldName | "value" | "min" | "max" | "locale" | "openLabel" | "formatError";
-type TimeName = "minuteStep" | "hourLabel" | "minuteLabel" | "halfLabel";
+type TimeName =
+  | "timeView"
+  | "minuteStep"
+  | "listStep"
+  | "hourLabel"
+  | "minuteLabel"
+  | "halfLabel"
+  | "timeLabel"
+  | "laterLabel"
+  | "earlierLabel";
 type ToggleName = FormName | "checked" | "value" | "size" | "intent";
 
 declare module "react" {
@@ -218,6 +227,7 @@ declare module "react" {
         | "seconds"
         | "secondStep"
         | "secondLabel"
+        | "dayLabel"
         | "nowLabel"
         | "doneLabel",
         OpenEvents

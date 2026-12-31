@@ -4,6 +4,7 @@ import { icon } from "../icon.js";
 import { CuttleElement } from "../element.js";
 import { html, nothing } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
+import { isPhone } from "../media.js";
 import { indexAfter, Typeahead } from "../popup/list-keys.js";
 import { Popup } from "../popup/popup.js";
 import type { Align } from "../popup/position.js";
@@ -38,8 +39,6 @@ const groupOf = (item: CuttleMenuItem): Element | null => item.closest("cuttle-m
 
 const HOVER_MS = 150;
 const HEADING_MS = 300;
-/** On a phone a submenu takes the place of its menu, also when it fits beside it. */
-const PHONE = "(max-width: 600px) and (pointer: coarse)";
 
 /** What opens a submenu for the mouse. The keyboard and a finger always can. */
 export type SubmenuOn = "hover" | "click";
@@ -148,7 +147,8 @@ export class CuttleMenu extends CuttleElement {
   #hasToCover(): boolean {
     const [item, menu, panel] = [this.#parentItem, this.#parentMenu, this.#panel];
     if (!item || !menu || !panel) return false;
-    if (menu.covers || this.#root.submenus === "replace" || matchMedia(PHONE).matches) return true;
+    // On a phone also when it fits beside it.
+    if (menu.covers || this.#root.submenus === "replace" || isPhone()) return true;
     return !fitsBeside(panel, item);
   }
   get #isRtl(): boolean {

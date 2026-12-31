@@ -1,8 +1,9 @@
 /** Lets a reader drag a column by its header, and shows columns on their way to another place. */
 import { eachFrame, edgeSpeed, limited, placeFor, shiftsTo } from "../arrange.js";
 import type { Slot } from "../arrange.js";
+import { isCalm } from "../media.js";
 import { PointerDrag } from "../pointer-drag.js";
-import { ColumnMotion, isCalm } from "./column-motion.js";
+import { ColumnMotion } from "./column-motion.js";
 import { groupOf, movedTo } from "./order.js";
 import type { Covered } from "./pins.js";
 import type { ShownColumn } from "./shown-columns.js";

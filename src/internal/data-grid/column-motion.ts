@@ -1,8 +1,6 @@
 /** Moves whole columns on the screen, each with its header and its cells. It only decorates. */
 import { animationsEnded } from "../animations.js";
-
-/** Whether the reader has asked for less motion. */
-export const isCalm = (): boolean => matchMedia("(prefers-reduced-motion: reduce)").matches;
+import { isCalm } from "../media.js";
 
 const SMOOTH = "transform var(--cuttle-duration-normal) var(--cuttle-easing)";
 const selectorOf = (at: number): string =>

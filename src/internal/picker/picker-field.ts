@@ -94,11 +94,18 @@ export abstract class PickerField extends PopupField {
   /** A text that was typed and is not a value. */
   #kept = "";
 
-  /** Takes a value from the popup, and tells the page. */
-  protected choose(value: string): void {
-    if (value === this.value) return;
-    this.value = value;
-    this.announce("input", "change");
+  /** Whether the reader has changed the value and is not ready yet. */
+  #isChanging = false;
+  /** Takes a value from the popup, and tells the page. It can still change while a hand turns. */
+  protected choose(value: string, isComplete = true): void {
+    if (value !== this.value) {
+      this.value = value;
+      this.#isChanging = true;
+      this.announce("input");
+    }
+    if (!isComplete || !this.#isChanging) return;
+    this.#isChanging = false;
+    this.announce("change");
   }
   /** The page hears about it when it is complete: half a date is not a value. */
   readonly #typed = (event: Event): void => {

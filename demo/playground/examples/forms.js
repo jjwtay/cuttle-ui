@@ -600,6 +600,30 @@ export const dateRangePicker = {
   ],
 };
 
+/** Every design to choose a time from, in one of the two pickers. */
+const timeViews = (name, text) => {
+  const value = name === "time-picker" ? "14:30" : "2026-12-30T14:30";
+  const fields = Object.entries({
+    tiles: "Tiles, the standard",
+    wheels: "Wheels, the standard on a phone",
+    clock: "A clock",
+    list: "One list",
+    arrows: "Numbers with arrows",
+    columns: "Lists of hours and minutes",
+  }).map(
+    ([view, label]) =>
+      `<cuttle-${name} time-view="${view}" label="${label}" value="${value}"></cuttle-${name}>`,
+  );
+  return {
+    title: "Designs",
+    text,
+    // The time is only beside the days when there is room.
+    wide: name === "date-time-picker",
+    height: 860,
+    code: `${COLUMN}${fields.join("\n")}`,
+  };
+};
+
 export const timePicker = {
   name: "time-picker",
   title: "Time picker",
@@ -607,14 +631,18 @@ export const timePicker = {
   examples: [
     {
       title: "Basic",
-      text: "Type a time, or press the button. The value is always such as 14:30.",
-      height: 360,
+      text: "Type a time, or press the button. The value is always such as 14:30. All hours and minutes show at once, as tiles, and on a phone they are wheels to turn.",
+      height: 460,
       code: `${COLUMN}<cuttle-time-picker label="Alarm"></cuttle-time-picker>
 <cuttle-time-picker label="Departure" value="14:30" locale="en-GB"></cuttle-time-picker>`,
     },
+    timeViews(
+      "time-picker",
+      "With time-view a page chooses one of six designs. They choose the same times, with the same limits and languages. In the one with a list, one press is enough.",
+    ),
     {
       title: "Limits and steps",
-      height: 360,
+      height: 420,
       code: `${COLUMN}<cuttle-time-picker
   label="Appointment"
   locale="en-US"
@@ -622,7 +650,30 @@ export const timePicker = {
   max="17:00"
   minute-step="15"
   help="Between 9 and 5."
+></cuttle-time-picker>
+<cuttle-time-picker
+  label="Table"
+  time-view="list"
+  list-step="15"
+  min="17:00"
+  max="21:30"
+  help="One list with a time for every quarter of an hour."
 ></cuttle-time-picker>`,
+    },
+    {
+      title: "Changing the look",
+      text: "Every piece is a part. The texts above the hours and the minutes have a slot each.",
+      height: 460,
+      code: `${COLUMN}<style>
+  cuttle-time-picker::part(cell) { border-radius: 99px; }
+  cuttle-time-picker::part(cell-selected) { background: rebeccapurple; color: white; }
+  cuttle-time-picker::part(heading) { color: rebeccapurple; }
+</style>
+
+<cuttle-time-picker label="Avgang" value="14:30" locale="nb">
+  <span slot="hour">Time</span>
+  <span slot="minute">Minutt</span>
+</cuttle-time-picker>`,
     },
   ],
 };
@@ -634,15 +685,21 @@ export const dateTimePicker = {
   examples: [
     {
       title: "Basic",
+      wide: true,
       text: "Type a day with a time, or press the button. The popup stays open until you are done, and each choice counts at once. The value is always such as 2026-12-30T14:30, without a time zone.",
       height: 620,
       code: `${COLUMN}<cuttle-date-time-picker label="Starts" value="2026-12-30T14:30"></cuttle-date-time-picker>
 <cuttle-date-time-picker label="Ends"></cuttle-date-time-picker>`,
     },
+    timeViews(
+      "date-time-picker",
+      "With time-view a page chooses one of six designs, the same as in the time picker. The time is beside the days, and where there is no room for that they have a tab each.",
+    ),
     {
       title: "With seconds",
-      text: "For data. Any second can be typed, and the list has every fifth, or what you say.",
-      height: 560,
+      wide: true,
+      text: "For data. Any second can be typed, and every fifth can be chosen, or what you say.",
+      height: 620,
       code: `${COLUMN}<cuttle-date-time-picker
   label="Measured at"
   value="2026-12-30T14:30:15"

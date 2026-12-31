@@ -1,6 +1,7 @@
 /** From the styles of its slider and its calendar. It has no file field. */
 import { dateShortcutCss } from "../date-shortcut.js";
 import { ink, space, strong } from "../../internal/css.js";
+import { timeCss } from "../time.js";
 import { field } from "./forms.js";
 import { surface } from "./popups.js";
 
@@ -57,9 +58,7 @@ export const datePicker = picker;
 /** For the time picker. */
 export const timePicker = `
   ${picker}
-  [part="popup"] { min-width: 0; padding: 0; }
-  @media (hover: hover) { [part~="cell"]:not([aria-disabled="true"]):hover { background-color: ${HOVER}; } }
-  ${chosen('[part~="cell"][aria-selected="true"]')}
+  ${timeCss(HOVER)}
 `;
 /** For the date and time picker. */
 export const dateTimePicker = timePicker;

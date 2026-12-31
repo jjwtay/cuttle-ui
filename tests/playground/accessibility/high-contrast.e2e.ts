@@ -7,6 +7,7 @@ import { describe, it } from "vitest";
 import { useBrowser } from "./browser.ts";
 import { PLAYER, TAB_BAR } from "./examples/bars.ts";
 import { CONTENT, CONTROLS, EVERYTHING } from "./examples/components.ts";
+import { TIMES } from "./examples/popups.ts";
 import { THEMES } from "./looks.ts";
 
 const show = useBrowser();
@@ -161,6 +162,25 @@ describe.concurrent.each(Object.keys(THEMES))("high contrast mode in %s", (theme
     check(missing).toEqual([]);
     await page.close();
   });
+
+  it.for(["tiles", "clock", "columns"])(
+    "shows the chosen time in the color of the system: %s",
+    async (view, { expect: check }) => {
+      const page = await show(TIMES.replace(" ", ` time-view="${view}" `), { theme, forced: true });
+      await page.locator("[part=toggle]").click();
+      const chosen = page.locator("[part~=cell-selected], [part~=number-current]");
+      await chosen.first().waitFor();
+      const colors = await chosen.evaluateAll((all) => {
+        const sample = document.createElement("i");
+        sample.style.cssText = "forced-color-adjust: none; background: Highlight";
+        document.body.append(sample);
+        return [sample, ...all].map((one) => getComputedStyle(one).backgroundColor);
+      });
+      check(colors.length).toBeGreaterThan(2);
+      check(new Set(colors).size).toBe(1);
+      await page.close();
+    },
+  );
 
   it("shows on every slider of a player", async ({ expect: check }) => {
     const page = await show(PLAYER, { theme, forced: true });

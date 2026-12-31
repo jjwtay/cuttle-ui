@@ -1,6 +1,7 @@
 /** From `slider.tsx`, `input.tsx` and `calendar.tsx`. */
 import { dateShortcutCss } from "../date-shortcut.js";
 import { mix, space, tint, strong } from "../../internal/css.js";
+import { timeCss } from "../time.js";
 import { field } from "./forms.js";
 import { surface } from "./popups.js";
 
@@ -54,10 +55,7 @@ export const datePicker = picker;
 /** For the time picker. */
 export const timePicker = `
   ${picker}
-  [part="popup"] { min-width: 0; padding: 0; }
-  [part~="cell"] { border-radius: 6px; }
-  @media (hover: hover) { [part~="cell"]:not([aria-disabled="true"]):hover { background-color: ${ACCENT}; } }
-  ${chosen('[part~="cell"][aria-selected="true"]')}
+  ${timeCss(ACCENT)}
 `;
 /** For the date and time picker. */
 export const dateTimePicker = timePicker;

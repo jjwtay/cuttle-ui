@@ -283,9 +283,12 @@ const openTimes = async (picker: Element): Promise<void> => {
   await vi.waitFor(() => expect(cellsOf(picker, 0).length).toBeGreaterThan(0));
 };
 const mountTimePicker = async (attributes: string): Promise<CuttleTimePicker> =>
-  mount<CuttleTimePicker>(`<cuttle-time-picker label="Time" ${attributes}></cuttle-time-picker>`);
+  mount<CuttleTimePicker>(
+    `<cuttle-time-picker label="Time" time-view="columns" ${attributes}></cuttle-time-picker>`,
+  );
 
-describe("a time picker", () => {
+/** The other designs are in `time-views.browser.ts`. */
+describe("a time picker with lists", () => {
   it("chooses hours and minutes, and stays open meanwhile", async () => {
     const picker = await mountTimePicker('locale="en-GB" value="14:30"');
     await openTimes(picker);
@@ -316,13 +319,13 @@ describe("a time picker", () => {
   it("offers what its limits allow, in both halves of the day", async () => {
     const picker = await mountTimePicker('locale="en-US" min="09:30" max="17:00" minute-step="15"');
     await openTimes(picker);
-    expect(usable(picker, 0)).toEqual(["09", "10", "11"]);
+    expect(usable(picker, 0)).toEqual(["9", "10", "11"]);
     expect(usable(picker, 1)).toEqual(["30", "45"]);
     expect(usable(picker, 2)).toEqual(["AM", "PM"]);
     cellsOf(picker, 2)[1]?.click();
     await rendered(picker);
     expect(picker.value).toBe("17:00");
-    expect(usable(picker, 0)).toEqual(["12", "01", "02", "03", "04", "05"]);
+    expect(usable(picker, 0)).toEqual(["12", "1", "2", "3", "4", "5"]);
     expect(usable(picker, 1)).toEqual(["00"]);
   });
 
