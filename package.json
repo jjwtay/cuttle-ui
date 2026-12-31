@@ -1,8 +1,22 @@
 {
   "name": "cuttle-ui",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "description": "Web components that take on the look of different UI frameworks.",
+  "keywords": [
+    "bootstrap",
+    "components",
+    "custom-elements",
+    "data-grid",
+    "design-system",
+    "fluent",
+    "ios",
+    "material-design",
+    "shadcn",
+    "tailwind",
+    "theme",
+    "ui",
+    "web-components"
+  ],
   "homepage": "https://jjwtay.github.io/cuttle-ui/",
   "license": "MIT",
   "repository": {
@@ -347,7 +361,8 @@
     "format:check": "oxfmt --check",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build",
     "clean": "rm -rf dist",
-    "changeset": "changeset"
+    "changeset": "changeset",
+    "prepublishOnly": "npm run check"
   },
   "devDependencies": {
     "@changesets/cli": "^3.2.0",
@@ -370,7 +385,11 @@
     "vitepress": "^2.0.0-alpha.21",
     "vitest": "^5.1.2"
   },
-  "engines": {
-    "node": ">=24"
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": ">=24",
+      "onFail": "error"
+    }
   }
 }

@@ -1,8 +1,14 @@
 # Getting Started
 
-**Cuttle is in development, and not on npm yet.** Until then, the [playground](https://jjwtay.github.io/cuttle-ui/demo/playground/index.html) is the best way to see it. Every example there is live, with code that you can edit, and **Show original** puts the component of the framework beside ours.
+```sh
+npm install cuttle-ui
+```
 
-This is how a page uses it, without a build step:
+**This is an early version.** Until version 1.0, names and looks can still change in a new minor version.
+
+The [playground](https://jjwtay.github.io/cuttle-ui/demo/playground/index.html) is the best way to see what there is. Every example there is live, with code that you can edit, and **Show original** puts the component of the framework beside ours.
+
+This is how a page uses Cuttle, without a build step. In a bundler, the import map is not needed:
 
 ```html
 <script type="importmap">

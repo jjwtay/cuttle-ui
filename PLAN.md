@@ -2,7 +2,7 @@
 
 Named after the cuttlefish, which changes both color and skin texture to match its surroundings, as our color themes and style themes do. The npm package is `cuttle-ui`, and tags look like `<cuttle-button>`.
 
-Status: phases 0 and 1 are built, and wait for a review of how close the themes look. Nothing is released. The theme design is in [THEME-CONTRACT.md](THEME-CONTRACT.md).
+Status: phases 0 and 1 are built, and are in version 0.1.0, the first one on npm. How close the themes look still waits for a review. The theme design is in [THEME-CONTRACT.md](THEME-CONTRACT.md).
 
 ## Problem
 

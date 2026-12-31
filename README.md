@@ -8,12 +8,12 @@ Web components that take on the look of different UI frameworks. They work in pl
 
 The [documentation](https://jjwtay.github.io/cuttle-ui/) has the guides, and the [playground](https://jjwtay.github.io/cuttle-ui/demo/playground/index.html) shows every component live, with code that you can edit.
 
-**In development, and not on npm yet.** The baseline is built, and waits for review. [PLAN.md](PLAN.md) says what comes next.
+**This is an early version.** Until version 1.0, names and looks can still change in a new minor version. The [changelog](CHANGELOG.md) says what is in each version, and [PLAN.md](PLAN.md) what comes next.
 
 - **Themes:** Material 2 (Material UI), Material 3, Bootstrap, Tailwind (shadcn/ui), Fluent and iOS. Each has the color themes light, dark and vibrant, and you can [make your own](https://jjwtay.github.io/cuttle-ui/custom-theme).
 - **Actions:** button, button group
-- **Forms:** text field, textarea, select, checkbox, radio group, switch, toggle group, slider, file field, calendar, date picker, time picker, date and time picker
-- **Navigation:** app bar, toolbar, ribbon, navigation, tab bar, breadcrumb, pagination, tabs
+- **Forms:** text field, textarea, select, combobox, checkbox, radio group, switch, toggle group, slider, file field, calendar, date picker, date range picker, time picker, date and time picker
+- **Navigation:** app bar, toolbar, ribbon, navigation, tab bar, breadcrumb, pagination, tabs, tree view
 - **Popups:** dialog, drawer, popover, menu, tooltip
 - **Feedback:** alert, toast, progress, skeleton
 - **Content:** accordion, avatar, badge, card, chip, divider, list, table
@@ -21,7 +21,7 @@ The [documentation](https://jjwtay.github.io/cuttle-ui/) has the guides, and the
 
 ## Try it
 
-The [playground](https://jjwtay.github.io/cuttle-ui/demo/playground/index.html) is online. To help, see [Reviewing the Themes](https://jjwtay.github.io/cuttle-ui/review). To run it on your own computer:
+The [playground](https://jjwtay.github.io/cuttle-ui/demo/playground/index.html) is online. To help, see [Reviewing the Themes](https://jjwtay.github.io/cuttle-ui/review). To run it on your own computer, with Node.js 24 or newer:
 
 ```sh
 npm ci
@@ -32,6 +32,12 @@ npm run playground
 Open <http://localhost:4173/>. Every example is a live component with code that you can edit, and every page ends with the attributes, events, slots, parts and states of its component. The dropdowns change the theme of everything.
 
 ## Use it
+
+```sh
+npm install cuttle-ui
+```
+
+In a page without a build step:
 
 ```html
 <script type="importmap">
