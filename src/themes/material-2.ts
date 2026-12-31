@@ -28,6 +28,8 @@ import {
 } from "./material-2/popups.js";
 import {
   calendar,
+  colorPanel,
+  colorPicker,
   dateRangePicker,
   dateShortcut,
   dateTimePicker,
@@ -150,6 +152,8 @@ export const material2: StyleTheme = {
     "date-shortcut": dateShortcut,
     "time-picker": timePicker,
     "date-time-picker": dateTimePicker,
+    "color-panel": colorPanel,
+    "color-picker": colorPicker,
   }),
   behaviors: {
     button: ripple,

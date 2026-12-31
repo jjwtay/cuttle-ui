@@ -6,7 +6,6 @@ import { html, nothing } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
 import { Popup } from "../popup/popup.js";
 import { popupBase, popupForcedColors } from "../popup/styles.js";
-import { languageOf } from "./language.js";
 
 /** Before the theme. */
 export const pickerBase = `
@@ -37,20 +36,11 @@ export const pickerForcedColors: string = fieldForcedColors + popupForcedColors;
 /** Opens and closes the popup, and says so. */
 export abstract class PopupField extends Field {
   static override properties: Readonly<Record<string, PropertyOptions>> = {
-    min: {},
-    max: {},
-    locale: {},
     openLabel: { attribute: "open-label" },
     formatError: { attribute: "format-error" },
     open: { state: true },
   };
 
-  /** The first value that is allowed. */
-  declare min: string;
-  /** The last value that is allowed. */
-  declare max: string;
-  /** The language, such as `en-GB`. Default: that of the page. */
-  declare locale: string;
   /** The name of the button that opens it. */
   declare openLabel: string;
   /** The problem when something else is typed. */
@@ -66,9 +56,6 @@ export abstract class PopupField extends Field {
 
   constructor() {
     super();
-    this.min = "";
-    this.max = "";
-    this.locale = "";
     this.openLabel = "Open";
     this.formatError = "Not valid";
     this.open = false;
@@ -81,9 +68,6 @@ export abstract class PopupField extends Field {
   /** Focuses something in the popup. */
   protected abstract focusPicker(): void;
 
-  protected get language(): string {
-    return languageOf(this, this.locale);
-  }
   get #panel(): HTMLElement | null {
     return this.shadowRoot?.querySelector<HTMLElement>('[part="popup"]') ?? null;
   }

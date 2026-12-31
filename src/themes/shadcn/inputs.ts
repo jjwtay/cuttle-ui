@@ -1,6 +1,7 @@
 /** From `slider.tsx`, `input.tsx` and `calendar.tsx`. */
 import { dateShortcutCss } from "../date-shortcut.js";
 import { mix, space, tint, strong } from "../../internal/css.js";
+import { colorPanelCss, colorPickerCss } from "../color.js";
 import { timeCss } from "../time.js";
 import { field } from "./forms.js";
 import { surface } from "./popups.js";
@@ -63,3 +64,7 @@ export const dateTimePicker = timePicker;
 export const dateRangePicker = datePicker;
 /** For a shortcut in it. */
 export const dateShortcut = dateShortcutCss({ radius: "8px", padding: `${space(6)} ${space(10)}` });
+/** For the color panel. */
+export const colorPanel = colorPanelCss({ swatch: "50%", shade: "8px", sample: "8px" });
+/** For the color picker. */
+export const colorPicker = `${picker} ${colorPickerCss}`;

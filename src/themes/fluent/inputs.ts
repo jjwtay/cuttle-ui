@@ -1,6 +1,7 @@
 /** From the styles of its slider and its calendar. It has no file field. */
 import { dateShortcutCss } from "../date-shortcut.js";
 import { ink, space, strong } from "../../internal/css.js";
+import { colorPanelCss, colorPickerCss } from "../color.js";
 import { timeCss } from "../time.js";
 import { field } from "./forms.js";
 import { surface } from "./popups.js";
@@ -66,3 +67,7 @@ export const dateTimePicker = timePicker;
 export const dateRangePicker = datePicker;
 /** For a shortcut in it. */
 export const dateShortcut = dateShortcutCss({ radius: "4px", padding: `${space(6)} ${space(8)}` });
+/** For the color panel. */
+export const colorPanel = colorPanelCss({ swatch: "4px", shade: "4px", sample: "4px" });
+/** For the color picker. */
+export const colorPicker = `${picker} ${colorPickerCss}`;

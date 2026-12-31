@@ -16,6 +16,8 @@ import type { CuttleCalendar } from "./calendar.js";
 import type { CuttleCard } from "./card.js";
 import type { CuttleCheckbox } from "./checkbox.js";
 import type { CuttleChip } from "./chip.js";
+import type { CuttleColorPanel } from "./color-panel.js";
+import type { CuttleColorPicker } from "./color-picker.js";
 import type { ComboboxSearchDetail, CuttleCombobox } from "./combobox.js";
 import type {
   CuttleDataGrid,
@@ -156,6 +158,7 @@ type PeriodName =
   | "shortcutsLabel"
   | "orderError"
   | "lengthError";
+type ColorName = "value" | "colorView" | "alpha" | "swatches" | "labels";
 type MonthName = "previousLabel" | "nextLabel" | "yearLabel";
 type PickerName = FieldName | "value" | "min" | "max" | "locale" | "openLabel" | "formatError";
 type TimeName =
@@ -199,6 +202,12 @@ declare module "react" {
         | "removeLabel"
         | "disabled",
         ChipEvents
+      >;
+      "cuttle-color-panel": Props<CuttleColorPanel, ColorName | "label">;
+      "cuttle-color-picker": Props<
+        CuttleColorPicker,
+        FieldName | ColorName | "openLabel" | "formatError",
+        OpenEvents
       >;
       "cuttle-combobox": Props<
         CuttleCombobox,

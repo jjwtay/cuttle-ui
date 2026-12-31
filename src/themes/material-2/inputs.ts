@@ -1,6 +1,7 @@
 /** From `Slider.js` of Material UI, and the date and time pickers of MUI X. */
 import { dateShortcutCss } from "../date-shortcut.js";
 import { ink, mix, space, strong } from "../../internal/css.js";
+import { colorPanelCss, colorPickerCss } from "../color.js";
 import { timeCss } from "../time.js";
 import { field } from "./forms.js";
 import { paper } from "./popups.js";
@@ -72,3 +73,7 @@ export const dateRangePicker = `${datePicker}
 `;
 /** For a shortcut in it. */
 export const dateShortcut = dateShortcutCss({ radius: "4px", padding: `${space(6)} ${space(12)}` });
+/** For the color panel. */
+export const colorPanel = colorPanelCss({ swatch: "50%", shade: "4px", sample: "4px" });
+/** For the color picker. */
+export const colorPicker = `${picker} ${colorPickerCss}`;

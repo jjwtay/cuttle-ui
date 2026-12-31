@@ -1,6 +1,7 @@
 /** From `form-range` and the file input. The calendar and the lists of times are made of its other parts. */
 import { dateShortcutCss } from "../date-shortcut.js";
 import { ink, space, strong } from "../../internal/css.js";
+import { colorPanelCss, colorPickerCss } from "../color.js";
 import { timeCss } from "../time.js";
 import { field } from "./forms.js";
 import { surface } from "./popups.js";
@@ -63,3 +64,7 @@ export const dateTimePicker = timePicker;
 export const dateRangePicker = datePicker;
 /** For a shortcut in it. */
 export const dateShortcut = dateShortcutCss({ radius: "6px", padding: `${space(4)} ${space(12)}` });
+/** For the color panel. */
+export const colorPanel = colorPanelCss({ swatch: "4px", shade: "6px", sample: "6px" });
+/** For the color picker. */
+export const colorPicker = `${picker} ${colorPickerCss}`;

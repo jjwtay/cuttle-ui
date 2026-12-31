@@ -56,6 +56,9 @@ const PRESSED: Readonly<Partial<Record<ComponentName, string>>> = {
   "date-shortcut": '[part="base"]:enabled:active',
   "time-picker": PRESSED_TIME,
   "date-time-picker": PRESSED_TIME,
+  "color-panel": '[part~="swatch"]:active',
+  "color-picker":
+    '[part="toggle"]:not(:disabled):active, [part="base"]:not([data-disabled]) [part="sample"]:active',
   "tab-bar-item": '[part="base"]:has([part="action"]:active) [part="effects"]',
   "tree-item":
     '[part="base"]:not([data-disabled]) > [part="row"]:active, [part="arrow"]:active, [part="retry"]:active',

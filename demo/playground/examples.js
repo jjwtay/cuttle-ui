@@ -1,6 +1,7 @@
 /** All components of the playground, in the order of the menu. Add a new one here. */
 import { button, buttonGroup } from "./examples/button.js";
 import { accordion, avatar, card, chip, divider, list, table } from "./examples/content.js";
+import { colorPanel, colorPicker } from "./examples/colors.js";
 import { dataGrid } from "./examples/data-grid.js";
 import { alert, badge, progress, skeleton, toast } from "./examples/feedback.js";
 import { player } from "./examples/player.js";
@@ -32,6 +33,7 @@ export const CATEGORIES = [
   "Text and files",
   "Choices",
   "Dates and times",
+  "Colors",
   "Data",
   "Content",
   "Navigation",
@@ -56,6 +58,8 @@ export const COMPONENTS = [
   dateRangePicker,
   timePicker,
   dateTimePicker,
+  colorPicker,
+  colorPanel,
   dataGrid,
   table,
   list,

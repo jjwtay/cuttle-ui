@@ -343,3 +343,15 @@ describe.each([material2, material3, bootstrap, shadcn, fluent, ios])("in $name"
     });
   });
 });
+
+it("has no value when a framework says so with null", async () => {
+  const picker = await mount<CuttleDateTimePicker>(
+    `<cuttle-date-time-picker label="Starts" value="2026-12-30T14:30"></cuttle-date-time-picker>`,
+  );
+  Object.assign(picker, { value: null });
+  await rendered(picker);
+  expect([picker.value, inside<HTMLInputElement>(picker, "#input").value]).toEqual(["", ""]);
+  inside(picker, "#input").dispatchEvent(new Event("change", { bubbles: true }));
+  await rendered(picker);
+  expect(picker.validity.valid).toBe(true);
+});

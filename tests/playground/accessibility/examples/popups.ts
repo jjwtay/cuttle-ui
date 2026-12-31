@@ -30,3 +30,14 @@ export const DATE_TIMES: string = `<cuttle-date-time-picker label="Starts" value
 export const COMBOBOX: string = `<cuttle-combobox label="Fruit" multiple clearable>
   <cuttle-option value="a" selected>Apple</cuttle-option><cuttle-option value="b">Banana</cuttle-option>
   <cuttle-option value="c">Cherry</cuttle-option></cuttle-combobox>`;
+
+export const COLORS: string = `<cuttle-color-picker label="Line" value="#2885fd" alpha swatches="gold #08a045"></cuttle-color-picker>`;
+/** The designs to choose a color from. */
+export const COLOR_VIEWS: readonly string[] = [
+  "area",
+  "swatches",
+  "shades",
+  "grid",
+  "wheel",
+  "sliders",
+];

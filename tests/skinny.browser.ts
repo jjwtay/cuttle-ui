@@ -9,6 +9,7 @@ import "../src/button-group.js";
 import "../src/combobox.js";
 import "../src/date-picker.js";
 import "../src/date-range-picker.js";
+import "../src/color-picker.js";
 import "../src/date-time-picker.js";
 import "../src/file-field.js";
 import "../src/menu.js";
@@ -36,6 +37,7 @@ const FIELDS: Readonly<Record<string, string>> = {
   "date-range-picker": 'value="2026-12-30" end="2026-12-31"',
   "time-picker": 'value="12:30"',
   "date-time-picker": 'value="2026-12-30T12:30"',
+  "color-picker": 'value="#2885fd"',
 };
 const fieldsWith = (more: string): string =>
   Object.entries(FIELDS)

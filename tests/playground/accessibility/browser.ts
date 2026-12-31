@@ -12,7 +12,7 @@ import { serve } from "../../../scripts/serve.ts";
 import { THEMES } from "./looks.ts";
 
 const MODULES =
-  "accordion alert app-bar avatar badge breadcrumb button button-group calendar card checkbox chip combobox data-grid date-picker date-range-picker date-time-picker dialog divider drawer file-field list menu nav pagination player popover progress radio-group ribbon select skeleton slider switch tab-bar table tabs text-field textarea time-picker toast toggle-group toolbar tooltip tree";
+  "accordion alert app-bar avatar badge breadcrumb button button-group calendar card checkbox chip color-panel color-picker combobox data-grid date-picker date-range-picker date-time-picker dialog divider drawer file-field list menu nav pagination player popover progress radio-group ribbon select skeleton slider switch tab-bar table tabs text-field textarea time-picker toast toggle-group toolbar tooltip tree";
 
 export interface Look {
   readonly theme: string;

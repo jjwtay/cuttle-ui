@@ -6,7 +6,7 @@ const STOPS = "cuttle-button, cuttle-toggle, a[href], button";
 const SIMPLE = "cuttle-select, cuttle-checkbox, cuttle-switch, cuttle-file-field";
 /** Those that need all arrow keys themselves. */
 const TYPING =
-  "cuttle-text-field, cuttle-textarea, cuttle-combobox, cuttle-date-picker, cuttle-date-range-picker, cuttle-time-picker, cuttle-date-time-picker, cuttle-radio-group, cuttle-slider, input, select, textarea";
+  "cuttle-text-field, cuttle-textarea, cuttle-combobox, cuttle-date-picker, cuttle-date-range-picker, cuttle-time-picker, cuttle-date-time-picker, cuttle-color-picker, cuttle-radio-group, cuttle-slider, input, select, textarea";
 const FIELDS = `${SIMPLE}, ${TYPING}`;
 const DISABLED = ":disabled, [disabled], [disabled] *";
 

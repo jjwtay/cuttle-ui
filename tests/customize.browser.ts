@@ -27,6 +27,9 @@ beforeAll(async () => {
 });
 
 const TIME_VIEWS = ["tiles", "wheels", "clock", "list", "arrows", "columns"];
+const COLOR_VIEWS = ["area", "swatches", "shades", "grid", "wheel", "sliders"];
+// Not every browser has it, and all of them get the same list.
+Reflect.set(globalThis, "EyeDropper", Object);
 /** Markup that shows what attributes alone do not. */
 const MORE: Readonly<Record<string, readonly string[]>> = {
   avatar: [
@@ -40,6 +43,14 @@ const MORE: Readonly<Record<string, readonly string[]>> = {
   combobox: [
     `<cuttle-combobox multiple clearable loading value="a" label="A"><cuttle-option value="a">A</cuttle-option></cuttle-combobox>`,
   ],
+  "color-panel": COLOR_VIEWS.map(
+    (view) =>
+      `<cuttle-color-panel color-view="${view}" value="#000" alpha swatches="#000"></cuttle-color-panel>`,
+  ),
+  "color-picker": COLOR_VIEWS.map(
+    (view) =>
+      `<cuttle-color-picker color-view="${view}" value="#000" alpha swatches="#000"></cuttle-color-picker>`,
+  ),
   "date-range-picker": [
     `<cuttle-date-range-picker value="2026-12-24" end="2026-12-26"><cuttle-date-shortcut value="0" end="0">A</cuttle-date-shortcut></cuttle-date-range-picker>`,
   ],
@@ -313,6 +324,7 @@ describe("a label and a help text with markup", () => {
     ["select", "combobox"],
     ["combobox", "combobox"],
     ["date-picker", "textbox"],
+    ["color-picker", "textbox"],
     ["slider", "slider"],
     ["radio-group", "radiogroup"],
     ["toggle-group", "group"],

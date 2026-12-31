@@ -12,6 +12,8 @@ import "../src/calendar.js";
 import "../src/card.js";
 import "../src/checkbox.js";
 import "../src/chip.js";
+import "../src/color-panel.js";
+import "../src/color-picker.js";
 import "../src/data-grid.js";
 import "../src/date-picker.js";
 import "../src/date-range-picker.js";

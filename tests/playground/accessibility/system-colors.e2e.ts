@@ -6,7 +6,17 @@ import { describe, it } from "vitest";
 import { useBrowser } from "./browser.ts";
 import { PLAYER, RIBBON, TAB_BAR } from "./examples/bars.ts";
 import { CONTENT, CONTROLS, EVERYTHING } from "./examples/components.ts";
-import { COMBOBOX, DATE_TIMES, DATES, DRAWER, MENU, PERIOD, TIMES } from "./examples/popups.ts";
+import {
+  COLOR_VIEWS,
+  COLORS,
+  COMBOBOX,
+  DATE_TIMES,
+  DATES,
+  DRAWER,
+  MENU,
+  PERIOD,
+  TIMES,
+} from "./examples/popups.ts";
 import { pressable, wrongColors } from "./wrong-colors.ts";
 import { THEMES } from "./looks.ts";
 
@@ -41,6 +51,12 @@ const FIELDS: Readonly<Record<string, string>> = {
   "a date and time picker": DATE_TIMES,
   ...Object.fromEntries(
     VIEWS.map((view) => [`a time picker: ${view}`, TIMES.replace(" ", ` time-view="${view}" `)]),
+  ),
+  ...Object.fromEntries(
+    COLOR_VIEWS.map((view) => [
+      `a color picker: ${view}`,
+      COLORS.replace(" ", ` color-view="${view}" `),
+    ]),
   ),
 };
 
