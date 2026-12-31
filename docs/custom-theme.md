@@ -86,6 +86,8 @@ const ocean = colorTheme({
 setStyleTheme({ ...bootstrap, colors: { ...bootstrap.colors, ocean } });
 ```
 
+`series` has the eight colors of the series in a chart. It can be left out, and then the charts have those of the library.
+
 Use it with `data-cuttle-color="ocean"` on `<html>` or on any element. [`src/themes/vibrant.ts`](../src/themes/vibrant.ts) is a complete one.
 
 Check the contrast: text needs 4.5:1 on its background, and `focus` and `borderControl` need 3:1 on `surface`.

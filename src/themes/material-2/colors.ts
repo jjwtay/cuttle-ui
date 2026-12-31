@@ -86,6 +86,7 @@ export const light: string = colorTheme({
   tintScale: 1,
   hoverToward: "black",
   fieldFill: "transparent",
+  series: ["#1976d2", "#f46053", "#00a69f", "#bc4d00", "#9d76fb", "#c28800", "#a30056", "#07a83d"],
 });
 
 /** Dark. */
@@ -168,4 +169,5 @@ export const dark: string = colorTheme({
   tintScale: 2,
   hoverToward: "white",
   fieldFill: "transparent",
+  series: ["#4a9be8", "#f76195", "#bd9701", "#c8322d", "#00b6a0", "#f16902", "#9b70f4", "#009f35"],
 });

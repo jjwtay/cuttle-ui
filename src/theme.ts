@@ -7,5 +7,5 @@ export type {
   ThemeBehaviorContext,
 } from "./internal/theme-registry.js";
 export { colorTheme } from "./internal/color-theme.js";
-export type { ColorTheme, IntentColors } from "./internal/color-theme.js";
+export type { ColorTheme, IntentColors, SeriesColors } from "./internal/color-theme.js";
 export type { Intent } from "./internal/variables.js";

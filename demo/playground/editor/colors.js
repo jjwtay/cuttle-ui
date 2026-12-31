@@ -1,6 +1,18 @@
 /** Makes a color theme out of ten colors, and checks it. Colors are `#rrggbb`. */
 
 export const INTENTS = ["primary", "secondary", "success", "warning", "danger", "info", "neutral"];
+/** The colors of series that a theme starts with. They are the defaults of the library. */
+const SERIES = {
+  "series-1": "#3b82f6",
+  "series-2": "#b85000",
+  "series-3": "#be3380",
+  "series-4": "#ba8a00",
+  "series-5": "#04a6a2",
+  "series-6": "#f25a54",
+  "series-7": "#a372f4",
+  "series-8": "#029e3d",
+};
+export const SERIES_NAMES = Object.keys(SERIES);
 /** The colors that the others follow from. */
 export const BASICS = [...INTENTS, "surface", "on-surface", "border"];
 
@@ -85,9 +97,16 @@ export const makeTheme = (base, basics, own = {}) => {
       4.5,
     );
   if (all || "border" in basics) values["border-control"] = readable(chosen.border, backs, 3);
+  if (all) Object.assign(values, seriesOn(place.surface, chosen));
   if (all || "primary" in basics) values.focus = readable(chosen.primary, backs, 3);
   return { scheme: dark ? "dark" : "light", values: { ...values, ...own } };
 };
+
+/** The colors of series, with those that are missing. Each can be seen on the surface. */
+export const seriesOn = (surface, values = {}) =>
+  Object.fromEntries(
+    SERIES_NAMES.map((name) => [name, readable(values[name] ?? SERIES[name], [surface], 3)]),
+  );
 
 /** What has to be readable on what. The tests of the library check the same pairs. */
 const PAIRS = [
@@ -95,6 +114,7 @@ const PAIRS = [
   ["border-control", ["surface"], 3],
   ["on-surface", ["surface", "surface-raised"], 4.5],
   ["on-surface-muted", ["surface"], 4.5],
+  ...SERIES_NAMES.map((name) => [name, ["surface"], 3]),
   ...INTENTS.flatMap((name) => [
     [`on-${name}`, [name, `${name}-hover`], 4.5],
     [`on-${name}-soft`, [`${name}-soft`], 4.5],

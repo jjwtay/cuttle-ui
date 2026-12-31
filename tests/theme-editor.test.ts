@@ -51,6 +51,9 @@ const colorsFrom = (seed: number): (() => string) => {
   };
 };
 
+const series = (values: Values): Values =>
+  Object.fromEntries(Object.entries(values).filter(([name]) => name.startsWith("series-")));
+
 describe("a color theme from ten colors", () => {
   it("sets every color variable", () => {
     expect(BASICS).toEqual(Object.keys(LIGHT));
@@ -84,6 +87,15 @@ describe("a color theme from ten colors", () => {
     expect(changed).toContain("primary-soft");
     expect(changed.filter((name) => !name.includes("primary") && name !== "focus")).toEqual([]);
     expect(makeTheme(base, {})).toEqual(base);
+  });
+
+  it("keeps the colors of series, and only changes what cannot be seen on another surface", () => {
+    expect(Object.keys(series(base.values))).toHaveLength(8);
+    expect(series(makeTheme(base, { primary: "#0f766e" }).values)).toEqual(series(base.values));
+    const pale = { ...base, values: { ...base.values, "series-2": "#7a2e00" } };
+    const { values } = makeTheme(pale, { surface: "#101010", "on-surface": "#ffffff" });
+    expect(values["series-2"]).not.toBe("#7a2e00");
+    expect(contrast(values["series-2"] ?? "", "#101010")).toBeGreaterThanOrEqual(3);
   });
 
   it("keeps what is changed by hand, and says what cannot be read", () => {
@@ -172,6 +184,17 @@ describe("an uploaded file", () => {
     [`"${"x".repeat(200_000)}"`, "too large"],
   ])("says what is wrong with %.40s", (text, problem) => {
     expect(problemOf(text)).toContain(problem);
+  });
+
+  it("can be from before there were colors for series", () => {
+    const names = Object.keys(base.values).filter((name) => name.startsWith("series-"));
+    const old = Object.fromEntries(names.map((name) => [name, undefined]));
+    const read = readFile(fileWith({ ...old, surface: "#101010" }));
+    if ("problem" in read) throw new Error(read.problem);
+    for (const name of names)
+      expect(contrast(read.theme.values[name] ?? "", "#101010")).toBeGreaterThanOrEqual(3);
+    expect(names).toHaveLength(8);
+    expect(problemOf(fileWith({ "series-3": "url(x)" }))).toContain("Series 3");
   });
 
   it("names the colors that are missing or wrong", () => {

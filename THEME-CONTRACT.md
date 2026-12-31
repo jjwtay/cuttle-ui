@@ -65,6 +65,13 @@ A color theme sets every role below, plus the CSS `color-scheme` property.
 | `--cuttle-color-shadow`           | Shadow color, without opacity                                                 |
 | `--cuttle-color-scrim`            | Backdrop behind dialogs, including opacity                                    |
 
+**Series:** `--cuttle-color-series-1` to `--cuttle-color-series-8` are the colors of the series in a chart, in this order. The intents cannot be used for that: they mean something, and in every theme some of them look too alike.
+
+- The first one is close to the primary color of the framework.
+- Each has a contrast of at least 3:1 with `surface`.
+- Neighbors, and any two of the first three, look different, also to somebody who does not see red or green. `tests/series-colors.test.ts` calculates it.
+- The defaults of the library can be seen on a light and on a dark surface, for a color theme that does not set its own.
+
 **One number:** `--cuttle-color-tint-scale` is `1` in light color themes and `2` in dark ones. Styles multiply faint tints by it (section 10.1).
 
 **Added for one framework:**

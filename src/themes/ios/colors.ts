@@ -84,6 +84,7 @@ export const light: string = colorTheme({
   tintScale: 1,
   hoverToward: "black",
   fieldFill: "#ffffff",
+  series: ["#1b65e0", "#a98700", "#009b9c", "#c25100", "#9f6ef1", "#009c3d", "#a9001d", "#e55088"],
 });
 
 /** Dark: dark gray groups on a black page. */
@@ -166,4 +167,5 @@ export const dark: string = colorTheme({
   tintScale: 2,
   hoverToward: "white",
   fieldFill: "#1c1c1e",
+  series: ["#2f95f0", "#c02538", "#f06a01", "#9b78fc", "#f6619d", "#bb9600", "#00b3b1", "#00a437"],
 });

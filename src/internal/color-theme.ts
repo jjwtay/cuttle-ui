@@ -23,6 +23,18 @@ export interface IntentColors {
   readonly text: string;
 }
 
+/** The colors of the series in a chart, in their order. */
+export type SeriesColors = readonly [
+  string,
+  string,
+  string,
+  string,
+  string,
+  string,
+  string,
+  string,
+];
+
 /** Everything that a color theme sets. */
 export interface ColorTheme {
   /** Whether the browser draws its own parts, such as scrollbars, light or dark. */
@@ -47,6 +59,11 @@ export interface ColorTheme {
   readonly hoverToward: "black" | "white";
   /** `transparent` when fields have no fill of their own. */
   readonly fieldFill: string;
+  /**
+   * Eight colors for the series in a chart. Each has a contrast of at least 3:1 with `surface`, and
+   * neighbors also look different to somebody with a color blindness. Default: those of the library.
+   */
+  readonly series?: SeriesColors;
 }
 
 /** The declarations of a color theme, for `colors` of a style theme. */
@@ -76,6 +93,7 @@ export const colorTheme = (theme: ColorTheme): string => {
     ["tint-scale", String(theme.tintScale)],
     ["hover-toward", theme.hoverToward],
     ["field-fill", theme.fieldFill],
+    ...(theme.series ?? []).map((color, at) => [`series-${at + 1}`, color]),
   ];
   return [
     `color-scheme: ${theme.scheme};`,

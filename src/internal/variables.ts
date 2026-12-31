@@ -56,6 +56,15 @@ export const COLOR_VARIABLES: Readonly<Record<string, Default>> = {
   "--cuttle-color-tint-scale": "1",
   "--cuttle-color-hover-toward": "black",
   "--cuttle-color-field-fill": "transparent",
+  // Can be seen on a light and on a dark surface, for a color theme without its own.
+  "--cuttle-color-series-1": "#3b82f6",
+  "--cuttle-color-series-2": "#b85000",
+  "--cuttle-color-series-3": "#be3380",
+  "--cuttle-color-series-4": "#ba8a00",
+  "--cuttle-color-series-5": "#04a6a2",
+  "--cuttle-color-series-6": "#f25a54",
+  "--cuttle-color-series-7": "#a372f4",
+  "--cuttle-color-series-8": "#029e3d",
 };
 
 /** What a style theme sets. */

@@ -1,5 +1,5 @@
 /** What the colors are called in the editor. */
-import { INTENTS } from "./colors.js";
+import { INTENTS, SERIES_NAMES } from "./colors.js";
 
 const capital = (text) => text[0].toUpperCase() + text.slice(1);
 
@@ -25,5 +25,6 @@ export const OTHER_LABELS = {
       [`${name}-text`, `${capital(name)} as text`],
     ]),
   ),
+  ...Object.fromEntries(SERIES_NAMES.map((name) => [name, capital(name).replace("-", " ")])),
 };
 export const labelOf = (name) => BASIC_LABELS[name] ?? OTHER_LABELS[name];
