@@ -1,5 +1,24 @@
 # cuttle-ui
 
+## 0.5.0
+
+**Docs for AI, in the package.** No component has changed, so there is nothing to do when you update.
+
+### New
+
+- **A start page for AI,** `node_modules/cuttle-ui/ai/index.md`: how to load the library, what is the same in every component, forms, and which component is for what. An AI that builds with cuttle-ui no longer has to look for that in the types and in our code.
+- **A short page for each component,** with examples, and with all its attributes, properties, events, slots, parts and states. The guides are beside them.
+- **The same online,** in [llms.txt](https://jjwtay.github.io/cuttle-ui/llms.txt).
+
+To use them, tell your AI: "Read `node_modules/cuttle-ui/ai/index.md` before you use cuttle-ui." [More about that](https://jjwtay.github.io/cuttle-ui/getting-started#with-an-ai)
+
+In a small test, an AI needed 28% fewer tokens for a page than with 0.4.0. It was one try for each of five pages, so take it as a direction and not as a promise.
+
+### Better
+
+- **The README is less than half as long.** The events are a list instead of a wide table, which left out what three events of the ribbon say.
+- **The links in the README also work** in the package and on npm.
+
 ## 0.4.0
 
 **Charts, that look like the rest of your theme.** There are 55 components now. Nothing looks different after the update, until you use something new.
