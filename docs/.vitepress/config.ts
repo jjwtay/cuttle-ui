@@ -50,6 +50,7 @@ export default defineConfig({
       { text: "The data grid", link: "/data-grid" },
       { text: "The player", link: "/player" },
       { text: "The ribbon", link: "/ribbon" },
+      { text: "From page to page", link: "/page-transitions" },
       { text: "Making a theme", link: "/custom-theme" },
       { text: "Reviewing the themes", link: "/review" },
       { text: "Playground", ...PLAYGROUND },

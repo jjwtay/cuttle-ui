@@ -1,6 +1,7 @@
 /** The popups of shadcn/ui, from `dropdown-menu.tsx`, `select.tsx`, `tooltip.tsx` and `dialog.tsx`. */
 import { ink, mix, space, tint } from "../../internal/css.js";
 import { comboboxCss } from "../combobox.js";
+import { menuFromBottom } from "../touch.js";
 import { field } from "./forms.js";
 
 const ACCENT = tint("var(--cuttle-color-on-surface)", 4);
@@ -29,6 +30,7 @@ export const surface = `
   ${motion}
 `;
 const itemText = `
+    min-height: var(--_least, 0px);
     gap: ${space(8)};
     padding: ${space(6)} ${space(8)};
     border-radius: 6px;
@@ -68,6 +70,7 @@ export const option = `
 export const menu = `
   ${surface}
   [part="back"] { ${itemText} color: var(--cuttle-color-on-surface-muted); }
+  ${menuFromBottom("var(--cuttle-radius-container)", itemText)}
 `;
 /** For an item of a menu. */
 export const menuItem = `

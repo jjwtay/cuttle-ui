@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, viewport-fit=cover" />
+    <title>From page to page - Cuttle</title>
+    <link rel="icon" type="image/svg+xml" href="../../../docs/public/logo.svg" />
+    <link rel="stylesheet" href="./app.css" />
+    <link rel="stylesheet" href="./transitions.css" />
+    <script type="importmap">
+      { "imports": { "cuttle-ui/": "../../../dist/" } }
+    </script>
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <cuttle-app-bar sticky>
+      <cuttle-button id="back" slot="start" variant="text" icon-only aria-label="Back" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M15 4.5 7.5 12l7.5 7.5" />
+        </svg>
+      </cuttle-button>
+      <h1 id="title" slot="title">Trips</h1>
+      <cuttle-toggle-group id="motion" slot="end" size="small" value="slide" aria-label="Motion">
+        <cuttle-toggle value="slide">Slide</cuttle-toggle>
+        <cuttle-toggle value="grow">Grow</cuttle-toggle>
+        <cuttle-toggle value="fade">Fade</cuttle-toggle>
+      </cuttle-toggle-group>
+    </cuttle-app-bar>
+    <main></main>
+  </body>
+</html>

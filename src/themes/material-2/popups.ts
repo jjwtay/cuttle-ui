@@ -1,6 +1,7 @@
 /** The popups of Material UI, from `Menu.js`, `MenuItem.js`, `Tooltip.js` and `Dialog.js`. */
 import { ink, mix, space, strong, tint } from "../../internal/css.js";
 import { comboboxCss } from "../combobox.js";
+import { menuFromBottom } from "../touch.js";
 import { field } from "./forms.js";
 import { rippleCss } from "./ripple-css.js";
 
@@ -22,7 +23,7 @@ export const paper = `
 `;
 const itemText = `
     gap: ${space(12)};
-    min-height: 36px;
+    min-height: max(36px, var(--_least, 0px));
     padding: ${space(6)} ${space(16)};
     font-size: 1rem;
     line-height: 1.5;
@@ -83,6 +84,7 @@ export const option = `
 export const menu = `
   ${paper}
   [part="back"] { ${itemText} color: var(--cuttle-color-on-surface-muted); }
+  ${menuFromBottom("8px", itemText)}
 `;
 /** For an item of a menu. */
 export const menuItem = `

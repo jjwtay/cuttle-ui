@@ -10,8 +10,10 @@ import {
   DIALOG,
   DRAWER,
   MENU,
+  MENU_BELOW,
   PERIOD,
   POPOVER,
+  SHEET,
   TIMES,
 } from "./examples/popups.ts";
 
@@ -23,6 +25,8 @@ const openChoices = async (page: Page): Promise<void> => {
 
 testWithAxe({
   "an open menu": { html: MENU },
+  "an open menu from the bottom": { html: MENU_BELOW },
+  "an open sheet": { html: SHEET },
   "an open dialog": { html: DIALOG },
   "an open popover": { html: POPOVER },
   "an open drawer": { html: DRAWER },

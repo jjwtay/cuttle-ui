@@ -61,7 +61,7 @@ jobs:
           - { name: accessibility 1, tests: axe-components axe-grids axe-popups }
           - { name: accessibility 2, tests: axe-bars axe-colors spacing }
           - { name: accessibility 3, tests: axe-times phone pressed screen-reader }
-          - { name: accessibility 4, tests: high-contrast system-colors }
+          - { name: accessibility 4, tests: high-contrast system-colors touch transitions }
     name: playground (${{ matrix.name }})
     runs-on: ubuntu-latest
     timeout-minutes: 10

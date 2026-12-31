@@ -66,6 +66,7 @@ import {
   toggleGroup,
 } from "./ios/surfaces.js";
 import { derived, variables } from "./ios/style.js";
+import { touch } from "./ios/touch.js";
 import { vibrant } from "./vibrant.js";
 
 /** The theme for iOS 26, the design of Apple, with its glass. */
@@ -142,6 +143,7 @@ export const ios: StyleTheme = {
     "time-picker": timePicker,
     "date-time-picker": dateTimePicker,
     "color-panel": colorPanel,
+    ...touch,
     "color-picker": colorPicker,
   }),
   colors: { light, dark, vibrant },

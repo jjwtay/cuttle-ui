@@ -31,6 +31,7 @@ This is how a page uses Cuttle, without a build step. In a bundler, the import m
 - **Forms:** text field, textarea, select, combobox, checkbox, radio group, switch, toggle group, slider, file field, calendar, date picker, date range picker, time picker, date and time picker, color picker, color panel
 - **Navigation:** app bar, toolbar, ribbon, navigation, tab bar, breadcrumb, pagination, tabs, tree view
 - **Popups:** dialog, drawer, popover, menu, tooltip
+- **Touch:** swipe actions, pull to refresh, bottom sheet, carousel
 - **Feedback:** alert, toast, progress, skeleton
 - **Content:** accordion, avatar, badge, card, chip, divider, list, table
 - **Data:** data grid, player

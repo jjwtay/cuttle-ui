@@ -5,7 +5,7 @@ import { describe, it } from "vitest";
 
 import { useBrowser } from "./browser.ts";
 import { PLAYER, RIBBON, TAB_BAR } from "./examples/bars.ts";
-import { CONTENT, CONTROLS, EVERYTHING } from "./examples/components.ts";
+import { CONTENT, CONTROLS, EVERYTHING, TOUCH } from "./examples/components.ts";
 import {
   COLOR_VIEWS,
   COLORS,
@@ -14,7 +14,9 @@ import {
   DATES,
   DRAWER,
   MENU,
+  MENU_BELOW,
   PERIOD,
+  SHEET,
   TIMES,
 } from "./examples/popups.ts";
 import { pressable, wrongColors } from "./wrong-colors.ts";
@@ -40,6 +42,9 @@ const PAGES: Readonly<Record<string, string>> = {
   players: PLAYER,
   "what is going on in something else": WAITING,
   "a menu": MENU,
+  "a menu from the bottom": MENU_BELOW,
+  "a sheet": SHEET,
+  "what a finger moves": TOUCH,
   "a drawer": DRAWER,
 };
 /** What shows after a press on the field. */

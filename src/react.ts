@@ -14,6 +14,7 @@ import type { CuttleButton } from "./button.js";
 import type { CuttleButtonGroup } from "./button-group.js";
 import type { CuttleCalendar } from "./calendar.js";
 import type { CuttleCard } from "./card.js";
+import type { CuttleCarousel, CuttleCarouselItem } from "./carousel.js";
 import type { CuttleCheckbox } from "./checkbox.js";
 import type { CuttleChip } from "./chip.js";
 import type { CuttleColorPanel } from "./color-panel.js";
@@ -47,6 +48,7 @@ import type { CuttlePlayer, PlayerPeriodDetail, PlayerTimeDetail } from "./playe
 import type { CuttlePopover } from "./popover.js";
 import type { CuttleProgress } from "./progress.js";
 import type { CuttleRadio, CuttleRadioGroup } from "./radio-group.js";
+import type { CuttleRefresh } from "./refresh.js";
 import type { CuttleOption, CuttleSelect } from "./select.js";
 import type {
   CuttleRibbon,
@@ -56,8 +58,10 @@ import type {
   RibbonLayoutDetail,
   RibbonTabDetail,
 } from "./ribbon.js";
+import type { CuttleSheet, SheetCloseReason } from "./sheet.js";
 import type { CuttleSkeleton } from "./skeleton.js";
 import type { CuttleSlider } from "./slider.js";
+import type { CuttleSwipe, CuttleSwipeAction, SwipeSelectDetail } from "./swipe.js";
 import type { CuttleSwitch } from "./switch.js";
 import type { CuttleTabBar, CuttleTabBarItem } from "./tab-bar.js";
 import type { CuttleTable } from "./table.js";
@@ -96,6 +100,14 @@ interface MenuEvents extends OpenEvents {
 
 interface OpenEvents extends Closing {
   "oncuttle-open": (event: CustomEvent) => void;
+}
+interface SheetEvents extends Closing<{ readonly reason: SheetCloseReason }> {
+  "oncuttle-open": (event: CustomEvent) => void;
+  "oncuttle-closed": (event: CustomEvent) => void;
+}
+interface SwipeEvents {
+  "oncuttle-select": (event: CustomEvent<SwipeSelectDetail>) => void;
+  "oncuttle-closed": (event: CustomEvent<SwipeSelectDetail>) => void;
 }
 interface PlayerEvents extends OpenEvents {
   "oncuttle-play": (event: CustomEvent) => void;
@@ -240,6 +252,31 @@ declare module "react" {
         | "nowLabel"
         | "doneLabel",
         OpenEvents
+      >;
+      "cuttle-carousel": Props<
+        CuttleCarousel,
+        "index" | "several" | "label" | "previousLabel" | "nextLabel"
+      >;
+      "cuttle-carousel-item": Props<CuttleCarouselItem, "label">;
+      "cuttle-refresh": Props<
+        CuttleRefresh,
+        "loading" | "disabled" | "mouse" | "label" | "loadingLabel" | "updatedLabel",
+        { "oncuttle-refresh": (event: CustomEvent) => void }
+      >;
+      "cuttle-sheet": Props<
+        CuttleSheet,
+        "open" | "stops" | "height" | "closable" | "label" | "handleLabel" | "closeLabel",
+        SheetEvents
+      >;
+      "cuttle-swipe": Props<
+        CuttleSwipe,
+        "disabled" | "mouse" | "ownMenu" | "moreLabel",
+        SwipeEvents
+      >;
+      "cuttle-swipe-action": Props<
+        CuttleSwipeAction,
+        "value" | "intent" | "disabled" | "fullSwipe" | "removes",
+        Pick<SwipeEvents, "oncuttle-select">
       >;
       "cuttle-divider": Props<CuttleDivider, "orientation">;
       "cuttle-drawer": Props<
@@ -436,7 +473,15 @@ declare module "react" {
       >;
       "cuttle-menu": Props<
         CuttleMenu,
-        "open" | "align" | "label" | "backLabel" | "submenuOn" | "submenus",
+        | "open"
+        | "align"
+        | "label"
+        | "backLabel"
+        | "submenuOn"
+        | "submenus"
+        | "fromBottom"
+        | "cancelLabel"
+        | "holdFor",
         MenuEvents
       >;
       "cuttle-menu-divider": Props<CuttleMenuDivider>;

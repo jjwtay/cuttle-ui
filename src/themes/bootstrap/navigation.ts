@@ -20,7 +20,7 @@ export const list = `[part="base"] { overflow: hidden; border: ${LINE}; border-r
 /** For a row of it. */
 export const listItem = `
   [part="base"] { ${text} }
-  :host(:not(:last-child)) [part="base"] { border-bottom: ${LINE}; }
+  :host(:not(:last-child)) [part="base"] { border-bottom: var(--_row-line, ${LINE}); }
   [part="action"] { gap: ${space(12)}; padding: ${space(8)} ${space(16)}; }
   ::slotted([slot="end"]) { margin-inline-end: ${space(16)}; }
   [part="description"] { display: block; font-size: 0.875em; }

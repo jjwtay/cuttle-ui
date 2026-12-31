@@ -4,7 +4,9 @@ import { expect, it } from "vitest";
 
 import { useBrowser } from "./browser.ts";
 import { TAB_BAR } from "./examples/bars.ts";
+import { TOUCH } from "./examples/components.ts";
 import { CHOICE } from "./examples/grids.ts";
+import { MENU_BELOW, SHEET } from "./examples/popups.ts";
 import { THEMES } from "./looks.ts";
 
 const show = useBrowser();
@@ -55,6 +57,31 @@ it.concurrent.each(Object.keys(THEMES))(
       await page.mouse.up();
     }
     await page.close();
+  },
+);
+
+it.concurrent.each(Object.keys(THEMES))(
+  "what belongs to a finger shows that it is pressed in %s",
+  async (theme) => {
+    const cases = [
+      [TOUCH, "#swiped cuttle-swipe-action[slot=end] [part=base] >> nth=0"],
+      [TOUCH, "cuttle-carousel [part~=next] >> nth=0"],
+      [TOUCH, "cuttle-carousel [part~=dot] >> nth=1"],
+      [SHEET, "cuttle-sheet [part=close]"],
+      [MENU_BELOW, "cuttle-menu [part=cancel]"],
+    ] as const;
+    for (const [html, selector] of cases) {
+      const page = await show(html, { theme });
+      const part = page.locator(selector);
+      const shadow = (): Promise<string> =>
+        part.evaluate((element) => getComputedStyle(element).boxShadow);
+      await part.hover();
+      const before = await shadow();
+      await page.mouse.down();
+      expect(await shadow(), selector).toContain("inset");
+      expect(await shadow(), selector).not.toBe(before);
+      await page.close();
+    }
   },
 );
 

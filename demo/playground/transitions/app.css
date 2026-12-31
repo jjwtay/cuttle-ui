@@ -1,0 +1,53 @@
+/* The small app that shows the motions. */
+body {
+  margin: 0;
+  background: var(--cuttle-color-surface);
+  color: var(--cuttle-color-on-surface);
+  font-family: var(--cuttle-font-family);
+}
+:not(:defined) {
+  visibility: hidden;
+}
+h1 {
+  margin: 0;
+  font: inherit;
+}
+main {
+  display: grid;
+  gap: 16px;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 16px;
+}
+main img {
+  display: block;
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+}
+.trip {
+  overflow: clip;
+  padding: 0;
+  border: 1px solid var(--cuttle-color-border);
+  border-radius: 12px;
+  background: var(--cuttle-color-surface-raised);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.trip:focus-visible {
+  outline: var(--cuttle-focus-width) solid var(--cuttle-color-focus, currentColor);
+  outline-offset: 2px;
+}
+.trip span {
+  display: block;
+  padding: 12px 16px;
+}
+main .large {
+  height: 300px;
+  border-radius: 12px;
+}
+h2 {
+  margin: 0;
+}

@@ -25,6 +25,7 @@ import {
 } from "./examples/forms.js";
 import { appBar, breadcrumb, nav, pagination, tabBar, tabs, tree } from "./examples/navigation.js";
 import { toolbar } from "./examples/toolbar.js";
+import { carousel, refresh, sheet, swipe } from "./examples/touch.js";
 import { dialog, drawer, menu, popover, tooltip } from "./examples/popups.js";
 
 /** The groups of the menu. Keep each at seven or less: only that of the shown component is open. */
@@ -38,6 +39,7 @@ export const CATEGORIES = [
   "Content",
   "Navigation",
   "Popups",
+  "Touch",
   "Feedback",
 ];
 export const COMPONENTS = [
@@ -84,6 +86,10 @@ export const COMPONENTS = [
   menu,
   popover,
   tooltip,
+  swipe,
+  refresh,
+  sheet,
+  carousel,
   alert,
   toast,
   progress,

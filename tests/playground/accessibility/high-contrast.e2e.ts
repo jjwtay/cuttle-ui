@@ -6,8 +6,8 @@ import { describe, it } from "vitest";
 
 import { useBrowser } from "./browser.ts";
 import { PLAYER, TAB_BAR } from "./examples/bars.ts";
-import { CONTENT, CONTROLS, EVERYTHING } from "./examples/components.ts";
-import { TIMES } from "./examples/popups.ts";
+import { CONTENT, CONTROLS, EVERYTHING, TOUCH } from "./examples/components.ts";
+import { SHEET, TIMES } from "./examples/popups.ts";
 import { THEMES } from "./looks.ts";
 
 const show = useBrowser();
@@ -104,6 +104,10 @@ const PAIRS = {
     "<cuttle-table><table><tr><td>A</td></tr></table></cuttle-table>",
     `<cuttle-table><table><tr aria-selected="true"><td>A</td></tr></table></cuttle-table>`,
   ],
+  "the picture a carousel shows": [
+    `<cuttle-carousel index="0"><cuttle-carousel-item>A</cuttle-carousel-item><cuttle-carousel-item>A</cuttle-carousel-item></cuttle-carousel>`,
+    `<cuttle-carousel index="1"><cuttle-carousel-item>A</cuttle-carousel-item><cuttle-carousel-item>A</cuttle-carousel-item></cuttle-carousel>`,
+  ],
   "an alert": ["<div>A</div>", "<cuttle-alert>A</cuttle-alert>"],
 } as const;
 
@@ -136,13 +140,13 @@ describe.concurrent.each(Object.keys(THEMES))("high contrast mode in %s", (theme
   });
 
   it("shows the keyboard focus on every control", async ({ expect: check }) => {
-    const page = await show(EVERYTHING + CONTROLS + CONTENT + TAB_BAR + PLAYER, {
+    const page = await show(EVERYTHING + CONTROLS + CONTENT + TAB_BAR + PLAYER + TOUCH + SHEET, {
       theme,
       forced: true,
     });
     const missing = await page.evaluate(async () => {
       const names =
-        "button checkbox switch text-field textarea select combobox tab toggle slider file-field date-picker date-range-picker time-picker date-time-picker color-picker color-panel calendar pagination breadcrumb-item nav-item tab-bar-item accordion-item tree-item data-grid chip[selectable] list-item[href]".split(
+        "button checkbox switch text-field textarea select combobox tab toggle slider file-field date-picker date-range-picker time-picker date-time-picker color-picker color-panel calendar pagination breadcrumb-item nav-item tab-bar-item accordion-item tree-item data-grid chip[selectable] list-item[href] swipe-action[slot=end] carousel sheet refresh".split(
           " ",
         );
       const without: string[] = [];
