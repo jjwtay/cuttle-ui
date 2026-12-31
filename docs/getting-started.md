@@ -21,9 +21,9 @@ This is how a page uses it, without a build step:
 
 ## The components
 
-- **Actions:** button, button group, toolbar
+- **Actions:** button, button group
 - **Forms:** text field, textarea, select, combobox, checkbox, radio group, switch, toggle group, slider, file field, calendar, date picker, date range picker, time picker, date and time picker
-- **Navigation:** app bar, ribbon, navigation, tab bar, breadcrumb, pagination, tabs, tree view
+- **Navigation:** app bar, toolbar, ribbon, navigation, tab bar, breadcrumb, pagination, tabs, tree view
 - **Popups:** dialog, drawer, popover, menu, tooltip
 - **Feedback:** alert, toast, progress, skeleton
 - **Content:** accordion, avatar, badge, card, chip, divider, list, table
