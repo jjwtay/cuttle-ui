@@ -77,6 +77,7 @@ export const NOTES: Readonly<Record<string, readonly string[]>> = {
     "`filter: false` for a column takes the button in its header away. A filter in `state` still counts.",
     "The checkbox in the header chooses all rows that match, on all pages. `values` has the `id` of each chosen row, and `change` says that it is another choice.",
     "To delete: set `rows` to a new list, and `values` to `[]`, because chosen rows stay chosen. The page stays the same, or becomes the last one.",
+    'A press on a row that opens it, while only the checkbox chooses: in `cuttle-click`, `if (detail.key && detail.area === "cell") { event.preventDefault(); open(detail.row); }`. Enter sends the event too. A press on a checkbox has no `key`.',
     "Without a height it is 400px high. It scrolls sideways by itself on a phone.",
   ],
   meter: [
