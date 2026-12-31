@@ -138,7 +138,7 @@ ${MONTHS.map(
 
 <script type="module">
 ${START}
-  chart.format = (value) => "€" + value + "K";
+  chart.format = { notation: "compact", style: "currency", currency: "EUR" };
   chart.xFormat = (value) => value + " m²";
   chart.series = [
     { key: "center", label: "In the center" },
@@ -150,8 +150,8 @@ ${START}
   chart.rows = Array.from({ length: 80 }, (_, at) => {
     const size = Math.round(40 + chance() * 130);
     const isCenter = at % 2 === 0;
-    const price = Math.round(size * (isCenter ? 4.4 : 2.6) + 60 + (chance() - 0.5) * 130);
-    return { size, [isCenter ? "center" : "outside"]: price };
+    const price = size * (isCenter ? 4400 : 2600) + 60000 + (chance() - 0.5) * 130000;
+    return { size, [isCenter ? "center" : "outside"]: Math.round(price) };
   });
 </script>`,
     },
