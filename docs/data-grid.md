@@ -1,6 +1,6 @@
 # The Data Grid
 
-`<cuttle-data-grid>` shows many rows, and lets a reader sort, filter, choose and save them. It only draws the rows in view, so 100,000 are no problem. The [playground](https://jjwtay.github.io/cuttle-ui/demo/playground/index.html#data-grid) has live examples of everything on this page.
+`<cuttle-data-grid>` shows many rows, and lets a reader sort, filter, choose and save them. It only draws the rows in view, so 100,000 are no problem. The [playground](https://jjwtay.github.io/cuttle-ui/demo/playground/index.html?component=data-grid) has live examples of everything on this page.
 
 ```html
 <cuttle-data-grid label="People" style="height: 480px"></cuttle-data-grid>

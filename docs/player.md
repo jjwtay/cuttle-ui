@@ -1,6 +1,6 @@
 # The Player
 
-`<cuttle-player>` is a clock that goes through a period of data. The reader presses play, and the charts, maps and tables of your app follow. The [playground](https://jjwtay.github.io/cuttle-ui/demo/playground/index.html#player) has live examples of everything on this page.
+`<cuttle-player>` is a clock that goes through a period of data. The reader presses play, and the charts, maps and tables of your app follow. The [playground](https://jjwtay.github.io/cuttle-ui/demo/playground/index.html?component=player) has live examples of everything on this page.
 
 ```html
 <cuttle-player label="Measurements" speed="3600"></cuttle-player>
