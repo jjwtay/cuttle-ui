@@ -179,6 +179,50 @@ describe.concurrent.each(BROWSERS)("the playground in %s", (_, type) => {
     await page.close();
   });
 
+  it("shows the toolbars at both sides of an app, beside the app bar in the menu", async ({
+    expect,
+  }) => {
+    const { page, box, result, errors } = await open("?component=toolbar");
+    const group = page.locator("#side cuttle-nav-group", {
+      has: page.locator("cuttle-nav-item", { hasText: "App bar" }),
+    });
+    await expect
+      .poll(() => group.locator("cuttle-nav-item", { hasText: "Toolbar" }).count())
+      .toBe(1);
+    const [left, right] = [0, 1].map((place) => result.locator("cuttle-toolbar").nth(place));
+    const panel = result.locator("aside");
+    const layers = right?.locator("cuttle-button[aria-label=Layers]");
+    await layers?.waitFor();
+    expect(await panel.isVisible()).toBe(false);
+    await layers?.click();
+    await expect.poll(() => panel.innerText()).toContain("Layers");
+    // Both bars are at the edges, with the page and the panel between them.
+    const [around, first, last] = await Promise.all(
+      [box.locator("iframe:not(.loading)").first(), left, right].map((one) => one?.boundingBox()),
+    );
+    expect((first?.x ?? 99) - (around?.x ?? 0)).toBeLessThan(2);
+    const edge = (one: typeof around): number => (one?.x ?? 0) + (one?.width ?? 0);
+    expect(edge(around) - edge(last)).toBeLessThan(2);
+    // Normal bars are wider, and those with text more so.
+    const widthWith = async (choice: string): Promise<number> => {
+      await result.locator("cuttle-toggle", { hasText: choice }).click();
+      await page.waitForTimeout(200);
+      return (await left?.boundingBox())?.width ?? 0;
+    };
+    const [skinny, normal, text] = [
+      first?.width ?? 0,
+      await widthWith("Normal"),
+      await widthWith("With text"),
+    ];
+    expect(skinny).toBe(32);
+    expect(normal).toBeGreaterThan(skinny);
+    expect(text).toBeGreaterThan(normal);
+    await layers?.click();
+    await expect.poll(() => panel.isVisible()).toBe(false);
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+
   it("has both menus in a small window too", async ({ expect }) => {
     const { page } = await open();
     await page.setViewportSize({ width: 500, height: 800 });
