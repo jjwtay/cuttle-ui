@@ -100,6 +100,38 @@ describe.concurrent.each(BROWSERS)("the playground in %s", (_, type) => {
     await page.close();
   });
 
+  it("opens with the themes that the reader chose last, unless the address has others", async ({
+    expect,
+  }) => {
+    const { page } = await open();
+    /** Goes to a small page, and says which themes it shows. */
+    const goTo = async (query = ""): Promise<string[]> => {
+      await page.goto(`${address}/demo/playground/?component=divider${query}`, {
+        waitUntil: "domcontentloaded",
+      });
+      await page.locator("#color cuttle-option").first().waitFor({ state: "attached" });
+      return [await valueOf(page, "#theme"), await valueOf(page, "#color")];
+    };
+    await choose(page, "Theme", "Fluent");
+    await choose(page, "Color", "dark");
+    expect(await goTo()).toEqual(["fluent", "dark"]);
+    expect(page.url()).toContain("theme=fluent&color=dark");
+
+    // A link shows what it says, and is not a choice of the reader.
+    expect(await goTo("&theme=bootstrap&color=light")).toEqual(["bootstrap", "light"]);
+    expect(await goTo("&theme=bootstrap")).toEqual(["bootstrap", "dark"]);
+    expect(await goTo()).toEqual(["fluent", "dark"]);
+
+    // What is saved can be from an older version, or from another page of the same site.
+    for (const saved of ["{", "null", '{ "theme": "gone", "color": 1 }']) {
+      await page.evaluate((text) => {
+        for (const key of Object.keys(localStorage)) localStorage.setItem(key, text);
+      }, saved);
+      expect(await goTo()).toEqual(["material-2", "light"]);
+    }
+    await page.close();
+  });
+
   it("opens a report about what is shown", async ({ expect }) => {
     const { page } = await open("?component=button&theme=shadcn&color=dark");
     await page.context().route("https://github.com/**", (route) => route.fulfill({ body: "" }));

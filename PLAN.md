@@ -62,7 +62,7 @@ It includes a **playground page** with the real, working components, not picture
 - One dropdown picks the framework theme and another picks its color theme. Both apply to every box at once, without reloading and without losing edits.
 - The examples cover all variants, intents, sizes and states of a component.
 - An option shows the original framework's component beside ours, for judging how close it is.
-- The chosen themes are kept in the address, so a view can be linked to. Edited code is not.
+- The chosen themes are kept in the address, so a view can be linked to. Edited code is not. The browser also remembers what the reader chose last, for an address without themes. A link never changes that.
 - Each result runs in its own sandboxed frame, so a mistake in the code shows an error in that box and can't break the page.
 - **A menu on the left lists the components by category,** and the page shows one component at a time. The categories are Actions, Forms, Navigation, Popups, Feedback and Content. The chosen component is kept in the address too, and changing it keeps the themes and the edited code. On a narrow screen the menu is in a drawer, which opens from a button.
 - **A second menu on the right lists the sections of the chosen component,** such as Sizes and Icons. It stays in place while the page scrolls, marks the section in view, and each section has its own address. Where there is no room for it beside the examples, it moves to a dropdown under the title bar, which also stays in place.

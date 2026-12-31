@@ -14,6 +14,7 @@ import { yourColors, yourStyles } from "./editor/yours.js";
 import { COMPONENTS } from "./examples.js";
 import { makeMenu, navItem } from "./menu.js";
 import { makePage } from "./page.js";
+import { remember, remembered } from "./remembered.js";
 import { reportAddress } from "./report.js";
 import { THEMES } from "./themes.js";
 
@@ -39,6 +40,9 @@ const themes = new Map(
 );
 const pages = new Map();
 const state = { ...readAddress() };
+const last = remembered();
+state.theme ??= last.theme;
+state.color ??= last.color;
 if (!themes.has(state.theme) && !yourStyles.has(state.theme)) state.theme = THEMES[0].name;
 if (!COMPONENTS.some(({ name }) => name === state.component)) state.component = COMPONENTS[0].name;
 
@@ -147,6 +151,11 @@ const change = (next) => {
   Object.assign(state, next);
   show();
 };
+/** Not for a theme that comes with a link: that is no choice of the reader. */
+const choose = (next) => {
+  change(next);
+  remember(state);
+};
 /** Fits the page in the room that it has: the editor lies beside it in a large window. */
 const place = () => {
   const beside = editorDrawer.open && innerWidth > 1050;
@@ -167,6 +176,7 @@ const showMade = (next) => {
   showChoices();
   if (isNew) {
     history.replaceState(null, "", addressOf(state));
+    remember(state);
     showInEditor();
   }
   // A slider sends many changes while it moves.
@@ -192,8 +202,8 @@ function showInEditor() {
     element.dataset.cuttleColor = own?.scheme ?? state.color;
 }
 
-themeSelect.addEventListener("change", () => change({ theme: themeSelect.value }));
-colorSelect.addEventListener("change", () => change({ color: colorSelect.value }));
+themeSelect.addEventListener("change", () => choose({ theme: themeSelect.value }));
+colorSelect.addEventListener("change", () => choose({ color: colorSelect.value }));
 originalBox.addEventListener("change", () => change({ original: originalBox.checked }));
 find("report").addEventListener("click", () => {
   const address = reportAddress({
