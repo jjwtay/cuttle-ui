@@ -10,6 +10,7 @@ const PEOPLE = `[
 
 export const dataGrid = {
   name: "data-grid",
+  tags: ["cuttle-grid-header"],
   title: "Data grid",
   category: "Data",
   text: "A table for many rows, that sorts, filters, saves and more.",

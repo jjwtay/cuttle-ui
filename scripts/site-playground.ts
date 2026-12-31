@@ -1,6 +1,7 @@
 /**
- * Puts the playground into the built site, with the same folders as in the repository, because its
- * files find each other by relative paths. Only what a browser asks for goes with it.
+ * Puts the playground and the docs for AI into the built site. The playground has the same folders as
+ * in the repository, because its files find each other by relative paths. Only what a browser asks for
+ * goes with it.
  */
 import { cp, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -19,6 +20,10 @@ export const packageOf = (file: string): string => {
   const [, path = ""] = /^(.*node_modules\/(?:@[^/]+\/)?[^/]+)\//.exec(file) ?? [];
   return path;
 };
+
+/** The start page for AI, for the root of the site. The other pages are in the folder `ai`. */
+export const llmsText = (start: string): string =>
+  start.replace(/\]\((?!https:)([^)]+)\)/g, "](ai/$1)");
 
 const copy = (path: string): Promise<void> =>
   cp(join(ROOT, path), join(SITE, path), { recursive: true });
@@ -60,6 +65,7 @@ if (process.argv[1] === import.meta.filename) {
   await mkdir(SITE, { recursive: true });
   await Promise.all(
     [
+      "ai",
       "dist",
       "demo/playground",
       "docs/public/logo.svg",
@@ -69,6 +75,7 @@ if (process.argv[1] === import.meta.filename) {
       ...styles,
     ].map(copy),
   );
+  await writeFile(join(SITE, "llms.txt"), llmsText(await read("ai/index.md")));
   const licenses = await licensesOf([...modules, ...styles, ...bundled].map(packageOf));
   const own = await read("THIRD-PARTY-NOTICES.md");
   const target = join(SITE, "licenses.txt");

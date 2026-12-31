@@ -1,0 +1,118 @@
+/**
+ * What an AI got wrong, guessed, or looked up in our code when it built pages with Cuttle. Each note
+ * was tried in a browser. Add one here when an AI, or somebody, has to ask.
+ */
+
+/** For the list on the start page, where the name alone does not say when to use it. */
+export const HINTS: Readonly<Record<string, string>> = {
+  combobox: "type to find a choice, or several",
+  "toggle-group": "joined buttons, one or several on",
+  "date-range-picker": "a first and a last day",
+  "data-grid": "many rows: sort, filter, choose, pages",
+  table: "the look for a `<table>` of yours",
+  player: "a clock that goes through a period, not video",
+  sparkline: "tiny, without axes",
+  meter: "how full something is",
+  chart: "lines, areas, bars and dots",
+  donut: "parts of a whole, also as a pie",
+  ribbon: "tabs with groups of commands, instead of an app bar",
+  nav: "links at the side",
+  "tab-bar": "at the bottom of a phone",
+  tabs: "parts of one page",
+  dialog: "in the middle, blocks the page",
+  drawer: "from a side",
+  popover: "anything beside a button",
+  tooltip: "a short text when pointed at",
+  swipe: "buttons behind a row",
+  refresh: "pull down to load again",
+  sheet: "from the bottom of a phone",
+  alert: "a message that stays in the page",
+  toast: "a message in a corner that leaves by itself",
+  progress: "until something is done",
+  skeleton: "gray shapes while it loads",
+};
+
+const HEADING =
+  'is not a heading. Where the page needs one, put it in the slot: `<h2 slot="title" style="margin: 0; font: inherit">`';
+const REFUSE = 'on `change` with `setCustomValidity()`, and set `""` when it is right';
+const DAYS = `Single days, such as weekends, cannot be switched off. Refuse them ${REFUSE}.`;
+const STEPS = `\`minute-step\` says which times are offered. A reader can type another one: refuse it ${REFUSE}.`;
+const VALUES = "Give each choice a `value`. Without one it is empty, and not its text.";
+
+/** What to know about a component that its attributes do not say. */
+export const NOTES: Readonly<Record<string, readonly string[]>> = {
+  button: [
+    "An icon is an `<svg>` directly in the button. In a `<span>` it gets no size, and nothing shows. For a button that switches, change the `d` of the `<path>`, or put `hidden` on one of two `<svg>`.",
+    'Two buttons in a form: `type="submit"` sends it, and `type="reset"` puts it back. The default is `button`, which does neither.',
+  ],
+  "text-field": [
+    'Your own words for a wrong address, which show at the usual moment: `field.addEventListener("input", () => { field.setCustomValidity(""); if (field.validity.typeMismatch) field.setCustomValidity("Write it like kim@example.com"); })`.',
+  ],
+  "file-field": [
+    "`accept` is checked for files that are dropped. In the window of the browser a reader can get around it, so also check `field.files[0]` " +
+      `${REFUSE}.`,
+  ],
+  select: [VALUES],
+  combobox: [
+    VALUES,
+    "With `multiple` the choices are chips with a cross. `required` then asks for at least one.",
+  ],
+  "radio-group": [VALUES],
+  "toggle-group": [
+    "Pressing the chosen one again leaves none chosen. With `required` one always stays chosen.",
+  ],
+  calendar: [DAYS.replace("Refuse them", "In a date picker, refuse them")],
+  "date-picker": [DAYS],
+  "date-range-picker": [
+    'The first day is `value` and the last one `end`. To clear it, set both to `""`.',
+    DAYS,
+  ],
+  "time-picker": [STEPS],
+  "date-time-picker": [DAYS, STEPS],
+  "data-grid": [
+    'A badge, a button or a link in a cell is a small component of your own, named in `cellWidgets`. See "Components in cells".',
+    'Money: `formatters: { euro: (value) => new Intl.NumberFormat("en", { style: "currency", currency: "EUR" }).format(value) }`, with `format: "euro"` for the column.',
+    "`type` of a column is `string`, `number`, `integer`, `boolean`, `timestamp`, `enum`, `array` or `object`, and mostly found from the data. `format` is `number`, `percent`, `datetime`, `datetime-seconds`, `date`, `date-short`, `time`, `utc`, `relative`, or a name in `formatters`. A date is a timestamp in milliseconds, with its `type`.",
+    'Readers filter in the header of each column. A search field of your own sets the same: `grid.state = { ...grid.state, filters: { name: { $regex: "ada", $options: "i" } } }`. It goes to page 1 by itself. Escape what a reader types. `{ status: { $in: ["new"] } }` and `{ date: { $gte: from, $lte: to } }` work too.',
+    "`filter: false` for a column takes the button in its header away. A filter in `state` still counts.",
+    "The checkbox in the header chooses all rows that match, on all pages. `values` has the `id` of each chosen row, and `change` says that it is another choice.",
+    "To delete: set `rows` to a new list, and `values` to `[]`, because chosen rows stay chosen. The page stays the same, or becomes the last one.",
+    "Without a height it is 400px high. It scrolls sideways by itself on a phone.",
+  ],
+  meter: [
+    '`limits` is such as `[{ from: 375, intent: "warning", label: "Almost full" }]`. `from` is a value and not a percentage, and counts itself.',
+  ],
+  chart: [
+    `Its \`label\` ${HEADING.replace('slot="title"', 'slot="label"')}.`,
+    "It is as wide as its place. Set `height` with CSS for another height than about 340px.",
+    "To switch between lines and bars, set `shape`. A control for that goes in the slot `tools`.",
+  ],
+  donut: [`Its \`label\` ${HEADING.replace('slot="title"', 'slot="label"')}.`],
+  card: [`Its title ${HEADING}.`],
+  tooltip: [
+    'It describes, and does not name: a button with only an icon still needs an `aria-label`. When both say the same, put `aria-description=""` on the button, or a screen reader says it twice.',
+    "For the button of a menu, put the tooltip around the whole `<cuttle-menu>`, because the button has to be directly in the menu. It goes away while the menu is open.",
+  ],
+  "app-bar": [
+    "A button, a tooltip around one, a menu or an avatar go directly in a slot. For a button that is only there on a phone, put `display: none` on it, or on its tooltip, in a `@media` rule.",
+  ],
+  menu: [
+    'The trigger is a `<cuttle-button slot="trigger">` directly in the menu. For an avatar, put `<cuttle-avatar>` in that button, with `variant="text" icon-only aria-label="Account"`.',
+    "`cuttle-select` bubbles, so one listener on the menu is enough.",
+  ],
+  nav: [
+    "Your page says where the reader is: set `current` on that item, and take it from the others.",
+    "For a sidebar that is a drawer on a phone, move the same `<cuttle-nav>` into a `<cuttle-drawer>` with `append()`, and back.",
+  ],
+  breadcrumb: [
+    "The last one is this page by itself, and needs no `href`. For another path, replace the items.",
+  ],
+  dialog: [
+    "`show()` opens it. A button in `actions` does not close it: call `close()`, which sends no `cuttle-close`.",
+    "The title is a heading already. The focus goes to the first button or field in it, or to the cross with `closable`, so put Cancel before Delete. Afterwards it goes back to where it was. To put it somewhere else, do that on `cuttle-closed`, which also comes after `close()`.",
+  ],
+  drawer: ["`show()` opens it, and `close()` closes it. The focus goes in and back by itself."],
+  toast: [
+    'From a script: `import { toast } from "cuttle-ui/toast.js"`, and `toast("Saved", { intent: "success" })`. It needs no `<cuttle-toaster>`, shows above an open dialog too, and a screen reader hears it.',
+  ],
+};

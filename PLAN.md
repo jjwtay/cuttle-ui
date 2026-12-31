@@ -152,6 +152,7 @@ Web Awesome showed how much a page can do with parts and slots. We follow the pr
 - **A page always wins from a theme.** No theme uses `!important`, except for reduced motion and the focus ring
 - **One name for one piece,** because names are public API. Web Awesome has two for many
 - The playground describes every part, slot and state, and a test compares that with the real components
+- **Docs for AI are in the package,** in the folder `ai`, and on the site from `llms.txt`. A script makes them from the reference and the examples of the playground with every build, so they are not in git. They are short on purpose: what every field has stands once, and an example that only shows looks is left out. What an AI guessed or looked up in our code is in `scripts/ai-docs/notes.ts`
 
 ### 2. Enterprise widgets
 

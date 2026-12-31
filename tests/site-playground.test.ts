@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 
 import { siteLink } from "../docs/.vitepress/links.ts";
-import { modulesIn, packageOf } from "../scripts/site-playground.ts";
+import { llmsText, modulesIn, packageOf } from "../scripts/site-playground.ts";
 
 it("finds the files that a page takes from node_modules, each once", () => {
   const text = `"a": "../../node_modules/@a/b/dist/index.js", url("../../node_modules/c/c.css")
@@ -20,4 +20,12 @@ it.each([
 it("sends links to other files of the repository to GitHub", () => {
   expect(siteLink("../demo")).toBe("https://github.com/jjwtay/cuttle-ui/blob/main/demo");
   expect(siteLink("./frameworks.md")).toBe("./frameworks.md");
+});
+
+it("leads from llms.txt to the pages for AI, which are in a folder on the site", () => {
+  const start =
+    "# Cuttle for AI\n\n[Button](button.md), [React](guides/frameworks.md), [d3](https://d3js.org)";
+  expect(llmsText(start)).toContain(
+    "[Button](ai/button.md), [React](ai/guides/frameworks.md), [d3](https://d3js.org)",
+  );
 });

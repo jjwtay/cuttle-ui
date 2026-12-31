@@ -132,6 +132,7 @@ const NO_ROOM = `<style>
 
 export const ribbon = {
   name: "ribbon",
+  tags: ["cuttle-ribbon-tab", "cuttle-ribbon-group", "cuttle-ribbon-item"],
   title: "Ribbon",
   category: "Navigation",
   text: "Tabs with groups of commands under them, for an app with many. It takes the place of the app bar.",

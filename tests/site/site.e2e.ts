@@ -147,3 +147,13 @@ it("has the licenses of what it contains", async () => {
   ])
     expect(text).toContain(name);
 });
+
+it("has the docs for AI, from llms.txt to the page of each component", async () => {
+  const start = await (await fetch(new URL("llms.txt", site))).text();
+  const links = [...start.matchAll(/\]\((ai\/[^)]+)\)/g)].map(([, link = ""]) => link);
+  expect(links).toContain("ai/button.md");
+  const pages = await Promise.all(
+    links.map(async (link) => ({ link, text: await (await fetch(new URL(link, site))).text() })),
+  );
+  expect(pages.filter(({ text }) => !text.startsWith("# ")).map(({ link }) => link)).toEqual([]);
+});
