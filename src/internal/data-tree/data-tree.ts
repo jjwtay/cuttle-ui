@@ -37,9 +37,10 @@ import type { DataTreeLabels } from "./labels.js";
 import { requestsFor } from "./requests.js";
 import type { OpenRequests } from "./requests.js";
 import { reveal } from "./reveal.js";
+import { RowDrag } from "./row-drag.js";
 import { isItem, isPager, isStop, TreeRows } from "./rows.js";
 import type { Stop } from "./rows.js";
-import { dataTreeBase } from "./styles.js";
+import { dataTreeBase, dataTreeForcedColors } from "./styles.js";
 
 /** What `cuttle-open` and `cuttle-close` of a data tree say: which row opens or closes. */
 export type DataTreeToggleDetail = DataTreeRowDetail;
@@ -85,6 +86,8 @@ interface Moving {
   readonly place: number;
   /** Whether it goes one place up or down. */
   readonly isStep: boolean;
+  /** What had the focus then. */
+  readonly stop: Stop | undefined;
 }
 /** What has the focus in the tree. */
 interface Focus {
@@ -182,7 +185,10 @@ export class CuttleDataTree extends CuttleElement {
   declare checked: readonly string[];
   /** The ids of rows in those that are not checked. Set it together with `checked`. */
   declare unchecked: readonly string[];
-  /** Whether the reader can move rows. The app gets `cuttle-move`, and hands in other data. */
+  /**
+   * Whether the reader can move rows: by dragging, with a menu and with keys. The app gets
+   * `cuttle-move`, and hands in other data.
+   */
   declare movable: boolean;
   /**
    * Whether a row can go into another one, or to the top, where the second one is `undefined`. It is
@@ -220,7 +226,10 @@ export class CuttleDataTree extends CuttleElement {
   declare elements: DataTreeElements;
 
   protected override readonly component = "data-tree";
-  protected override readonly componentStyles = { base: dataTreeBase, forcedColors: "" };
+  protected override readonly componentStyles = {
+    base: dataTreeBase,
+    forcedColors: dataTreeForcedColors,
+  };
 
   #index: RowIndex = new Map();
   /** What shows, by the id of the row that it is in. The top has no id. */
@@ -255,6 +264,16 @@ export class CuttleDataTree extends CuttleElement {
     move: (id, into, place, isStep) => this.#move(id, into, place, isStep),
     focus: (id) => (this.#rows.item(id) ?? this.#stop)?.focus({ preventScroll: true }),
     warn: (text) => this.#warn(text),
+  });
+  readonly #drag = new RowDrag({
+    tree: this,
+    index: () => this.#index,
+    rows: this.#rows,
+    drawn: () => this.#drawn(),
+    open: (id) => this.#toggle(id, true),
+    turn: (parent, page) => this.#goTo(parent, page),
+    move: (id, into, place) => this.#move(id, into, place, false),
+    openMenu: (id, point) => this.#menus.open(id, point),
   });
   /** The one that Tab goes to. */
   #stop: Stop | undefined;
@@ -301,8 +320,15 @@ export class CuttleDataTree extends CuttleElement {
     this.addEventListener("click", this.#clicked);
     this.addEventListener("keydown", this.#keyPressed);
     this.addEventListener("contextmenu", this.#menuAsked);
+    this.addEventListener("pointerdown", this.#held);
+    this.addEventListener("touchend", this.#drag.touchEnded);
     this.addEventListener("focusin", this.#entered);
     this.addEventListener("focusout", this.#left);
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.#drag.stop();
   }
 
   /** Focuses the chosen row, or the first one. */
@@ -349,11 +375,14 @@ export class CuttleDataTree extends CuttleElement {
     return html`<div
         part="base"
         role="tree"
+        ?data-movable=${this.movable}
         aria-label=${this.getAttribute("aria-label") ?? (this.label || nothing)}
         aria-multiselectable=${this.multiple ? "true" : nothing}
       >
         <slot></slot>
       </div>
+      <div part="drop-line" hidden></div>
+      <div part="moving-name" popover="manual" aria-hidden="true"></div>
       <div class="status" role="status"></div>
       <div class="menu"></div>`;
   }
@@ -374,12 +403,18 @@ export class CuttleDataTree extends CuttleElement {
     this.#draw();
     const turn = this.#turn;
     this.#turn = undefined;
+    const item = moved && this.#rows.item(moved.id);
     if (turn?.goesToRow) this.#rows.firstIn(this.#elementOf(turn.parent))?.focus();
+    // A row that was dragged from another page. The reader can have gone somewhere else since then.
+    else if (item && focus && moved.stop === focus.stop && item !== focus.stop)
+      item.focus({ preventScroll: true });
     else if (focus) this.#keepFocus(focus, before);
     else this.#placeStop(before);
     this.#ask(turn);
+    this.#listenToFingers(this.movable || this.menuItems !== undefined);
     if (this.movable || this.menuItems) void this.#menus.load();
     this.#menus.update();
+    this.#drag.update();
     if (moved) this.#showMoved(moved);
     if (page) this.#sayPage(page.parent, page.page);
   }
@@ -577,7 +612,8 @@ export class CuttleDataTree extends CuttleElement {
     });
     if (!detail) return;
     const from = index.get(id)?.parent?.id;
-    this.#moving = { id, from, to: into?.id, place: detail.index, isStep };
+    const stop = this.#focus?.stop;
+    this.#moving = { id, from, to: into?.id, place: detail.index, isStep, stop };
     // These say the same as before for the data that is here now.
     if (multiple) Object.assign(this, { checked: detail.checked, unchecked: detail.unchecked });
     if (this.dispatchEvent(new CustomEvent("cuttle-move", { detail, cancelable: true }))) return;
@@ -629,6 +665,19 @@ export class CuttleDataTree extends CuttleElement {
     return true;
   }
 
+  /* The mouse and a finger */
+
+  readonly #held = (event: PointerEvent): void => {
+    const item = this.#stopIn(event.composedPath());
+    if (!event.defaultPrevented && isItem(item)) this.#drag.pressed(event, item);
+  };
+  /** Scrolling waits for this, so a tree without anything to hold does not listen. */
+  #listenToFingers(isOn: boolean): void {
+    const { touchMoved } = this.#drag;
+    if (isOn) this.addEventListener("touchmove", touchMoved, { passive: false });
+    else this.removeEventListener("touchmove", touchMoved);
+  }
+
   /* The menu */
 
   readonly #menuAsked = (event: MouseEvent): void => {
@@ -650,9 +699,11 @@ export class CuttleDataTree extends CuttleElement {
   }
   /** Moving or removing a row takes the focus from it. */
   #keepFocus({ element, stop }: Focus, before: RowIndex): void {
-    if (focused() === element) return;
+    // A row that the reader holds is still in the page when it does not show any longer.
     const { isConnected } = element;
-    const target = isConnected ? element : this.#closest(stop, before);
+    const isHere = isConnected && this.#rows.isOwn(stop);
+    if (isHere && focused() === element) return;
+    const target = isHere ? element : this.#closest(stop, before);
     const focus = (): void => target?.focus({ preventScroll: isConnected });
     focus();
     if (!target || target.matches(":focus-within")) return;

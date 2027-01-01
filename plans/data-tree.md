@@ -108,12 +108,12 @@ A row that goes to another parent stays checked or not, as it was.
 
 Only a row with `children` or `total` can have others in it, and `children` can be empty. The app can allow less than that with `canMove(row, into)`. It cannot allow more, because an app that only wants to lock one folder would otherwise let a row go into a place. The tree also asks it during a drag, so that it can show where the row can go. It never lets a row go into itself.
 
-| With             | How                                                                                                                                                                                                          |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **A mouse**      | Dragging to an edge of a row puts it beside that one. The middle of a parent puts it in there, as the first. Holding it over a closed parent opens that, and holding it over the pager turns the page        |
-| **A finger**     | The same, after holding still for a moment. Before that, it scrolls. Letting go without moving opens the menu                                                                                                |
-| **The menu**     | To the top, up, down, to the bottom, to a position, and to a folder. WCAG 2.2 asks for a way without dragging (2.5.7), and it is the only quick way to a place that is many pages away                       |
-| **The keyboard** | `Alt` with an arrow moves a row by one place, also to the page before or after. `Alt` with Home and End moves it to the top or the bottom. Shift+F10, the key for a menu, or `Alt` with Enter opens the menu |
+| With             | How                                                                                                                                                                                                                    |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **A mouse**      | Dragging to an edge of a row puts it beside that one. The middle of a parent puts it in there, as the first. Holding it over a closed parent opens that, and holding it over the pager turns the page. Escape stops it |
+| **A finger**     | The same, after holding still for a moment. Before that, it scrolls. Letting go without moving opens the menu                                                                                                          |
+| **The menu**     | To the top, up, down, to the bottom, to a position, and to a folder. WCAG 2.2 asks for a way without dragging (2.5.7), and it is the only quick way to a place that is many pages away                                 |
+| **The keyboard** | `Alt` with an arrow moves a row by one place, also to the page before or after. `Alt` with Home and End moves it to the top or the bottom. Shift+F10, the key for a menu, or `Alt` with Enter opens the menu           |
 
 A Mac has no key for a menu, and its Shift+F10 is hard to find, so `Alt` with Enter is there for everybody. On a Mac, `Alt` is Option.
 
@@ -175,7 +175,13 @@ The pager is a row itself, because a screen reader cannot find a button in a tre
 - **When other data comes while a menu or a question is open,** it has the ways of the new place. It closes when the row is gone.
 - **An app can add items of its own to the menu,** with `menuItems(row, info)`, and hears `cuttle-select`. That was not in the draft. An app that can rename or delete a row would otherwise need a second menu, and a right click can only open one. Rows that do not move can have a menu too.
 - **`showMenu(id)` opens the menu from outside,** such as from a button beside the tree. That is also a way for a reader with a screen reader on a phone, for as long as nobody has tried the menu there.
-- **The button for the menu is always there on a touch screen,** until a finger can open the menu in step 5.
+- **The button for the menu is not there on a touch screen,** because a finger opens the menu by holding the row. A page can show it with `::part(more)`.
+- **Where a dragged row would go shows before it is let go:** as a line between the rows, or on the row that it goes in. Its name is beside the pointer, and has a line through it where the row cannot go.
+- **Near an edge, the tree scrolls after 0.3 seconds,** and also what it is in. It does not start on a pager, which is for turning the page, and starts above one that stays at the bottom. Without the wait, the pager would run away from a reader who only passes the edge on the way to it.
+- **A row stays in the page while the reader holds it,** hidden, also when its page is turned. A finger would otherwise lose it.
+- **A drag ends without a move** when the row goes away from the data, or when the reader goes to another window.
+- **Text in a tree with `movable` cannot be selected,** because a drag would do that too.
+- **After a drag to another page, the focus goes along** with the row, when it was in the tree.
 
 ## Steps
 
@@ -185,7 +191,7 @@ Each step ends with something that works, with tests.
 2. Pages: the pager, rows that are still to come, and going to a row. **Built**
 3. Checkboxes, also for rows that are not there, what events say, and what an app can replace. **Built**
 4. Moving: the events, the menu and the keyboard. **Built**
-5. Dragging, with a mouse and with a finger
+5. Dragging, with a mouse and with a finger. **Built**
 6. Playground examples, documentation, the types for React, and a changeset
 
 It is done when it passes the completion gate in `AGENTS.md`, and somebody has tried it with a real screen reader.

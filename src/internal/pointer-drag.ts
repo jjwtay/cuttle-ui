@@ -11,8 +11,8 @@ export interface DragSteps {
 }
 
 /** Less than this is a press, in pixels. A finger is less steady. */
-const STILL = 4;
-const STILL_FINGER = 8;
+export const STILL = 4;
+export const STILL_FINGER = 8;
 /** How long a finger holds something to lift it. Before that it scrolls. In milliseconds. */
 const HOLD = 350;
 

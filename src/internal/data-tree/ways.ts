@@ -2,16 +2,11 @@
 import { whereIs } from "./data.js";
 import type { DataTreeData, DataTreeRow, RowIndex } from "./data.js";
 import { accepts, foldersFor } from "./moves.js";
-import type { CanMove } from "./moves.js";
+import type { Question } from "./moves.js";
 
 /** What the top is called among the folders. No row of an app has this id. */
 export const TOP = "\u0000top";
 
-interface Question {
-  readonly index: RowIndex;
-  readonly id: string;
-  readonly canMove: CanMove | undefined;
-}
 /** Where a row can go now. */
 export interface RowWays {
   /** Its place, from 0, and how many rows there are with it. */

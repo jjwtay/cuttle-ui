@@ -3,6 +3,7 @@
 import { page } from "vitest/browser";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
+import { STATES } from "../src/internal/element.js";
 import { COMPONENT_NAMES } from "../src/internal/theme-registry.js";
 import type { CuttlePlayer } from "../src/player.js";
 import { setStyleTheme } from "../src/theme.js";
@@ -126,7 +127,8 @@ const collect = async (name: string): Promise<Record<"parts" | "slots" | "states
       for (const part of one.part) parts.add(part.replace(/^column-(?:id|a)$/, "column-KEY"));
     for (const slot of element.shadowRoot?.querySelectorAll("slot") ?? [])
       slots.add(slot.name || "default");
-    for (const state of STATES) if (element.matches(`:state(${state})`)) states.add(state);
+    for (const state of [...STATES, "loading", "open"])
+      if (element.matches(`:state(${state})`)) states.add(state);
   };
   for (const html of markupOf(name)) {
     const element = await mount(html, `cuttle-${name}`);
@@ -279,6 +281,22 @@ const collect = async (name: string): Promise<Record<"parts" | "slots" | "states
         inside(tree, "cuttle-button").click();
         await vi.waitFor(() => expect(tree.shadowRoot?.querySelector("cuttle-dialog")).toBeNull());
       }
+      // Held where it cannot go.
+      const [, row] = tree.querySelectorAll("cuttle-data-tree-item");
+      if (!row) throw new Error("There is no row");
+      const pointer = (type: string, x: number): unknown =>
+        inside(row, '[part="text"]').dispatchEvent(
+          new PointerEvent(type, {
+            clientX: x,
+            bubbles: true,
+            composed: true,
+            pointerType: "mouse",
+          }),
+        );
+      pointer("pointerdown", 0);
+      pointer("pointermove", 50);
+      look(tree);
+      pointer("pointercancel", 50);
     }
     if (name === "data-tree-item") {
       // The data tree makes it.
@@ -326,11 +344,20 @@ const collect = async (name: string): Promise<Record<"parts" | "slots" | "states
       const row = tree.querySelector<HTMLElement>("cuttle-data-tree-item cuttle-data-tree-item");
       if (row) await rendered(row);
       if (row) look(row);
+      // As during a drag.
+      Object.assign(item, { isMoving: true, isReceiving: true });
+      await rendered(item);
+      look(item);
     }
     if (name === "data-tree-pager") {
       element.shadowRoot?.querySelector<HTMLElement>('[part="number"]')?.click();
       await rendered(element);
       look(element);
+      for (const over of ["previous", "next"]) {
+        Reflect.set(element, "over", over);
+        await rendered(element);
+        look(element);
+      }
     }
     element.focus();
     await rendered(element);
@@ -376,11 +403,6 @@ const collect = async (name: string): Promise<Record<"parts" | "slots" | "states
     states: [...states].toSorted(),
   };
 };
-const STATES =
-  "active checked current disabled endless expanded filled focused found indeterminate invalid loading open playing selected shown waiting".split(
-    " ",
-  );
-
 describe("the reference in the playground", () => {
   it.each(COMPONENT_NAMES)(
     "describes every part, slot and state of the %s, and no others",

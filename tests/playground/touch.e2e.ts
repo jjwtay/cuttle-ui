@@ -27,8 +27,10 @@ interface Phone {
   readonly drag: (selector: string, x: number, y: number) => Promise<void>;
   /** Holds a finger still on an element, and lets go. */
   readonly hold: (selector: string, time: number) => Promise<void>;
+  /** Holds something until it is lifted, takes it over each of these, and lets go at the last. */
+  readonly carry: (selector: string, over: readonly string[], time: number) => Promise<void>;
 }
-const NAMES = ["swipe", "refresh", "sheet", "carousel", "menu", "button", "list"];
+const NAMES = ["swipe", "refresh", "sheet", "carousel", "menu", "button", "list", "data-tree"];
 
 const open = async (body: string): Promise<Phone> => {
   if (!browser || !server) throw new Error("The browser has not started");
@@ -81,6 +83,26 @@ const open = async (body: string): Promise<Phone> => {
       const { x, y } = await middle(selector);
       await touch("touchStart", x, y);
       await page.waitForTimeout(time);
+      await touch("touchEnd");
+    },
+    carry: async (selector, over, time) => {
+      let from = await middle(selector);
+      await touch("touchStart", from.x, from.y);
+      await page.waitForTimeout(450);
+      for (const one of over) {
+        const to = await middle(one);
+        for (let step = 1; step <= 10; step++) {
+          const part = step / 10;
+          await touch(
+            "touchMove",
+            from.x + (to.x - from.x) * part,
+            from.y + (to.y - from.y) * part,
+          );
+          await page.waitForTimeout(16);
+        }
+        from = to;
+        await page.waitForTimeout(time);
+      }
       await touch("touchEnd");
     },
   };
@@ -169,5 +191,47 @@ describe("a finger", () => {
     expect(await isOpen()).toBe("");
     await drag("cuttle-menu-item", 0, 160);
     await expect.poll(isOpen).toBeNull();
+  });
+
+  describe("on a data tree", () => {
+    const TREE = `<cuttle-data-tree movable label="Places" page-size="4"></cuttle-data-tree>
+      <p id="what"></p><script type="module">
+        const tree = document.querySelector("cuttle-data-tree");
+        tree.data = Array.from({ length: 12 }, (_, at) => ({ id: "r" + at, name: "Row " + at }));
+        tree.renderRow = ({ id, name }) =>
+          Object.assign(document.createElement("span"), { id, textContent: name });
+        tree.addEventListener("cuttle-move", ({ detail: { items, index } }) => {
+          document.querySelector("#what").textContent = items[0].row.id + " to " + index;
+        });
+      </script>`;
+
+    it("scrolls the page when it moves at once", async () => {
+      const { page, drag } = await open(TREE);
+      await drag("#r3", 4, -120);
+      await expect.poll(() => scrolled(page)).toBeGreaterThan(50);
+      expect(await page.locator("#what").textContent()).toBe("");
+    });
+
+    it("takes a row along to another page, and does not lose it when its own page goes", async () => {
+      const { page, carry } = await open(TREE);
+      await carry("#r1", ['cuttle-data-tree-pager [part~="next"]'], 0);
+      expect(await page.locator("#what").textContent()).toBe("");
+      const turned = page.locator("#r6").waitFor();
+      await carry("#r1", ['cuttle-data-tree-pager [part~="next"]', "#r6"], 900);
+      await turned;
+      // In the middle of a row without others in it, so below that one.
+      await expect.poll(() => page.locator("#what").textContent()).toMatch(/^r1 to [56]$/);
+      expect(await scrolled(page)).toBe(0);
+    });
+
+    it("opens the menu when it holds still, which stays open", async () => {
+      const { page, hold } = await open(TREE);
+      const item = page.locator('cuttle-data-tree [part~="move-down"]');
+      await hold("#r1", 800);
+      await item.waitFor();
+      await page.waitForTimeout(500);
+      await item.tap();
+      await expect.poll(() => page.locator("#what").textContent()).toBe("r1 to 2");
+    });
   });
 });

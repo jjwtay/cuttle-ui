@@ -59,6 +59,10 @@ export class TreeRows {
   /** By the id of the row that they are in. The top has no id. */
   readonly #pagers = new Map<string | undefined, CuttleDataTreePager>();
   readonly #coming = new Map<string | undefined, CuttleDataTreeItem[]>();
+  /** The one that the reader drags, and those around it. */
+  #held: readonly CuttleDataTreeItem[] = [];
+  /** Those of them that do not show any longer, by their id. */
+  readonly #hidden = new Map<string, CuttleDataTreeItem>();
   #tags: ElementTags = OUR_TAGS;
 
   constructor(options: RowsOptions) {
@@ -95,6 +99,36 @@ export class TreeRows {
     for (let at = element; at; at = at.parentElement) if (isStop(at) && this.isOwn(at)) return at;
     return undefined;
   }
+  /**
+   * Keeps this one in the page for as long as the reader holds it, also when it does not show any
+   * longer: a finger has to keep what it came down on. Without an item, the reader has let go.
+   */
+  hold(item: CuttleDataTreeItem | undefined): void {
+    this.#held = [];
+    for (let at: Element | null = item ?? null; isItem(at); at = at.parentElement)
+      this.#held = [...this.#held, at];
+    if (item) return;
+    for (const one of this.#hidden.values()) one.remove();
+    this.#hidden.clear();
+  }
+  #leave(id: string, item: CuttleDataTreeItem): void {
+    this.#items.delete(id);
+    if (!this.#held.includes(item)) {
+      item.remove();
+      return;
+    }
+    item.hidden = true;
+    this.#hidden.set(id, item);
+  }
+  #comesBack(id: string): CuttleDataTreeItem | undefined {
+    const item = this.#hidden.get(id);
+    if (!item) return undefined;
+    this.#hidden.delete(id);
+    this.#items.set(id, item);
+    item.hidden = false;
+    return item;
+  }
+
   /** Waits until all of them show their last changes. */
   async drawn(): Promise<void> {
     const all = [...this.#items.values(), ...this.#pagers.values(), ...this.#coming.values()];
@@ -104,8 +138,10 @@ export class TreeRows {
   /** With other tags, all of those elements are new. */
   #use(tags: ElementTags): void {
     if (tags.row !== this.#tags.row) {
-      for (const item of [...this.#items.values(), ...this.#coming.values()].flat()) item.remove();
+      const all = [this.#items, this.#hidden, this.#coming].flatMap((map) => [...map.values()]);
+      for (const item of all.flat()) item.remove();
       this.#items.clear();
+      this.#hidden.clear();
       this.#coming.clear();
     }
     if (tags.pager !== this.#tags.pager) {
@@ -120,11 +156,7 @@ export class TreeRows {
     const places = [...levels.values()].flatMap((level) => level.places);
     const shown = new Set(places.map((one) => (typeof one === "number" ? undefined : one.row.id)));
     // First, so that the others do not have to move.
-    for (const [id, item] of this.#items) {
-      if (shown.has(id)) continue;
-      item.remove();
-      this.#items.delete(id);
-    }
+    for (const [id, item] of this.#items) if (!shown.has(id)) this.#leave(id, item);
     for (const [parent, pager] of this.#pagers) {
       if (hasPages(levels.get(parent))) continue;
       pager.remove();
@@ -155,7 +187,7 @@ export class TreeRows {
   }
   #itemFor(place: RowPlace): CuttleDataTreeItem {
     const { id } = place.row;
-    let item = this.item(id);
+    let item = this.item(id) ?? this.#comesBack(id);
     if (!item) {
       item = newItem(this.#tags.row);
       item.tabIndex = -1;

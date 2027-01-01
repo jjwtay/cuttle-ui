@@ -28,7 +28,8 @@ export interface DataTreeMoveDetail extends CheckLists {
   readonly changes: readonly DataTreeChange[];
 }
 
-interface Question {
+/** What is asked about one row. */
+export interface Question {
   readonly index: RowIndex;
   readonly id: string;
   readonly canMove: CanMove | undefined;

@@ -164,7 +164,7 @@ export const dataTree = {
     },
     {
       title: "Moving rows",
-      text: "Right-click a row, or press the dots on it. A row with children, also with none in them yet, can have others in it, and canMove says which. With the keyboard, Alt with an arrow, Home or End moves a row, and Alt with Enter opens the menu. On a Mac, Alt is Option. The tree never changes your data: cuttle-move says what the reader wants, and your app hands in the new data.",
+      text: "Drag a row above or below another one, or into a folder. Hold it over a closed folder to open that, or over the pages to turn them. With a finger, hold the row for a moment first. For the menu, right-click a row, press the dots on it, or hold a finger on it and let go. A row with children, also with none in them yet, can have others in it, and canMove says which. With the keyboard, Alt with an arrow, Home or End moves a row, and Alt with Enter opens the menu. On a Mac, Alt is Option. The tree never changes your data: cuttle-move says what the reader wants, and your app hands in the new data.",
       code: `${TREE(" movable guides page-size='10'", TALL)}
 <p id="what">Nothing yet</p>
 

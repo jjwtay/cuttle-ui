@@ -38,6 +38,7 @@ export class CuttleDataTreePager extends CuttleElement {
     paging: { state: true },
     size: { state: true },
     isEditing: { state: true },
+    over: { state: true },
   };
 
   /** Set by the tree. */
@@ -46,6 +47,8 @@ export class CuttleDataTreePager extends CuttleElement {
   declare size: TreeSize;
   /** Whether the reader types a number. The tree starts it with Enter. */
   declare isEditing: boolean;
+  /** Set by the tree: the button that a dragged row is held over. */
+  declare over: "previous" | "next" | undefined;
 
   /** For the keys of the tree: it has no rows in it, and typing does not go to it. */
   readonly open = false;
@@ -74,6 +77,7 @@ export class CuttleDataTreePager extends CuttleElement {
     };
     this.size = "medium";
     this.isEditing = false;
+    this.over = undefined;
     this.internals.role = "treeitem";
     // A screen reader can press the row itself, as Enter does.
     this.addEventListener("click", (event) => {
@@ -92,7 +96,7 @@ export class CuttleDataTreePager extends CuttleElement {
     const at = fillIn("{page} / {pages}", { page, pages }, language);
     const step = (part: string, label: string, to: number, path: string): unknown =>
       html`<button
-        part=${part}
+        part=${part === this.over ? `${part} ${part}-over` : part}
         type="button"
         tabindex="-1"
         aria-label=${label}

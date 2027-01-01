@@ -33,6 +33,8 @@ export class CuttleDataTreeItem extends CuttleTreeItem {
     isFound: { state: true },
     hasMenu: { state: true },
     isActive: { state: true },
+    isMoving: { state: true },
+    isReceiving: { state: true },
   };
 
   /** Set by the tree: the data. A row that is still to come has none. */
@@ -61,6 +63,10 @@ export class CuttleDataTreeItem extends CuttleTreeItem {
   declare hasMenu: boolean;
   /** Set by the tree: whether that is open now. */
   declare isActive: boolean;
+  /** Set by the tree: whether the reader drags it now. */
+  declare isMoving: boolean;
+  /** Set by the tree: whether the row that the reader drags would go in this one. */
+  declare isReceiving: boolean;
 
   protected override readonly component = "data-tree-item";
   protected override readonly componentStyles = {
@@ -83,6 +89,8 @@ export class CuttleDataTreeItem extends CuttleTreeItem {
     this.isFound = false;
     this.hasMenu = false;
     this.isActive = false;
+    this.isMoving = false;
+    this.isReceiving = false;
     // Those of a field would look like those of the tree, which are about the chosen row.
     for (const type of ["input", "change"])
       this.addEventListener(type, (event) => event.stopPropagation());
@@ -138,6 +146,9 @@ export class CuttleDataTreeItem extends CuttleTreeItem {
     base?.toggleAttribute("data-paged", this.isPaged);
     base?.toggleAttribute("data-found", this.isFound);
     base?.toggleAttribute("data-active", this.isActive);
+    base?.toggleAttribute("data-menu", this.hasMenu);
+    base?.toggleAttribute("data-moving", this.isMoving);
+    base?.toggleAttribute("data-receiving", this.isReceiving);
     super.updated(changed);
   }
 }

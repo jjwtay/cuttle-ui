@@ -5,6 +5,8 @@ import type { CuttleDataTreeItem } from "./data-tree-item.js";
 import type { DataTreeLabels } from "./labels.js";
 import type { CanMove } from "./moves.js";
 import type { DataTreeRowInfo } from "./row-info.js";
+import { pointIn } from "./point.js";
+import type { Point } from "./point.js";
 import type { RowMenu, RowMenuInfo } from "./row-menu.js";
 import { canGo, waysFor } from "./ways.js";
 
@@ -18,11 +20,6 @@ export interface DataTreeSelectDetail extends DataTreeRowDetail {
 /** Gives what an app adds to the menu of a row, such as `<cuttle-menu-item>` elements. */
 export type MenuItems = (row: DataTreeRow, info: DataTreeRowInfo) => readonly Element[];
 
-/** A point of the window. */
-export interface Point {
-  readonly x: number;
-  readonly y: number;
-}
 /** What it needs from the tree. */
 interface MenusOptions {
   readonly tree: HTMLElement & {
@@ -114,11 +111,7 @@ export class RowMenus {
       x: boxOf(item, "text")?.left ?? 0,
       y: boxOf(item, "row")?.bottom ?? 0,
     };
-    const box = tree.getBoundingClientRect();
-    const at = {
-      x: x - box.left - tree.clientLeft + tree.scrollLeft,
-      y: y - box.top - tree.clientTop + tree.scrollTop,
-    };
+    const at = pointIn(tree, { x, y });
     this.#mark(opened);
     void this.load().then((menu) => {
       if (this.#opened === opened) void menu?.show(info, at);
