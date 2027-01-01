@@ -315,6 +315,21 @@ describe.concurrent.each(BROWSERS)("the playground in %s", (_, type) => {
     await page.close();
   });
 
+  it("fills every phone with what is for a phone, and shows it as one on a large screen", async ({
+    expect,
+  }) => {
+    const { page } = await open();
+    await page.goto(`${address}/demo/playground/?component=tab-bar`);
+    const frame = page.locator("#tab-bar-basic iframe:not(.loading)");
+    const width = async (): Promise<number | undefined> => (await frame.boundingBox())?.width;
+    await expect.poll(width).toBe(390);
+    for (const phone of [360, 430, 540]) {
+      await page.setViewportSize({ width: phone, height: 900 });
+      await expect.poll(width).toBe(phone);
+    }
+    await page.close();
+  });
+
   it("knows how high an example is before the reader gets there", async ({ expect }) => {
     const { page } = await open();
     await page.setViewportSize({ width: 390, height: 844 });

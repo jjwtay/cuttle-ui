@@ -75,7 +75,7 @@ export const makeBox = (example, look) => {
   original.hidden = true;
   // What is for a phone shows as on one, also on a large screen.
   if (example.width)
-    for (const one of [result, original]) one.style.maxWidth = `${example.width}px`;
+    for (const one of [result, original]) one.style.setProperty("--widest", `${example.width}px`);
 
   const showOriginal = () => {
     if (original.hidden) return original.replaceChildren();

@@ -149,6 +149,11 @@ cuttle-nav-item::part(action) {
   flex: 1 0 auto;
   min-height: 80px;
 }
+/* An example that is for a phone says how wide that is. */
+.result,
+.original {
+  max-width: var(--widest, none);
+}
 .result iframe {
   flex: 1;
   /* Without this it is never lower than the 150px that a browser gives a frame. */
@@ -324,6 +329,10 @@ td:first-child {
     margin-inline: -16px;
     border-inline: 0;
     border-radius: 0;
+  }
+  .result,
+  .original {
+    max-width: none;
   }
   .code .cm-editor {
     max-height: 240px;
