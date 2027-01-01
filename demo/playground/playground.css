@@ -169,7 +169,7 @@ cuttle-nav-item::part(action) {
   width: 100%;
   visibility: hidden;
 }
-/* What an app has to install for a widget. */
+/* What an app has to install for a widget, and what a component cannot do for every reader. */
 .needs {
   box-sizing: border-box;
   max-width: 75ch;
@@ -191,6 +191,9 @@ cuttle-nav-item::part(action) {
 }
 .needs pre:last-child {
   margin-bottom: 0;
+}
+.gaps {
+  border-inline-start-color: var(--cuttle-color-info-text);
 }
 .caption {
   padding: 2px 12px;

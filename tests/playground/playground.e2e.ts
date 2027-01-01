@@ -202,6 +202,19 @@ describe.concurrent.each(BROWSERS)("the playground in %s", (_, type) => {
     await page.close();
   });
 
+  it("says what a component cannot do for every reader, and what to do instead", async ({
+    expect,
+  }) => {
+    const { page } = await open("?component=tooltip");
+    const box = page.locator(".gaps:visible");
+    const text = await box.innerText();
+    expect(text).toContain("Anybody with a touch screen: A finger on a button");
+    expect(text).toContain("Instead: ");
+    const other = await open("?component=button");
+    expect(await other.page.locator(".gaps").count()).toBe(0);
+    await Promise.all([page.close(), other.page.close()]);
+  });
+
   it("finds a component by a part of its name, or by its group", async ({ expect }) => {
     const { page } = await open();
     const menu = page.locator("#components");

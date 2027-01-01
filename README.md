@@ -35,6 +35,10 @@ npm run playground
 
 Open <http://localhost:4173/>. Every example is a live component with code that you can edit, and every page ends with the attributes, events, slots, parts and states of its component. The dropdowns change the theme of everything.
 
+## Accessibility
+
+The goal is WCAG 2.2 AA, with a keyboard, a screen reader and in Windows high contrast mode. Some widgets cannot do everything for every reader. [Accessibility](https://jjwtay.github.io/cuttle-ui/accessibility) says which ones, and what to do instead. The page of a component in the playground says it too.
+
 ## Use it
 
 ```sh

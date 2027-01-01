@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { siteLink } from "../../docs/.vitepress/links.ts";
 import { examplesFor } from "./examples.ts";
 import { NOTES } from "./notes.ts";
-import { COMPONENTS, methodsOf, REFERENCE, ROOT, tagsOf } from "./sources.ts";
+import { COMPONENTS, GAPS, methodsOf, REFERENCE, ROOT, tagsOf } from "./sources.ts";
 import type { Component, Described, Named } from "./sources.ts";
 import { FIELD_ATTRIBUTES, startPage } from "./start-page.ts";
 
@@ -112,6 +112,10 @@ const componentPage = (component: Component): string => {
     ...(text ? [text] : []),
     `\`\`\`js\nimport "cuttle-ui/${name}.js";\n\`\`\`${install}`,
     ...list("Good to know", NOTES[name] ?? []),
+    ...list(
+      "Accessibility gaps",
+      (GAPS[name] ?? []).map(({ who, what, instead }) => `${who}: ${what}. ${instead}.`),
+    ),
     ...examplesFor(component).map((one) =>
       [`## ${one.title}`, ...(one.text ? [one.text] : []), `\`\`\`html\n${one.code}\n\`\`\``].join(
         "\n\n",

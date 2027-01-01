@@ -95,6 +95,7 @@ One package at the root of the repository. It is not a monorepo.
 
 - **Accessibility Wins** where it conflicts with an exact match. The target is WCAG 2.2 AA.
 - **Every Component Works With a Keyboard, a Screen Reader and in Windows High Contrast Mode.**
+- **A Gap Is Allowed When It Is Written Down.** Some widgets cannot do everything for every reader, such as a form in a tree. First look for another way. When there is none, the maintainer decides, and the gap goes in `demo/playground/gaps.js` and in the table of `docs/accessibility.md`: who it is about, what does not work, and what an app does instead. `tests/gaps.test.ts` compares them. Never say that something works with a screen reader when only a test has looked at it.
 - **Contrast Is Tested:** Focus indicators and `border-control` reach 3:1 in every color theme.
 
 ### Loading
@@ -132,4 +133,5 @@ How close a theme looks to its original cannot be tested first. Compare it side 
 5. Every part, slot and state is described in `demo/playground/reference.js`. `tests/customize.browser.ts` checks this in the browser.
 6. What the reference does not say about a component, such as where the focus goes or what a reader can still type, is a short note in `scripts/ai-docs/notes.ts`. Try it in a browser first. `tests/ai-docs.test.ts` checks that the pages stay short and complete.
 7. Every custom event is documented in the same change: in the list in `README.md`, in `demo/playground/reference.js`, in the TSDoc of the component and in `src/react.ts`. `tests/events.test.ts` checks this.
-8. A change that affects the published package has a changeset: run `npm run changeset`.
+8. What the component cannot do for every reader is in `demo/playground/gaps.js` and in `docs/accessibility.md`, in the same change.
+9. A change that affects the published package has a changeset: run `npm run changeset`.

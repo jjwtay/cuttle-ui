@@ -40,7 +40,7 @@ describe.each(COMPONENTS.map(({ name }) => name))("%s", (name) => {
   });
 
   it("is short, so that an AI reads all of it", () => {
-    expect(text.length).toBeLessThan(name === "data-grid" ? 12_000 : 6500);
+    expect(text.length).toBeLessThan(name === "data-grid" ? 12_200 : 6500);
   });
 });
 

@@ -52,6 +52,7 @@ export default defineConfig({
       { text: "The charts", link: "/charts" },
       { text: "The ribbon", link: "/ribbon" },
       { text: "From page to page", link: "/page-transitions" },
+      { text: "Accessibility", link: "/accessibility" },
       { text: "Making a theme", link: "/custom-theme" },
       { text: "Reviewing the themes", link: "/review" },
       { text: "Playground", ...PLAYGROUND },

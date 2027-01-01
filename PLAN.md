@@ -32,7 +32,7 @@ Build our own web component library, rather than forcing one existing framework 
   - Each component can be imported on its own, using the same import path with an import map or a bundler.
   - Apps may bundle our library, but modules meant to load into someone else's page must not. They import it by name and the page supplies one shared copy, because a browser allows each custom element tag to be registered only once per page.
   - Lit is a shared file inside our package, loaded by relative path, so it needs no import map entry.
-- **Accessibility and browsers:** target WCAG 2.2 AA, Windows high contrast mode, and the current and previous versions of the major browsers. The goal is to be as accessible as we can.
+- **Accessibility and browsers:** target WCAG 2.2 AA, Windows high contrast mode, and the current and previous versions of the major browsers. The goal is to be as accessible as we can. A widget that cannot do everything for every reader is allowed when the gap is written down where users look: see [the guide](docs/accessibility.md).
 - **License:** MIT.
 
 ## Principles
