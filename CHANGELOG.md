@@ -2,7 +2,7 @@
 
 ## 0.5.0
 
-**Docs for AI, in the package.** No component has changed, so there is nothing to do when you update.
+**Docs for AI, in the package.** Of the components only the carousel has changed, with two corrections, so there is nothing to do when you update.
 
 ### New
 
@@ -18,6 +18,11 @@ In a small test, an AI needed 28% fewer tokens for a page than with 0.4.0. It wa
 
 - **The README is less than half as long.** The events are a list instead of a wide table, which left out what three events of the ribbon say.
 - **The links in the README also work** in the package and on npm.
+
+### Fixed
+
+- **A carousel goes on when its size changes on the way.** In Firefox it could jump back to where it was, also when only its height changed.
+- **A carousel no longer causes an error on a page that watches its own size,** such as one in a frame that reports its height: "ResizeObserver loop completed with undelivered notifications".
 
 ## 0.4.0
 
