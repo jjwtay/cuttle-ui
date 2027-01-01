@@ -43,7 +43,7 @@ describe.each(COMPONENTS.map(({ name }) => name))("%s", (name) => {
     // These two have by far the most to say.
     const limits = new Map([
       ["data-grid", 12_200],
-      ["data-tree", 9000],
+      ["data-tree", 11_000],
     ]);
     expect(text.length).toBeLessThan(limits.get(name) ?? 6500);
   });

@@ -1165,6 +1165,10 @@ export const REFERENCE = {
       ],
       "page-size": ["number", "How many rows of each parent show at once. 0 is all. Default: 25"],
       total: ["number", "How many rows are at the top, when some are missing in data"],
+      movable: [
+        YES,
+        "The reader can move rows, with a menu and with keys. Your app gets cuttle-move, and sets other data",
+      ],
       locale: ["en-GB, de…", "The language of the numbers. Default: that of the page"],
     },
     properties: {
@@ -1193,6 +1197,14 @@ export const REFERENCE = {
         "function",
         "Gets the data of a row and its info, and gives an element or a text. Without an answer, rowWidgets or the name is used",
       ],
+      canMove: [
+        "function",
+        "Gets a row and the one that it would go into, or nothing for the top, and gives whether that is allowed. Only rows with children or total can have others in them, and children can be []. It is also asked about the parent that the row is in now. Default: into all of them",
+      ],
+      menuItems: [
+        "function",
+        "Gets a row and its info, and gives a list of <cuttle-menu-item> elements that come first in its menu. Rows that do not move can have a menu too",
+      ],
       elements: [
         "object",
         'A trial, which can still change. The tags of your own classes that extend CuttleDataTreeItem and CuttleDataTreePager, such as { row: "my-row", pager: "my-pager" }',
@@ -1203,6 +1215,10 @@ export const REFERENCE = {
       ],
     },
     events: {
+      "cuttle-move":
+        "When the reader wants a row somewhere else. items has the row, with the parents and index where it is. parents and index are where it goes, between the rows before and after. checked, unchecked and changes say what follows from it with multiple. Nothing moves until you set data. Call preventDefault() when you will not",
+      "cuttle-select":
+        "When one of your own items in the menu of a row is chosen. detail has its value and checked, and the row, parents and index. preventDefault() keeps the menu open",
       "cuttle-click":
         "When the reader presses a row, also with Enter. detail has the row, parents, index and the event of the browser. preventDefault() keeps it from being chosen or checked. Space and the checkbox check it without this event",
       "cuttle-open":
@@ -1217,19 +1233,36 @@ export const REFERENCE = {
         "When another row is chosen or checked. detail has the row, parents, index, its new state, the changes, which are all rows in data that change by it, each with its row and its state (true, false or mixed), and the lists checked and unchecked. Those of your fields stay in the row",
     },
     slots: { default: "The rows. The tree puts them there" },
-    parts: parts("base"),
+    parts: parts("base", {
+      menu: "The menu of a row. There is one, which goes to the row that it is for. Its popup is menu-popup",
+      "menu-item": "Each way to move a row in it. Your own items are yours",
+      "move-top": "Also on the one to the top",
+      "move-up": "Also on the one that goes one up",
+      "move-down": "Also on the one that goes one down",
+      "move-bottom": "Also on the one to the bottom",
+      "move-position": "Also on the one that asks for a number",
+      "move-folder": "Also on the one that asks for another parent",
+      keys: "The keys that do the same, beside it",
+      dialog:
+        "What asks for a number or a parent. Its panel is dialog-panel, and its title dialog-title",
+      position: "The field for a number in it",
+      folders: "The tree with the parents in it, which is a data tree too",
+      cancel: "The button that leaves it",
+      move: "The button that moves the row",
+    }),
   },
   "cuttle-data-tree-item": {
     slots: {
       default: "What draws the row. The tree puts it there",
       form: "The form under it. The tree puts it there",
       items: "Where the rows in it go, by themselves",
-      ...icons("arrow"),
+      ...icons("arrow, more-icon"),
       mark: "Another icon for what is checked",
       dash: "Another icon for what is half checked",
     },
     states: {
       ...states("found, open, selected, disabled"),
+      active: "Its menu is open",
       checked: "It is checked, with multiple",
       indeterminate: "Only some of the rows in it are checked",
     },
@@ -1242,6 +1275,8 @@ export const REFERENCE = {
       form: "Around the form",
       guide: "The line that shows which rows are in it",
       skeleton: "The gray shape in a row that is still to come",
+      more: "The button for its menu, which shows on the row that the mouse is on",
+      "more-icon": "The three dots in it",
     },
   },
   "cuttle-data-tree-pager": {

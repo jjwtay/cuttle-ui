@@ -26,6 +26,23 @@ export const DATA_TREE: string = `<cuttle-data-tree label="Layers" value="harbor
     });
   </script>`;
 
+/** The rows can go to another place. Calls `showMenu()` of `#moves` to open the menu of one. */
+export const MOVING_DATA_TREE: string = `<cuttle-data-tree id="moves" label="Order" movable></cuttle-data-tree>
+  <script>
+    Object.assign(document.querySelector("#moves"), {
+      openRows: ["north"],
+      menuItems: ({ id }) => {
+        const item = document.createElement("cuttle-menu-item");
+        Object.assign(item, { value: "rename", textContent: "Rename" });
+        return id === "pier" ? [item] : [];
+      },
+      data: [
+        { id: "north", name: "North", children: [{ id: "pier", name: "Pier" }, { id: "quay", name: "Quay" }] },
+        { id: "south", name: "South", children: [] },
+      ],
+    });
+  </script>`;
+
 /** One is checked, one is half checked, one is disabled, and one is a row of the app with an eye. */
 export const CHECKED_DATA_TREE: string = `<style>my-eye { display: flex; gap: 8px }</style>
   <cuttle-data-tree id="checks" label="Shown" multiple guides></cuttle-data-tree>

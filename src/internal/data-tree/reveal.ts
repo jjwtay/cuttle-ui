@@ -6,12 +6,14 @@ import type { CuttleDataTreeItem } from "./data-tree-item.js";
 const FOUND_TIME = 1500;
 const timers = new WeakMap<CuttleDataTreeItem, ReturnType<typeof setTimeout>>();
 
-/** Puts a row in view when it is not, and marks it for a moment. */
-export const reveal = (item: CuttleDataTreeItem): void => {
+/**
+ * Puts a row in view when it is not, and marks it for a moment. At the very edge, the reader would
+ * not see what is beside it, so it goes to the middle, unless it only went one step.
+ */
+export const reveal = (item: CuttleDataTreeItem, block: "center" | "nearest" = "center"): void => {
   const row = item.shadowRoot?.querySelector('[part="row"]');
   const below = row ? Number.parseFloat(getComputedStyle(row).scrollMarginBottom) || 0 : 0;
-  // At the very edge, the reader would not see what is beside it.
-  if (row && !isInView(row, below)) scrollToRow(item, "center");
+  if (row && !isInView(row, below)) scrollToRow(item, block);
   clearTimeout(timers.get(item));
   item.isFound = true;
   timers.set(

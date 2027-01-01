@@ -261,9 +261,30 @@ const collect = async (name: string): Promise<Record<"parts" | "slots" | "states
       await vi.waitFor(() => inside(element, "cuttle-grid-filter"));
       look(element);
     }
+    if (name === "data-tree") {
+      const tree = element as HTMLElementTagNameMap["cuttle-data-tree"];
+      const rows = [
+        { id: "a", name: "A", children: [] },
+        { id: "b", name: "B" },
+      ];
+      Object.assign(tree, { data: rows, movable: true });
+      for (const question of ["move-position", "move-folder"]) {
+        await tree.showMenu("b");
+        const item = await vi.waitFor(() => inside(tree, `[part~="${question}"]`));
+        await vi.waitFor(() => expect(tree.shadowRoot?.activeElement).not.toBeNull());
+        look(tree);
+        item.click();
+        await vi.waitFor(() => inside(tree, "cuttle-dialog"));
+        look(tree);
+        inside(tree, "cuttle-button").click();
+        await vi.waitFor(() => expect(tree.shadowRoot?.querySelector("cuttle-dialog")).toBeNull());
+      }
+    }
     if (name === "data-tree-item") {
       // The data tree makes it.
-      const tree = await mount("<cuttle-data-tree></cuttle-data-tree>");
+      const tree = await mount<HTMLElementTagNameMap["cuttle-data-tree"]>(
+        "<cuttle-data-tree></cuttle-data-tree>",
+      );
       Object.assign(tree, {
         data: [{ id: "a", name: "A", kind: "a", total: 3, children: [{ id: "b", name: "B" }] }],
         pageSize: 2,
@@ -279,6 +300,12 @@ const collect = async (name: string): Promise<Record<"parts" | "slots" | "states
       look(item);
       await rendered(coming);
       look(coming);
+      Object.assign(tree, { movable: true });
+      await rendered(tree);
+      expect(await tree.showMenu("b")).toBe(true);
+      const [, second] = tree.querySelectorAll<HTMLElement>("cuttle-data-tree-item");
+      if (second) await rendered(second);
+      if (second) look(second);
       // With checkboxes, of which the last one is half checked.
       for (const settings of [
         { multiple: true, checked: ["a"] },
@@ -294,7 +321,7 @@ const collect = async (name: string): Promise<Record<"parts" | "slots" | "states
         await rendered(item);
         look(item);
       }
-      await (tree as HTMLElementTagNameMap["cuttle-data-tree"]).showRow("b");
+      await tree.showRow("b");
       look(item);
       const row = tree.querySelector<HTMLElement>("cuttle-data-tree-item cuttle-data-tree-item");
       if (row) await rendered(row);

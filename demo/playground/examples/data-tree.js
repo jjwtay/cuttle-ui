@@ -163,6 +163,89 @@ export const dataTree = {
 </script>`,
     },
     {
+      title: "Moving rows",
+      text: "Right-click a row, or press the dots on it. A row with children, also with none in them yet, can have others in it, and canMove says which. With the keyboard, Alt with an arrow, Home or End moves a row, and Alt with Enter opens the menu. On a Mac, Alt is Option. The tree never changes your data: cuttle-move says what the reader wants, and your app hands in the new data.",
+      code: `${TREE(" movable guides page-size='10'", TALL)}
+<p id="what">Nothing yet</p>
+
+<script type="module">
+  const places = (folder, count) =>
+    Array.from({ length: count }, (_, at) => ({
+      id: folder + "-" + (at + 1),
+      name: folder + " " + (at + 1),
+    }));
+
+  const tree = document.querySelector("cuttle-data-tree");
+  tree.data = [
+    { id: "north", name: "North", kind: "folder", children: places("Pier", 64) },
+    { id: "south", name: "South", kind: "folder", children: places("Beach", 3) },
+    { id: "empty", name: "Empty", kind: "folder", children: [] },
+    { id: "locked", name: "Locked", kind: "folder", locked: true, children: places("Ruin", 2) },
+  ];
+  tree.openRows = ["north", "south"];
+  // Nothing goes into the locked one, and only folders are at the top.
+  // Only rows with children can have others in them, so it is not asked about a pier.
+  tree.canMove = (row, into) => (into ? !into.locked : row.kind === "folder");
+
+  // For rows in rows. A flat list or a server needs other things, which are in detail too.
+  const moved = (rows, { items: [{ row }], parents, index }) => {
+    const put = (list, into) => {
+      const rest = list
+        .filter((one) => one.id !== row.id)
+        .map((one) => (one.children ? { ...one, children: put(one.children, one.id) } : one));
+      return into === parents.at(-1)?.id ? rest.toSpliced(index, 0, row) : rest;
+    };
+    return put(rows);
+  };
+  tree.addEventListener("cuttle-move", ({ detail }) => {
+    tree.data = moved(tree.data, detail);
+    const { items, parents, index, before, after } = detail;
+    document.querySelector("#what").textContent =
+      items[0].row.name + " goes to place " + (index + 1) + " of " + (parents.at(-1)?.name ?? "the top") +
+      ", after " + (before?.name ?? "nothing") + " and before " + (after?.name ?? "nothing");
+  });
+</script>`,
+    },
+    {
+      title: "Your own items in the menu",
+      text: "menuItems gives what comes first in the menu of a row, and cuttle-select says what is chosen, for which row. Rows that do not move can have a menu too. The button under the tree opens the same menu with showMenu().",
+      code: `${TREE()}
+<p><cuttle-button id="actions" variant="outline">Actions for the chosen row</cuttle-button></p>
+
+<script type="module">
+  const tree = document.querySelector("cuttle-data-tree");
+  tree.data = ${LAYERS};
+  tree.openRows = ["places"];
+  tree.value = "harbor";
+
+  const item = (value, text, settings) =>
+    Object.assign(document.createElement("cuttle-menu-item"), { value, textContent: text }, settings);
+  tree.menuItems = (row) => [
+    item("copy", "Make a copy"),
+    item("delete", "Delete", { disabled: row.kind === "folder" }),
+  ];
+
+  // Does something with the list that the row is in.
+  const change = (rows, id, what) =>
+    rows.some((row) => row.id === id)
+      ? what(rows)
+      : rows.map((row) => (row.children ? { ...row, children: change(row.children, id, what) } : row));
+  let copies = 0;
+  const copyOf = ({ id, name, children, ...rest }) => ({
+    ...rest,
+    id: id + "-copy-" + (copies += 1),
+    name: name + " copy",
+    ...(children && { children: children.map(copyOf) }),
+  });
+  tree.addEventListener("cuttle-select", ({ detail: { value, row, index } }) => {
+    tree.data = change(tree.data, row.id, (list) =>
+      value === "delete" ? list.toSpliced(index, 1) : list.toSpliced(index + 1, 0, copyOf(row)),
+    );
+  });
+  document.querySelector("#actions").addEventListener("click", () => tree.showMenu(tree.value));
+</script>`,
+    },
+    {
       title: "Your own sign instead of a checkbox",
       text: "An eye for each layer. Your component gets info next to row: whether it is checked, open and more, with the functions choose() and toggle(). This app has a flag on each row in its data, and change says which ones to set. Space still works.",
       code: `<style>

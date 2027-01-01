@@ -1,6 +1,6 @@
 # Plan: data tree
 
-Status: **decided**, and steps 1 to 3 are built. The maintainer has approved the draft. It is in `demo/drafts/` until the component can do the same: run `npm run playground`, and open `/demo/drafts/`.
+Status: **decided**, and steps 1 to 4 are built. The maintainer has approved the draft. It is in `demo/drafts/` until the component can do the same: run `npm run playground`, and open `/demo/drafts/`.
 
 A tree for a lot of data, such as the layers of a map with thousands of places in a folder. The app hands in the data, and says how a row looks. The reader goes through it in pages, and changes the order by dragging or with a menu. It is `<cuttle-data-tree>`, a component of its own. A short tree that is written in HTML still goes in `<cuttle-tree>`, which stays as it is. See [its plan](tree-view.md).
 
@@ -104,16 +104,18 @@ A row that goes to another parent stays checked or not, as it was.
 
 ## Moving
 
-`cuttle-move` has `items`, each with the `row`, and the `parents` and the `index` where it was. For where they go, it has `parents`, the `index` there afterwards, and the rows `before` and `after` that place. The app can stop it. The app also gives a function that says what may go where, such as that a place cannot have rows in it. The tree asks it during the drag, so that it can show where the row can go. It never lets a row go into itself.
+`cuttle-move` has `items`, each with the `row`, and the `parents` and the `index` where it was. For where they go, it has `parents`, the `index` there afterwards, and the rows `before` and `after` that place. With `multiple`, it also has the lists `checked` and `unchecked` as they are afterwards, and the `changes` of the rows around it. The app can stop it.
 
-| With             | How                                                                                                                                                                                                   |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **A mouse**      | Dragging to an edge of a row puts it beside that one. The middle of a parent puts it in there, as the first. Holding it over a closed parent opens that, and holding it over the pager turns the page |
-| **A finger**     | The same, after holding still for a moment. Before that, it scrolls. Letting go without moving opens the menu                                                                                         |
-| **The menu**     | To the top, up, down, to the bottom, to a position, and to a folder. WCAG 2.2 asks for a way without dragging (2.5.7), and it is the only quick way to a place that is many pages away                |
-| **The keyboard** | `Alt` with an arrow moves a row by one place, also to the page before or after. `Alt` with Home and End moves it to the top or the bottom. Shift+F10 or the key for a menu opens the menu             |
+Only a row with `children` or `total` can have others in it, and `children` can be empty. The app can allow less than that with `canMove(row, into)`. It cannot allow more, because an app that only wants to lock one folder would otherwise let a row go into a place. The tree also asks it during a drag, so that it can show where the row can go. It never lets a row go into itself.
 
-Still open: a Mac has no key for a menu, so a reader there needs another one.
+| With             | How                                                                                                                                                                                                          |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **A mouse**      | Dragging to an edge of a row puts it beside that one. The middle of a parent puts it in there, as the first. Holding it over a closed parent opens that, and holding it over the pager turns the page        |
+| **A finger**     | The same, after holding still for a moment. Before that, it scrolls. Letting go without moving opens the menu                                                                                                |
+| **The menu**     | To the top, up, down, to the bottom, to a position, and to a folder. WCAG 2.2 asks for a way without dragging (2.5.7), and it is the only quick way to a place that is many pages away                       |
+| **The keyboard** | `Alt` with an arrow moves a row by one place, also to the page before or after. `Alt` with Home and End moves it to the top or the bottom. Shift+F10, the key for a menu, or `Alt` with Enter opens the menu |
+
+A Mac has no key for a menu, and its Shift+F10 is hard to find, so `Alt` with Enter is there for everybody. On a Mac, `Alt` is Option.
 
 ## The keyboard, apart from moving
 
@@ -146,7 +148,7 @@ The pager is a row itself, because a screen reader cannot find a button in a tre
 
 ## What is built
 
-- `<cuttle-data-tree>` has `data`, `openRows`, `rowWidgets`, `editWidgets`, `renderRow`, `value`, `label`, `size`, `guides`, `pageSize`, `total`, `locale`, `labels`, `multiple`, `independent`, `endsOnly`, `checked`, `unchecked` and `elements`. It sends `cuttle-click`, `cuttle-open`, `cuttle-close`, `cuttle-page`, `cuttle-load`, `input` and `change`.
+- `<cuttle-data-tree>` has `data`, `openRows`, `rowWidgets`, `editWidgets`, `renderRow`, `value`, `label`, `size`, `guides`, `pageSize`, `total`, `locale`, `labels`, `multiple`, `independent`, `endsOnly`, `checked`, `unchecked`, `movable`, `canMove`, `menuItems` and `elements`. It sends `cuttle-click`, `cuttle-open`, `cuttle-close`, `cuttle-page`, `cuttle-load`, `cuttle-move`, `cuttle-select`, `input` and `change`.
 - **Pressing a row chooses it,** as in the regular tree without `multiple`, unless the app stops `cuttle-click`. `value` is its id.
 - Each row is a `<cuttle-data-tree-item>`, which the tree makes. It is the row of the regular tree, so a theme has the same CSS for both, and both trees have the same code for the keys.
 - A row is the same element for as long as its id shows, also in another parent. So the focus and what is typed in a form stay when the data changes.
@@ -164,6 +166,16 @@ The pager is a row itself, because a screen reader cannot find a button in a tre
 - **Ids that the tree does not know stay in the lists,** because the app can know rows that it has not handed in yet.
 - With `independent` or `ends-only`, a checked parent says nothing about what is in it.
 - A row that the app puts in a parent that is new keeps the focus.
+- **`movable` is off by default,** because nothing happens until the app listens to `cuttle-move`.
+- **The app can answer later,** such as after its server has. The tree remembers what it has asked for. When the row is in its new place, a screen reader hears where that is, and the row is marked for a moment. When the app does nothing, nothing moves.
+- **The tree sets its lists of what is checked before `cuttle-move`.** They mean the same for the data from before and from after the move, so it does not matter when the app answers. An app that keeps the lists itself also saves those of the event.
+- **One step takes the reader along to another page,** and sends `cuttle-page`. Any other move leaves them where they are, at the row that is now closest.
+- **The menu loads when rows have one,** and the tree without it stays as small as it was. It is one menu, which goes to the row that it is for.
+- **Only a row with something in its menu has one.** On the others, a right click opens that of the browser, as it does in a field of the app.
+- **When other data comes while a menu or a question is open,** it has the ways of the new place. It closes when the row is gone.
+- **An app can add items of its own to the menu,** with `menuItems(row, info)`, and hears `cuttle-select`. That was not in the draft. An app that can rename or delete a row would otherwise need a second menu, and a right click can only open one. Rows that do not move can have a menu too.
+- **`showMenu(id)` opens the menu from outside,** such as from a button beside the tree. That is also a way for a reader with a screen reader on a phone, for as long as nobody has tried the menu there.
+- **The button for the menu is always there on a touch screen,** until a finger can open the menu in step 5.
 
 ## Steps
 
@@ -172,7 +184,7 @@ Each step ends with something that works, with tests.
 1. Rows from data: components, a function, a form under a row, opening and closing, the keyboard and the screen reader, in all themes. The form is here so that somebody can try it with a screen reader before the rest depends on it. **Built**
 2. Pages: the pager, rows that are still to come, and going to a row. **Built**
 3. Checkboxes, also for rows that are not there, what events say, and what an app can replace. **Built**
-4. Moving: the events, the menu and the keyboard
+4. Moving: the events, the menu and the keyboard. **Built**
 5. Dragging, with a mouse and with a finger
 6. Playground examples, documentation, the types for React, and a changeset
 

@@ -1,7 +1,7 @@
 /** Which rows of a data tree are checked, also when the app has not handed in all of them. */
 import type { CheckRules, CheckState } from "../tree/checked.js";
 import { countOf } from "./data.js";
-import type { DataTreeData, DataTreeRow } from "./data.js";
+import type { DataTreeData, DataTreeRow, RowIndex } from "./data.js";
 
 /** The shortest way to say it. */
 export interface CheckLists {
@@ -9,6 +9,13 @@ export interface CheckLists {
   readonly checked: readonly string[];
   /** The ids of what is in those, and is not checked. */
   readonly unchecked: readonly string[];
+}
+/** A row that changes, and what it becomes. */
+export interface DataTreeChange {
+  /** The object that the app has handed in. */
+  readonly row: DataTreeRow;
+  /** `mixed` is half checked: some of the rows in it are. */
+  readonly state: CheckState;
 }
 /** What is known of one row. */
 export interface RowCheck {
@@ -126,3 +133,14 @@ export const pressed = (
   if (!rules.independent && !rules.endsOnly) follow(row);
   return shortest(data, marks, rules);
 };
+
+/** The rows that have another state than before, from top to bottom. */
+export const changesBetween = (
+  before: ReadonlyMap<string, RowCheck>,
+  after: ReadonlyMap<string, RowCheck>,
+  rows: RowIndex,
+): readonly DataTreeChange[] =>
+  [...rows].flatMap(([id, { row }]) => {
+    const state = after.get(id)?.state;
+    return state !== undefined && state !== before.get(id)?.state ? [{ row, state }] : [];
+  });

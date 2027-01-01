@@ -7,7 +7,7 @@ import { useBrowser } from "./browser.ts";
 import { EVERYTHING } from "./examples/components.ts";
 import { GRID } from "./examples/grids.ts";
 import { COMBOBOX, MENU } from "./examples/popups.ts";
-import { CHECKED_DATA_TREE, DATA_TREE } from "./examples/trees.ts";
+import { CHECKED_DATA_TREE, DATA_TREE, MOVING_DATA_TREE } from "./examples/trees.ts";
 
 const show = useBrowser();
 
@@ -129,6 +129,39 @@ it("tells a screen reader which rows of a data tree are checked", async () => {
   ]);
   // The eye is only for the mouse, because the row says it already.
   expect(nodes.filter(({ ignored, role }) => !ignored && role?.value === "button")).toEqual([]);
+  await page.close();
+});
+
+it("tells a screen reader that a row of a data tree has a menu, and what is in it", async () => {
+  const page = await show(MOVING_DATA_TREE, { theme: "material-2" });
+  const session = await page.context().newCDPSession(page);
+  const { nodes } = (await session.send("Accessibility.getFullAXTree")) as unknown as {
+    nodes: readonly AxNode[];
+  };
+  const shown = nodes.filter(({ ignored }) => !ignored);
+  const pier = shown.find(({ name, role }) => role?.value === "treeitem" && name?.value === "Pier");
+  expect(pier?.properties?.find(({ name }) => name === "hasPopup")?.value.value).toBe("menu");
+  // The dots are only for the mouse, because the row says it already.
+  expect(shown.filter(({ role }) => role?.value === "button")).toEqual([]);
+  await page.locator("#moves").evaluate((tree: HTMLElement) => tree.focus());
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Alt+Enter");
+  await page.waitForTimeout(400);
+  expect(await itemsOf(page, "menu")).toEqual([
+    "menuitem Rename",
+    "separator ",
+    "menuitem Move to top",
+    "menuitem Move up",
+    "menuitem Move down",
+    "menuitem Move to bottom",
+    "separator ",
+    "menuitem Move to position…",
+    "menuitem Move to folder…",
+  ]);
+  const keys = page.locator("[aria-keyshortcuts]");
+  expect(
+    await keys.evaluateAll((all) => all.map((one) => one.getAttribute("aria-keyshortcuts"))),
+  ).toEqual(["Alt+Home", "Alt+ArrowUp", "Alt+ArrowDown", "Alt+End"]);
   await page.close();
 });
 

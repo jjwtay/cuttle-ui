@@ -1,5 +1,6 @@
 /** One row of a data tree. The tree makes it, and sets everything. */
 import "../../skeleton.js";
+import { icon } from "../icon.js";
 import { html, nothing } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
 import { treeItemBase, treeItemForcedColors } from "../tree/styles.js";
@@ -14,8 +15,8 @@ import { dataTreeItemBase, dataTreeItemForcedColors } from "./styles.js";
  *
  * Slots, which the tree fills: what draws the row, `form` for what opens under it, and `items` for
  * the rows in it.
- * Parts: `base`, `row`, `arrow`, `text`, `items`, `form`, `guide`, `effects`, and `skeleton` in a
- * row that is still to come.
+ * Parts: `base`, `row`, `arrow`, `checkbox`, `mark`, `text`, `more`, `more-icon`, `items`, `form`,
+ * `guide`, `effects`, and `skeleton` in a row that is still to come.
  */
 export class CuttleDataTreeItem extends CuttleTreeItem {
   static override properties: Readonly<Record<string, PropertyOptions>> = {
@@ -30,6 +31,8 @@ export class CuttleDataTreeItem extends CuttleTreeItem {
     isBusy: { state: true },
     isPaged: { state: true },
     isFound: { state: true },
+    hasMenu: { state: true },
+    isActive: { state: true },
   };
 
   /** Set by the tree: the data. A row that is still to come has none. */
@@ -54,6 +57,10 @@ export class CuttleDataTreeItem extends CuttleTreeItem {
   declare isPaged: boolean;
   /** Set by the tree: whether the app went to it a moment ago. */
   declare isFound: boolean;
+  /** Set by the tree: whether there is a menu for it. */
+  declare hasMenu: boolean;
+  /** Set by the tree: whether that is open now. */
+  declare isActive: boolean;
 
   protected override readonly component = "data-tree-item";
   protected override readonly componentStyles = {
@@ -74,6 +81,8 @@ export class CuttleDataTreeItem extends CuttleTreeItem {
     this.isBusy = false;
     this.isPaged = false;
     this.isFound = false;
+    this.hasMenu = false;
+    this.isActive = false;
     // Those of a field would look like those of the tree, which are about the chosen row.
     for (const type of ["input", "change"])
       this.addEventListener(type, (event) => event.stopPropagation());
@@ -103,6 +112,14 @@ export class CuttleDataTreeItem extends CuttleTreeItem {
       ? html`<span part="text"><cuttle-skeleton part="skeleton"></cuttle-skeleton></span>`
       : html`<span part="text"><slot></slot></span>`;
   }
+  /** Only for the mouse and a finger. The row tells a screen reader that there is a menu. */
+  protected override atEnd(): unknown {
+    return this.hasMenu && !this.isComing
+      ? html`<button part="more" type="button" tabindex="-1" aria-hidden="true">
+          ${icon("more-icon", "M5 12h.01M12 12h.01M19 12h.01")}
+        </button>`
+      : nothing;
+  }
   protected override beforeItems(): unknown {
     return this.hasForm ? html`<div part="form"><slot name="form"></slot></div>` : nothing;
   }
@@ -113,12 +130,14 @@ export class CuttleDataTreeItem extends CuttleTreeItem {
     internals.ariaSetSize = String(this.beside);
     const row = super.render();
     internals.ariaBusy = this.isBusy ? "true" : null;
+    internals.ariaHasPopup = this.hasMenu ? "menu" : null;
     return row;
   }
   protected override updated(changed: ReadonlyMap<PropertyKey, unknown>): void {
     const base = this.shadowRoot?.querySelector('[part="base"]');
     base?.toggleAttribute("data-paged", this.isPaged);
     base?.toggleAttribute("data-found", this.isFound);
+    base?.toggleAttribute("data-active", this.isActive);
     super.updated(changed);
   }
 }

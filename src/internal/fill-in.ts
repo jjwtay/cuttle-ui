@@ -1,13 +1,15 @@
-/** Texts of an app with numbers in them. */
+/** Texts of an app with numbers and names in them. */
 
-/** Puts numbers in a text, such as `{from}`. */
+/** Puts numbers and names in a text, such as `{from}`. */
 export const fillIn = (
   text: string,
-  numbers: Readonly<Record<string, number>>,
+  values: Readonly<Record<string, number | string>>,
   language: string,
 ): string => {
   const format = new Intl.NumberFormat(language);
-  return text.replace(/\{(\w+)\}/g, (whole, name: string) =>
-    Object.hasOwn(numbers, name) ? format.format(numbers[name] ?? 0) : whole,
-  );
+  return text.replace(/\{(\w+)\}/g, (whole, name: string) => {
+    if (!Object.hasOwn(values, name)) return whole;
+    const value = values[name] ?? "";
+    return typeof value === "number" ? format.format(value) : value;
+  });
 };

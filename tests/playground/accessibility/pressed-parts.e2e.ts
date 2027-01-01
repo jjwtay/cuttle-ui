@@ -8,7 +8,7 @@ import { CHARTS } from "./examples/charts.ts";
 import { TOUCH } from "./examples/components.ts";
 import { CHOICE } from "./examples/grids.ts";
 import { MENU_BELOW, SHEET } from "./examples/popups.ts";
-import { CHECKED_DATA_TREE, DATA_TREE } from "./examples/trees.ts";
+import { CHECKED_DATA_TREE, DATA_TREE, MOVING_DATA_TREE } from "./examples/trees.ts";
 import { THEMES } from "./looks.ts";
 
 const show = useBrowser();
@@ -25,7 +25,7 @@ it.concurrent.each(Object.keys(THEMES))(
       <cuttle-chip removable>Chip</cuttle-chip>
       <cuttle-tree><cuttle-tree-item lazy open error="No">Row</cuttle-tree-item></cuttle-tree>
       <cuttle-alert closable>Text</cuttle-alert>${CHOICE}
-      <cuttle-data-grid id="failed" server error="No" style="height: 90px"></cuttle-data-grid>${DATA_TREE}${CHECKED_DATA_TREE}${CHARTS}`,
+      <cuttle-data-grid id="failed" server error="No" style="height: 90px"></cuttle-data-grid>${DATA_TREE}${CHECKED_DATA_TREE}${MOVING_DATA_TREE}${CHARTS}`,
       { theme, color: "light" },
     );
     for (const selector of [
@@ -42,6 +42,7 @@ it.concurrent.each(Object.keys(THEMES))(
       "cuttle-data-tree-item [part=row] >> nth=2",
       "cuttle-data-tree-item [part=arrow] >> nth=0",
       "#checks cuttle-data-tree-item [part=row] >> nth=1",
+      "#moves cuttle-data-tree-item [part=more] >> nth=1",
       "cuttle-data-tree-pager [part=next] >> nth=0",
       "cuttle-data-tree-pager [part=number] >> nth=0",
       "cuttle-alert [part=close]",

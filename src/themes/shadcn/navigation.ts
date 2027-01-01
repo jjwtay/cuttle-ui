@@ -6,6 +6,7 @@ import { skinnyBar } from "../skinny.js";
 import { innerLine, skinnyToolbar } from "../toolbar.js";
 import { WIDE } from "../../internal/tab-bar/wide.js";
 import { surface } from "./popups.js";
+import { dataTreeItemCss } from "../tree-more.js";
 import { treePagerCss } from "../tree-pager.js";
 
 const ACCENT = tint("var(--cuttle-color-on-surface)", 4);
@@ -152,6 +153,8 @@ export const treeItem = `
   [data-selected] > [part="row"] { background-color: ${ink("7%")}; }
   [data-disabled] > [part="row"] > [part="text"] { opacity: 0.5; }
 `;
+/** For a row of a data tree. */
+export const dataTreeItem = dataTreeItemCss(treeItem);
 /** For the pager of a data tree. */
 export const treePager = treePagerCss(treeItem, { hover: ACCENT, disabled: 0.5 });
 /** For the ribbon. It has no original on the web. */

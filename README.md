@@ -120,6 +120,7 @@ Those of `<cuttle-data-tree>` also have a `detail`, because the data is in your 
   - `<cuttle-data-grid>`: With `server`, rows are needed. `detail` has the `first` and the `last`, the `sort`, the `filters`, a `signal` for `fetch`, and `show(rows, total)` to give them.
 - **`cuttle-select`**
   - `<cuttle-menu>`: An item is chosen. `detail` has its `value`, and `checked` when it can be checked. Can be stopped, and the menu stays open.
+  - `<cuttle-data-tree>`: An item that your app has added to the menu of a row is chosen. `detail` has its `value` and `checked`, and the `row`, its `parents` and `index`. Can be stopped, and the menu stays open.
   - `<cuttle-swipe>`, `<cuttle-swipe-action>`: A button behind the row is chosen, also from its menu. `detail` has its `value`. Can be stopped, and the row stays as it is.
 - **`cuttle-refresh`**
   - `<cuttle-refresh>`: The reader wants to load again. Set `loading` to false when that is done.
@@ -143,6 +144,8 @@ Those of `<cuttle-data-tree>` also have a `detail`, because the data is in your 
 - **`cuttle-page`**
   - `<cuttle-data-grid>`: The reader goes to another page. `detail` has the `page` and the `pageSize`.
   - `<cuttle-data-tree>`: The same for the rows in one parent. `detail` also has the `row` that they are in, with its `parents` and `index`.
+- **`cuttle-move`**
+  - `<cuttle-data-tree>`: The reader wants a row somewhere else. `detail.items` has the `row`, with the `parents` and the `index` where it is. Its new place is in `parents` and `index`, and the rows beside that are `before` and `after`. With `multiple`, `checked`, `unchecked` and `changes` say what follows from it. Your app moves it, and hands in new `data`. Can be stopped.
 - **`cuttle-reorder`**
   - `<cuttle-data-grid>`: The reader has put the columns in another order. `detail.columnOrder` has all keys. Set `columnOrder` to undo it, or to have another order.
 - **`cuttle-resize`**

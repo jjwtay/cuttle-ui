@@ -29,12 +29,14 @@ export const problems = async (page: Page): Promise<readonly string[]> => {
     // axe wants the text of the rows in a row in its name too. A screen reader gets those by
     // themselves, and the test of the tree below checks the names. The pager of a data tree says
     // "page 1 of 3" for what shows as "1 / 3". Its button has both, and axe still looks at that.
+    // The keys beside an item in the menu of a row are not its name. A screen reader gets those from
+    // aria-keyshortcuts, and the test of that menu checks it.
     return violations.flatMap(({ id, nodes }) =>
       nodes
         .filter(
           ({ target }) =>
             id !== "label-content-name-mismatch" ||
-            !/(?:^|[ >])cuttle-(?:tree-item|data-tree-(?:item|pager))[^ >]*$/.test(
+            !/(?:^|[ >,])cuttle-(?:tree-item|data-tree-(?:item|pager)|menu-item\[part="menu-item move-\w+"\])[^ >]*$/.test(
               String(target.at(-1)),
             ),
         )

@@ -19,6 +19,11 @@ export const dataTreeBase = `
     clip-path: inset(50%);
     white-space: nowrap;
   }
+  /* Where the menu of a row opens. */
+  .menu, .at { position: absolute; }
+  .at { top: 0; left: 0; }
+  [part="keys"] { color: var(--cuttle-color-on-surface-muted); font-size: 0.875em; }
+  [part="folders"] { max-height: 50vh; overflow: auto; }
 `;
 
 /** A form is in line with the rows that could be there. */
@@ -29,6 +34,25 @@ export const dataTreeItemBase = `
   [part="row"] { scroll-margin-block-end: calc(var(--_around) * var(--_pager, 0px)); }
   [data-paged] > [part="items"] { --_pagers: calc(var(--_around) + 1); }
   [part="skeleton"] { width: 60%; }
+  [part="more"] {
+    all: unset;
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: var(--cuttle-radius-control);
+    opacity: 0;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  [part="more-icon"] { width: 18px; height: 18px; stroke-width: 3; stroke-linecap: round; }
+  [part="row"]:hover > [part="more"], [data-active] > [part="row"] > [part="more"], :host(:focus-visible) [part="row"] > [part="more"] { opacity: 1; }
+  @media (hover: none) { [part="more"] { opacity: 1; } }
+  /* The focus is in its menu. */
+  [data-active] > [part="row"] { outline: var(--cuttle-focus-width) solid var(--cuttle-focus); outline-offset: calc(-1 * var(--cuttle-focus-width)); }
   [part="form"] {
     padding-block: ${space(4)} ${space(12)};
     padding-inline: calc(var(--_start) + var(--_level) * var(--_indent) + 24px + ${space(4)}) ${space(12)};
@@ -43,6 +67,7 @@ export const dataTreeItemBase = `
 
 /** Windows high contrast mode, after the theme. */
 export const dataTreeItemForcedColors = `
+  [part="more"]:hover { outline: 1px solid; outline-offset: -1px; }
   [data-found] > [part="row"] { outline: 2px solid Highlight; outline-offset: -2px; }
 `;
 

@@ -127,6 +127,10 @@ export class CuttleTreeItem extends CuttleElement {
       <span part="text"><slot></slot></span>
       <slot name="end"></slot>`;
   }
+  /** What shows at the end of the row. */
+  protected atEnd(): unknown {
+    return nothing;
+  }
   /** What is in it before the rows. */
   protected beforeItems(): unknown {
     return nothing;
@@ -216,7 +220,7 @@ export class CuttleTreeItem extends CuttleElement {
               </span>`
             : nothing
         }
-        ${this.texts()}
+        ${this.texts()} ${this.atEnd()}
       </div>
       ${
         showsError

@@ -63,7 +63,7 @@ const PRESSED: Readonly<Partial<Record<ComponentName, string>>> = {
   "tree-item":
     '[part="base"]:not([data-disabled]) > [part="row"]:active, [part="arrow"]:active, [part="retry"]:active',
   "data-tree-item":
-    '[part="base"]:not([data-disabled]) > [part="row"]:active, [part="arrow"]:active',
+    '[part="base"]:not([data-disabled]) > [part="row"]:active, :is([part="arrow"], [part="more"]):active',
   "data-tree-pager": "button:enabled:active",
   "grid-header": '[part="filter"]:active',
   "data-grid":

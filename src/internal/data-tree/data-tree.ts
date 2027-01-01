@@ -9,9 +9,9 @@ import { TreeKeys } from "../tree/keys.js";
 import { keepAt } from "../scrolling.js";
 import type { TreeSize } from "../tree/tree-item.js";
 import type { Widgets } from "../widget-tags.js";
-import type { CheckRules, CheckState } from "../tree/checked.js";
-import { checksOf, pressed } from "./checks.js";
-import type { CheckLists, RowCheck } from "./checks.js";
+import type { CheckRules } from "../tree/checked.js";
+import { changesBetween, checksOf, pressed } from "./checks.js";
+import type { CheckLists, DataTreeChange, RowCheck } from "./checks.js";
 import { hasFormFor, RowContents } from "./contents.js";
 import type { RenderRow } from "./contents.js";
 import type { CuttleDataTreeItem } from "./data-tree-item.js";
@@ -28,6 +28,10 @@ import type {
 } from "./data.js";
 import { TreeElements } from "./elements.js";
 import type { DataTreeElements } from "./elements.js";
+import { RowMenus, isMenuKey } from "./menus.js";
+import type { MenuItems } from "./menus.js";
+import { moveOf } from "./moves.js";
+import type { CanMove, DataTreeMoveDetail } from "./moves.js";
 import { DEFAULT_LABELS } from "./labels.js";
 import type { DataTreeLabels } from "./labels.js";
 import { requestsFor } from "./requests.js";
@@ -39,13 +43,6 @@ import { dataTreeBase } from "./styles.js";
 
 /** What `cuttle-open` and `cuttle-close` of a data tree say: which row opens or closes. */
 export type DataTreeToggleDetail = DataTreeRowDetail;
-/** A row that changes, and what it becomes. */
-export interface DataTreeChange {
-  /** The object that the app has handed in. */
-  readonly row: DataTreeRow;
-  /** `mixed` is half checked: some of the rows in it are. */
-  readonly state: CheckState;
-}
 /**
  * What `input` and `change` of a data tree say. The row is the one that the reader pressed. With
  * `multiple`, `checked` and `unchecked` have the result. Otherwise they are as the app has set them.
@@ -78,6 +75,17 @@ export interface DataTreeLoadDetail extends DataTreeParentDetail {
   readonly last: number;
 }
 
+/** A row that the app has been asked to move. */
+interface Moving {
+  readonly id: string;
+  /** The ids of its parent now, and of the one it goes to. The top has none. */
+  readonly from: string | undefined;
+  readonly to: string | undefined;
+  /** Its place there. */
+  readonly place: number;
+  /** Whether it goes one place up or down. */
+  readonly isStep: boolean;
+}
 /** What has the focus in the tree. */
 interface Focus {
   /** The row or the pager that it is in. */
@@ -107,6 +115,14 @@ const isOnCheckbox = (item: CuttleDataTreeItem, event: MouseEvent): boolean => {
     event.composedPath().includes(box) || (event.clientX >= left - 6 && event.clientX <= right + 6)
   );
 };
+/** The places of the keys that move a row with Alt. */
+const placeFor = (key: string, place: number): number | undefined =>
+  new Map([
+    ["ArrowUp", place - 1],
+    ["ArrowDown", place + 1],
+    ["Home", 0],
+    ["End", Infinity],
+  ]).get(key);
 /** Without a size that makes sense, all rows show. */
 const sizeOf = (size: unknown): number => Math.max(0, Math.trunc(Number(size)) || 0);
 
@@ -133,6 +149,9 @@ export class CuttleDataTree extends CuttleElement {
     endsOnly: { type: Boolean, reflect: true, attribute: "ends-only" },
     checked: { attribute: false },
     unchecked: { attribute: false },
+    movable: { type: Boolean, reflect: true },
+    canMove: { attribute: false },
+    menuItems: { attribute: false },
     pageSize: { attribute: "page-size", type: Number },
     total: { type: Number },
     locale: {},
@@ -163,6 +182,19 @@ export class CuttleDataTree extends CuttleElement {
   declare checked: readonly string[];
   /** The ids of rows in those that are not checked. Set it together with `checked`. */
   declare unchecked: readonly string[];
+  /** Whether the reader can move rows. The app gets `cuttle-move`, and hands in other data. */
+  declare movable: boolean;
+  /**
+   * Whether a row can go into another one, or to the top, where the second one is `undefined`. It is
+   * asked about rows with `children` or `total`, which can be empty, because no others can have rows
+   * in them. It is also asked about the parent that the row is in. Default: into all of them.
+   */
+  declare canMove: CanMove | undefined;
+  /**
+   * Gives what is in the menu of a row before the ways to move it: `<cuttle-menu-item>` elements.
+   * The app gets `cuttle-select` for them. Rows that do not move can have a menu too.
+   */
+  declare menuItems: MenuItems | undefined;
   /** How many rows of each parent show at once. With 0, all of them do. Default: 25. */
   declare pageSize: number;
   /** How many rows are at the top, when `data` does not have all of them yet. */
@@ -198,6 +230,8 @@ export class CuttleDataTree extends CuttleElement {
   #checks: ReadonlyMap<string, RowCheck> = new Map();
   #requests: OpenRequests = new Map();
   #turn: Turn | undefined;
+  /** What the app has been asked to do, until it has. */
+  #moving: Moving | undefined;
   readonly #contents = new RowContents(
     () => this.requestUpdate(),
     (text) => this.#warn(text),
@@ -211,6 +245,16 @@ export class CuttleDataTree extends CuttleElement {
     fillItem: (item, place) => this.#fillItem(item, place),
     fillComing: (item, level) => this.#fillComing(item, level),
     fillPager: (pager, level) => this.#fillPager(pager, level),
+  });
+  readonly #menus = new RowMenus({
+    tree: this,
+    index: () => this.#index,
+    labels: () => this.#labels,
+    language: () => languageOf(this, this.locale),
+    item: (id) => this.#rows.item(id),
+    move: (id, into, place, isStep) => this.#move(id, into, place, isStep),
+    focus: (id) => (this.#rows.item(id) ?? this.#stop)?.focus({ preventScroll: true }),
+    warn: (text) => this.#warn(text),
   });
   /** The one that Tab goes to. */
   #stop: Stop | undefined;
@@ -241,6 +285,9 @@ export class CuttleDataTree extends CuttleElement {
     this.endsOnly = false;
     this.checked = [];
     this.unchecked = [];
+    this.movable = false;
+    this.canMove = undefined;
+    this.menuItems = undefined;
     this.pageSize = 25;
     this.total = undefined;
     this.locale = "";
@@ -253,6 +300,7 @@ export class CuttleDataTree extends CuttleElement {
     this.elements = {};
     this.addEventListener("click", this.#clicked);
     this.addEventListener("keydown", this.#keyPressed);
+    this.addEventListener("contextmenu", this.#menuAsked);
     this.addEventListener("focusin", this.#entered);
     this.addEventListener("focusout", this.#left);
   }
@@ -288,6 +336,15 @@ export class CuttleDataTree extends CuttleElement {
     return true;
   }
 
+  /**
+   * Opens the menu of the row with this `id`, such as from a button beside the tree. The answer is a
+   * promise, with `false` when the row does not show, or when there is nothing in its menu.
+   */
+  async showMenu(id: string): Promise<boolean> {
+    await this.#drawn();
+    return this.#menus.open(id);
+  }
+
   protected override render(): unknown {
     return html`<div
         part="base"
@@ -297,7 +354,8 @@ export class CuttleDataTree extends CuttleElement {
       >
         <slot></slot>
       </div>
-      <div class="status" role="status"></div>`;
+      <div class="status" role="status"></div>
+      <div class="menu"></div>`;
   }
   protected override updated(changed: ReadonlyMap<PropertyKey, unknown>): void {
     super.updated(changed);
@@ -311,6 +369,8 @@ export class CuttleDataTree extends CuttleElement {
     if (changed.has("pageSize")) this.#keepFirst(sizeOf(changed.get("pageSize")));
     if (CHECKED_BY.some((name) => changed.has(name))) this.#checks = this.#checksNow;
     const focus = this.#focus;
+    const moved = this.#hasMoved();
+    const page = moved?.isStep && focus?.stop === this.#rows.item(moved.id) && this.#follow(moved);
     this.#draw();
     const turn = this.#turn;
     this.#turn = undefined;
@@ -318,6 +378,10 @@ export class CuttleDataTree extends CuttleElement {
     else if (focus) this.#keepFocus(focus, before);
     else this.#placeStop(before);
     this.#ask(turn);
+    if (this.movable || this.menuItems) void this.#menus.load();
+    this.#menus.update();
+    if (moved) this.#showMoved(moved);
+    if (page) this.#sayPage(page.parent, page.page);
   }
   #warn(text: string): void {
     console.warn(`cuttle-data-tree: ${text}`);
@@ -397,6 +461,7 @@ export class CuttleDataTree extends CuttleElement {
       toggle: () => this.#toggle(row.id, !this.openRows.includes(row.id)),
     };
     this.#contents.draw(item, { row, info }, this);
+    item.hasMenu = this.#menus.isFor(item, row.id);
   }
   /** It already has the checkbox that the row gets, so that nothing moves when it comes. */
   #fillComing(item: CuttleDataTreeItem, { parent }: Level): void {
@@ -464,8 +529,11 @@ export class CuttleDataTree extends CuttleElement {
       const { top } = pager.getBoundingClientRect();
       void this.#drawn().then(() => pager.isConnected && keepAt(pager, top));
     }
+    this.#sayPage(level.parent, page);
+  }
+  #sayPage(parent: DataTreeRow | undefined, page: number): void {
     const detail: DataTreePageDetail = {
-      ...whereIsParent(this.#index, level.parent),
+      ...whereIsParent(this.#index, parent),
       page,
       pageSize: this.#size,
     };
@@ -490,6 +558,83 @@ export class CuttleDataTree extends CuttleElement {
       this.dispatchEvent(new CustomEvent("cuttle-load", { detail }));
     }
   }
+
+  /* Moving */
+
+  /** Asks the app to put a row somewhere else. `place` is that afterwards, from 0. */
+  #move(id: string, into: DataTreeRow | undefined, place: number, isStep: boolean): void {
+    const { canMove, checked, data, multiple, total, unchecked } = this;
+    const index = this.#index;
+    const detail: DataTreeMoveDetail | undefined = moveOf({
+      data,
+      total,
+      index,
+      id,
+      into,
+      place,
+      canMove,
+      checks: multiple ? { lists: this, rules: this.#rules } : undefined,
+    });
+    if (!detail) return;
+    const from = index.get(id)?.parent?.id;
+    this.#moving = { id, from, to: into?.id, place: detail.index, isStep };
+    // These say the same as before for the data that is here now.
+    if (multiple) Object.assign(this, { checked: detail.checked, unchecked: detail.unchecked });
+    if (this.dispatchEvent(new CustomEvent("cuttle-move", { detail, cancelable: true }))) return;
+    this.#moving = undefined;
+    if (multiple && this.checked === detail.checked) Object.assign(this, { checked, unchecked });
+  }
+  /** What the app has moved now. Something else can have changed before that. */
+  #hasMoved(): Moving | undefined {
+    const moving = this.#moving;
+    const now = moving && this.#index.get(moving.id);
+    const parent = now?.parent?.id;
+    const isThere = parent === moving?.to && now?.place === moving?.place;
+    if (now && !isThere && parent === moving?.from) return undefined;
+    this.#moving = undefined;
+    return now && moving;
+  }
+  /** One step takes the reader along to the page before or after. */
+  #follow({
+    id,
+  }: Moving): { readonly parent: DataTreeRow | undefined; readonly page: number } | undefined {
+    const { parent, place = 0 } = this.#index.get(id) ?? {};
+    const page = this.#size ? Math.floor(place / this.#size) + 1 : 1;
+    if (page === (this.#levels.get(parent?.id)?.page.page ?? 1)) return undefined;
+    this.#pages.set(parent?.id, page);
+    return { parent, page };
+  }
+  #showMoved({ from, id, isStep }: Moving): void {
+    const now = this.#index.get(id);
+    if (!now) return;
+    const { moved, movedInto, topLevel } = this.#labels;
+    const values = {
+      name: now.row.name,
+      place: now.place + 1,
+      count: now.beside,
+      parent: now.parent?.name ?? topLevel,
+    };
+    const text = now.parent?.id === from ? moved : movedInto;
+    this.#say(fillIn(text, values, languageOf(this, this.locale)));
+    const item = this.#rows.item(id);
+    if (item) void this.#drawn().then(() => reveal(item, isStep ? "nearest" : "center"));
+  }
+  /** Alt with an arrow, Home or End. At the end of the rows it does nothing, and the browser neither. */
+  #movedBy(stop: Stop, { altKey, ctrlKey, key, metaKey }: KeyboardEvent): boolean {
+    if (!this.movable || !altKey || ctrlKey || metaKey || !isItem(stop)) return false;
+    const found = this.#index.get(stop.value);
+    const place = placeFor(key, found?.place ?? 0);
+    if (!found || place === undefined) return false;
+    this.#move(stop.value, found.parent, place, key.startsWith("Arrow"));
+    return true;
+  }
+
+  /* The menu */
+
+  readonly #menuAsked = (event: MouseEvent): void => {
+    const item = this.#stopIn(event.composedPath());
+    if (!event.defaultPrevented && isItem(item)) this.#menus.asked(event, item);
+  };
 
   /* The focus */
 
@@ -609,10 +754,7 @@ export class CuttleDataTree extends CuttleElement {
     Object.assign(this, pressed(this.data, this, where.row.id, this.#rules));
     // At once, so that a second press before the next drawing does not count twice.
     this.#checks = this.#checksNow;
-    const changes = [...this.#checks].flatMap(([id, { state }]) => {
-      const row = this.#index.get(id)?.row;
-      return row && before.get(id)?.state !== state ? [{ row, state }] : [];
-    });
+    const changes = changesBetween(before, this.#checks, this.#index);
     const state = this.#checks.get(where.row.id)?.state === true;
     this.#tell(where, state, changes);
   }
@@ -636,6 +778,7 @@ export class CuttleDataTree extends CuttleElement {
       return element ? path.includes(element) : false;
     };
     if (isIn("arrow")) this.#toggle(item.value, !item.open);
+    else if (isIn("more")) this.#menus.openAtButton(item);
     else if (isOnCheckbox(item, event)) this.#choose(item.value);
     // `click()` of a script starts at the row itself.
     else if (path[0] === item) this.#press(item.value, event);
@@ -652,7 +795,9 @@ export class CuttleDataTree extends CuttleElement {
     if (!stop) return;
     // A form has all keys for itself. Only Escape leaves it.
     if (event.target === stop) {
-      if (this.#turnedBy(stop, event)) event.preventDefault();
+      const asksForMenu = isItem(stop) && isMenuKey(event) && this.#menus.open(stop.value);
+      if (asksForMenu || this.#movedBy(stop, event) || this.#turnedBy(stop, event))
+        event.preventDefault();
       else this.#keys.pressed(stop, event);
     } else if (event.key === "Escape") {
       event.preventDefault();

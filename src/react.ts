@@ -39,7 +39,9 @@ import type {
   DataTreeChangeDetail,
   DataTreeClickDetail,
   DataTreeLoadDetail,
+  DataTreeMoveDetail,
   DataTreePageDetail,
+  DataTreeSelectDetail,
   DataTreeToggleDetail,
 } from "./data-tree.js";
 import type { CuttleDatePicker } from "./date-picker.js";
@@ -146,6 +148,8 @@ interface DataTreeEvents extends Closing<DataTreeToggleDetail> {
   "oncuttle-click": (event: CustomEvent<DataTreeClickDetail>) => void;
   "oncuttle-load": (event: CustomEvent<DataTreeLoadDetail>) => void;
   "oncuttle-page": (event: CustomEvent<DataTreePageDetail>) => void;
+  "oncuttle-move": (event: CustomEvent<DataTreeMoveDetail>) => void;
+  "oncuttle-select": (event: CustomEvent<DataTreeSelectDetail>) => void;
 }
 interface ChartEvents {
   "oncuttle-click": (event: CustomEvent<ChartClickDetail>) => void;
@@ -530,6 +534,9 @@ declare module "react" {
         | "endsOnly"
         | "checked"
         | "unchecked"
+        | "movable"
+        | "canMove"
+        | "menuItems"
         | "pageSize"
         | "total"
         | "locale"

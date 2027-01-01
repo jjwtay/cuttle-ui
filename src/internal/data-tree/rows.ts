@@ -25,14 +25,20 @@ const newPager = (tag: string): CuttleDataTreePager => {
   return isPager(pager) ? pager : document.createElement("cuttle-data-tree-pager");
 };
 
+const stopAfter = (stop: Element | undefined): Stop | undefined => {
+  let next = stop?.nextElementSibling;
+  while (next && !isStop(next)) next = next.nextElementSibling;
+  return next ?? undefined;
+};
 /** Puts elements in this order, and only moves those that are not in their place. */
 const arrange = (parent: Element, stops: readonly Stop[]): void => {
-  const present = [...parent.children].filter(isStop);
-  let next = 0;
+  /** The first one that is not in this order yet. */
+  let at = [...parent.children].find(isStop);
   for (const stop of stops) {
-    while (present[next] && present[next]?.parentElement !== parent) next += 1;
-    if (present[next] === stop) next += 1;
-    else parent.insertBefore(stop, present[next] ?? null);
+    // One that goes further down is in the way of all others. Its own turn comes later.
+    if (at !== stop && stopAfter(at) === stop) at = stop;
+    if (at === stop) at = stopAfter(stop);
+    else parent.insertBefore(stop, at ?? null);
   }
 };
 

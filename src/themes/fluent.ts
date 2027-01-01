@@ -60,6 +60,7 @@ import {
   gridHeader,
   table,
   tree,
+  dataTreeItem,
   treeItem,
   treePager,
 } from "./fluent/navigation.js";
@@ -151,7 +152,7 @@ export const fluent: StyleTheme = {
     tree,
     "tree-item": treeItem,
     "data-tree": tree,
-    "data-tree-item": treeItem,
+    "data-tree-item": dataTreeItem,
     "data-tree-pager": treePager,
     slider,
     "file-field": fileField,

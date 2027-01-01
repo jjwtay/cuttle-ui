@@ -60,6 +60,7 @@ import {
   gridHeader,
   table,
   tree,
+  dataTreeItem,
   treeItem,
   treePager,
 } from "./material-2/navigation.js";
@@ -152,7 +153,7 @@ export const material2: StyleTheme = {
     tree,
     "tree-item": treeItem,
     "data-tree": tree,
-    "data-tree-item": treeItem,
+    "data-tree-item": dataTreeItem,
     "data-tree-pager": treePager,
     slider,
     "file-field": fileField,

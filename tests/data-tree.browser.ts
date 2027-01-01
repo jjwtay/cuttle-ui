@@ -162,6 +162,40 @@ const formOf = (id: string): Widget => {
 };
 
 describe("the rows of a data tree", () => {
+  it("are in the order of the data, whatever that was before", async () => {
+    const order = async (ids: string): Promise<string> => {
+      element.data = [...ids].map((id) => ({ id, name: id }));
+      await settled();
+      return [...element.querySelectorAll<CuttleDataTreeItem>("cuttle-data-tree-item")]
+        .map(({ value }) => value)
+        .join("");
+    };
+    const element = await tree({ openRows: [] });
+    // One that goes down, up, to an end, several at once, and with others gone or new.
+    for (const ids of "abcde acbde adcbe dcbea adcbe ecadb bxdy ybd dby abcde eabcd abcde bcdea".split(
+      " ",
+    ))
+      expect(await order(ids)).toBe(ids);
+  });
+
+  it("only move on the page when they have another place", async () => {
+    const element = await tree({ openRows: [] });
+    element.data = [..."abcde"].map((id) => ({ id, name: id }));
+    await settled();
+    const moved: string[] = [];
+    const observer = new MutationObserver((records) => {
+      for (const node of records.flatMap(({ addedNodes }) => [...addedNodes]))
+        moved.push((node as CuttleDataTreeItem).value);
+    });
+    observer.observe(element, { childList: true });
+    for (const ids of ["bcdea", "abcde", "acbde"]) {
+      element.data = [...ids].map((id) => ({ id, name: id }));
+      await settled();
+    }
+    observer.disconnect();
+    expect(moved).toEqual(["a", "a", "b"]);
+  });
+
   it("come from the data, and only those that show are in the page", async () => {
     await tree();
     expect(shown()).toBe("places circle readme");

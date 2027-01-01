@@ -33,6 +33,11 @@ export const GAPS = {
       what: "Nobody has tried yet whether a reader without a keyboard can check a row when the app uses a press for something else",
       instead: "Let a press check the row, and offer the other thing beside the tree",
     },
+    {
+      who: "Screen readers on a phone",
+      what: "Nobody has tried yet whether a reader without a keyboard can open the menu of a row",
+      instead: "Put a button beside the tree that calls showMenu() for the row that is chosen",
+    },
   ],
   sparkline: [
     {

@@ -6,6 +6,7 @@ import { skinnyBar } from "../skinny.js";
 import { innerLine, skinnyToolbar } from "../toolbar.js";
 import { WIDE } from "../../internal/tab-bar/wide.js";
 import { surface } from "./popups.js";
+import { dataTreeItemCss } from "../tree-more.js";
 import { treePagerCss } from "../tree-pager.js";
 
 const LINE = "var(--cuttle-border-width) solid var(--cuttle-color-border)";
@@ -162,6 +163,8 @@ export const treeItem = `
   :host(:focus-visible) [data-selected] > [part="row"] { outline-color: currentColor; }
   [data-disabled] > [part="row"] > [part="text"] { opacity: 0.5; }
 `;
+/** For a row of a data tree. */
+export const dataTreeItem = dataTreeItemCss(treeItem);
 /** For the pager of a data tree. */
 export const treePager = treePagerCss(treeItem, { hover: HOVER, disabled: 0.5 });
 /** For the ribbon. It has no original on the web. */
