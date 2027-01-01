@@ -168,7 +168,8 @@ Each widget is its own feature, starting from a written plan and reference image
    3. A player, that goes through a period of data, `<cuttle-player>`. It is built. Live data comes later. See [the plan](plans/player.md)
    4. A ribbon, that takes the place of the app bar, `<cuttle-ribbon>`. It is built. See [the plan](plans/ribbon.md)
 5. Done: charts. A sparkline, a meter, a chart with lines, areas, bars and dots, and a donut. Only the last two need d3. See [their plan](plans/charts.md)
-6. WYSIWYG editor, last
+6. The data tree, `<cuttle-data-tree>`, for thousands of rows in each other: with pages, rows that the app draws, and another order by dragging or with a menu. It is being built. See [its plan](plans/data-tree.md)
+7. WYSIWYG editor, last
 
 ### 3. Widget platform (separate library)
 

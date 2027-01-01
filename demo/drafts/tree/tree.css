@@ -1,0 +1,151 @@
+/* The looks of the draft of the tree, apart from its rows. */
+draft-data-tree {
+  position: relative;
+  display: block;
+}
+.tree-rows {
+  height: 620px;
+  padding: 4px;
+  overflow: auto;
+  border: 1px solid var(--cuttle-color-border);
+  border-radius: 8px;
+  overscroll-behavior: contain;
+}
+draft-tree-row {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+draft-tree-row cuttle-skeleton {
+  width: 60%;
+  height: 0.9em;
+}
+/* A form of the app under its row, in line with the rows that would be there. */
+.tree-panel {
+  -webkit-user-select: text;
+  user-select: text;
+  display: block;
+  padding-block: 4px 12px;
+  padding-inline: calc(var(--_start) + var(--_level) * var(--_indent) + 28px) 12px;
+}
+/* Only its buttons can be pressed. */
+draft-tree-pager::part(row) {
+  background: none;
+}
+/* A pager that stays lies over the rows, and the one of an outer row under that of an inner one. */
+draft-tree-pager[data-place="stays"] {
+  position: sticky;
+  z-index: 2;
+  bottom: calc(var(--depth) * var(--row-height, 32px) - 4px);
+  background: var(--cuttle-color-surface);
+}
+.more {
+  all: unset;
+  box-sizing: border-box;
+  display: none;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--cuttle-radius-control);
+  line-height: 24px;
+  text-align: center;
+  cursor: pointer;
+}
+.has-button > .more {
+  display: block;
+  opacity: 0;
+}
+.has-button:hover:not(:has(draft-tree-row:hover)) > .more,
+.has-button:focus > .more {
+  opacity: 1;
+}
+.more:hover {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+/* Moving */
+.is-dragging,
+.is-dragging * {
+  cursor: grabbing !important;
+}
+.is-dragged::part(row) {
+  opacity: 0.4;
+}
+.is-target::part(row) {
+  outline: 2px solid var(--cuttle-color-primary);
+  outline-offset: -2px;
+  background: color-mix(in srgb, var(--cuttle-color-primary) 14%, transparent);
+}
+.drop-line {
+  position: absolute;
+  z-index: 3;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--cuttle-color-primary);
+  pointer-events: none;
+}
+.drop-line::before {
+  position: absolute;
+  inset-block-start: -3px;
+  inset-inline-start: -6px;
+  width: 8px;
+  height: 8px;
+  box-sizing: border-box;
+  border: 2px solid var(--cuttle-color-primary);
+  border-radius: 50%;
+  background: var(--cuttle-color-surface);
+  content: "";
+}
+.drag-ghost {
+  position: fixed;
+  z-index: 1000;
+  top: 0;
+  left: 0;
+  max-width: 260px;
+  padding: 4px 12px;
+  overflow: hidden;
+  border: 1px solid var(--cuttle-color-border);
+  border-radius: var(--cuttle-radius-control);
+  background: var(--cuttle-color-surface-raised);
+  box-shadow: var(--cuttle-shadow-2);
+  color: var(--cuttle-color-on-surface);
+  font: 0.875rem/1.5 var(--cuttle-font-family);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.drag-ghost.is-refused {
+  opacity: 0.6;
+  text-decoration: line-through;
+}
+.is-new::part(row) {
+  animation: new-place 1.5s;
+}
+@keyframes new-place {
+  from {
+    background: color-mix(in srgb, var(--cuttle-color-primary) 35%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-new::part(row) {
+    outline: 2px solid var(--cuttle-color-primary);
+    outline-offset: -2px;
+    animation: none;
+  }
+}
+.move-menu {
+  position: fixed;
+  z-index: 5;
+  width: 0;
+  height: 0;
+}
+.keys {
+  color: var(--cuttle-color-on-surface-muted);
+  font-size: 0.75rem;
+}
+.folders {
+  max-height: 320px;
+  overflow: auto;
+}
+.move-menu [slot="trigger"] {
+  display: block;
+}

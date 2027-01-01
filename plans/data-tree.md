@@ -1,0 +1,128 @@
+# Plan: data tree
+
+Status: **decided**, and step 1 is being built. The maintainer has approved the draft. It is in `demo/drafts/` until the component can do the same: run `npm run playground`, and open `/demo/drafts/`.
+
+A tree for a lot of data, such as the layers of a map with thousands of places in a folder. The app hands in the data, and says how a row looks. The reader goes through it in pages, and changes the order by dragging or with a menu. It is `<cuttle-data-tree>`, a component of its own. A short tree that is written in HTML still goes in `<cuttle-tree>`, which stays as it is. See [its plan](tree-view.md).
+
+## Decided
+
+1. **The app is in control, and the tree responds,** as in the data grid. The tree never fetches anything, and never changes the data. It says what the reader wants, and the app hands in other data. Where that comes from is up to the app.
+2. **Each parent has pages of its own.** So a large folder does not push away what is below it.
+3. **The pager is small:** previous, "3 / 64" and next, in a row that is as high as the others. `<cuttle-pagination>` does not fit in a tree: it can show nine buttons, and each one is a stop for Tab.
+4. **The app draws the rows,** with a web component for each kind of row, or with a function.
+5. **Checking works as in the regular tree,** with half checked parents, `independent` and `ends-only`. Checking a parent also counts for what is on other pages, and for what the app has not handed in yet.
+6. **The reader can change the order, and put a row in another parent.** One row at a time in the first version. The event has a list, so that several can come later without breaking an app. A row takes along everything in it.
+7. **Only within one tree.** Not from one tree to another.
+8. **The app searches, and the tree shows what is found.** The tree opens what is around the row, turns to its page, and puts it in view.
+9. **Dragging is only in the data tree.** The plan of the regular tree had it as the first thing to add there. Moving a row changes the data, and here the app owns that.
+
+## Decided with the draft
+
+1. **The pager stays in view** for as long as its rows are. Under many rows, a reader would have to scroll to it.
+2. **A page has 25 rows,** unless the app says otherwise.
+3. **After a move to another page, the reader stays where they are.** That is quicker for moving several rows after each other. The app can show a message with a button to go to the row. One step up or down always goes with the row.
+4. **The menu opens with a right click, and with a button** on the row that the mouse is on, because few people think of a right click. A screen reader cannot find a button in a row, so the button is only for the mouse.
+
+## The data
+
+```js
+tree.data = [
+  {
+    id: "places",
+    kind: "folder",
+    name: "Places",
+    total: 3200,
+    children: [{ id: "harbor", kind: "pin", name: "Old Harbor", color: "red" }],
+  },
+];
+```
+
+- **`id`** tells a row apart, in the entire tree.
+- **`name`** is what a screen reader hears, and what typing goes to. So it has to be there, whatever draws the row.
+- **`kind`** says which component draws it.
+- **`children`** has the rows in it. **`total`** is only for when the app has not handed in all of them: each row is at its place in the list, and what is still to come is missing. That is the same as in the data grid. The tree shows our skeleton there, and sends `cuttle-load`.
+- Anything else is for the app.
+
+Still open: whether an app can use other names for these, so that it does not have to copy its data.
+
+## How a row looks
+
+- **A component:** `rowWidgets = { folder: "my-folder-row" }`. It gets the data in a property. This is the same as `cellWidgets` in the data grid.
+- **A function:** `renderRow = (row) => …`, which gives an element or a text. It is new: the data grid has no such thing. It gives no template of Lit or React, because Cuttle does not know those.
+- **Neither:** the name.
+
+The tree keeps the arrow, the checkbox, the focus and the keyboard. A component of a row may fetch what it shows by itself. It cannot fetch the rows in it: those have to be in the data, or the tree cannot count, check or move them.
+
+## A form under a row
+
+Status: a trial in the draft. The areas open a form with a color and a radius. The maintainer has approved how it looks and works in the tree. It still depends on a trial with a screen reader.
+
+- **The app gives the form,** as it gives the rows: `editWidgets = { area: "my-area-editor" }`, with the name that the plan of the data grid has for editing cells. A row with a form can be opened, also without rows in it.
+- **The tree only opens it.** The form tells the app what changes, and the app hands in other data. The form stays the same element, so a reader can go on with a slider while the data changes.
+- **The form has the mouse and the keys for itself.** Dragging a slider does not drag the row, and letters do not go to another row. Arrow right on an open row goes into the form, and Escape goes back to the row.
+- **A `change` of a field would look like that of the tree,** which is about the checkboxes. In the draft the form stops it. The tree has to do that by itself, because an app will forget it.
+- **Still open: a screen reader.** Only rows belong in a tree, and a form is not one. The focus does get there, but what a screen reader says has to be tried before this is decided. Otherwise the form goes beside the tree, or the tree becomes a tree grid.
+
+## What is checked
+
+The regular tree has all rows in a parent, or none. Here the app may have handed in 50 of 1,200, and that needs two things that the regular tree does not have:
+
+- **"All of these, but not that one".** When the parent is checked and one row in it is not, a list of what is checked is not enough: the app could not tell what to do with the 1,150 others. So the tree gives two lists, as short as possible: `checked`, and `unchecked` for what is in those and is not.
+- **A parent is only checked when all rows are.** Checking each of the 50 rows that are there leaves it half checked.
+
+A row that goes to another parent stays checked or not, as it was.
+
+## Moving
+
+`cuttle-move` has `items`, `into` for the parent, `index` for the place there afterwards, and `before` for the row that comes after it. The app can stop it. The app also gives a function that says what may go where, such as that a place cannot have rows in it. The tree asks it during the drag, so that it can show where the row can go. It never lets a row go into itself.
+
+| With             | How                                                                                                                                                                                                   |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **A mouse**      | Dragging to an edge of a row puts it beside that one. The middle of a parent puts it in there, as the first. Holding it over a closed parent opens that, and holding it over the pager turns the page |
+| **A finger**     | The same, after holding still for a moment. Before that, it scrolls. Letting go without moving opens the menu                                                                                         |
+| **The menu**     | To the top, up, down, to the bottom, to a position, and to a folder. WCAG 2.2 asks for a way without dragging (2.5.7), and it is the only quick way to a place that is many pages away                |
+| **The keyboard** | `Alt` with an arrow moves a row by one place, also to the page before or after. `Alt` with Home and End moves it to the top or the bottom. Shift+F10 or the key for a menu opens the menu             |
+
+Still open: a Mac has no key for a menu, so a reader there needs another one.
+
+## The keyboard, apart from moving
+
+As in the regular tree, and also:
+
+| Key                     | What it does                                           |
+| ----------------------- | ------------------------------------------------------ |
+| Page Down, Page Up      | The next or the previous page, from any row on it      |
+| Arrow left, arrow right | On the pager: the previous or the next page            |
+| Enter                   | On the pager: a field for the number of a page         |
+| Space                   | Checks a row                                           |
+| Enter                   | Presses a row, which checks it unless the app stops it |
+
+The pager is a row itself, because a screen reader cannot find a button in a tree. Each row says its place among all rows of its parent, and not only among those on the page.
+
+## What the draft showed
+
+- It works in Chromium, Firefox and WebKit, and with a finger in what Chromium has for that.
+- With 3,373 rows in the data and 50 on a page, turning a page takes 11 to 17 ms in Chromium, a move 7 to 9 ms, and checking a parent of 3,200 rows 4 to 8 ms. So it does not need to draw only the rows in view.
+- The look of the regular tree fits all of it. Only the pager and what shows during a drag are new for a theme.
+- After a touch, a browser also sends a press of a mouse. That took the focus from the menu, which closed it.
+- When the pager is under the rows, a shorter last page would move it away from the pointer. The tree scrolls along, so that it stays where it is.
+
+## Not in the first version
+
+- Moving several rows at once, and moving rows from one tree to another
+- A search field in the tree
+- Changing the name of a row in its place
+- Columns. That is a tree grid, and closer to the data grid
+
+## Steps
+
+Each step ends with something that works, with tests.
+
+1. Rows from data: components, a function, a form under a row, opening and closing, the keyboard and the screen reader, in all themes. The form is here so that somebody can try it with a screen reader before the rest depends on it
+2. Pages: the pager, rows that are still to come, and going to a row
+3. Checkboxes, also for rows that are not there
+4. Moving: the events, the menu and the keyboard
+5. Dragging, with a mouse and with a finger
+6. Playground examples, documentation, the types for React, and a changeset
+
+It is done when it passes the completion gate in `AGENTS.md`, and somebody has tried it with a real screen reader.
