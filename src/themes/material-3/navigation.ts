@@ -7,6 +7,8 @@ import { floating, skinnyToolbar } from "../toolbar.js";
 import { WIDE } from "../../internal/tab-bar/wide.js";
 import { MENU, surface } from "./popups.js";
 import { rippleCss } from "./ripple-css.js";
+import { dataTreeItemCss } from "../tree-more.js";
+import { treePagerCss } from "../tree-pager.js";
 
 const LOW = mix("var(--cuttle-color-surface-raised)", "40%", "var(--cuttle-color-surface)");
 const body = "font-size: 0.875rem; line-height: 1.25rem; letter-spacing: 0;";
@@ -167,6 +169,10 @@ export const treeItem = `
   [data-disabled] > [part="row"] > [part="text"] { opacity: 0.38; }
   ${rippleCss}
 `;
+/** For a row of a data tree. */
+export const dataTreeItem = dataTreeItemCss(treeItem, { radius: "99px" });
+/** For the pager of a data tree. */
+export const treePager = treePagerCss(treeItem, { hover: ink("8%"), radius: "99px" });
 /** For the ribbon. It has no original on the web. */
 export const ribbon = ribbonCss({
   tab: 34,

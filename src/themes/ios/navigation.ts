@@ -8,6 +8,8 @@ import { SAFE } from "../../internal/safe-area.js";
 import { WIDE } from "../../internal/tab-bar/wide.js";
 import { fadeUnderBar, glass, glassButtons, solidGlass } from "./glass.js";
 import { surface } from "./popups.js";
+import { dataTreeItemCss } from "../tree-more.js";
+import { treePagerCss } from "../tree-pager.js";
 
 const text = "font-size: var(--cuttle-font-size-md); line-height: 1.375rem;";
 const small = "font-size: var(--cuttle-font-size-sm); line-height: 1.25rem;";
@@ -231,6 +233,10 @@ export const treeItem = `
   ${strong('[data-selected] > [part="row"]')} { ${CHOSEN} }
   [data-disabled] > [part="row"] > [part="text"] { color: ${DISABLED}; }
 `;
+/** For a row of a data tree. */
+export const dataTreeItem = dataTreeItemCss(treeItem, { radius: "99px" });
+/** For the pager of a data tree. */
+export const treePager = treePagerCss(treeItem, { hover: HOVER, radius: "99px" });
 /** For the ribbon. It has no original on the web. */
 export const ribbon = ribbonCss({
   tab: 26,

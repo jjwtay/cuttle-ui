@@ -2,6 +2,10 @@
 import type { FilterInfo } from "./filter-info.js";
 import type { FilterQuery } from "./filter-types.js";
 import type { PropertySchema } from "./settings.js";
+import { WidgetTags } from "../widget-tags.js";
+import type { Widgets } from "../widget-tags.js";
+
+export type { Widgets };
 
 /** What a cell widget gets in its property `cell`. */
 export interface CellInfo {
@@ -65,48 +69,24 @@ export interface HeaderInfo {
   readonly isNumeric: boolean;
 }
 
-/** Tag names by the name that the settings use. */
-export type Widgets = Readonly<Record<string, string>>;
-
 /** Finds, makes and removes the widgets. */
-export class WidgetHost {
+export class WidgetHost extends WidgetTags {
   readonly #host: HTMLElement;
-  /** Called when a widget has loaded. */
-  readonly #loaded: () => void;
-  readonly #warn: (text: string) => void;
   /** Those in the page, by the name of their slot. */
   readonly #shown = new Map<string, HTMLElement>();
-  readonly #awaited = new Set<string>();
 
+  /** `loaded` is called when a widget has loaded. */
   constructor(host: HTMLElement, loaded: () => void, warn: (text: string) => void) {
+    super(loaded, warn);
     this.#host = host;
-    this.#loaded = loaded;
-    this.#warn = warn;
   }
 
   /** The tag for a name, when it can be used already. */
   tagOf(widgets: Widgets, name: string | undefined, map: string): string | undefined {
     if (!name) return undefined;
     const tag = Object.hasOwn(widgets, name) ? widgets[name] : undefined;
-    if (!tag) this.#warn(`There is no "${name}" in ${map}.`);
+    if (!tag) this.warn(`There is no "${name}" in ${map}.`);
     return tag ? this.ready(tag) : undefined;
-  }
-  /** The tag, when it can be used already. Otherwise the grid draws again when it can. */
-  ready(tag: string): string | undefined {
-    if (!tag) return undefined;
-    if (customElements.get(tag)) return tag;
-    void this.#wait(tag);
-    return undefined;
-  }
-  async #wait(tag: string): Promise<void> {
-    if (this.#awaited.has(tag)) return;
-    this.#awaited.add(tag);
-    try {
-      await customElements.whenDefined(tag);
-      this.#loaded();
-    } catch {
-      this.#warn(`"${tag}" cannot be the name of a web component.`);
-    }
   }
 
   /** Puts a widget in a slot, or gives the one that is there something else to show. */

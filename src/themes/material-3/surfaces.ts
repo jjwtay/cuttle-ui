@@ -4,6 +4,7 @@ import { extraSmall } from "../skinny.js";
 import { popover as olderPopover, skeleton as olderSkeleton } from "../material-2/surfaces.js";
 import { surface } from "./popups.js";
 import { rippleCss } from "./ripple-css.js";
+import { LABEL_ROOM } from "../label-room.js";
 
 const LOW = mix("var(--cuttle-color-surface-raised)", "40%", "var(--cuttle-color-surface)");
 const body = "font-size: 0.875rem; line-height: 1.25rem; letter-spacing: 0;";
@@ -43,6 +44,7 @@ export const drawer = `
   [data-closable] [part="title"] { padding-inline-end: 40px; }
   [part="content"] { padding: 0 ${space(24)} ${space(24)}; }
   [part="base"]:not([data-has-title], [data-has-description], [data-closable]) [part="content"] { padding-top: ${space(24)}; }
+  ${LABEL_ROOM}
   [part="actions"] { gap: ${space(8)}; justify-content: flex-start; padding: ${space(16)} ${space(24)} ${space(24)}; border-top: 1px solid var(--cuttle-color-border); }
   [part="close"] { position: absolute; top: ${space(10)}; inset-inline-end: ${space(12)}; width: 40px; height: 40px; border-radius: 50%; font-size: 1.2rem; }
   @media (hover: hover) { [part="close"]:hover { background-color: ${ink("8%")}; } }

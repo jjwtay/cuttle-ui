@@ -4,6 +4,7 @@ import { comboboxCss } from "../combobox.js";
 import { menuFromBottom } from "../touch.js";
 import { field } from "./forms.js";
 import { rippleCss } from "./ripple-css.js";
+import { LABEL_ROOM } from "../label-room.js";
 
 /** The box of every popup. */
 export const paper = `
@@ -140,6 +141,7 @@ export const dialog = `
   [part="description"] { margin-top: ${space(16)}; color: var(--cuttle-color-on-surface-muted); }
   [part="content"] { flex: 1 1 auto; padding: 0 ${space(24)} ${space(20)}; overflow-y: auto; }
   [part="base"]:not([data-has-title], [data-has-description], [data-closable]) [part="content"] { padding-top: ${space(20)}; }
+  ${LABEL_ROOM}
   [part="actions"] { flex: none; gap: ${space(8)}; padding: ${space(8)}; }
   [part="close"] {
     position: absolute;

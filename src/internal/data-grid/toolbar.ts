@@ -7,7 +7,8 @@ import type { PropertyOptions } from "../lit.js";
 import { register } from "../register.js";
 import { filterText } from "./filter-text.js";
 import { GridPart } from "./grid-part.js";
-import { DEFAULT_LABELS, fillIn } from "./labels.js";
+import { fillIn } from "../fill-in.js";
+import { DEFAULT_LABELS } from "./labels.js";
 import type { GridLabels } from "./labels.js";
 import type { GridTools } from "./tools.js";
 

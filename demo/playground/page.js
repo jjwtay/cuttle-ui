@@ -2,6 +2,7 @@
 import "cuttle-ui/table.js";
 
 import { makeBox } from "./box.js";
+import { GAPS, gapsBox } from "./gaps.js";
 import { needsBadge, needsBox } from "./needs.js";
 import { REFERENCE } from "./reference.js";
 
@@ -82,6 +83,8 @@ export const makePage = (component, look) => {
     heading.append(" ", needsBadge());
     element.append(needsBox(component.needs));
   }
+  const gaps = GAPS[component.name];
+  if (gaps) element.append(gapsBox(gaps));
   const boxes = component.examples.map((example) => {
     const box = makeBox(example, look);
     const section = document.createElement("section");

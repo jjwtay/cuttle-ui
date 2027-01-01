@@ -18,7 +18,7 @@ One report for each problem is easiest to follow. Small things are welcome.
 
 ## Splitting the work
 
-One framework for each person works best: someone who uses it every day sees what others miss. A framework takes the 55 components in two colors.
+One framework for each person works best: someone who uses it every day sees what others miss. A framework takes the 56 components in two colors.
 
 These need only one person each, in any theme:
 
@@ -87,6 +87,7 @@ Automatic tests cover contrast, names and roles, but they do not replace a perso
 - Do rows, sheets, the carousel and a pulled list follow your finger smoothly, and does the page still scroll when you start on them?
 - Does swiping a row from the edge of the screen go back a page instead? Then we need more room there.
 - Does holding a picture down open our menu, and not the one of the phone?
+- In the example "Moving rows" of the data tree, does a row come along after you hold it for a moment, without the page scrolling or text being selected? Does it still do that after you hold it over the pages? Does its menu open when you let go without moving?
 - With the theme iOS: does it look like the other apps on your phone, and does it scroll smoothly with a menu or a dialog of glass open?
 
 **With high contrast on Windows** (Settings > Accessibility > Contrast themes):

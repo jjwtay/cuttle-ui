@@ -60,7 +60,9 @@ import {
   gridHeader,
   table,
   tree,
+  dataTreeItem,
   treeItem,
+  treePager,
 } from "./material-3/navigation.js";
 import {
   accordion,
@@ -150,6 +152,9 @@ export const material3: StyleTheme = {
     table,
     tree,
     "tree-item": treeItem,
+    "data-tree": tree,
+    "data-tree-item": dataTreeItem,
+    "data-tree-pager": treePager,
     slider,
     "file-field": fileField,
     calendar,
@@ -176,6 +181,7 @@ export const material3: StyleTheme = {
     "nav-item": pressRipple,
     "tab-bar-item": pressRipple,
     "tree-item": pressRipple,
+    "data-tree-item": pressRipple,
   },
   colors: { light, dark, vibrant },
 };

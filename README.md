@@ -20,7 +20,7 @@ The [documentation](https://jjwtay.github.io/cuttle-ui/) has the guides, and the
 - **Touch:** swipe actions, pull to refresh, bottom sheet, carousel
 - **Feedback:** alert, toast, progress, skeleton
 - **Content:** accordion, avatar, badge, card, chip, divider, list, table
-- **Data:** data grid, player
+- **Data:** data grid, data tree, player
 - **Charts:** sparkline, meter, chart, donut
 
 ## Try it
@@ -34,6 +34,10 @@ npm run playground
 ```
 
 Open <http://localhost:4173/>. Every example is a live component with code that you can edit, and every page ends with the attributes, events, slots, parts and states of its component. The dropdowns change the theme of everything.
+
+## Accessibility
+
+The goal is WCAG 2.2 AA, with a keyboard, a screen reader and in Windows high contrast mode. Some widgets cannot do everything for every reader. [Accessibility](https://jjwtay.github.io/cuttle-ui/accessibility) says which ones, and what to do instead. The page of a component in the playground says it too.
 
 ## Use it
 
@@ -92,25 +96,31 @@ In a page without a build step, also add it to the import map. `d3-path` comes w
 
 **Regular events** work as on any HTML element: `click`, `focus`, `keydown` and so on. Controls with a value also send `input` and `change`, as an `<input>` does.
 
+Those of `<cuttle-data-tree>` also have a `detail`, because the data is in your app: the `row`, its `parents` and `index`, its new `state`, the `changes` with every row that changes by it, and the lists `checked` and `unchecked`.
+
 **Custom events** say what only our components do. Their names start with `cuttle-`:
 
 - **`cuttle-open`**
   - `<cuttle-dialog>`, `<cuttle-drawer>`, `<cuttle-sheet>`, `<cuttle-popover>`, `<cuttle-ribbon-group>`, `<cuttle-menu>`, `<cuttle-select>`, `<cuttle-combobox>`, `<cuttle-date-picker>`, `<cuttle-date-range-picker>`, `<cuttle-time-picker>`, `<cuttle-date-time-picker>`, `<cuttle-color-picker>`, `<cuttle-accordion-item>`, `<cuttle-nav-group>`, `<cuttle-player>`: It opens.
   - `<cuttle-tree>`: The reader opens a row. `detail.item` is the row.
+  - `<cuttle-data-tree>`: The reader opens a row. `detail` has the `row`, which is your object, the `parents` around it from the top, and its `index` in the last one.
 - **`cuttle-close`**
   - `<cuttle-popover>`, `<cuttle-ribbon-group>`, `<cuttle-menu>`, `<cuttle-select>`, `<cuttle-combobox>`, `<cuttle-date-picker>`, `<cuttle-date-range-picker>`, `<cuttle-time-picker>`, `<cuttle-date-time-picker>`, `<cuttle-color-picker>`, `<cuttle-accordion-item>`, `<cuttle-nav-group>`, `<cuttle-player>`, `<cuttle-toast>`: It closes.
   - `<cuttle-dialog>`, `<cuttle-drawer>`: The reader wants to close it. `detail.reason` is `escape`, `button` or `backdrop`. Can be stopped.
   - `<cuttle-sheet>`: The reader wants to close it. `detail.reason` is `drag`, `escape` or `button`. Can be stopped.
   - `<cuttle-alert>`: The reader wants to close it. Can be stopped.
   - `<cuttle-tree>`: The reader closes a row. `detail.item` is the row.
+  - `<cuttle-data-tree>`: The reader closes a row. `detail` is the same as in `cuttle-open`.
 - **`cuttle-closed`**
   - `<cuttle-dialog>`, `<cuttle-drawer>`, `<cuttle-sheet>`: It is gone, after its animation.
   - `<cuttle-swipe>`: A button with `removes` has taken the row away. `detail.value` says which. Set `hidden` to false to put it back.
 - **`cuttle-load`**
   - `<cuttle-tree>`: A `lazy` row needs the rows in it. `detail.item` is the row.
+  - `<cuttle-data-tree>`: Rows on the page are missing. `detail` has the `row` that they are in, with its `parents` and `index`, and the place of the `first` and the `last`, from 0. At the top there is no `row`.
   - `<cuttle-data-grid>`: With `server`, rows are needed. `detail` has the `first` and the `last`, the `sort`, the `filters`, a `signal` for `fetch`, and `show(rows, total)` to give them.
 - **`cuttle-select`**
   - `<cuttle-menu>`: An item is chosen. `detail` has its `value`, and `checked` when it can be checked. Can be stopped, and the menu stays open.
+  - `<cuttle-data-tree>`: An item that your app has added to the menu of a row is chosen. `detail` has its `value` and `checked`, and the `row`, its `parents` and `index`. Can be stopped, and the menu stays open.
   - `<cuttle-swipe>`, `<cuttle-swipe-action>`: A button behind the row is chosen, also from its menu. `detail` has its `value`. Can be stopped, and the row stays as it is.
 - **`cuttle-refresh`**
   - `<cuttle-refresh>`: The reader wants to load again. Set `loading` to false when that is done.
@@ -122,6 +132,7 @@ In a page without a build step, also add it to the import map. `d3-path` comes w
   - `<cuttle-combobox>`: The reader has typed another text to search for, and has paused. `detail.text` has it. Empty when the reader stops searching.
 - **`cuttle-click`**
   - `<cuttle-data-grid>`: The reader presses a cell or a header, also with Enter. `detail` has the `area`, the `row`, the `key`, the `value`, the `text` and the `event` of the browser. Can be stopped, and nothing is sorted or chosen.
+  - `<cuttle-data-tree>`: The reader presses a row, also with Enter. `detail` has the `row`, its `parents` and `index`, and the `event` of the browser. Can be stopped, and the row is not chosen or checked.
   - `<cuttle-chart>`: The reader presses a row, also with Enter. `detail` has the `row`, and the `key` and the `value` when a series is there.
   - `<cuttle-donut>`: The reader presses a part, also with Enter. `detail.segments` has it, or several when small ones are together.
 - **`cuttle-dblclick`**
@@ -132,6 +143,9 @@ In a page without a build step, also add it to the import map. `d3-path` comes w
   - `<cuttle-data-grid>`: The reader filters. `detail.filters` has the filter of each key, such as `{ age: { $gte: 30 } }`. Can be stopped.
 - **`cuttle-page`**
   - `<cuttle-data-grid>`: The reader goes to another page. `detail` has the `page` and the `pageSize`.
+  - `<cuttle-data-tree>`: The same for the rows in one parent. `detail` also has the `row` that they are in, with its `parents` and `index`.
+- **`cuttle-move`**
+  - `<cuttle-data-tree>`: The reader wants a row somewhere else. `detail.items` has the `row`, with the `parents` and the `index` where it is. Its new place is in `parents` and `index`, and the rows beside that are `before` and `after`. With `multiple`, `checked`, `unchecked` and `changes` say what follows from it. Your app moves it, and hands in new `data`. Can be stopped.
 - **`cuttle-reorder`**
   - `<cuttle-data-grid>`: The reader has put the columns in another order. `detail.columnOrder` has all keys. Set `columnOrder` to undo it, or to have another order.
 - **`cuttle-resize`**

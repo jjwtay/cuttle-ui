@@ -84,11 +84,11 @@ We do better, in what we saw in its code:
 
 ## Not in the first version
 
-- Moving rows by dragging. It also needs a way without dragging, and rules for where a row may go. It is the first to add when someone asks, and only adds to the API
+- Moving rows by dragging. That goes in the [data tree](data-tree.md), because moving a row changes the data. Until January 2027 it was the first thing to add here
 - Changing the text of a row in its place
 - Buttons in a row. A screen reader cannot find a button inside a row of a tree, so they need the pattern of a tree grid. A page can put a badge or a text at the end
 - Links. That is `<cuttle-nav>`
-- Drawing only the rows in view. It needs rows from data instead of elements. The goal is that 1,000 rows feel quick, and closed parts can be `lazy`
+- Drawing only the rows in view. It needs rows from data instead of elements. The [data tree](data-tree.md) has pages for that. The goal is that 1,000 rows feel quick, and closed parts can be `lazy`
 - Finding rows by a text in a field. A page can hide rows with `hidden`, and the keyboard skips them
 - Taking part in forms. None of the four web components above does. A page reads `values`, which has the same name and meaning as in our fields, so forms can be added on top. A field with a tree in a popup would be a widget of its own
 
@@ -190,5 +190,5 @@ It is done when it passes the completion gate in `AGENTS.md`, and also:
 1. **The name** is `<cuttle-tree>`, with `<cuttle-tree-item>`, as in Web Awesome, Fluent and UI5. The documentation calls it "Tree view", because people search for that.
 2. **Checking a parent checks its children,** unless `independent` is set.
 3. **`values` has the parents too,** when they are fully checked.
-4. **Dragging** comes later.
+4. **Dragging** is for the [data tree](data-tree.md), and not for this one.
 5. **Forms** come later.

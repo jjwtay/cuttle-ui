@@ -1,7 +1,7 @@
 /** Opens the menu of a filter under its header, and closes it when the reader leaves it. */
 import { Popup } from "../popup/popup.js";
 import type { FilterInfo } from "./filter-info.js";
-import { focusableIn } from "./focus.js";
+import { focusableIn } from "../focus.js";
 import { isForFilter } from "./grid-header.js";
 
 /** What the popup needs of the grid. */

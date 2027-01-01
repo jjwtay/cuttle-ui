@@ -17,6 +17,7 @@ import "../src/chip.js";
 import "../src/color-panel.js";
 import "../src/color-picker.js";
 import "../src/data-grid.js";
+import "../src/data-tree.js";
 import "../src/date-picker.js";
 import "../src/date-range-picker.js";
 import "../src/dialog.js";

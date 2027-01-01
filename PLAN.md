@@ -32,7 +32,7 @@ Build our own web component library, rather than forcing one existing framework 
   - Each component can be imported on its own, using the same import path with an import map or a bundler.
   - Apps may bundle our library, but modules meant to load into someone else's page must not. They import it by name and the page supplies one shared copy, because a browser allows each custom element tag to be registered only once per page.
   - Lit is a shared file inside our package, loaded by relative path, so it needs no import map entry.
-- **Accessibility and browsers:** target WCAG 2.2 AA, Windows high contrast mode, and the current and previous versions of the major browsers. The goal is to be as accessible as we can.
+- **Accessibility and browsers:** target WCAG 2.2 AA, Windows high contrast mode, and the current and previous versions of the major browsers. The goal is to be as accessible as we can. A widget that cannot do everything for every reader is allowed when the gap is written down where users look: see [the guide](docs/accessibility.md).
 - **License:** MIT.
 
 ## Principles
@@ -109,7 +109,7 @@ Done when reviewers who know Material and Tailwind well accept the result as "ve
 - The color picker, with six designs, and the panel in it for a page. [Its plan](plans/color-picker.md) says how they work
 - The ribbon: tabs with groups of commands, that get smaller by themselves. [Its plan](plans/ribbon.md) also has the extra small fields
 - What a finger moves: buttons behind a row, pull to refresh, a sheet with some heights, a carousel, and a menu from the bottom. All of them also work with a mouse and a keyboard. [Their plan](plans/touch.md) says how
-- Only when someone asks: stepper, rating, floating action button, one-time code field, command palette
+- Only when someone asks: stepper, rating, floating action button, one-time code field, command palette. [The list of ideas](plans/ideas.md) has these and more, with how many other libraries have each
 - Not planned, because it is about making apps, and not about components: a guide or an example for apps on the home screen of a phone. Our components only keep working well in them
 - Not planned, because CSS or another component does it: grid, container, typography, transitions (with [a guide](docs/page-transitions.md) for those between pages), aspect ratio, scroll area, and autocomplete, which is the searchable select of phase 2
 - Required framework themes:
@@ -168,7 +168,8 @@ Each widget is its own feature, starting from a written plan and reference image
    3. A player, that goes through a period of data, `<cuttle-player>`. It is built. Live data comes later. See [the plan](plans/player.md)
    4. A ribbon, that takes the place of the app bar, `<cuttle-ribbon>`. It is built. See [the plan](plans/ribbon.md)
 5. Done: charts. A sparkline, a meter, a chart with lines, areas, bars and dots, and a donut. Only the last two need d3. See [their plan](plans/charts.md)
-6. WYSIWYG editor, last
+6. The data tree, `<cuttle-data-tree>`, for thousands of rows in each other: with pages, rows that the app draws, and another order by dragging or with a menu. It is built, and waits for a trial with a real screen reader. See [its plan](plans/data-tree.md)
+7. WYSIWYG editor, last
 
 ### 3. Widget platform (separate library)
 

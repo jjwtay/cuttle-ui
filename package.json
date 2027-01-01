@@ -51,6 +51,7 @@
     "./dist/color-picker.js",
     "./dist/combobox.js",
     "./dist/data-grid.js",
+    "./dist/data-tree.js",
     "./dist/date-picker.js",
     "./dist/date-range-picker.js",
     "./dist/date-time-picker.js",
@@ -106,6 +107,7 @@
     "./src/color-picker.ts",
     "./src/combobox.ts",
     "./src/data-grid.ts",
+    "./src/data-tree.ts",
     "./src/date-picker.ts",
     "./src/date-range-picker.ts",
     "./src/date-time-picker.ts",
@@ -225,6 +227,10 @@
     "./data-grid.js": {
       "types": "./dist/data-grid.d.ts",
       "import": "./dist/data-grid.js"
+    },
+    "./data-tree.js": {
+      "types": "./dist/data-tree.d.ts",
+      "import": "./dist/data-tree.js"
     },
     "./date-picker.js": {
       "types": "./dist/date-picker.d.ts",

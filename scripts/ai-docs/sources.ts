@@ -34,6 +34,15 @@ export interface Component {
   readonly tags?: readonly string[];
   readonly examples: readonly Example[];
 }
+/** What a component cannot do for every reader. */
+export interface Gap {
+  /** Who has the problem. */
+  readonly who: string;
+  /** What does not work. */
+  readonly what: string;
+  /** What an app does about it. */
+  readonly instead: string;
+}
 /** A public method of a component. */
 export interface Method {
   readonly name: string;
@@ -47,6 +56,10 @@ const playground = (name: string): Promise<unknown> => import(join(ROOT, "demo/p
 /** What every tag has. Tests check that nothing is missing. */
 export const { REFERENCE } = (await playground("reference.js")) as {
   readonly REFERENCE: Readonly<Record<string, TagReference>>;
+};
+/** The gaps of each component that has any. */
+export const { GAPS } = (await playground("gaps.js")) as {
+  readonly GAPS: Readonly<Record<string, readonly Gap[]>>;
 };
 /** All components, and the groups that they are in. */
 export const { COMPONENTS, CATEGORIES } = (await playground("examples.js")) as {

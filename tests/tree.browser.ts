@@ -536,6 +536,28 @@ describe("the keyboard in a tree", () => {
 });
 
 describe("the focus in a tree", () => {
+  it("brings an open row with many rows in it back into view", async () => {
+    const rows = Array.from(
+      { length: 30 },
+      (_, at) => `<cuttle-tree-item>${at}</cuttle-tree-item>`,
+    );
+    const element = await tree(
+      `<cuttle-tree style="height: 200px; overflow: auto"><cuttle-tree-item id="all" open>All${rows.join("")}</cuttle-tree-item></cuttle-tree>`,
+    );
+    element.scrollTop = 60;
+    item("all").items[2]?.focus({ preventScroll: true });
+    await press("{ArrowLeft}");
+    expect(focused()).toBe("all");
+    const row = inside(item("all"), '[part="row"]').getBoundingClientRect();
+    expect(row.top).toBeGreaterThanOrEqual(element.getBoundingClientRect().top - 1);
+    // Unless somebody asks for the focus without scrolling.
+    element.scrollTop = 60;
+    item("all").blur();
+    item("all").focus({ preventScroll: true });
+    await settled();
+    expect(element.scrollTop).toBe(60);
+  });
+
   it("goes to a row that closes around it", async () => {
     await tree(FILES.replaceAll('id="images"', 'id="images" open'));
     item("logo").focus();

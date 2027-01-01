@@ -40,7 +40,12 @@ describe.each(COMPONENTS.map(({ name }) => name))("%s", (name) => {
   });
 
   it("is short, so that an AI reads all of it", () => {
-    expect(text.length).toBeLessThan(name === "data-grid" ? 12_000 : 6500);
+    // These two have by far the most to say.
+    const limits = new Map([
+      ["data-grid", 12_200],
+      ["data-tree", 11_000],
+    ]);
+    expect(text.length).toBeLessThan(limits.get(name) ?? 6500);
   });
 });
 

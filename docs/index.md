@@ -27,5 +27,7 @@ features:
     link: /frameworks
     linkText: Use it in your app
   - title: Accessible first
-    details: Where an original has too little contrast or no clear focus, ours is stronger.
+    details: Where an original has too little contrast or no clear focus, ours is stronger. What does not work for everybody yet is written down.
+    link: /accessibility
+    linkText: Read what to expect
 ---

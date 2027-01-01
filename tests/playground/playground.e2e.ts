@@ -202,6 +202,19 @@ describe.concurrent.each(BROWSERS)("the playground in %s", (_, type) => {
     await page.close();
   });
 
+  it("says what a component cannot do for every reader, and what to do instead", async ({
+    expect,
+  }) => {
+    const { page } = await open("?component=tooltip");
+    const box = page.locator(".gaps:visible");
+    const text = await box.innerText();
+    expect(text).toContain("Anybody with a touch screen: A finger on a button");
+    expect(text).toContain("Instead: ");
+    const other = await open("?component=button");
+    expect(await other.page.locator(".gaps").count()).toBe(0);
+    await Promise.all([page.close(), other.page.close()]);
+  });
+
   it("finds a component by a part of its name, or by its group", async ({ expect }) => {
     const { page } = await open();
     const menu = page.locator("#components");
@@ -227,6 +240,8 @@ describe.concurrent.each(BROWSERS)("the playground in %s", (_, type) => {
     await find.fill("");
     await expect.poll(names).toEqual(before);
     await find.fill("tree");
+    await expect.poll(names).toEqual(["Data tree", "Tree view"]);
+    await find.fill("tree v");
     await find.press("Enter");
     await page.locator("h2:visible", { hasText: "Tree view" }).waitFor();
     expect(await valueOf(page, "#find")).toBe("");
@@ -699,7 +714,7 @@ describe("every example of every component", () => {
         while ((await closed.count()) > 0) await closed.first().click();
         const links = page.locator("#components").getByRole("link");
         const count = await links.count();
-        expect(count).toBe(55);
+        expect(count).toBe(56);
         for (let index = 0; index < count; index++) {
           await links.nth(index).click();
           const article = page.locator("article:not([hidden])");

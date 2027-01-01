@@ -18,7 +18,7 @@ export interface ComponentStyles {
  * What a page can style with `:state()`. The part `base` has them as `data-*` for the theme, so
  * that both always see the same.
  */
-const STATES = [
+export const STATES = [
   "active",
   "checked",
   "current",
@@ -27,9 +27,12 @@ const STATES = [
   "expanded",
   "filled",
   "focused",
+  "found",
   "indeterminate",
   "invalid",
+  "moving",
   "playing",
+  "receiving",
   "selected",
   "shown",
   "waiting",

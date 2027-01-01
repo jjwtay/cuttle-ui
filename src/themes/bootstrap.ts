@@ -60,7 +60,9 @@ import {
   gridHeader,
   table,
   tree,
+  dataTreeItem,
   treeItem,
+  treePager,
 } from "./bootstrap/navigation.js";
 import {
   accordion,
@@ -149,6 +151,9 @@ export const bootstrap: StyleTheme = {
     table,
     tree,
     "tree-item": treeItem,
+    "data-tree": tree,
+    "data-tree-item": dataTreeItem,
+    "data-tree-pager": treePager,
     slider,
     "file-field": fileField,
     calendar,

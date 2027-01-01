@@ -5,6 +5,7 @@ import { menuFromBottom } from "../touch.js";
 import { select as olderSelect } from "../material-2/popups.js";
 import { field } from "./forms.js";
 import { rippleCss } from "./ripple-css.js";
+import { LABEL_ROOM } from "../label-room.js";
 
 export const MENU = `${mix("var(--cuttle-color-surface-raised)", "60%", "var(--cuttle-color-surface)")}`;
 /** The box of every popup. */
@@ -115,6 +116,7 @@ export const dialog = `
   [part="description"] { margin-top: ${space(24)}; }
   [part="content"] { flex: 1 1 auto; padding: 0 ${space(24)} ${space(24)}; overflow-y: auto; }
   [part="base"]:not([data-has-title], [data-has-description], [data-closable]) [part="content"] { padding-top: ${space(24)}; }
+  ${LABEL_ROOM}
   [part="actions"] { flex: none; gap: ${space(8)}; padding: ${space(8)} ${space(24)} ${space(24)}; }
   [part="close"] {
     position: absolute;

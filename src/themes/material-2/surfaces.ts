@@ -5,6 +5,7 @@ import { extraSmall } from "../skinny.js";
 import { lowShadow } from "./others.js";
 import { paper } from "./popups.js";
 import { rippleCss } from "./ripple-css.js";
+import { LABEL_ROOM } from "../label-room.js";
 
 const SURFACE = "var(--cuttle-color-surface)";
 const body = "font-size: 1rem; line-height: 1.5; letter-spacing: 0.00938em;";
@@ -60,6 +61,7 @@ export const drawer = `
   [part="description"] { color: var(--cuttle-color-on-surface-muted); font-size: 0.875rem; }
   [part="content"] { padding: 0 ${space(16)} ${space(16)}; }
   [part="base"]:not([data-has-title], [data-has-description], [data-closable]) [part="content"] { padding-top: ${space(16)}; }
+  ${LABEL_ROOM}
   [part="actions"] { gap: ${space(8)}; padding: ${space(8)}; }
   [part="close"] {
     position: absolute;

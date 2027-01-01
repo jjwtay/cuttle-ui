@@ -6,7 +6,7 @@ import type { ExportColumn, ExportSources } from "../src/internal/data-grid/expo
 import { filterText } from "../src/internal/data-grid/filter-text.js";
 import type { FilterTextColumn } from "../src/internal/data-grid/filter-text.js";
 import { DEFAULT_LABELS } from "../src/internal/data-grid/labels.js";
-import { pageAt } from "../src/internal/data-grid/pages.js";
+import { pageAt } from "../src/internal/page-at.js";
 import { isArranged, withoutArrangement, withVisible } from "../src/internal/data-grid/visible.js";
 
 describe("a page", () => {

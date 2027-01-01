@@ -34,6 +34,16 @@ import type {
   GridSortDetail,
   GridStateDetail,
 } from "./data-grid.js";
+import type {
+  CuttleDataTree,
+  DataTreeChangeDetail,
+  DataTreeClickDetail,
+  DataTreeLoadDetail,
+  DataTreeMoveDetail,
+  DataTreePageDetail,
+  DataTreeSelectDetail,
+  DataTreeToggleDetail,
+} from "./data-tree.js";
 import type { CuttleDatePicker } from "./date-picker.js";
 import type { CuttleDateRangePicker, CuttleDateShortcut } from "./date-range-picker.js";
 import type { CuttleDateTimePicker } from "./date-time-picker.js";
@@ -129,6 +139,22 @@ interface RibbonGroupEvents extends OpenEvents {
 interface TreeEvents extends Closing<TreeToggleDetail> {
   "oncuttle-open": (event: CustomEvent<TreeToggleDetail>) => void;
   "oncuttle-load": (event: CustomEvent<TreeLoadDetail>) => void;
+}
+/**
+ * `input` and `change` are in small letters, because the `onChange` of React hides the `detail` in
+ * `nativeEvent`. They are methods for TypeScript, so that an app can ask for its own type of rows,
+ * such as `CustomEvent<DataTreeMoveDetail<Layer>>`.
+ */
+interface DataTreeEvents {
+  oninput(event: CustomEvent<DataTreeChangeDetail>): void;
+  onchange(event: CustomEvent<DataTreeChangeDetail>): void;
+  "oncuttle-open"(event: CustomEvent<DataTreeToggleDetail>): void;
+  "oncuttle-close"(event: CustomEvent<DataTreeToggleDetail>): void;
+  "oncuttle-click"(event: CustomEvent<DataTreeClickDetail>): void;
+  "oncuttle-load"(event: CustomEvent<DataTreeLoadDetail>): void;
+  "oncuttle-page"(event: CustomEvent<DataTreePageDetail>): void;
+  "oncuttle-move"(event: CustomEvent<DataTreeMoveDetail>): void;
+  "oncuttle-select"(event: CustomEvent<DataTreeSelectDetail>): void;
 }
 interface ChartEvents {
   "oncuttle-click": (event: CustomEvent<ChartClickDetail>) => void;
@@ -501,6 +527,32 @@ declare module "react" {
         | "loadedLabel"
         | "retryLabel",
         TreeEvents
+      >;
+      "cuttle-data-tree": Props<
+        CuttleDataTree,
+        | "label"
+        | "value"
+        | "size"
+        | "guides"
+        | "multiple"
+        | "independent"
+        | "endsOnly"
+        | "checked"
+        | "unchecked"
+        | "movable"
+        | "canMove"
+        | "menuItems"
+        | "pageSize"
+        | "total"
+        | "locale"
+        | "labels"
+        | "data"
+        | "openRows"
+        | "rowWidgets"
+        | "editWidgets"
+        | "renderRow"
+        | "elements",
+        DataTreeEvents
       >;
       "cuttle-tree-item": Props<
         CuttleTreeItem,
