@@ -39,7 +39,7 @@ One package at the root of the repository. It is not a monorepo.
 │       └── <component>/      # The small modules a component is made of
 ├── tests/                    # Unit, type-level and browser tests mirroring src/
 ├── demo/                     # Not published
-│   ├── playground/           # Live, editable examples of every component, with dropdowns for the themes. No build step
+│   ├── playground/           # Live, editable examples of every component, with dropdowns for the themes. No build step here, and two bundled files on the site
 │   ├── drafts/               # Only there while a widget waits for a review. A draft goes away when its component exists
 │   ├── phone/                # A small app in two drawn phones: the theme for iOS beside another one
 │   ├── originals/            # The original components of the frameworks, to compare with. Has its own package.json

@@ -149,8 +149,15 @@ cuttle-nav-item::part(action) {
   flex: 1 0 auto;
   min-height: 80px;
 }
+/* An example that is for a phone says how wide that is. */
+.result,
+.original {
+  max-width: var(--widest, none);
+}
 .result iframe {
   flex: 1;
+  /* Without this it is never lower than the 150px that a browser gives a frame. */
+  contain: size;
   height: auto;
   min-width: 0;
   border: 0;
@@ -158,6 +165,8 @@ cuttle-nav-item::part(action) {
 .result iframe.loading {
   position: absolute;
   inset: 0;
+  /* It measures its height before it shows, and a frame does not stretch by itself. */
+  width: 100%;
   visibility: hidden;
 }
 /* What an app has to install for a widget. */
@@ -280,6 +289,53 @@ td:first-child {
   .code {
     border: 0;
     border-top: 1px solid var(--line);
+  }
+}
+/* On a phone the title bar scrolls away, and an example goes from edge to edge. */
+.phone {
+  & {
+    scroll-padding-top: 72px;
+  }
+  #sections-bar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 8px 16px;
+  }
+  #sections-bar .choice {
+    flex: 1;
+    min-width: 0;
+  }
+  #section {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+  #choices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  #choices .choice {
+    flex-direction: column;
+    gap: 4px;
+    align-items: stretch;
+  }
+  #theme,
+  #color {
+    width: auto;
+  }
+  .box {
+    margin-inline: -16px;
+    border-inline: 0;
+    border-radius: 0;
+  }
+  .result,
+  .original {
+    max-width: none;
+  }
+  .code .cm-editor {
+    max-height: 240px;
   }
 }
 

@@ -17,8 +17,7 @@ const PLACES = [
 const address = new URLSearchParams(location.search);
 const OURS = THEMES.filter(({ module }) => module.startsWith("cuttle-ui/"));
 const theme = OURS.find(({ name }) => name === address.get("theme")) ?? OURS[0];
-const { [theme.export]: style } = await import(theme.module);
-setStyleTheme(style);
+setStyleTheme((await theme.load())[theme.export]);
 document.documentElement.dataset.cuttleColor = address.get("color") ?? "light";
 
 const main = document.querySelector("main");

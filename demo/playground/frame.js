@@ -31,6 +31,8 @@ const MODULES = {
   "cuttle-carousel-item": "carousel",
 };
 const report = (message) => parent.postMessage(message, "*");
+const reportHeight = () =>
+  report({ type: "height", height: document.documentElement.offsetHeight });
 
 /** Loads only the components that the example uses, as an app does. */
 const load = () => {
@@ -45,8 +47,7 @@ const load = () => {
 /** `style` and `custom` are what the reader made: changes to the theme, and a color theme. */
 const apply = async ({ theme, style: changes, color, custom }) => {
   const entry = THEMES.find(({ name }) => name === theme) ?? THEMES[0];
-  const module = await import(entry.module);
-  const ours = module[entry.export];
+  const ours = (await entry.load())[entry.export];
   const style = changes ? addTo(ours, changes) : ours;
   setStyleTheme(custom ? { ...style, colors: { ...style.colors, [color]: custom } } : style);
   document.documentElement.dataset.cuttleColor = color;
@@ -59,7 +60,9 @@ addEventListener("message", (event) => {
 await apply(JSON.parse(document.documentElement.dataset.look));
 await load();
 new MutationObserver(() => void load()).observe(document.body, { childList: true, subtree: true });
-new ResizeObserver(() =>
-  report({ type: "height", height: document.documentElement.offsetHeight }),
-).observe(document.documentElement);
+new ResizeObserver(reportHeight).observe(document.documentElement);
+// A browser does not draw a frame that is out of view, so that observer says nothing there yet.
+await Promise.all([...document.querySelectorAll("*")].map((one) => one.updateComplete));
+reportHeight();
+document.fonts.addEventListener("loadingdone", reportHeight);
 report({ type: "ready" });

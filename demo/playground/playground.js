@@ -14,6 +14,7 @@ import { yourColors, yourStyles } from "./editor/yours.js";
 import { COMPONENTS } from "./examples.js";
 import { makeMenu, navItem } from "./menu.js";
 import { makePage } from "./page.js";
+import { remember, remembered } from "./remembered.js";
 import { reportAddress } from "./report.js";
 import { THEMES } from "./themes.js";
 
@@ -31,14 +32,19 @@ const drawer = find("drawer");
 const editorDrawer = find("editor");
 const EDITOR_WIDTH = 320;
 const root = document.documentElement;
+const bar = find("bar");
+/** The menus stay below the title bar, whose height depends on the theme and the window. */
+const measureBar = () =>
+  root.style.setProperty("--bar", bar.sticky ? `${bar.offsetHeight}px` : "0px");
 
 const themes = new Map(
-  await Promise.all(
-    THEMES.map(async (theme) => [theme.name, (await import(theme.module))[theme.export]]),
-  ),
+  await Promise.all(THEMES.map(async (theme) => [theme.name, (await theme.load())[theme.export]])),
 );
 const pages = new Map();
 const state = { ...readAddress() };
+const last = remembered();
+state.theme ??= last.theme;
+state.color ??= last.color;
 if (!themes.has(state.theme) && !yourStyles.has(state.theme)) state.theme = THEMES[0].name;
 if (!COMPONENTS.some(({ name }) => name === state.component)) state.component = COMPONENTS[0].name;
 
@@ -56,7 +62,9 @@ const options = (select, entries, value) => {
 
 /** The section at the top of what is visible. */
 const sectionInView = (sections) => {
-  const line = find("layout").getBoundingClientRect().top + scrollY + 120;
+  // Below the bars that stay at the top. On a phone, the title bar does not.
+  const bars = ["bar", "sections-bar"].map((id) => find(id).getBoundingClientRect().bottom);
+  const line = Math.max(...bars) + 120;
   const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
   if (atEnd && scrollY > 0) return sections.at(-1);
   return sections.findLast((one) => one.getBoundingClientRect().top <= line) ?? sections[0];
@@ -147,6 +155,11 @@ const change = (next) => {
   Object.assign(state, next);
   show();
 };
+/** Not for a theme that comes with a link: that is no choice of the reader. */
+const choose = (next) => {
+  change(next);
+  remember(state);
+};
 /** Fits the page in the room that it has: the editor lies beside it in a large window. */
 const place = () => {
   const beside = editorDrawer.open && innerWidth > 1050;
@@ -154,6 +167,12 @@ const place = () => {
   root.classList.toggle("editing", beside);
   root.classList.toggle("narrow", width <= 1250);
   root.classList.toggle("small", width <= 1050);
+  const isPhone = width <= 600;
+  root.classList.toggle("phone", isPhone);
+  bar.sticky = !isPhone;
+  if (isPhone) find("sections-bar").prepend(menuButton);
+  else if (menuButton.parentElement !== bar) bar.prepend(menuButton);
+  measureBar();
   const target = width <= 1050 ? drawer : find("side");
   if (target !== drawer) drawer.close();
   if (componentMenu.parentElement !== target) target.append(componentMenu);
@@ -167,6 +186,7 @@ const showMade = (next) => {
   showChoices();
   if (isNew) {
     history.replaceState(null, "", addressOf(state));
+    remember(state);
     showInEditor();
   }
   // A slider sends many changes while it moves.
@@ -192,8 +212,8 @@ function showInEditor() {
     element.dataset.cuttleColor = own?.scheme ?? state.color;
 }
 
-themeSelect.addEventListener("change", () => change({ theme: themeSelect.value }));
-colorSelect.addEventListener("change", () => change({ color: colorSelect.value }));
+themeSelect.addEventListener("change", () => choose({ theme: themeSelect.value }));
+colorSelect.addEventListener("change", () => choose({ color: colorSelect.value }));
 originalBox.addEventListener("change", () => change({ original: originalBox.checked }));
 find("report").addEventListener("click", () => {
   const address = reportAddress({
@@ -249,11 +269,7 @@ addEventListener(
   { passive: true },
 );
 
-// The menus stay below the title bar, whose height depends on the theme and the window.
-const bar = find("bar");
-new ResizeObserver(() =>
-  document.documentElement.style.setProperty("--bar", `${bar.offsetHeight}px`),
-).observe(bar);
+new ResizeObserver(measureBar).observe(bar);
 
 show();
 await Promise.all(menu.items.map((one) => one.updateComplete));

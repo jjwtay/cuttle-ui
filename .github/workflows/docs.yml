@@ -23,6 +23,9 @@ jobs:
     container:
       image: mcr.microsoft.com/playwright:v1.66.1-noble
       options: --init --ipc=host
+    # Firefox refuses to start as root with the home folder of someone else.
+    env:
+      HOME: /root
     steps:
       - uses: actions/checkout@v7
         with:
