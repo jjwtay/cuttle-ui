@@ -187,19 +187,18 @@ export const dataTree = {
   // Only rows with children can have others in them, so it is not asked about a pier.
   tree.canMove = (row, into) => (into ? !into.locked : row.kind === "folder");
 
-  // For rows in rows. A flat list or a server needs other things, which are in detail too.
-  const moved = (rows, { items: [{ row }], parents, index }) => {
-    const put = (list, into) => {
-      const rest = list
-        .filter((one) => one.id !== row.id)
-        .map((one) => (one.children ? { ...one, children: put(one.children, one.id) } : one));
-      return into === parents.at(-1)?.id ? rest.toSpliced(index, 0, row) : rest;
-    };
-    return put(rows);
-  };
+  // For rows in rows. The guide has the same for a flat list, a number for the order and a server.
+  const changeIn = (rows, [parent, ...others], change) =>
+    parent
+      ? rows.map((row) =>
+          row.id === parent.id ? { ...row, children: changeIn(row.children, others, change) } : row,
+        )
+      : change(rows);
   tree.addEventListener("cuttle-move", ({ detail }) => {
-    tree.data = moved(tree.data, detail);
     const { items, parents, index, before, after } = detail;
+    const [from] = items;
+    const without = changeIn(tree.data, from.parents, (rows) => rows.toSpliced(from.index, 1));
+    tree.data = changeIn(without, parents, (rows) => rows.toSpliced(index, 0, from.row));
     document.querySelector("#what").textContent =
       items[0].row.name + " goes to place " + (index + 1) + " of " + (parents.at(-1)?.name ?? "the top") +
       ", after " + (before?.name ?? "nothing") + " and before " + (after?.name ?? "nothing");
@@ -431,6 +430,172 @@ ${TREE("", TALL)}
   tree.addEventListener("my-edit", ({ detail }) => {
     tree.data = tree.data.map((row) => (row.kind === "area" ? { ...row, ...detail } : row));
   });
+</script>`,
+    },
+    {
+      title: "All of it together",
+      text: "A small editor for the layers of a map. Checking shows a layer, its place in the tree says what is on top, and an open area has a form for its color and size. Press a row or the map to go from one to the other. The tree only says what the reader wants: the app has the data, draws the map, and can undo each step.",
+      code: `<style>
+  .app { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)) }
+  canvas { width: 100%; height: 360px; background: #e0f2fe; border-radius: 8px }
+  .dot { display: inline-block; width: 12px; height: 12px; border-radius: 6px; margin-inline-end: 8px }
+  my-area-form { display: grid; gap: 12px }
+</style>
+<p><cuttle-button id="undo" size="small" variant="outline" disabled>Undo</cuttle-button></p>
+<div class="app">
+  <cuttle-data-tree label="Layers" multiple movable guides style="height: 360px; overflow: auto"></cuttle-data-tree>
+  <canvas role="img" aria-label="A map with the layers that are checked"></canvas>
+</div>
+
+<script type="module">
+  import "cuttle-ui/color-picker.js";
+  import "cuttle-ui/slider.js";
+
+  const tree = document.querySelector("cuttle-data-tree");
+  const canvas = document.querySelector("canvas");
+  const undo = document.querySelector("#undo");
+
+  /* The data, which looks like chance and is always the same */
+  const COLORS = ["#2563eb", "#dc2626", "#059669", "#d97706", "#7c3aed"];
+  const chance = (seed) => Math.abs(Math.sin(seed * 12.9898) * 43758.5453) % 1;
+  const places = (id, name, count) =>
+    Array.from({ length: count }, (_, at) => ({
+      id: id + "-" + (at + 1), name: name + " " + (at + 1), visible: true, color: COLORS[at % 5],
+      x: chance(count + at), y: chance(count * 2 + at), size: 4,
+    }));
+  const area = (name, color, x, y) =>
+    ({ id: name, name, kind: "area", visible: true, color, x, y, size: 60 });
+  let data = [
+    { id: "areas", name: "Areas", kind: "folder", children: [
+      area("Harbor zone", "#60a5fa", 0.35, 0.4), area("Old town", "#f87171", 0.5, 0.55), area("City park", "#4ade80", 0.65, 0.4),
+    ] },
+    { id: "places", name: "Places", kind: "folder", children: [
+      { id: "lights", name: "Lighthouses", kind: "folder", children: places("light", "Lighthouse", 45) },
+      ...places("place", "Place", 1200),
+    ] },
+  ];
+
+  /* Changes the rows in a folder, or one row, and copies what is around it */
+  const changeIn = (rows, [parent, ...others], change) =>
+    parent
+      ? rows.map((row) =>
+          row.id === parent.id ? { ...row, children: changeIn(row.children, others, change) } : row,
+        )
+      : change(rows);
+  const changeEach = (rows, change) =>
+    rows.map((row) => change(row.children ? { ...row, children: changeEach(row.children, change) } : row));
+  const layersIn = (rows) => rows.flatMap((row) => (row.children ? layersIn(row.children) : row));
+
+  /* The map. What is higher in the tree is on top */
+  let current;
+  const draw = () => {
+    const { clientWidth: width, clientHeight: height } = canvas;
+    Object.assign(canvas, { width: width * devicePixelRatio, height: height * devicePixelRatio });
+    const pen = canvas.getContext("2d");
+    pen.scale(devicePixelRatio, devicePixelRatio);
+    for (const { id, color, size, visible, x, y } of layersIn(data).toReversed()) {
+      if (!visible) continue;
+      pen.beginPath();
+      pen.arc(x * width, y * height, size, 0, Math.PI * 2);
+      pen.fillStyle = color;
+      pen.fill();
+      pen.strokeStyle = id === current ? "#111827" : "#ffffff";
+      pen.lineWidth = id === current ? 4 : 1;
+      pen.stroke();
+    }
+  };
+  new ResizeObserver(draw).observe(canvas);
+  canvas.addEventListener("click", ({ offsetX, offsetY }) => {
+    const { clientWidth: width, clientHeight: height } = canvas;
+    const found = layersIn(data).find(({ size, visible, x, y }) =>
+      visible && Math.hypot(x * width - offsetX, y * height - offsetY) <= size);
+    current = found?.id;
+    if (found) tree.showRow(found.id);
+    draw();
+  });
+
+  /* Every change goes through here. A slider says many, which are one step to undo */
+  const steps = [];
+  let start;
+  const show = (next) => {
+    tree.data = data = next;
+    tree.checked = layersIn(data).filter(({ visible }) => visible).map(({ id }) => id);
+    tree.unchecked = [];
+    draw();
+  };
+  const change = (next, isDone = true) => {
+    start ??= data;
+    show(next);
+    if (!isDone) return;
+    steps.push(start);
+    start = undefined;
+    undo.disabled = false;
+  };
+  undo.addEventListener("click", () => {
+    show(steps.pop());
+    undo.disabled = steps.length === 0;
+  });
+
+  /* How a row looks, and the form under an area */
+  tree.renderRow = ({ name, children, color }) => {
+    if (children) return name + " (" + children.length.toLocaleString() + ")";
+    const text = document.createElement("span");
+    text.innerHTML = '<span class="dot"></span>';
+    text.firstChild.style.background = color;
+    text.append(name);
+    return text;
+  };
+  customElements.define(
+    "my-area-form",
+    class extends HTMLElement {
+      #row;
+      set row(row) {
+        this.#row = row;
+        if (!this.firstChild) this.#make();
+        const [color, size] = this.children;
+        if (color.value !== row.color) color.value = row.color;
+        if (size.value !== row.size) size.value = row.size;
+      }
+      #make() {
+        this.innerHTML = \`<cuttle-color-picker label="Color" size="small"></cuttle-color-picker>
+          <cuttle-slider label="Size" size="small" min="10" max="120" show-value></cuttle-slider>\`;
+        const say = ({ type }) => {
+          const [color, size] = this.children;
+          // A color that is not finished yet is empty.
+          const changes = { color: color.value || this.#row.color, size: size.value };
+          const detail = { id: this.#row.id, changes, isDone: type === "change" };
+          this.dispatchEvent(new CustomEvent("my-edit", { bubbles: true, detail }));
+        };
+        this.addEventListener("input", say);
+        this.addEventListener("change", say);
+      }
+    },
+  );
+  tree.editWidgets = { area: "my-area-form" };
+
+  /* What the tree says */
+  tree.canMove = (row, into) => into || row.kind === "folder";
+  tree.addEventListener("cuttle-move", ({ detail: { items: [from], parents, index } }) => {
+    const without = changeIn(data, from.parents, (rows) => rows.toSpliced(from.index, 1));
+    change(changeIn(without, parents, (rows) => rows.toSpliced(index, 0, from.row)));
+  });
+  tree.addEventListener("change", ({ detail: { changes } }) => {
+    const states = new Map(changes.map(({ row, state }) => [row.id, state]));
+    change(changeEach(data, (row) =>
+      row.children || !states.has(row.id) ? row : { ...row, visible: states.get(row.id) }));
+  });
+  tree.addEventListener("my-edit", ({ detail: { id, changes, isDone } }) => {
+    change(changeEach(data, (row) => (row.id === id ? { ...row, ...changes } : row)), isDone);
+  });
+  tree.addEventListener("cuttle-click", (event) => {
+    // A press shows where it is, so that only the checkbox hides it.
+    event.preventDefault();
+    current = event.detail.row.id;
+    draw();
+  });
+
+  tree.openRows = ["areas", "places"];
+  show(data);
 </script>`,
     },
   ],

@@ -140,16 +140,21 @@ interface TreeEvents extends Closing<TreeToggleDetail> {
   "oncuttle-open": (event: CustomEvent<TreeToggleDetail>) => void;
   "oncuttle-load": (event: CustomEvent<TreeLoadDetail>) => void;
 }
-/** In small letters, because the `onChange` of React hides the `detail` in `nativeEvent`. */
-interface DataTreeEvents extends Closing<DataTreeToggleDetail> {
-  oninput: (event: CustomEvent<DataTreeChangeDetail>) => void;
-  onchange: (event: CustomEvent<DataTreeChangeDetail>) => void;
-  "oncuttle-open": (event: CustomEvent<DataTreeToggleDetail>) => void;
-  "oncuttle-click": (event: CustomEvent<DataTreeClickDetail>) => void;
-  "oncuttle-load": (event: CustomEvent<DataTreeLoadDetail>) => void;
-  "oncuttle-page": (event: CustomEvent<DataTreePageDetail>) => void;
-  "oncuttle-move": (event: CustomEvent<DataTreeMoveDetail>) => void;
-  "oncuttle-select": (event: CustomEvent<DataTreeSelectDetail>) => void;
+/**
+ * `input` and `change` are in small letters, because the `onChange` of React hides the `detail` in
+ * `nativeEvent`. They are methods for TypeScript, so that an app can ask for its own type of rows,
+ * such as `CustomEvent<DataTreeMoveDetail<Layer>>`.
+ */
+interface DataTreeEvents {
+  oninput(event: CustomEvent<DataTreeChangeDetail>): void;
+  onchange(event: CustomEvent<DataTreeChangeDetail>): void;
+  "oncuttle-open"(event: CustomEvent<DataTreeToggleDetail>): void;
+  "oncuttle-close"(event: CustomEvent<DataTreeToggleDetail>): void;
+  "oncuttle-click"(event: CustomEvent<DataTreeClickDetail>): void;
+  "oncuttle-load"(event: CustomEvent<DataTreeLoadDetail>): void;
+  "oncuttle-page"(event: CustomEvent<DataTreePageDetail>): void;
+  "oncuttle-move"(event: CustomEvent<DataTreeMoveDetail>): void;
+  "oncuttle-select"(event: CustomEvent<DataTreeSelectDetail>): void;
 }
 interface ChartEvents {
   "oncuttle-click": (event: CustomEvent<ChartClickDetail>) => void;

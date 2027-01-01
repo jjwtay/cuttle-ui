@@ -12,6 +12,7 @@ import { FIELD_ATTRIBUTES, startPage } from "./start-page.ts";
 /** The guides that go along, and the components that they are about. */
 const GUIDES: Readonly<Record<string, readonly string[]>> = {
   "data-grid": ["data-grid"],
+  "data-tree": ["data-tree"],
   player: ["player"],
   ribbon: ["ribbon"],
   charts: ["sparkline", "meter", "chart", "donut"],

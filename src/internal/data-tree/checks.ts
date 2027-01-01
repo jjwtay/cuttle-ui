@@ -11,9 +11,9 @@ export interface CheckLists {
   readonly unchecked: readonly string[];
 }
 /** A row that changes, and what it becomes. */
-export interface DataTreeChange {
+export interface DataTreeChange<Row extends DataTreeRow = DataTreeRow> {
   /** The object that the app has handed in. */
-  readonly row: DataTreeRow;
+  readonly row: Row;
   /** `mixed` is half checked: some of the rows in it are. */
   readonly state: CheckState;
 }

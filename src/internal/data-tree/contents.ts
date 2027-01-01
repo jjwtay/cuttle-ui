@@ -6,8 +6,13 @@ import type { DataTreeRow } from "./data.js";
 import { isSameInfo } from "./row-info.js";
 import type { DataTreeRowInfo } from "./row-info.js";
 
-/** Draws a row with an element or a text. Without an answer, its component or its name is used. */
-export type RenderRow = (row: DataTreeRow, info: DataTreeRowInfo) => Element | string | undefined;
+/**
+ * Draws a row with an element or a text. Without an answer, its component or its name is used. It is
+ * a method for TypeScript, so that an app can ask for its own type of rows.
+ */
+export type RenderRow<Row extends DataTreeRow = DataTreeRow> = {
+  draw(row: Row, info: DataTreeRowInfo): Element | string | undefined;
+}["draw"];
 
 /** What the app says about how rows look. */
 export interface ContentSettings {

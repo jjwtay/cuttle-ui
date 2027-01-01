@@ -1,6 +1,6 @@
 # Plan: data tree
 
-Status: **decided**, and steps 1 to 4 are built. The maintainer has approved the draft. It is in `demo/drafts/` until the component can do the same: run `npm run playground`, and open `/demo/drafts/`.
+Status: **built**. Nobody has tried it with a real screen reader yet, and the maintainer still decides about [`elements`](#what-an-app-can-replace). The draft is gone, because the example "All of it together" in the playground does the same with the component. For apps there is [a guide](../docs/data-tree.md).
 
 A tree for a lot of data, such as the layers of a map with thousands of places in a folder. The app hands in the data, and says how a row looks. The reader goes through it in pages, and changes the order by dragging or with a menu. It is `<cuttle-data-tree>`, a component of its own. A short tree that is written in HTML still goes in `<cuttle-tree>`, which stays as it is. See [its plan](tree-view.md).
 
@@ -85,7 +85,7 @@ The last layer makes parts of our classes public API: `row`, `info`, `spoken`, `
 
 ## A form under a row
 
-Status: a trial in the draft. The areas open a form with a color and a radius. The maintainer has approved how it looks and works in the tree. It still depends on a trial with a screen reader.
+Status: built, as `editWidgets`. The maintainer has approved how it looks and works in the draft. It still depends on a trial with a screen reader.
 
 - **The app gives the form,** as it gives the rows: `editWidgets = { area: "my-area-editor" }`, with the name that the plan of the data grid has for editing cells. A row with a form can be opened, also without rows in it.
 - **The tree only opens it.** The form tells the app what changes, and the app hands in other data. The form stays the same element, so a reader can go on with a slider while the data changes.
@@ -182,6 +182,8 @@ The pager is a row itself, because a screen reader cannot find a button in a tre
 - **A drag ends without a move** when the row goes away from the data, or when the reader goes to another window.
 - **Text in a tree with `movable` cannot be selected,** because a drag would do that too.
 - **After a drag to another page, the focus goes along** with the row, when it was in the tree.
+- **The types take the rows of an app,** such as `DataTreeMoveDetail<Layer>` and `renderRow = (row: Layer) => …`. What an app gets back is what it has handed in, so it does not have to cast each row.
+- **A test runs the code of the guide** with a real tree, for each way in [the table of the data](#what-events-say). So the promise that events say enough for all of them stays true.
 
 ## Steps
 
@@ -192,6 +194,6 @@ Each step ends with something that works, with tests.
 3. Checkboxes, also for rows that are not there, what events say, and what an app can replace. **Built**
 4. Moving: the events, the menu and the keyboard. **Built**
 5. Dragging, with a mouse and with a finger. **Built**
-6. Playground examples, documentation, the types for React, and a changeset
+6. Playground examples, documentation, the types for React, and a changeset. **Built**
 
 It is done when it passes the completion gate in `AGENTS.md`, and somebody has tried it with a real screen reader.

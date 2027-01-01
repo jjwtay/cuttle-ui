@@ -11,14 +11,18 @@ import type { RowMenu, RowMenuInfo } from "./row-menu.js";
 import { canGo, waysFor } from "./ways.js";
 
 /** What `cuttle-select` of a data tree says: an item of the app in the menu of a row is chosen. */
-export interface DataTreeSelectDetail extends DataTreeRowDetail {
+export interface DataTreeSelectDetail<
+  Row extends DataTreeRow = DataTreeRow,
+> extends DataTreeRowDetail<Row> {
   /** That of the item. */
   readonly value: string;
   /** For an item that can be checked. */
   readonly checked: boolean | undefined;
 }
 /** Gives what an app adds to the menu of a row, such as `<cuttle-menu-item>` elements. */
-export type MenuItems = (row: DataTreeRow, info: DataTreeRowInfo) => readonly Element[];
+export type MenuItems<Row extends DataTreeRow = DataTreeRow> = {
+  give(row: Row, info: DataTreeRowInfo): readonly Element[];
+}["give"];
 
 /** What it needs from the tree. */
 interface MenusOptions {

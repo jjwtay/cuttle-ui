@@ -10,22 +10,24 @@ import type { DataTreeData, DataTreeRow, DataTreeRowDetail, RowIndex } from "./d
  * asked about rows with `children` or `total`, and also about the parent that the row is in, for
  * another place there.
  */
-export type CanMove = (row: DataTreeRow, into: DataTreeRow | undefined) => boolean;
+export type CanMove<Row extends DataTreeRow = DataTreeRow> = {
+  ask(row: Row, into: Row | undefined): boolean;
+}["ask"];
 
 /** What `cuttle-move` of a data tree says. */
-export interface DataTreeMoveDetail extends CheckLists {
+export interface DataTreeMoveDetail<Row extends DataTreeRow = DataTreeRow> extends CheckLists {
   /** The rows that move, and where they are now. There is one, and later there can be several. */
-  readonly items: readonly DataTreeRowDetail[];
+  readonly items: readonly DataTreeRowDetail<Row>[];
   /** The rows around the new place, from the top to its parent. Empty for a place at the top. */
-  readonly parents: readonly DataTreeRow[];
+  readonly parents: readonly Row[];
   /** The place there afterwards, from 0. */
   readonly index: number;
   /** The row above that place. There is none at the start, or when it is still to come. */
-  readonly before: DataTreeRow | undefined;
+  readonly before: Row | undefined;
   /** The row below that place. */
-  readonly after: DataTreeRow | undefined;
+  readonly after: Row | undefined;
   /** With `multiple`, the rows around it that get another state by this, such as half checked. */
-  readonly changes: readonly DataTreeChange[];
+  readonly changes: readonly DataTreeChange<Row>[];
 }
 
 /** What is asked about one row. */

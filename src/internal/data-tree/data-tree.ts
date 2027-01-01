@@ -43,33 +43,40 @@ import type { Stop } from "./rows.js";
 import { dataTreeBase, dataTreeForcedColors } from "./styles.js";
 
 /** What `cuttle-open` and `cuttle-close` of a data tree say: which row opens or closes. */
-export type DataTreeToggleDetail = DataTreeRowDetail;
+export type DataTreeToggleDetail<Row extends DataTreeRow = DataTreeRow> = DataTreeRowDetail<Row>;
 /**
  * What `input` and `change` of a data tree say. The row is the one that the reader pressed. With
  * `multiple`, `checked` and `unchecked` have the result. Otherwise they are as the app has set them.
  */
-export interface DataTreeChangeDetail extends DataTreeRowDetail, CheckLists {
+export interface DataTreeChangeDetail<Row extends DataTreeRow = DataTreeRow>
+  extends DataTreeRowDetail<Row>, CheckLists {
   /** Whether it is chosen or checked now. */
   readonly state: boolean;
   /** Every row in the data that changes by this, from top to bottom, with the row itself. */
-  readonly changes: readonly DataTreeChange[];
+  readonly changes: readonly DataTreeChange<Row>[];
 }
 
 /** What `cuttle-click` of a data tree says. */
-export interface DataTreeClickDetail extends DataTreeRowDetail {
+export interface DataTreeClickDetail<
+  Row extends DataTreeRow = DataTreeRow,
+> extends DataTreeRowDetail<Row> {
   /** What the browser says, such as where it was, and whether Ctrl was held. */
   readonly event: MouseEvent | KeyboardEvent;
 }
 
 /** What `cuttle-page` of a data tree says. `row` is the one with the pages in it. */
-export interface DataTreePageDetail extends DataTreeParentDetail {
+export interface DataTreePageDetail<
+  Row extends DataTreeRow = DataTreeRow,
+> extends DataTreeParentDetail<Row> {
   /** The new page, from 1. */
   readonly page: number;
   readonly pageSize: number;
 }
 
 /** What `cuttle-load` of a data tree says. `row` is the one with the missing rows in it. */
-export interface DataTreeLoadDetail extends DataTreeParentDetail {
+export interface DataTreeLoadDetail<
+  Row extends DataTreeRow = DataTreeRow,
+> extends DataTreeParentDetail<Row> {
   /** The place of the first one that is missing, from 0. */
   readonly first: number;
   /** The place of the last one. */

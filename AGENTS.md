@@ -7,7 +7,7 @@ Cuttle (`cuttle-ui`) is a library of web components that take on the look of dif
 - [PLAN.md](PLAN.md) has the scope, the principles, the phases and the decisions. Read it first.
 - [THEME-CONTRACT.md](THEME-CONTRACT.md) has the variables, the markup of the components and the format of a theme. Read it before working on a component or a theme.
 
-**Status:** the baseline (phases 0 and 1), three more batches and the charts are built: 55 components, six framework themes, the playground, and demos in four frameworks. A 56th, the data tree, is being built: see [its plan](plans/data-tree.md). Version 0.1.0 is the first one on npm. How close the themes look still waits for a review by the maintainer.
+**Status:** the baseline (phases 0 and 1), three more batches, the charts and the data tree are built: 56 components, six framework themes, the playground, and demos in four frameworks. Version 0.1.0 is the first one on npm. How close the themes look still waits for a review by the maintainer.
 
 ## Working Rules
 

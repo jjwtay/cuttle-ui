@@ -63,21 +63,21 @@ export const indexOf = (
   return { rows, repeated };
 };
 
-/** Where a row is, for an app that looks it up in its own data. */
-export interface DataTreeRowDetail {
+/** Where a row is, for an app that looks it up in its own data. `Row` is the type of its rows. */
+export interface DataTreeRowDetail<Row extends DataTreeRow = DataTreeRow> {
   /** The object that the app has handed in. */
-  readonly row: DataTreeRow;
+  readonly row: Row;
   /** The rows around it, from the top to its parent. Empty for a row at the top. */
-  readonly parents: readonly DataTreeRow[];
+  readonly parents: readonly Row[];
   /** Its place in its parent, or at the top, from 0. */
   readonly index: number;
 }
 /** The same for a parent, which there is none of at the top. */
-export interface DataTreeParentDetail {
+export interface DataTreeParentDetail<Row extends DataTreeRow = DataTreeRow> {
   /** The object that the app has handed in. At the top there is none. */
-  readonly row: DataTreeRow | undefined;
+  readonly row: Row | undefined;
   /** The rows around it, from the top to its own parent. */
-  readonly parents: readonly DataTreeRow[];
+  readonly parents: readonly Row[];
   /** Its place in its own parent, from 0. */
   readonly index: number | undefined;
 }

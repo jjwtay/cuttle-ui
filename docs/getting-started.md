@@ -70,6 +70,7 @@ Each has the color themes `light`, `dark` and `vibrant`. Put `data-cuttle-color=
 
 - [Using Cuttle in your app](./frameworks.md), with React, Angular, Vue or Svelte
 - [The data grid](./data-grid.md)
+- [The data tree](./data-tree.md)
 - [The player](./player.md)
 - [The charts](./charts.md)
 - [The ribbon](./ribbon.md)

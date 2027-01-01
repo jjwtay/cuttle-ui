@@ -48,6 +48,7 @@ export default defineConfig({
       { text: "Getting started", link: "/getting-started" },
       { text: "Using it in your app", link: "/frameworks" },
       { text: "The data grid", link: "/data-grid" },
+      { text: "The data tree", link: "/data-tree" },
       { text: "The player", link: "/player" },
       { text: "The charts", link: "/charts" },
       { text: "The ribbon", link: "/ribbon" },
