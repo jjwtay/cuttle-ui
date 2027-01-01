@@ -3,6 +3,8 @@ import { CuttleDataTreeItem } from "./data-tree-item.js";
 import { CuttleDataTreePager } from "./data-tree-pager.js";
 import { hasPages } from "./data.js";
 import type { Level, RowPlace } from "./data.js";
+import { OUR_TAGS } from "./elements.js";
+import type { ElementTags } from "./elements.js";
 
 /** What the reader can go to. */
 export type Stop = CuttleDataTreeItem | CuttleDataTreePager;
@@ -13,7 +15,15 @@ export const isPager = (node: unknown): node is CuttleDataTreePager =>
   node instanceof CuttleDataTreePager;
 export const isStop = (node: unknown): node is Stop => isItem(node) || isPager(node);
 
-const STOPS = "cuttle-data-tree-item, cuttle-data-tree-pager";
+/** An element with this tag, or ours when that of the app cannot be made. */
+const newItem = (tag: string): CuttleDataTreeItem => {
+  const item = document.createElement(tag);
+  return isItem(item) ? item : document.createElement("cuttle-data-tree-item");
+};
+const newPager = (tag: string): CuttleDataTreePager => {
+  const pager = document.createElement(tag);
+  return isPager(pager) ? pager : document.createElement("cuttle-data-tree-pager");
+};
 
 /** Puts elements in this order, and only moves those that are not in their place. */
 const arrange = (parent: Element, stops: readonly Stop[]): void => {
@@ -32,7 +42,7 @@ export interface RowsOptions {
   readonly host: HTMLElement;
   readonly fillItem: (item: CuttleDataTreeItem, place: RowPlace) => void;
   /** For a row that is still to come. */
-  readonly fillComing: (item: CuttleDataTreeItem) => void;
+  readonly fillComing: (item: CuttleDataTreeItem, level: Level) => void;
   readonly fillPager: (pager: CuttleDataTreePager, level: Level) => void;
 }
 
@@ -43,6 +53,7 @@ export class TreeRows {
   /** By the id of the row that they are in. The top has no id. */
   readonly #pagers = new Map<string | undefined, CuttleDataTreePager>();
   readonly #coming = new Map<string | undefined, CuttleDataTreeItem[]>();
+  #tags: ElementTags = OUR_TAGS;
 
   constructor(options: RowsOptions) {
     this.#options = options;
@@ -61,17 +72,21 @@ export class TreeRows {
   }
   /** What the reader can go to, from top to bottom. */
   get shown(): readonly Stop[] {
-    const all = [...this.#options.host.querySelectorAll(STOPS)];
-    return all.filter((one) => isStop(one) && this.isOwn(one)) as Stop[];
+    return this.#stopsUnder(this.#options.host);
+  }
+  #ownIn(parent: Element): readonly Stop[] {
+    return [...parent.children].filter(isStop).filter((one) => this.isOwn(one));
+  }
+  #stopsUnder(parent: Element): readonly Stop[] {
+    return this.#ownIn(parent).flatMap((stop) => [stop, ...this.#stopsUnder(stop)]);
   }
   /** The first of those directly in a row, or in the tree. */
   firstIn(parent: Element): Stop | undefined {
-    return [...parent.children].filter(isStop).find((one) => this.isOwn(one));
+    return this.#ownIn(parent)[0];
   }
   /** What has an element, or the one around it, and so on. */
   around(element: Element | null): Stop | undefined {
-    for (let at = element?.closest(STOPS); at; at = at.parentElement?.closest(STOPS))
-      if (isStop(at) && this.isOwn(at)) return at;
+    for (let at = element; at; at = at.parentElement) if (isStop(at) && this.isOwn(at)) return at;
     return undefined;
   }
   /** Waits until all of them show their last changes. */
@@ -80,8 +95,22 @@ export class TreeRows {
     await Promise.all(all.flat().map(({ updateComplete }) => updateComplete));
   }
 
+  /** With other tags, all of those elements are new. */
+  #use(tags: ElementTags): void {
+    if (tags.row !== this.#tags.row) {
+      for (const item of [...this.#items.values(), ...this.#coming.values()].flat()) item.remove();
+      this.#items.clear();
+      this.#coming.clear();
+    }
+    if (tags.pager !== this.#tags.pager) {
+      for (const pager of this.#pagers.values()) pager.remove();
+      this.#pagers.clear();
+    }
+    this.#tags = tags;
+  }
   /** An outer level comes before those in it. */
-  draw(levels: ReadonlyMap<string | undefined, Level>): void {
+  draw(levels: ReadonlyMap<string | undefined, Level>, tags: ElementTags): void {
+    this.#use(tags);
     const places = [...levels.values()].flatMap((level) => level.places);
     const shown = new Set(places.map((one) => (typeof one === "number" ? undefined : one.row.id)));
     // First, so that the others do not have to move.
@@ -112,7 +141,7 @@ export class TreeRows {
       if (typeof place !== "number") return this.#itemFor(place);
       const item = (coming[used] ??= this.#newComing());
       used += 1;
-      this.#options.fillComing(item);
+      this.#options.fillComing(item, level);
       return item;
     });
     if (used > 0) this.#coming.set(parent, coming);
@@ -122,7 +151,7 @@ export class TreeRows {
     const { id } = place.row;
     let item = this.item(id);
     if (!item) {
-      item = document.createElement("cuttle-data-tree-item");
+      item = newItem(this.#tags.row);
       item.tabIndex = -1;
       item.value = id;
       this.#items.set(id, item);
@@ -132,7 +161,7 @@ export class TreeRows {
   }
   /** A reader hears that the rows are coming, and not each of them. */
   #newComing(): CuttleDataTreeItem {
-    const item = document.createElement("cuttle-data-tree-item");
+    const item = newItem(this.#tags.row);
     item.isComing = true;
     item.setAttribute("aria-hidden", "true");
     return item;
@@ -140,7 +169,7 @@ export class TreeRows {
   #pagerFor(parent: string | undefined, level: Level): CuttleDataTreePager {
     let pager = this.pager(parent);
     if (!pager) {
-      pager = document.createElement("cuttle-data-tree-pager");
+      pager = newPager(this.#tags.pager);
       pager.tabIndex = -1;
       if (parent !== undefined) pager.slot = "items";
       this.#pagers.set(parent, pager);

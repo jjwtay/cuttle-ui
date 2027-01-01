@@ -7,7 +7,7 @@ import { useBrowser } from "./browser.ts";
 import { EVERYTHING } from "./examples/components.ts";
 import { GRID } from "./examples/grids.ts";
 import { COMBOBOX, MENU } from "./examples/popups.ts";
-import { DATA_TREE } from "./examples/trees.ts";
+import { CHECKED_DATA_TREE, DATA_TREE } from "./examples/trees.ts";
 
 const show = useBrowser();
 
@@ -17,6 +17,10 @@ interface AxNode {
   readonly ignored: boolean;
   readonly role?: { readonly value: string };
   readonly name?: { readonly value: string };
+  readonly properties?: readonly {
+    readonly name: string;
+    readonly value: { readonly value: unknown };
+  }[];
 }
 
 /** What the browser tells a screen reader: the items of a list, with their names. */
@@ -101,6 +105,30 @@ it("gives a screen reader the rows and the pager in a data tree, and the fields 
     "treeitem Pier",
     "treeitem Two",
   ]);
+  await page.close();
+});
+
+it("tells a screen reader which rows of a data tree are checked", async () => {
+  const page = await show(CHECKED_DATA_TREE, { theme: "material-2" });
+  const session = await page.context().newCDPSession(page);
+  const { nodes } = (await session.send("Accessibility.getFullAXTree")) as unknown as {
+    nodes: readonly AxNode[];
+  };
+  const stateOf = ({ properties = [] }: AxNode, wanted: string): string =>
+    String(properties.find(({ name }) => name === wanted)?.value.value);
+  const rows = nodes.filter(({ ignored, role }) => !ignored && role?.value === "treeitem");
+  expect(
+    rows.map((row) => `${row.name?.value}: ${stateOf(row, "checked")} ${stateOf(row, "disabled")}`),
+  ).toEqual([
+    "Roads: mixed undefined",
+    "Water: true undefined",
+    "Off: true true",
+    "Far: false undefined",
+    "Main roads: true undefined",
+    "Paths: false undefined",
+  ]);
+  // The eye is only for the mouse, because the row says it already.
+  expect(nodes.filter(({ ignored, role }) => !ignored && role?.value === "button")).toEqual([]);
   await page.close();
 });
 

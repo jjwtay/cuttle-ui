@@ -14,6 +14,8 @@ export interface DataTreeRow {
   readonly children?: DataTreeData;
   /** How many rows are in it, when `children` does not have all of them yet. */
   readonly total?: number;
+  /** Whether it cannot be chosen or checked. It can still be opened. */
+  readonly disabled?: boolean;
 }
 /** The rows in a parent, or those at the top. They may have more in them than we know. */
 export type DataTreeData = readonly (
@@ -60,6 +62,39 @@ export const indexOf = (
   look(data, undefined, countOf(data, total));
   return { rows, repeated };
 };
+
+/** Where a row is, for an app that looks it up in its own data. */
+export interface DataTreeRowDetail {
+  /** The object that the app has handed in. */
+  readonly row: DataTreeRow;
+  /** The rows around it, from the top to its parent. Empty for a row at the top. */
+  readonly parents: readonly DataTreeRow[];
+  /** Its place in its parent, or at the top, from 0. */
+  readonly index: number;
+}
+/** The same for a parent, which there is none of at the top. */
+export interface DataTreeParentDetail {
+  /** The object that the app has handed in. At the top there is none. */
+  readonly row: DataTreeRow | undefined;
+  /** The rows around it, from the top to its own parent. */
+  readonly parents: readonly DataTreeRow[];
+  /** Its place in its own parent, from 0. */
+  readonly index: number | undefined;
+}
+/** Where the row with this id is. */
+export const whereIs = (rows: RowIndex, id: string): DataTreeRowDetail | undefined => {
+  const found = rows.get(id);
+  if (!found) return undefined;
+  const parents: DataTreeRow[] = [];
+  for (let at = found.parent; at; at = rows.get(at.id)?.parent) parents.unshift(at);
+  return { row: found.row, parents, index: found.place };
+};
+/** Where a parent is. Without one, it is about the top. */
+export const whereIsParent = (
+  rows: RowIndex,
+  parent: DataTreeRow | undefined,
+): DataTreeParentDetail =>
+  (parent && whereIs(rows, parent.id)) ?? { row: undefined, parents: [], index: undefined };
 
 /** What shows of the rows in one parent. */
 export interface Level {

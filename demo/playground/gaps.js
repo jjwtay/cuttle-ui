@@ -28,6 +28,11 @@ export const GAPS = {
       what: "Nobody has tried yet whether a reader without a keyboard gets to the buttons that turn a page",
       instead: "Offer a search beside the tree, and go to what it finds",
     },
+    {
+      who: "Screen readers on a phone",
+      what: "Nobody has tried yet whether a reader without a keyboard can check a row when the app uses a press for something else",
+      instead: "Let a press check the row, and offer the other thing beside the tree",
+    },
   ],
   sparkline: [
     {

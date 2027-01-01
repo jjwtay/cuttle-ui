@@ -4,10 +4,13 @@ import { html, nothing } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
 import { treeItemBase, treeItemForcedColors } from "../tree/styles.js";
 import { CuttleTreeItem } from "../tree/tree-item.js";
+import type { DataTreeRow } from "./data.js";
+import type { DataTreeRowInfo } from "./row-info.js";
 import { dataTreeItemBase, dataTreeItemForcedColors } from "./styles.js";
 
 /**
- * One row of a `<cuttle-data-tree>`. The tree makes it, and a page only styles it.
+ * One row of a `<cuttle-data-tree>`. The tree makes it, and a page only styles it. An app that
+ * needs more extends this class, and names its own tag in `elements` of the tree.
  *
  * Slots, which the tree fills: what draws the row, `form` for what opens under it, and `items` for
  * the rows in it.
@@ -16,6 +19,8 @@ import { dataTreeItemBase, dataTreeItemForcedColors } from "./styles.js";
  */
 export class CuttleDataTreeItem extends CuttleTreeItem {
   static override properties: Readonly<Record<string, PropertyOptions>> = {
+    row: { state: true },
+    info: { state: true },
     name: { state: true },
     canOpen: { state: true },
     hasForm: { state: true },
@@ -27,6 +32,10 @@ export class CuttleDataTreeItem extends CuttleTreeItem {
     isFound: { state: true },
   };
 
+  /** Set by the tree: the data. A row that is still to come has none. */
+  declare row: DataTreeRow | undefined;
+  /** Set by the tree: whether it is checked and open, with functions to change that. */
+  declare info: DataTreeRowInfo | undefined;
   /** Set by the tree: what a screen reader hears. */
   declare name: string;
   /** Set by the tree: whether there is something in it. */
@@ -54,6 +63,8 @@ export class CuttleDataTreeItem extends CuttleTreeItem {
 
   constructor() {
     super();
+    this.row = undefined;
+    this.info = undefined;
     this.name = "";
     this.canOpen = false;
     this.hasForm = false;

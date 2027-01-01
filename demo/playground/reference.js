@@ -1157,6 +1157,12 @@ export const REFERENCE = {
       value: ["text", "The id of the chosen row"],
       size: ["small or medium", "The height of the rows. Default: medium"],
       guides: [YES, "Lines show the levels"],
+      multiple: [YES, "Several rows can be checked, with checkboxes"],
+      independent: [YES, "A parent and the rows in it are checked apart from each other"],
+      "ends-only": [
+        YES,
+        "Only rows without others in them can be chosen or checked. Pressing a parent opens it",
+      ],
       "page-size": ["number", "How many rows of each parent show at once. 0 is all. Default: 25"],
       total: ["number", "How many rows are at the top, when some are missing in data"],
       locale: ["en-GB, de…", "The language of the numbers. Default: that of the page"],
@@ -1164,20 +1170,32 @@ export const REFERENCE = {
     properties: {
       data: [
         "list of objects",
-        "The rows: id, name, and maybe kind, children and total. What else is in them is for you. Set another list to change them",
+        "The rows: id, name, and maybe kind, children, total and disabled. What else is in them is for you. Set another list to change them",
       ],
       openRows: ["list of texts", "The ids of the open rows. The reader changes it too"],
+      checked: [
+        "list of texts",
+        "The ids of the checked rows, in the shortest way: that of a parent also counts for everything in it, and for rows that are still to come. The reader changes it too",
+      ],
+      unchecked: [
+        "list of texts",
+        "The ids of rows in those that are not checked. Set it together with checked",
+      ],
       rowWidgets: [
         "object",
-        'The tag of your web component for each kind, such as { pin: "my-pin-row" }. It gets the data in its property row, and again when that changes',
+        'The tag of your web component for each kind, such as { pin: "my-pin-row" }. It gets the data in its property row, and its state in info, and both again when they change. info has checked, isChosen, isDisabled, isOpen, canOpen, level, index, count and language, and the functions choose() and toggle(), which do what the checkbox and the arrow do',
       ],
       editWidgets: [
         "object",
-        "The tag of your form for each kind, which opens under the row. It gets row too",
+        "The tag of your form for each kind, which opens under the row. It gets row and info too",
       ],
       renderRow: [
         "function",
-        "Gets the data of a row, and gives an element or a text. Without an answer, rowWidgets or the name is used",
+        "Gets the data of a row and its info, and gives an element or a text. Without an answer, rowWidgets or the name is used",
+      ],
+      elements: [
+        "object",
+        'A trial, which can still change. The tags of your own classes that extend CuttleDataTreeItem and CuttleDataTreePager, such as { row: "my-row", pager: "my-pager" }',
       ],
       labels: [
         "object",
@@ -1186,15 +1204,17 @@ export const REFERENCE = {
     },
     events: {
       "cuttle-click":
-        "When the reader presses a row, also with Enter. detail has the row and the event. preventDefault() keeps it from being chosen",
-      "cuttle-open": "When the reader opens a row. detail.row is its data",
-      "cuttle-close": "When the reader closes a row. detail.row is its data",
+        "When the reader presses a row, also with Enter. detail has the row, parents, index and the event of the browser. preventDefault() keeps it from being chosen or checked. Space and the checkbox check it without this event",
+      "cuttle-open":
+        "When the reader opens a row. detail has the row, which is your object, the parents around it from the top, and its index in the last one",
+      "cuttle-close": "When the reader closes a row. detail as in cuttle-open",
       "cuttle-page":
-        "When the reader goes to another page. detail has the row with the pages in it, the page and the pageSize",
+        "When the reader goes to another page. detail has the row with the pages in it, its parents and index, the page and the pageSize",
       "cuttle-load":
-        "When rows on the page are missing. detail has the row that they are in, or none at the top, and the places first and last, from 0",
+        "When rows on the page are missing. detail has the row that they are in, or none at the top, its parents and index, and the places first and last, from 0",
       input: "As change",
-      change: "When another row is chosen. value is its id. Those of your fields stay in the row",
+      change:
+        "When another row is chosen or checked. detail has the row, parents, index, its new state, the changes, which are all rows in data that change by it, each with its row and its state (true, false or mixed), and the lists checked and unchecked. Those of your fields stay in the row",
     },
     slots: { default: "The rows. The tree puts them there" },
     parts: parts("base"),
@@ -1205,11 +1225,19 @@ export const REFERENCE = {
       form: "The form under it. The tree puts it there",
       items: "Where the rows in it go, by themselves",
       ...icons("arrow"),
+      mark: "Another icon for what is checked",
+      dash: "Another icon for what is half checked",
     },
-    states: states("found, open, selected"),
+    states: {
+      ...states("found, open, selected, disabled"),
+      checked: "It is checked, with multiple",
+      indeterminate: "Only some of the rows in it are checked",
+    },
     parts: {
       ...parts("base, arrow, text, effects"),
       row: "The row itself, without what is in it",
+      checkbox: "The box, with multiple",
+      mark: "The icon in it",
       items: "Around the form and the rows in it",
       form: "Around the form",
       guide: "The line that shows which rows are in it",

@@ -1,6 +1,6 @@
 # Plan: data tree
 
-Status: **decided**, and steps 1 and 2 are built. The maintainer has approved the draft. It is in `demo/drafts/` until the component can do the same: run `npm run playground`, and open `/demo/drafts/`.
+Status: **decided**, and steps 1 to 3 are built. The maintainer has approved the draft. It is in `demo/drafts/` until the component can do the same: run `npm run playground`, and open `/demo/drafts/`.
 
 A tree for a lot of data, such as the layers of a map with thousands of places in a folder. The app hands in the data, and says how a row looks. The reader goes through it in pages, and changes the order by dragging or with a menu. It is `<cuttle-data-tree>`, a component of its own. A short tree that is written in HTML still goes in `<cuttle-tree>`, which stays as it is. See [its plan](tree-view.md).
 
@@ -14,7 +14,9 @@ A tree for a lot of data, such as the layers of a map with thousands of places i
 6. **The reader can change the order, and put a row in another parent.** One row at a time in the first version. The event has a list, so that several can come later without breaking an app. A row takes along everything in it.
 7. **Only within one tree.** Not from one tree to another.
 8. **The app searches, and the tree shows what is found.** The tree opens what is around the row, turns to its page, and puts it in view.
-9. **Dragging is only in the data tree.** The plan of the regular tree had it as the first thing to add there. Moving a row changes the data, and here the app owns that.
+9. **Every event says enough for any way to change the data.** The data lives in the app, and each app keeps it in its own way. So the tree says what the reader did, where, and what follows from it, and never what the new data is. See [what events say](#what-events-say).
+10. **The defaults work without any setup, and an app can replace all of them.** See [what an app can replace](#what-an-app-can-replace).
+11. **Dragging is only in the data tree.** The plan of the regular tree had it as the first thing to add there. Moving a row changes the data, and here the app owns that.
 
 ## Decided with the draft
 
@@ -45,13 +47,41 @@ tree.data = [
 
 Still open: whether an app can use other names for these, so that it does not have to copy its data.
 
+## What events say
+
+The app changes its data, and hands it in again. It should not have to search for a row, or work out what the tree already knows. An app can have:
+
+| The data                         | What it needs from an event                                                        |
+| -------------------------------- | ---------------------------------------------------------------------------------- |
+| **Rows in rows,** never changed  | The way to the row: the rows around it from the top, and its place in the last one |
+| **A flat list,** with parent ids | The row and its parent                                                             |
+| **An order number** on each row  | The rows before and after the new place                                            |
+| **A flag** on each row           | Every row that changes, and what it becomes                                        |
+| **A server**                     | One command: this row, with everything in it                                       |
+
+So each event about a row has `row`, `parents` and `index` in its `detail`. `row` and `parents` are the objects that the app has handed in, and not copies. `change` has a `detail` too, which it does not have in other components: also the new `state` of the row, the `changes` with every row in the data that changes by it, and the lists `checked` and `unchecked`.
+
+There is no event of our own for checking, because `change` says it. At the top, `cuttle-page` and `cuttle-load` have no `row` and no `index`, and `parents` is empty.
+
 ## How a row looks
 
-- **A component:** `rowWidgets = { folder: "my-folder-row" }`. It gets the data in a property. This is the same as `cellWidgets` in the data grid.
-- **A function:** `renderRow = (row) => …`, which gives an element or a text. It is new: the data grid has no such thing. It gives no template of Lit or React, because Cuttle does not know those.
+- **A component:** `rowWidgets = { folder: "my-folder-row" }`. It gets the data in the property `row`, and the state of the row in `info`. This is the same as `cellWidgets` in the data grid.
+- **A function:** `renderRow = (row, info) => …`, which gives an element or a text. It is new: the data grid has no such thing. It gives no template of Lit or React, because Cuttle does not know those.
 - **Neither:** the name.
 
 The tree keeps the arrow, the checkbox, the focus and the keyboard. A component of a row may fetch what it shows by itself. It cannot fetch the rows in it: those have to be in the data, or the tree cannot count, check or move them.
+
+## What an app can replace
+
+| Layer            | How                                                                                                                              | Status              |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| **The look**     | CSS, with the parts and the states of a row and of a pager                                                                       | Built               |
+| **The content**  | A component or a function draws the row. Next to `row`, it gets `info`: the state of the row, and functions to check and open it | Built               |
+| **The elements** | A class of the app extends that of our row or pager, and the tree makes those instead                                            | A trial: `elements` |
+
+The tree keeps the keyboard, the focus and what a screen reader hears, unless a class of the app changes that. For a sign of its own instead of the checkbox, an app hides the part `checkbox`, shows `info.checked`, and calls `info.choose()`.
+
+The last layer makes parts of our classes public API: `row`, `info`, `spoken`, `texts()` and `beforeItems()` of a row, and `paging` of a pager. So the maintainer decides about it with the example in the playground, and until then the reference calls it a trial. A class that does not extend ours is not used, and the console says so.
 
 ## A form under a row
 
@@ -74,7 +104,7 @@ A row that goes to another parent stays checked or not, as it was.
 
 ## Moving
 
-`cuttle-move` has `items`, `into` for the parent, `index` for the place there afterwards, and `before` for the row that comes after it. The app can stop it. The app also gives a function that says what may go where, such as that a place cannot have rows in it. The tree asks it during the drag, so that it can show where the row can go. It never lets a row go into itself.
+`cuttle-move` has `items`, each with the `row`, and the `parents` and the `index` where it was. For where they go, it has `parents`, the `index` there afterwards, and the rows `before` and `after` that place. The app can stop it. The app also gives a function that says what may go where, such as that a place cannot have rows in it. The tree asks it during the drag, so that it can show where the row can go. It never lets a row go into itself.
 
 | With             | How                                                                                                                                                                                                   |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -116,7 +146,7 @@ The pager is a row itself, because a screen reader cannot find a button in a tre
 
 ## What is built
 
-- `<cuttle-data-tree>` has `data`, `openRows`, `rowWidgets`, `editWidgets`, `renderRow`, `value`, `label`, `size`, `guides`, `pageSize`, `total`, `locale` and `labels`. It sends `cuttle-click`, `cuttle-open`, `cuttle-close`, `cuttle-page`, `cuttle-load`, `input` and `change`.
+- `<cuttle-data-tree>` has `data`, `openRows`, `rowWidgets`, `editWidgets`, `renderRow`, `value`, `label`, `size`, `guides`, `pageSize`, `total`, `locale`, `labels`, `multiple`, `independent`, `endsOnly`, `checked`, `unchecked` and `elements`. It sends `cuttle-click`, `cuttle-open`, `cuttle-close`, `cuttle-page`, `cuttle-load`, `input` and `change`.
 - **Pressing a row chooses it,** as in the regular tree without `multiple`, unless the app stops `cuttle-click`. `value` is its id.
 - Each row is a `<cuttle-data-tree-item>`, which the tree makes. It is the row of the regular tree, so a theme has the same CSS for both, and both trees have the same code for the keys.
 - A row is the same element for as long as its id shows, also in another parent. So the focus and what is typed in a form stay when the data changes.
@@ -128,6 +158,12 @@ The pager is a row itself, because a screen reader cannot find a button in a tre
 - **`showRow()` sends no events,** because the app does it. The row is marked for a moment, and `:state(found)` is for a page that wants another look.
 - A row that is still to come is hidden from a screen reader and from the keyboard. The reader hears that the page is loading, and that it has loaded.
 - Page Up and Page Down go to the first row of the new page. On the pager, the focus stays there.
+- **A row can be `disabled` in the data.** It cannot be chosen or checked, and can still be opened. It keeps its state when its parent is checked, and does not count for that.
+- **The checkbox and Space check a row without `cuttle-click`,** so that an app can use a press for something else, such as going to a place on the map.
+- **A row that is still to come already has its checkbox,** checked or not, so that nothing changes when it comes.
+- **Ids that the tree does not know stay in the lists,** because the app can know rows that it has not handed in yet.
+- With `independent` or `ends-only`, a checked parent says nothing about what is in it.
+- A row that the app puts in a parent that is new keeps the focus.
 
 ## Steps
 
@@ -135,7 +171,7 @@ Each step ends with something that works, with tests.
 
 1. Rows from data: components, a function, a form under a row, opening and closing, the keyboard and the screen reader, in all themes. The form is here so that somebody can try it with a screen reader before the rest depends on it. **Built**
 2. Pages: the pager, rows that are still to come, and going to a row. **Built**
-3. Checkboxes, also for rows that are not there
+3. Checkboxes, also for rows that are not there, what events say, and what an app can replace. **Built**
 4. Moving: the events, the menu and the keyboard
 5. Dragging, with a mouse and with a finger
 6. Playground examples, documentation, the types for React, and a changeset

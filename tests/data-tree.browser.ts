@@ -9,6 +9,7 @@ import type {
   DataTreeClickDetail,
   DataTreeData,
   DataTreeRow,
+  DataTreeRowDetail,
   DataTreeToggleDetail,
 } from "../src/data-tree.js";
 import "../src/data-tree.js";
@@ -55,6 +56,10 @@ customElements.define(
     }
   },
 );
+
+/** Where an event says that a row is: the rows around it, its place, and the row. */
+const where = ({ index, parents, row }: DataTreeRowDetail): string =>
+  [...parents.map(({ id }) => id), `${index}:${row.id}`].join(" > ");
 
 const DATA: DataTreeData = [
   {
@@ -552,12 +557,38 @@ describe("the keyboard in a data tree", () => {
 });
 
 describe("the focus in a data tree", () => {
+  it("stays at a row that the app puts in one that is new", async () => {
+    const element = await tree();
+    item("readme").focus();
+    const rows = [{ id: "readme", name: "Readme" }];
+    element.data = [...DATA.slice(0, 1), { id: "new", name: "New", children: rows }];
+    element.openRows = ["new"];
+    await settled();
+    expect(item("readme").parentElement).toBe(item("new"));
+    expect(focused()).toBe("readme");
+    expect(item("readme").tabIndex).toBe(0);
+  });
+
   it("stays on a row that goes to another place", async () => {
     const element = await tree();
     item("readme").focus();
     element.data = [...DATA].toReversed();
     await settled();
     expect(focused()).toBe("readme");
+  });
+
+  it("is not taken back from what got it while that new row was drawn", async () => {
+    const element = await tree();
+    const button = document.createElement("button");
+    document.body.append(button);
+    item("readme").focus();
+    const rows = [{ id: "readme", name: "Readme" }];
+    element.data = [{ id: "new", name: "New", children: rows }];
+    element.openRows = ["new"];
+    await element.updateComplete;
+    button.focus();
+    await settled();
+    expect(document.activeElement).toBe(button);
   });
 
   it("goes to the next row, or to the parent, when its row is gone", async () => {
@@ -609,4 +640,37 @@ it("has types for what its events say", () => {
   expectTypeOf<DataTreeToggleDetail["row"]>().toEqualTypeOf<DataTreeRow>();
   expectTypeOf<DataTreeClickDetail["event"]>().toEqualTypeOf<MouseEvent | KeyboardEvent>();
   expectTypeOf<CuttleDataTree["openRows"]>().toEqualTypeOf<readonly string[]>();
+});
+
+describe("what the events of a data tree say", () => {
+  it("is where the row is, for an app that changes rows in rows", async () => {
+    const element = await tree({ openRows: ["places"] });
+    const said: string[] = [];
+    for (const type of ["cuttle-click", "cuttle-open", "cuttle-close", "change"])
+      element.addEventListener(type, (event) =>
+        said.push(`${type} ${where((event as CustomEvent<DataTreeRowDetail>).detail)}`),
+      );
+    item("old").focus();
+    await press("{ArrowRight}{ArrowLeft}{Enter}");
+    item("readme").click();
+    expect(said).toEqual([
+      "cuttle-open places > 1:old",
+      "cuttle-close places > 1:old",
+      "cuttle-click places > 1:old",
+      "change places > 1:old",
+      "cuttle-click 2:readme",
+      "change 2:readme",
+    ]);
+  });
+
+  it("has the objects of the app, and no copies", async () => {
+    const element = await tree({ openRows: ["places"] });
+    let detail: DataTreeRowDetail | undefined;
+    element.addEventListener("cuttle-click", (event) => {
+      detail = (event as CustomEvent<DataTreeClickDetail>).detail;
+    });
+    item("harbor").click();
+    expect(detail?.parents[0]).toBe(element.data[0]);
+    expect(detail?.row).toBe(element.data[0]?.children?.[0]);
+  });
 });

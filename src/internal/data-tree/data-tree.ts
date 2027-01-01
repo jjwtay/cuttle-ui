@@ -9,12 +9,25 @@ import { TreeKeys } from "../tree/keys.js";
 import { keepAt } from "../scrolling.js";
 import type { TreeSize } from "../tree/tree-item.js";
 import type { Widgets } from "../widget-tags.js";
+import type { CheckRules, CheckState } from "../tree/checked.js";
+import { checksOf, pressed } from "./checks.js";
+import type { CheckLists, RowCheck } from "./checks.js";
 import { hasFormFor, RowContents } from "./contents.js";
 import type { RenderRow } from "./contents.js";
 import type { CuttleDataTreeItem } from "./data-tree-item.js";
 import type { CuttleDataTreePager } from "./data-tree-pager.js";
-import { countOf, hasPages, indexOf, levelsOf, nearest } from "./data.js";
-import type { DataTreeData, DataTreeRow, Level, RowIndex, RowPlace } from "./data.js";
+import { countOf, hasPages, indexOf, levelsOf, nearest, whereIs, whereIsParent } from "./data.js";
+import type {
+  DataTreeData,
+  DataTreeParentDetail,
+  DataTreeRow,
+  DataTreeRowDetail,
+  Level,
+  RowIndex,
+  RowPlace,
+} from "./data.js";
+import { TreeElements } from "./elements.js";
+import type { DataTreeElements } from "./elements.js";
 import { DEFAULT_LABELS } from "./labels.js";
 import type { DataTreeLabels } from "./labels.js";
 import { requestsFor } from "./requests.js";
@@ -24,33 +37,41 @@ import { isItem, isPager, isStop, TreeRows } from "./rows.js";
 import type { Stop } from "./rows.js";
 import { dataTreeBase } from "./styles.js";
 
-/** What `cuttle-open` and `cuttle-close` of a data tree say. */
-export interface DataTreeToggleDetail {
-  /** The data of the row that opens or closes. */
+/** What `cuttle-open` and `cuttle-close` of a data tree say: which row opens or closes. */
+export type DataTreeToggleDetail = DataTreeRowDetail;
+/** A row that changes, and what it becomes. */
+export interface DataTreeChange {
+  /** The object that the app has handed in. */
   readonly row: DataTreeRow;
+  /** `mixed` is half checked: some of the rows in it are. */
+  readonly state: CheckState;
+}
+/**
+ * What `input` and `change` of a data tree say. The row is the one that the reader pressed. With
+ * `multiple`, `checked` and `unchecked` have the result. Otherwise they are as the app has set them.
+ */
+export interface DataTreeChangeDetail extends DataTreeRowDetail, CheckLists {
+  /** Whether it is chosen or checked now. */
+  readonly state: boolean;
+  /** Every row in the data that changes by this, from top to bottom, with the row itself. */
+  readonly changes: readonly DataTreeChange[];
 }
 
 /** What `cuttle-click` of a data tree says. */
-export interface DataTreeClickDetail {
-  /** The data of the row. */
-  readonly row: DataTreeRow;
+export interface DataTreeClickDetail extends DataTreeRowDetail {
   /** What the browser says, such as where it was, and whether Ctrl was held. */
   readonly event: MouseEvent | KeyboardEvent;
 }
 
-/** What `cuttle-page` of a data tree says. */
-export interface DataTreePageDetail {
-  /** The data of the row with the pages in it. There is none for those at the top. */
-  readonly row: DataTreeRow | undefined;
+/** What `cuttle-page` of a data tree says. `row` is the one with the pages in it. */
+export interface DataTreePageDetail extends DataTreeParentDetail {
   /** The new page, from 1. */
   readonly page: number;
   readonly pageSize: number;
 }
 
-/** What `cuttle-load` of a data tree says. */
-export interface DataTreeLoadDetail {
-  /** The data of the row with the missing rows in it. There is none for those at the top. */
-  readonly row: DataTreeRow | undefined;
+/** What `cuttle-load` of a data tree says. `row` is the one with the missing rows in it. */
+export interface DataTreeLoadDetail extends DataTreeParentDetail {
   /** The place of the first one that is missing, from 0. */
   readonly first: number;
   /** The place of the last one. */
@@ -74,6 +95,18 @@ interface Turn {
 
 const isBusy = (level: Level | undefined): boolean =>
   level?.places.some((place) => typeof place === "number") ?? false;
+/** What says which rows are checked. */
+const CHECKED_BY = ["data", "checked", "unchecked", "multiple", "independent", "endsOnly"];
+/** A checkbox is small, so what is right beside it counts too. */
+const isOnCheckbox = (item: CuttleDataTreeItem, event: MouseEvent): boolean => {
+  const box = item.shadowRoot?.querySelector('[part="checkbox"]');
+  const row = item.shadowRoot?.querySelector('[part="row"]');
+  if (!box || !row || !event.composedPath().includes(row)) return false;
+  const { left, right } = box.getBoundingClientRect();
+  return (
+    event.composedPath().includes(box) || (event.clientX >= left - 6 && event.clientX <= right + 6)
+  );
+};
 /** Without a size that makes sense, all rows show. */
 const sizeOf = (size: unknown): number => Math.max(0, Math.trunc(Number(size)) || 0);
 
@@ -87,7 +120,7 @@ const sizeOf = (size: unknown): number => Math.max(0, Math.trunc(Number(size)) |
  * Events: `cuttle-click` when the reader presses a row, which can be stopped, `input` and `change`
  * for another choice, `cuttle-open` and `cuttle-close` when the reader opens or closes a row,
  * `cuttle-page` when the reader goes to another page, and `cuttle-load` when rows are missing.
- * `detail.row` is the data of the row.
+ * `detail` has the `row` of the app, the `parents` around it, and its `index` in the last one.
  */
 export class CuttleDataTree extends CuttleElement {
   static override properties: Readonly<Record<string, PropertyOptions>> = {
@@ -95,6 +128,11 @@ export class CuttleDataTree extends CuttleElement {
     value: {},
     size: { reflect: true, useDefault: true },
     guides: { type: Boolean, reflect: true },
+    multiple: { type: Boolean, reflect: true },
+    independent: { type: Boolean, reflect: true },
+    endsOnly: { type: Boolean, reflect: true, attribute: "ends-only" },
+    checked: { attribute: false },
+    unchecked: { attribute: false },
     pageSize: { attribute: "page-size", type: Number },
     total: { type: Number },
     locale: {},
@@ -104,6 +142,7 @@ export class CuttleDataTree extends CuttleElement {
     rowWidgets: { attribute: false },
     editWidgets: { attribute: false },
     renderRow: { attribute: false },
+    elements: { attribute: false },
   };
 
   /** Its name for a screen reader. */
@@ -114,6 +153,16 @@ export class CuttleDataTree extends CuttleElement {
   declare size: TreeSize;
   /** Whether lines show the levels. */
   declare guides: boolean;
+  /** Whether several can be checked, with checkboxes. `value` is for one choice without it. */
+  declare multiple: boolean;
+  /** Whether a parent and the rows in it are checked apart from each other. */
+  declare independent: boolean;
+  /** Whether only rows without others in them can be chosen or checked. */
+  declare endsOnly: boolean;
+  /** The ids of the checked rows. That of a parent also counts for everything in it. */
+  declare checked: readonly string[];
+  /** The ids of rows in those that are not checked. Set it together with `checked`. */
+  declare unchecked: readonly string[];
   /** How many rows of each parent show at once. With 0, all of them do. Default: 25. */
   declare pageSize: number;
   /** How many rows are at the top, when `data` does not have all of them yet. */
@@ -126,12 +175,17 @@ export class CuttleDataTree extends CuttleElement {
   declare data: DataTreeData;
   /** The ids of the open rows. The reader changes it too. */
   declare openRows: readonly string[];
-  /** The tag of a web component for each `kind`, which draws the row. It gets the data in `row`. */
+  /**
+   * The tag of a web component for each `kind`, which draws the row. It gets the data in `row`, and
+   * in `info` whether it is checked and open, with functions to change that.
+   */
   declare rowWidgets: Widgets;
-  /** The tag of a form for each `kind`, which opens under the row. It gets the data in `row`. */
+  /** The tag of a form for each `kind`, which opens under the row. It gets `row` and `info` too. */
   declare editWidgets: Widgets;
   /** Draws a row with an element or a text. Without an answer, `rowWidgets` or the name is used. */
   declare renderRow: RenderRow | undefined;
+  /** The tags of web components that it makes instead of ours, as `row` and `pager`. */
+  declare elements: DataTreeElements;
 
   protected override readonly component = "data-tree";
   protected override readonly componentStyles = { base: dataTreeBase, forcedColors: "" };
@@ -140,16 +194,22 @@ export class CuttleDataTree extends CuttleElement {
   /** What shows, by the id of the row that it is in. The top has no id. */
   #levels: ReadonlyMap<string | undefined, Level> = new Map();
   readonly #pages = new Map<string | undefined, number>();
+  /** What is known of each row, with `multiple`. */
+  #checks: ReadonlyMap<string, RowCheck> = new Map();
   #requests: OpenRequests = new Map();
   #turn: Turn | undefined;
   readonly #contents = new RowContents(
     () => this.requestUpdate(),
     (text) => this.#warn(text),
   );
+  readonly #elements = new TreeElements(
+    () => this.requestUpdate(),
+    (text) => this.#warn(text),
+  );
   readonly #rows = new TreeRows({
     host: this,
     fillItem: (item, place) => this.#fillItem(item, place),
-    fillComing: (item) => Object.assign(item, { size: this.size, guides: this.guides }),
+    fillComing: (item, level) => this.#fillComing(item, level),
     fillPager: (pager, level) => this.#fillPager(pager, level),
   });
   /** The one that Tab goes to. */
@@ -162,6 +222,8 @@ export class CuttleDataTree extends CuttleElement {
     around: ({ parentElement }) => (isItem(parentElement) ? parentElement : undefined),
     press: (stop, event) => {
       if (isPager(stop)) stop.isEditing = true;
+      // Enter and the mouse can do something else for the app. Space only checks.
+      else if (this.multiple && event.key === " ") this.#choose(stop.value);
       else this.#press(stop.value, event);
     },
   });
@@ -174,6 +236,11 @@ export class CuttleDataTree extends CuttleElement {
     this.value = "";
     this.size = "medium";
     this.guides = false;
+    this.multiple = false;
+    this.independent = false;
+    this.endsOnly = false;
+    this.checked = [];
+    this.unchecked = [];
     this.pageSize = 25;
     this.total = undefined;
     this.locale = "";
@@ -183,6 +250,7 @@ export class CuttleDataTree extends CuttleElement {
     this.rowWidgets = {};
     this.editWidgets = {};
     this.renderRow = undefined;
+    this.elements = {};
     this.addEventListener("click", this.#clicked);
     this.addEventListener("keydown", this.#keyPressed);
     this.addEventListener("focusin", this.#entered);
@@ -225,6 +293,7 @@ export class CuttleDataTree extends CuttleElement {
         part="base"
         role="tree"
         aria-label=${this.getAttribute("aria-label") ?? (this.label || nothing)}
+        aria-multiselectable=${this.multiple ? "true" : nothing}
       >
         <slot></slot>
       </div>
@@ -240,6 +309,7 @@ export class CuttleDataTree extends CuttleElement {
         this.#warn(`Only the first row shows of those with the id "${repeated.join('", "')}".`);
     }
     if (changed.has("pageSize")) this.#keepFirst(sizeOf(changed.get("pageSize")));
+    if (CHECKED_BY.some((name) => changed.has(name))) this.#checks = this.#checksNow;
     const focus = this.#focus;
     this.#draw();
     const turn = this.#turn;
@@ -269,6 +339,16 @@ export class CuttleDataTree extends CuttleElement {
   #elementOf(parent: string | undefined): Element {
     return (parent === undefined ? undefined : this.#rows.item(parent)) ?? this;
   }
+  get #rules(): CheckRules {
+    return { independent: this.independent, endsOnly: this.endsOnly };
+  }
+  get #checksNow(): ReadonlyMap<string, RowCheck> {
+    return this.multiple ? checksOf(this.data, this, this.#rules) : new Map();
+  }
+  /** A row that the reader only goes through to what is in it. */
+  #isShut(row: DataTreeRow): boolean {
+    return this.endsOnly && countOf(row.children, row.total) > 0;
+  }
   #canOpen(row: DataTreeRow): boolean {
     return countOf(row.children, row.total) > 0 || hasFormFor(this.editWidgets, row);
   }
@@ -282,24 +362,48 @@ export class CuttleDataTree extends CuttleElement {
       pages: this.#pages,
     });
     this.#levels = new Map(levels.map((level) => [level.parent?.id, level]));
-    this.#rows.draw(this.#levels);
+    this.#rows.draw(this.#levels, this.#elements.tagsFor(this.elements));
     const top = this.#levels.get(undefined);
     this.#base?.toggleAttribute("data-paged", hasPages(top));
     if (this.#base) this.#base.ariaBusy = isBusy(top) ? "true" : null;
   }
   #fillItem(item: CuttleDataTreeItem, { beside, place, row }: RowPlace): void {
     const level = this.#levels.get(row.id);
+    const state = this.#checks.get(row.id)?.state;
     item.name = row.name;
     item.place = place + 1;
     item.beside = beside;
     item.canOpen = this.#canOpen(row);
     item.open = this.openRows.includes(row.id) && item.canOpen;
-    item.selected = row.id === this.value;
+    item.choice = this.#isShut(row) ? "none" : this.multiple ? "several" : "one";
+    item.selected = this.multiple ? state === true : row.id === this.value;
+    item.indeterminate = state === "mixed";
+    item.disabled = row.disabled ?? false;
     item.size = this.size;
     item.guides = this.guides;
     item.isBusy = isBusy(level);
     item.isPaged = hasPages(level);
-    this.#contents.draw(item, row, this);
+    const info = {
+      checked: item.choice === "several" ? state : undefined,
+      isChosen: !this.multiple && item.selected,
+      isDisabled: item.disabled,
+      isOpen: item.open,
+      canOpen: item.canOpen,
+      level: whereIs(this.#index, row.id)?.parents.length ?? 0,
+      index: place,
+      count: beside,
+      language: languageOf(this, this.locale),
+      choose: () => this.#choose(row.id),
+      toggle: () => this.#toggle(row.id, !this.openRows.includes(row.id)),
+    };
+    this.#contents.draw(item, { row, info }, this);
+  }
+  /** It already has the checkbox that the row gets, so that nothing moves when it comes. */
+  #fillComing(item: CuttleDataTreeItem, { parent }: Level): void {
+    item.size = this.size;
+    item.guides = this.guides;
+    item.choice = this.multiple ? "several" : "one";
+    item.selected = (parent && this.#checks.get(parent.id)?.rest) ?? false;
   }
   #fillPager(pager: CuttleDataTreePager, level: Level): void {
     const { count, page, parent } = level;
@@ -360,7 +464,11 @@ export class CuttleDataTree extends CuttleElement {
       const { top } = pager.getBoundingClientRect();
       void this.#drawn().then(() => pager.isConnected && keepAt(pager, top));
     }
-    const detail: DataTreePageDetail = { row: level.parent, page, pageSize: this.#size };
+    const detail: DataTreePageDetail = {
+      ...whereIsParent(this.#index, level.parent),
+      page,
+      pageSize: this.#size,
+    };
     this.dispatchEvent(new CustomEvent("cuttle-page", { detail }));
   }
   /** Asks the app for the rows that are missing, and says where the reader is. */
@@ -374,7 +482,11 @@ export class CuttleDataTree extends CuttleElement {
     else if (turned) this.#say(this.#nameOf(turned));
     else if (come) this.#say(`${this.#nameOf(come)}: ${loaded}`);
     for (const { first, last, level } of ask) {
-      const detail: DataTreeLoadDetail = { row: level.parent, first, last };
+      const detail: DataTreeLoadDetail = {
+        ...whereIsParent(this.#index, level.parent),
+        first,
+        last,
+      };
       this.dispatchEvent(new CustomEvent("cuttle-load", { detail }));
     }
   }
@@ -394,8 +506,15 @@ export class CuttleDataTree extends CuttleElement {
   /** Moving or removing a row takes the focus from it. */
   #keepFocus({ element, stop }: Focus, before: RowIndex): void {
     if (focused() === element) return;
-    if (element.isConnected) element.focus({ preventScroll: true });
-    else this.#closest(stop, before)?.focus();
+    const { isConnected } = element;
+    const target = isConnected ? element : this.#closest(stop, before);
+    const focus = (): void => target?.focus({ preventScroll: isConnected });
+    focus();
+    if (!target || target.matches(":focus-within")) return;
+    // Nothing in a new row can have the focus before that shows.
+    void this.#drawn().then(() => {
+      if (document.activeElement === document.body) focus();
+    });
   }
   /** The row or the pager itself when it shows, or else what is closest to it. */
   #closest(stop: Stop, index: RowIndex): Stop | undefined {
@@ -406,6 +525,7 @@ export class CuttleDataTree extends CuttleElement {
   }
   /** The chosen row, or the closed one that it is in. There is none when it is on another page. */
   get #chosen(): Stop | undefined {
+    if (this.multiple) return this.#rows.shown.find((stop) => isItem(stop) && stop.selected);
     for (
       let at = this.#index.get(this.value);
       at;
@@ -442,10 +562,9 @@ export class CuttleDataTree extends CuttleElement {
   /* The reader */
 
   #toggle(id: string, open: boolean): void {
-    const row = this.#index.get(id)?.row;
-    if (!row || !this.#canOpen(row) || this.openRows.includes(id) === open) return;
+    const detail: DataTreeToggleDetail | undefined = whereIs(this.#index, id);
+    if (!detail || !this.#canOpen(detail.row) || this.openRows.includes(id) === open) return;
     this.openRows = open ? [...this.openRows, id] : this.openRows.filter((one) => one !== id);
-    const detail: DataTreeToggleDetail = { row };
     this.dispatchEvent(new CustomEvent(open ? "cuttle-open" : "cuttle-close", { detail }));
   }
   /** Only for rows on this page with rows in them. Many forms at once help nobody. */
@@ -463,14 +582,48 @@ export class CuttleDataTree extends CuttleElement {
   }
   /** Tells the app about it, and chooses the row unless the app stops that. */
   #press(id: string, event: MouseEvent | KeyboardEvent): void {
-    const row = this.#index.get(id)?.row;
-    if (!row) return;
-    const detail: DataTreeClickDetail = { row, event };
+    const where = whereIs(this.#index, id);
+    if (!where || where.row.disabled) return;
+    const detail: DataTreeClickDetail = { ...where, event };
     const click = new CustomEvent("cuttle-click", { detail, cancelable: true });
-    if (!this.dispatchEvent(click) || this.value === id) return;
-    this.value = id;
+    if (this.dispatchEvent(click)) this.#choose(id);
+  }
+  /** Chooses or checks a row, or opens it when only ends can be chosen. */
+  #choose(id: string): void {
+    const where = whereIs(this.#index, id);
+    if (!where || where.row.disabled) return;
+    if (this.#isShut(where.row)) this.#toggle(id, !this.openRows.includes(id));
+    else if (this.multiple) this.#check(where);
+    else if (this.value !== id) {
+      const before = this.#index.get(this.value)?.row;
+      this.value = id;
+      const changes = [
+        ...(before ? [{ row: before, state: false }] : []),
+        { row: where.row, state: true },
+      ];
+      this.#tell(where, true, changes);
+    }
+  }
+  #check(where: DataTreeRowDetail): void {
+    const before = this.#checks;
+    Object.assign(this, pressed(this.data, this, where.row.id, this.#rules));
+    // At once, so that a second press before the next drawing does not count twice.
+    this.#checks = this.#checksNow;
+    const changes = [...this.#checks].flatMap(([id, { state }]) => {
+      const row = this.#index.get(id)?.row;
+      return row && before.get(id)?.state !== state ? [{ row, state }] : [];
+    });
+    const state = this.#checks.get(where.row.id)?.state === true;
+    this.#tell(where, state, changes);
+  }
+  /** As the events of a browser, which say nothing by themselves. */
+  #tell(where: DataTreeRowDetail, state: boolean, changes: readonly DataTreeChange[]): void {
+    const { checked, unchecked } = this;
+    const detail: DataTreeChangeDetail = { ...where, state, changes, checked, unchecked };
     for (const type of ["input", "change"])
-      this.dispatchEvent(new Event(type, { bubbles: true, composed: type === "input" }));
+      this.dispatchEvent(
+        new CustomEvent(type, { detail, bubbles: true, composed: type === "input" }),
+      );
   }
 
   readonly #clicked = (event: MouseEvent): void => {
@@ -483,6 +636,7 @@ export class CuttleDataTree extends CuttleElement {
       return element ? path.includes(element) : false;
     };
     if (isIn("arrow")) this.#toggle(item.value, !item.open);
+    else if (isOnCheckbox(item, event)) this.#choose(item.value);
     // `click()` of a script starts at the row itself.
     else if (path[0] === item) this.#press(item.value, event);
     // Not in its form, and not on a button of the app.

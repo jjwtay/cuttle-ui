@@ -27,7 +27,8 @@ export interface DataTreePaging extends Page {
 
 /**
  * The pager under the rows of a `<cuttle-data-tree>`. The tree makes it, and a page only styles it.
- * It is a row itself, because a screen reader cannot find a button in a tree.
+ * It is a row itself, because a screen reader cannot find a button in a tree. An app that needs
+ * more extends this class, and names its own tag in `elements` of the tree.
  *
  * Parts: `base`, `row`, `previous`, `number`, `next`, `previous-icon`, `next-icon`, `range`, and
  * `field` while the reader types a number.

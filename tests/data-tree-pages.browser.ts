@@ -629,3 +629,32 @@ it("has types for what its events say", () => {
   expectTypeOf<DataTreePageDetail["row"]>().toEqualTypeOf<DataTreeRow | undefined>();
   expectTypeOf<DataTreeLoadDetail["first"]>().toEqualTypeOf<number>();
 });
+
+describe("what the pages of a data tree say", () => {
+  const INNER: DataTreeRow = { id: "inner", name: "Inner", total: 60 };
+
+  it("is where the rows belong, also deep in the data and at the top", async () => {
+    const element = await tree({
+      data: [NOTES, { id: "outer", name: "Outer", children: [INNER] }],
+      openRows: [],
+    });
+    const said: string[] = [];
+    for (const type of ["cuttle-load", "cuttle-page"])
+      element.addEventListener(type, (event) => {
+        const { index, parents, row } = (event as CustomEvent<DataTreeLoadDetail>).detail;
+        said.push(`${type} ${[...parents.map(({ id }) => id), `${index}:${row?.id}`].join(" > ")}`);
+      });
+    element.openRows = ["outer", "inner"];
+    await settled();
+    await clickOn(pagerIn(item("inner")), "next");
+    element.data = many("t", 30);
+    await settled();
+    await clickOn(pagerIn(element), "next");
+    expect(said).toEqual([
+      "cuttle-load outer > 0:inner",
+      "cuttle-page outer > 0:inner",
+      "cuttle-load outer > 0:inner",
+      "cuttle-page undefined:undefined",
+    ]);
+  });
+});

@@ -279,6 +279,21 @@ const collect = async (name: string): Promise<Record<"parts" | "slots" | "states
       look(item);
       await rendered(coming);
       look(coming);
+      // With checkboxes, of which the last one is half checked.
+      for (const settings of [
+        { multiple: true, checked: ["a"] },
+        {
+          checked: ["b"],
+          data: [
+            { id: "a", name: "A", disabled: true, total: 3, children: [{ id: "b", name: "B" }] },
+          ],
+        },
+      ]) {
+        Object.assign(tree, settings);
+        await rendered(tree);
+        await rendered(item);
+        look(item);
+      }
       await (tree as HTMLElementTagNameMap["cuttle-data-tree"]).showRow("b");
       look(item);
       const row = tree.querySelector<HTMLElement>("cuttle-data-tree-item cuttle-data-tree-item");

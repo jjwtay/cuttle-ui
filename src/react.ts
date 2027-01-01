@@ -36,6 +36,7 @@ import type {
 } from "./data-grid.js";
 import type {
   CuttleDataTree,
+  DataTreeChangeDetail,
   DataTreeClickDetail,
   DataTreeLoadDetail,
   DataTreePageDetail,
@@ -137,7 +138,10 @@ interface TreeEvents extends Closing<TreeToggleDetail> {
   "oncuttle-open": (event: CustomEvent<TreeToggleDetail>) => void;
   "oncuttle-load": (event: CustomEvent<TreeLoadDetail>) => void;
 }
+/** In small letters, because the `onChange` of React hides the `detail` in `nativeEvent`. */
 interface DataTreeEvents extends Closing<DataTreeToggleDetail> {
+  oninput: (event: CustomEvent<DataTreeChangeDetail>) => void;
+  onchange: (event: CustomEvent<DataTreeChangeDetail>) => void;
   "oncuttle-open": (event: CustomEvent<DataTreeToggleDetail>) => void;
   "oncuttle-click": (event: CustomEvent<DataTreeClickDetail>) => void;
   "oncuttle-load": (event: CustomEvent<DataTreeLoadDetail>) => void;
@@ -521,6 +525,11 @@ declare module "react" {
         | "value"
         | "size"
         | "guides"
+        | "multiple"
+        | "independent"
+        | "endsOnly"
+        | "checked"
+        | "unchecked"
         | "pageSize"
         | "total"
         | "locale"
@@ -529,7 +538,8 @@ declare module "react" {
         | "openRows"
         | "rowWidgets"
         | "editWidgets"
-        | "renderRow",
+        | "renderRow"
+        | "elements",
         DataTreeEvents
       >;
       "cuttle-tree-item": Props<

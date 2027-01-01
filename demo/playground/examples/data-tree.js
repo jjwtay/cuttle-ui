@@ -129,6 +129,153 @@ export const dataTree = {
 </script>`,
     },
     {
+      title: "Checkboxes",
+      text: "Checking a folder also counts for its other pages, and for rows that your app has not handed in yet. So there are two lists, as short as possible: checked, and unchecked for what is in those and is not. Space checks a row too.",
+      code: `${TREE(" multiple guides", TALL)}
+<p id="what">Nothing yet</p>
+
+<script type="module">
+  const places = (folder, count) =>
+    Array.from({ length: count }, (_, at) => ({
+      id: folder + "-" + (at + 1),
+      name: "Place " + (at + 1),
+    }));
+
+  const tree = document.querySelector("cuttle-data-tree");
+  tree.data = [
+    // Only 25 of them are here.
+    { id: "north", name: "North", total: 1200, children: places("north", 25) },
+    { id: "south", name: "South", children: places("south", 4) },
+    { id: "old", name: "Cannot be checked", disabled: true },
+  ];
+  tree.openRows = ["north", "south"];
+  tree.checked = ["south"];
+  tree.unchecked = ["south-2"];
+
+  tree.addEventListener("change", ({ detail }) => {
+    const { row, parents, state, changes, checked, unchecked } = detail;
+    const path = [...parents, row].map(({ name }) => name).join(" / ");
+    document.querySelector("#what").textContent =
+      path + " is " + (state ? "checked" : "not checked") + ". Rows that change: " + changes.length +
+      ". Checked: " + (checked.join(", ") || "none") +
+      (unchecked.length ? ", but not " + unchecked.join(", ") : "");
+  });
+</script>`,
+    },
+    {
+      title: "Your own sign instead of a checkbox",
+      text: "An eye for each layer. Your component gets info next to row: whether it is checked, open and more, with the functions choose() and toggle(). This app has a flag on each row in its data, and change says which ones to set. Space still works.",
+      code: `<style>
+  cuttle-data-tree-item::part(checkbox) { display: none }
+  my-layer-row { display: flex; align-items: center; gap: 8px }
+  my-layer-row button { all: unset; cursor: pointer; display: flex; padding: 4px }
+  my-layer-row .hidden { color: var(--cuttle-color-on-surface-muted) }
+</style>
+${TREE(" multiple")}
+<p id="what"></p>
+
+<script type="module">
+  const EYE = "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z";
+  customElements.define(
+    "my-layer-row",
+    class extends HTMLElement {
+      // The tree sets row first, and then info, again after every change.
+      set info({ checked, choose }) {
+        // The row itself tells a screen reader that it is checked, so the button is only for the mouse.
+        this.innerHTML = \`<button tabindex="-1" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="\${EYE}"/>\${checked ? "" : '<path d="M4 20L20 4"/>'}
+          </svg></button><span></span>\`;
+        const [button, text] = this.children;
+        button.onclick = choose;
+        text.textContent = this.row.name + (checked === "mixed" ? " (some)" : "");
+        text.className = checked ? "" : "hidden";
+      }
+    },
+  );
+
+  const tree = document.querySelector("cuttle-data-tree");
+  tree.rowWidgets = { layer: "my-layer-row" };
+  tree.openRows = ["roads"];
+  tree.data = [
+    {
+      id: "roads", name: "Roads", kind: "layer", visible: true,
+      children: [
+        { id: "main", name: "Main roads", kind: "layer", visible: true },
+        { id: "paths", name: "Paths", kind: "layer", visible: false },
+      ],
+    },
+    { id: "water", name: "Water", kind: "layer", visible: true },
+  ];
+  tree.checked = ["main", "water"];
+
+  const show = () => {
+    const flags = (rows) =>
+      rows.flatMap(({ id, visible, children = [] }) => [id + ": " + visible, ...flags(children)]);
+    document.querySelector("#what").textContent = "In the data: " + flags(tree.data).join(", ");
+  };
+  show();
+  tree.addEventListener("change", ({ detail: { changes } }) => {
+    const states = new Map(changes.map(({ row, state }) => [row.id, state]));
+    const update = (row) => ({
+      ...row,
+      visible: states.has(row.id) ? states.get(row.id) !== false : row.visible,
+      ...(row.children && { children: row.children.map(update) }),
+    });
+    tree.data = tree.data.map(update);
+    show();
+  });
+</script>`,
+    },
+    {
+      title: "Your own elements",
+      text: "A trial, which can still change. Your class extends that of our row, and the tree makes yours. The keyboard, the checkboxes and the look of the theme stay, and you change what you want: what shows in the row, and what a screen reader hears.",
+      code: `<style>
+  my-row::part(problems) { margin-inline-start: auto; color: var(--cuttle-color-danger-text) }
+</style>
+${TREE(" multiple")}
+
+<script type="module">
+  import { CuttleDataTreeItem } from "cuttle-ui/data-tree.js";
+
+  customElements.define(
+    "my-row",
+    class extends CuttleDataTreeItem {
+      get problems() {
+        const count = this.row?.problems;
+        return count ? count + " problems" : "";
+      }
+      // What a screen reader hears.
+      get spoken() {
+        return [super.spoken, this.problems].filter(Boolean).join(", ");
+      }
+      // What shows after the checkbox.
+      texts() {
+        const sign = document.createElement("small");
+        sign.part = "problems";
+        sign.textContent = this.problems;
+        return [super.texts(), sign];
+      }
+    },
+  );
+
+  const tree = document.querySelector("cuttle-data-tree");
+  tree.elements = { row: "my-row" };
+  tree.openRows = ["roads"];
+  tree.data = [
+    {
+      id: "roads",
+      name: "Roads",
+      children: [
+        { id: "main", name: "Main roads", problems: 3 },
+        { id: "paths", name: "Paths" },
+      ],
+    },
+    { id: "water", name: "Water", problems: 12 },
+  ];
+</script>`,
+    },
+    {
       title: "Going to a row",
       text: "Your app searches, because it knows its data. showRow() opens what is around a row, turns to its page, and puts it in view.",
       code: `<cuttle-text-field label="Go to a place" value="1234" help="A number from 1 to 3200" inputmode="numeric" style="max-width: 360px"></cuttle-text-field>

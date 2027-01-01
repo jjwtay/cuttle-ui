@@ -87,6 +87,8 @@ export const NOTES: Readonly<Record<string, readonly string[]>> = {
     "Each row needs an `id` of its own in the entire tree, and a `name`, which a screen reader hears.",
     "With `total`, put each row at its place in `children`, also when those before it are missing. `cuttle-load` comes once, and again when the reader comes back to the page.",
     "With a `height` and `overflow: auto` in CSS, the tree scrolls by itself.",
+    "Checking: to keep a flag on each row, go through `detail.changes` of `change`, and hand in new `data`. To keep lists, save `detail.checked` and `detail.unchecked`. For a server, send `row.id` and `state`: everything in the row follows, also what it has not sent yet.",
+    "For your own sign instead of the checkbox: hide it with `cuttle-data-tree-item::part(checkbox) { display: none }`, show `info.checked`, and call `info.choose()`. Space still checks the row, and a screen reader hears it.",
     "Keep `renderRow` the same function. With another one, every row is drawn again.",
     "`input` and `change` of a field in a row or a form do not leave the row. Listen in your component, and send an event with a name of your own that bubbles, such as `my-edit`.",
     "A form stays the same element while its row is open, and goes away when it closes. So save what the reader does at once.",
