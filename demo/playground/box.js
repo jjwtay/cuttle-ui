@@ -4,30 +4,25 @@ import { Compartment } from "@codemirror/state";
 import { oneDark } from "@codemirror/theme-one-dark";
 import { basicSetup, EditorView } from "codemirror";
 
-import { FILES } from "./needs.js";
+import { files, WAITING } from "./files.js";
+import { inTurn } from "./queue.js";
 
 const TYPING_MS = 250;
-const at = (path) => new URL(path, import.meta.url).href;
-const FONTS = [400, 500]
-  .map(
-    (weight) => `@font-face { font-family: Roboto; font-weight: ${weight};
-    src: url("${at(`../../node_modules/@fontsource/roboto/files/roboto-latin-${weight}-normal.woff2`)}"); }`,
-  )
-  .join("\n");
-
-/** What every example can import. */
-const IMPORTS = {
-  "cuttle-ui/": at("../../dist/"),
-  ...Object.fromEntries(Object.entries(FILES).map(([name, path]) => [name, at(`../../${path}`)])),
-};
+const faces = (fonts) =>
+  Object.entries(fonts)
+    .map(
+      ([weight, url]) => `@font-face { font-family: Roboto; font-weight: ${weight};
+    src: url("${url}"); }`,
+    )
+    .join("\n");
 
 /** The page in the frame. The code comes from the reader, so the frame has no access to this page. */
-const page = (code, look) => `<!doctype html>
+const page = (code, look, { imports, frame, fonts }) => `<!doctype html>
 <html lang="en" data-look="${JSON.stringify(look).replaceAll("&", "&amp;").replaceAll('"', "&quot;")}">
 <head>
 <meta charset="utf-8">
 <style>
-  ${FONTS}
+  ${faces(fonts)}
   html { background: var(--cuttle-color-surface); color: var(--cuttle-color-on-surface);
     font-family: var(--cuttle-font-family); }
   body { margin: 0; padding: 24px; }
@@ -36,11 +31,13 @@ const page = (code, look) => `<!doctype html>
 </style>
 <script>
   const fail = (error) => parent.postMessage({ type: "error", message: String(error) }, "*");
-  addEventListener("error", (event) => fail(event.message));
+  // The browser only says with it that it goes on in the next frame.
+  const isNotice = (message) => String(message).startsWith("ResizeObserver loop");
+  addEventListener("error", ({ message }) => isNotice(message) || fail(message));
   addEventListener("unhandledrejection", (event) => fail(event.reason));
 </script>
-<script type="importmap">${JSON.stringify({ imports: IMPORTS })}</script>
-<script type="module" src="${at("./frame.js")}"></script>
+<script type="importmap">${JSON.stringify({ imports })}</script>
+<script type="module" src="${frame}"></script>
 </head>
 <body>
 ${code}
@@ -64,7 +61,10 @@ export const makeBox = (example, look) => {
   let current = look;
   let frame;
   let next;
+  /** What to send to the frame that comes next, when it asks for its files. */
+  let waiting;
   let typing;
+  let isReady;
   const dark = new Compartment();
   const shade = () => (current.dark ? oneDark : []);
 
@@ -96,8 +96,15 @@ export const makeBox = (example, look) => {
     next = make("iframe", "loading");
     next.title = `Result: ${example.title}`;
     next.setAttribute("sandbox", "allow-scripts allow-forms");
-    next.srcdoc = page(editor.state.doc.toString(), current);
-    result.append(next);
+    const started = next;
+    result.append(started);
+    void files.then((found) => {
+      // The reader can have typed on, or have chosen another theme.
+      if (started !== next) return;
+      const text = page(editor.state.doc.toString(), current, found);
+      waiting = found.given && { page: text, given: found.given };
+      started.srcdoc = waiting ? WAITING : text;
+    });
   };
 
   const editor = new EditorView({
@@ -123,6 +130,7 @@ export const makeBox = (example, look) => {
         shown.style.minHeight = heightOf(example, data.height);
       return;
     }
+    if (data?.type === "waiting" && view === next) source.postMessage(waiting, "*");
     if (data?.type === "height") view.style.minHeight = heightOf(example, data.height);
     if (data?.type === "error") {
       error.textContent = String(data.message);
@@ -133,6 +141,7 @@ export const makeBox = (example, look) => {
       frame = next;
       next = undefined;
       frame.classList.remove("loading");
+      isReady?.();
       frame.contentWindow.postMessage(current, "*");
     }
   });
@@ -151,7 +160,11 @@ export const makeBox = (example, look) => {
     make("div", "results", result, error, original),
     make("div", "code", editor.dom, reset),
   );
-  run();
+  inTurn(box, () => {
+    // It runs already when the reader has typed in it.
+    if (!next && !frame) run();
+    return new Promise((resolve) => (isReady = resolve));
+  });
 
   return {
     element: box,

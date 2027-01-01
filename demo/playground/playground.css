@@ -160,6 +160,8 @@ cuttle-nav-item::part(action) {
 .result iframe.loading {
   position: absolute;
   inset: 0;
+  /* It measures its height before it shows, and a frame does not stretch by itself. */
+  width: 100%;
   visibility: hidden;
 }
 /* What an app has to install for a widget. */

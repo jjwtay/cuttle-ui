@@ -47,8 +47,7 @@ const load = () => {
 /** `style` and `custom` are what the reader made: changes to the theme, and a color theme. */
 const apply = async ({ theme, style: changes, color, custom }) => {
   const entry = THEMES.find(({ name }) => name === theme) ?? THEMES[0];
-  const module = await import(entry.module);
-  const ours = module[entry.export];
+  const ours = (await entry.load())[entry.export];
   const style = changes ? addTo(ours, changes) : ours;
   setStyleTheme(custom ? { ...style, colors: { ...style.colors, [color]: custom } } : style);
   document.documentElement.dataset.cuttleColor = color;

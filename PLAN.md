@@ -67,7 +67,8 @@ It includes a **playground page** with the real, working components, not picture
 - **A menu on the left lists the components by category,** and the page shows one component at a time. The categories are Actions, Forms, Navigation, Popups, Feedback and Content. The chosen component is kept in the address too, and changing it keeps the themes and the edited code. On a narrow screen the menu is in a drawer, which opens from a button. On a phone the title bar scrolls away, one low bar with both menus stays, and an example goes from edge to edge.
 - **A second menu on the right lists the sections of the chosen component,** such as Sizes and Icons. It stays in place while the page scrolls, marks the section in view, and each section has its own address. Where there is no room for it beside the examples, it moves to a dropdown under the title bar, which also stays in place.
 - **The page itself is made of our components,** such as the title bar with its dropdowns and checkbox, both menus, the drawer, the tables, and the Reset buttons. It follows the chosen theme and color theme too. A plain HTML control is only a stand-in until we have the component.
-- It uses an import map, with no build step. Every new component, theme and color theme is added to it, and it becomes part of the documentation site in phase 1.
+- **On the site it is bundled into two files,** one for the page and one for what the examples load. A browser downloads everything again for each sandboxed frame, so the page downloads it once and gives it to them. `scripts/playground-files.ts` makes both.
+- In the repository it uses an import map, with no build step. Every new component, theme and color theme is added to it, and it becomes part of the documentation site in phase 1.
 
 Phase 0 must also prove:
 

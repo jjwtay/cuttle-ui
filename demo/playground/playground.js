@@ -38,9 +38,7 @@ const measureBar = () =>
   root.style.setProperty("--bar", bar.sticky ? `${bar.offsetHeight}px` : "0px");
 
 const themes = new Map(
-  await Promise.all(
-    THEMES.map(async (theme) => [theme.name, (await import(theme.module))[theme.export]]),
-  ),
+  await Promise.all(THEMES.map(async (theme) => [theme.name, (await theme.load())[theme.export]])),
 );
 const pages = new Map();
 const state = { ...readAddress() };

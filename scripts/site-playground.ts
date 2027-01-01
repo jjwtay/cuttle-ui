@@ -7,6 +7,8 @@ import { cp, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import process from "node:process";
 
+import { bundlePlayground } from "./playground-files.ts";
+
 const ROOT = join(import.meta.dirname, "..");
 const SITE = join(ROOT, "docs/.vitepress/dist");
 const ORIGINALS = "demo/originals";
@@ -75,6 +77,8 @@ if (process.argv[1] === import.meta.filename) {
       ...styles,
     ].map(copy),
   );
+  const playground = "demo/playground";
+  await bundlePlayground(await read(`${playground}/index.html`), join(SITE, playground));
   await writeFile(join(SITE, "llms.txt"), llmsText(await read("ai/index.md")));
   const licenses = await licensesOf([...modules, ...styles, ...bundled].map(packageOf));
   const own = await read("THIRD-PARTY-NOTICES.md");
