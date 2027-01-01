@@ -27,8 +27,9 @@ import { placeAfter } from "./keys.js";
 import type { Place } from "./keys.js";
 import type { GridExportDetail } from "./export.js";
 import type { GridLabels } from "./labels.js";
-import { pageAt, pageSizeOf } from "./pages.js";
-import type { GridPage } from "./pages.js";
+import { pageAt } from "../page-at.js";
+import type { Page } from "../page-at.js";
+import { pageSizeOf } from "./pages.js";
 import type { GridPaging } from "./pages-bar.js";
 import type { GridTools } from "./tools.js";
 import { ColumnDrag } from "./column-drag.js";
@@ -328,7 +329,7 @@ export class CuttleDataGrid extends CuttleElement {
   #all: SparseRows = [];
   /** Those of them that are on this page. */
   #rows: SparseRows = [];
-  #page: GridPage = { page: 1, pages: 1, start: 0, end: 0 };
+  #page: Page = { page: 1, pages: 1, start: 0, end: 0 };
   #pageSize: number | undefined;
   /** The parts of the toolbar that have been asked for. */
   #loaded: string | undefined;

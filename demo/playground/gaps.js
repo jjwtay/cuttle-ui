@@ -23,6 +23,11 @@ export const GAPS = {
       what: "A button or a link in a row cannot be found",
       instead: "Put it in a menu or a toolbar beside the tree, for the row that is chosen",
     },
+    {
+      who: "Screen readers on a phone",
+      what: "Nobody has tried yet whether a reader without a keyboard gets to the buttons that turn a page",
+      instead: "Offer a search beside the tree, and go to what it finds",
+    },
   ],
   sparkline: [
     {

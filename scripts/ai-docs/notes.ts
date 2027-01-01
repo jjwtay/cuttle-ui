@@ -83,8 +83,10 @@ export const NOTES: Readonly<Record<string, readonly string[]>> = {
     "Without a height it is 400px high. It scrolls sideways by itself on a phone.",
   ],
   "data-tree": [
-    "It never changes `data`. For a change, hand in another list with other objects for what is new in it: it does not see a change in the same object.",
-    "The `id` of a row has to be another one in the entire tree, and a `name` has to be there, because a screen reader hears it.",
+    "It never changes `data`, and does not see a change in it. Hand in another list, with other objects for what is new.",
+    "Each row needs an `id` of its own in the entire tree, and a `name`, which a screen reader hears.",
+    "With `total`, put each row at its place in `children`, also when those before it are missing. `cuttle-load` comes once, and again when the reader comes back to the page.",
+    "With a `height` and `overflow: auto` in CSS, the tree scrolls by itself.",
     "Keep `renderRow` the same function. With another one, every row is drawn again.",
     "`input` and `change` of a field in a row or a form do not leave the row. Listen in your component, and send an event with a name of your own that bubbles, such as `my-edit`.",
     "A form stays the same element while its row is open, and goes away when it closes. So save what the reader does at once.",

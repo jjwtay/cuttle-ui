@@ -27,13 +27,16 @@ export const problems = async (page: Page): Promise<readonly string[]> => {
     const rules = { "aria-required-children": { enabled: false } };
     const { violations } = await axe.run({ runOnly: tags, rules });
     // axe wants the text of the rows in a row in its name too. A screen reader gets those by
-    // themselves, and the test of the tree below checks the names.
+    // themselves, and the test of the tree below checks the names. The pager of a data tree says
+    // "page 1 of 3" for what shows as "1 / 3". Its button has both, and axe still looks at that.
     return violations.flatMap(({ id, nodes }) =>
       nodes
         .filter(
           ({ target }) =>
             id !== "label-content-name-mismatch" ||
-            !/(?:^|[ >])cuttle-(?:data-)?tree-item[^ >]*$/.test(String(target.at(-1))),
+            !/(?:^|[ >])cuttle-(?:tree-item|data-tree-(?:item|pager))[^ >]*$/.test(
+              String(target.at(-1)),
+            ),
         )
         .map(({ target, failureSummary }) => `${id}: ${target.join(" ")} ${failureSummary}`),
     );

@@ -1,16 +1,18 @@
 /** One row of a data tree. The tree makes it, and sets everything. */
+import "../../skeleton.js";
 import { html, nothing } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
 import { treeItemBase, treeItemForcedColors } from "../tree/styles.js";
 import { CuttleTreeItem } from "../tree/tree-item.js";
-import { dataTreeItemBase } from "./styles.js";
+import { dataTreeItemBase, dataTreeItemForcedColors } from "./styles.js";
 
 /**
  * One row of a `<cuttle-data-tree>`. The tree makes it, and a page only styles it.
  *
  * Slots, which the tree fills: what draws the row, `form` for what opens under it, and `items` for
  * the rows in it.
- * Parts: `base`, `row`, `arrow`, `text`, `items`, `form`, `guide` and `effects`.
+ * Parts: `base`, `row`, `arrow`, `text`, `items`, `form`, `guide`, `effects`, and `skeleton` in a
+ * row that is still to come.
  */
 export class CuttleDataTreeItem extends CuttleTreeItem {
   static override properties: Readonly<Record<string, PropertyOptions>> = {
@@ -19,6 +21,10 @@ export class CuttleDataTreeItem extends CuttleTreeItem {
     hasForm: { state: true },
     place: { state: true },
     beside: { state: true },
+    isComing: { state: true },
+    isBusy: { state: true },
+    isPaged: { state: true },
+    isFound: { state: true },
   };
 
   /** Set by the tree: what a screen reader hears. */
@@ -31,11 +37,19 @@ export class CuttleDataTreeItem extends CuttleTreeItem {
   declare place: number;
   /** Set by the tree: how many those are, with itself. */
   declare beside: number;
+  /** Set by the tree: whether it only stands for a row that is still to come. */
+  declare isComing: boolean;
+  /** Set by the tree: whether some of the rows in it are still to come. */
+  declare isBusy: boolean;
+  /** Set by the tree: whether a pager is under the rows in it. */
+  declare isPaged: boolean;
+  /** Set by the tree: whether the app went to it a moment ago. */
+  declare isFound: boolean;
 
   protected override readonly component = "data-tree-item";
   protected override readonly componentStyles = {
     base: treeItemBase + dataTreeItemBase,
-    forcedColors: treeItemForcedColors,
+    forcedColors: treeItemForcedColors + dataTreeItemForcedColors,
   };
 
   constructor() {
@@ -45,6 +59,10 @@ export class CuttleDataTreeItem extends CuttleTreeItem {
     this.hasForm = false;
     this.place = 1;
     this.beside = 1;
+    this.isComing = false;
+    this.isBusy = false;
+    this.isPaged = false;
+    this.isFound = false;
     // Those of a field would look like those of the tree, which are about the chosen row.
     for (const type of ["input", "change"])
       this.addEventListener(type, (event) => event.stopPropagation());
@@ -70,7 +88,9 @@ export class CuttleDataTreeItem extends CuttleTreeItem {
   }
   /** What draws it has all of the room. */
   protected override texts(): unknown {
-    return html`<span part="text"><slot></slot></span>`;
+    return this.isComing
+      ? html`<span part="text"><cuttle-skeleton part="skeleton"></cuttle-skeleton></span>`
+      : html`<span part="text"><slot></slot></span>`;
   }
   protected override beforeItems(): unknown {
     return this.hasForm ? html`<div part="form"><slot name="form"></slot></div>` : nothing;
@@ -80,6 +100,14 @@ export class CuttleDataTreeItem extends CuttleTreeItem {
     // The rows of the browser are only those that show now.
     internals.ariaPosInSet = String(this.place);
     internals.ariaSetSize = String(this.beside);
-    return super.render();
+    const row = super.render();
+    internals.ariaBusy = this.isBusy ? "true" : null;
+    return row;
+  }
+  protected override updated(changed: ReadonlyMap<PropertyKey, unknown>): void {
+    const base = this.shadowRoot?.querySelector('[part="base"]');
+    base?.toggleAttribute("data-paged", this.isPaged);
+    base?.toggleAttribute("data-found", this.isFound);
+    super.updated(changed);
   }
 }

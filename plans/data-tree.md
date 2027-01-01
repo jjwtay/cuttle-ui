@@ -1,6 +1,6 @@
 # Plan: data tree
 
-Status: **decided**, and step 1 is built. The maintainer has approved the draft. It is in `demo/drafts/` until the component can do the same: run `npm run playground`, and open `/demo/drafts/`.
+Status: **decided**, and steps 1 and 2 are built. The maintainer has approved the draft. It is in `demo/drafts/` until the component can do the same: run `npm run playground`, and open `/demo/drafts/`.
 
 A tree for a lot of data, such as the layers of a map with thousands of places in a folder. The app hands in the data, and says how a row looks. The reader goes through it in pages, and changes the order by dragging or with a menu. It is `<cuttle-data-tree>`, a component of its own. A short tree that is written in HTML still goes in `<cuttle-tree>`, which stays as it is. See [its plan](tree-view.md).
 
@@ -116,19 +116,25 @@ The pager is a row itself, because a screen reader cannot find a button in a tre
 
 ## What is built
 
-- `<cuttle-data-tree>` has `data`, `openRows`, `rowWidgets`, `editWidgets`, `renderRow`, `value`, `label`, `size` and `guides`. It sends `cuttle-click`, `cuttle-open`, `cuttle-close`, `input` and `change`.
+- `<cuttle-data-tree>` has `data`, `openRows`, `rowWidgets`, `editWidgets`, `renderRow`, `value`, `label`, `size`, `guides`, `pageSize`, `total`, `locale` and `labels`. It sends `cuttle-click`, `cuttle-open`, `cuttle-close`, `cuttle-page`, `cuttle-load`, `input` and `change`.
 - **Pressing a row chooses it,** as in the regular tree without `multiple`, unless the app stops `cuttle-click`. `value` is its id.
 - Each row is a `<cuttle-data-tree-item>`, which the tree makes. It is the row of the regular tree, so a theme has the same CSS for both, and both trees have the same code for the keys.
 - A row is the same element for as long as its id shows, also in another parent. So the focus and what is typed in a form stay when the data changes.
 - When a row with the focus goes away, the focus goes to the next one beside it, or to its parent.
-- Every open row is in the page until there are pages. So a parent with thousands of rows has to wait for step 2.
+- **The top has pages too,** and `total` of the tree is for the rows there.
+- **The pager is a `<cuttle-data-tree-pager>`.** Pagers of rows in each other lie above each other at the bottom, and a row that gets the focus stays above them. A theme gives it the CSS of its rows, with `treePagerCss()`.
+- **The page of each parent is kept in the tree,** also while the parent is closed. An app cannot set it, and goes to a row with `showRow(id)` instead. With another `pageSize`, the first row of each page still shows.
+- **`cuttle-load` comes once** for what is missing on a page, with the first and the last place. It comes again when the reader leaves the page or closes the parent, and comes back. So that is how a reader tries again after an error. The tree does not show an error by itself.
+- **`showRow()` sends no events,** because the app does it. The row is marked for a moment, and `:state(found)` is for a page that wants another look.
+- A row that is still to come is hidden from a screen reader and from the keyboard. The reader hears that the page is loading, and that it has loaded.
+- Page Up and Page Down go to the first row of the new page. On the pager, the focus stays there.
 
 ## Steps
 
 Each step ends with something that works, with tests.
 
 1. Rows from data: components, a function, a form under a row, opening and closing, the keyboard and the screen reader, in all themes. The form is here so that somebody can try it with a screen reader before the rest depends on it. **Built**
-2. Pages: the pager, rows that are still to come, and going to a row
+2. Pages: the pager, rows that are still to come, and going to a row. **Built**
 3. Checkboxes, also for rows that are not there
 4. Moving: the events, the menu and the keyboard
 5. Dragging, with a mouse and with a finger

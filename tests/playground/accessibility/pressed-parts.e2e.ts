@@ -41,6 +41,8 @@ it.concurrent.each(Object.keys(THEMES))(
       "cuttle-tree-item [part=retry]",
       "cuttle-data-tree-item [part=row] >> nth=2",
       "cuttle-data-tree-item [part=arrow] >> nth=0",
+      "cuttle-data-tree-pager [part=next] >> nth=0",
+      "cuttle-data-tree-pager [part=number] >> nth=0",
       "cuttle-alert [part=close]",
       // The first one is so narrow that the button of its filter is in the middle.
       "cuttle-data-grid [data-sortable] >> nth=1",

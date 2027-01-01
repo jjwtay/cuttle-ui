@@ -27,6 +27,7 @@ const STATES = [
   "expanded",
   "filled",
   "focused",
+  "found",
   "indeterminate",
   "invalid",
   "playing",

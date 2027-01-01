@@ -6,12 +6,13 @@ import { html, nothing } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
 import { register } from "../register.js";
 import { GridPart } from "./grid-part.js";
-import { DEFAULT_LABELS, fillIn } from "./labels.js";
+import { fillIn } from "../fill-in.js";
+import { DEFAULT_LABELS } from "./labels.js";
 import type { GridLabels } from "./labels.js";
-import type { GridPage } from "./pages.js";
+import type { Page } from "../page-at.js";
 
 /** What the bar shows and does. */
-export interface GridPaging extends GridPage {
+export interface GridPaging extends Page {
   readonly sizes: readonly number[];
   readonly size: number;
   /** How many rows there are on all pages. */

@@ -61,6 +61,7 @@ import {
   table,
   tree,
   treeItem,
+  treePager,
 } from "./fluent/navigation.js";
 import {
   accordion,
@@ -151,6 +152,7 @@ export const fluent: StyleTheme = {
     "tree-item": treeItem,
     "data-tree": tree,
     "data-tree-item": treeItem,
+    "data-tree-pager": treePager,
     slider,
     "file-field": fileField,
     calendar,

@@ -1,6 +1,14 @@
 /** The keys that every tree has: to other rows, in and out of them, and to what is typed. */
 import { Typeahead } from "../popup/list-keys.js";
-import type { CuttleTreeItem } from "./tree-item.js";
+
+/** What the keys need to know about a row. */
+export interface KeyRow extends HTMLElement {
+  readonly open: boolean;
+  /** Whether it can be opened. */
+  readonly isParent: boolean;
+  /** What typing goes to. */
+  readonly label: string;
+}
 
 /** What a tree does for a key. */
 export interface TreeActions<Row> {
@@ -19,7 +27,7 @@ export interface TreeActions<Row> {
 }
 
 /** Knows what is typed in one tree. */
-export class TreeKeys<Row extends CuttleTreeItem> {
+export class TreeKeys<Row extends KeyRow> {
   readonly #actions: TreeActions<Row>;
   readonly #typeahead = new Typeahead();
 

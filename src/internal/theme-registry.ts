@@ -61,6 +61,7 @@ export const COMPONENT_NAMES = [
   "tree-item",
   "data-tree",
   "data-tree-item",
+  "data-tree-pager",
   "slider",
   "file-field",
   "calendar",

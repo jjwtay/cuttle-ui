@@ -176,7 +176,7 @@ describe.concurrent.each(Object.keys(THEMES))("high contrast mode in %s", (theme
     );
     const missing = await page.evaluate(async () => {
       const names =
-        "button checkbox switch text-field textarea select combobox tab toggle slider file-field date-picker date-range-picker time-picker date-time-picker color-picker color-panel calendar pagination breadcrumb-item nav-item tab-bar-item accordion-item tree-item data-tree-item data-grid chip[selectable] list-item[href] swipe-action[slot=end] carousel sheet refresh chart donut".split(
+        "button checkbox switch text-field textarea select combobox tab toggle slider file-field date-picker date-range-picker time-picker date-time-picker color-picker color-panel calendar pagination breadcrumb-item nav-item tab-bar-item accordion-item tree-item data-tree-item data-tree-pager data-grid chip[selectable] list-item[href] swipe-action[slot=end] carousel sheet refresh chart donut".split(
           " ",
         );
       const without: string[] = [];

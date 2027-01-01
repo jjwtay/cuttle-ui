@@ -161,6 +161,7 @@ const STATES = {
   expanded: "Its submenu is open",
   filled: "Something is filled in",
   focused: "It has the focus, also with the mouse",
+  found: "For a moment, after your app went to it",
   indeterminate: "It is neither on nor off",
   invalid: "It shows an error",
   loading: "The page is still getting choices",
@@ -1156,11 +1157,14 @@ export const REFERENCE = {
       value: ["text", "The id of the chosen row"],
       size: ["small or medium", "The height of the rows. Default: medium"],
       guides: [YES, "Lines show the levels"],
+      "page-size": ["number", "How many rows of each parent show at once. 0 is all. Default: 25"],
+      total: ["number", "How many rows are at the top, when some are missing in data"],
+      locale: ["en-GB, de…", "The language of the numbers. Default: that of the page"],
     },
     properties: {
       data: [
         "list of objects",
-        "The rows: id, name, and maybe kind and children. What else is in them is for you. Set another list to change them",
+        "The rows: id, name, and maybe kind, children and total. What else is in them is for you. Set another list to change them",
       ],
       openRows: ["list of texts", "The ids of the open rows. The reader changes it too"],
       rowWidgets: [
@@ -1175,12 +1179,20 @@ export const REFERENCE = {
         "function",
         "Gets the data of a row, and gives an element or a text. Without an answer, rowWidgets or the name is used",
       ],
+      labels: [
+        "object",
+        'The texts, for another language, such as { range: "{from} til {to} av {all}", nextPage: "Neste side" }',
+      ],
     },
     events: {
       "cuttle-click":
         "When the reader presses a row, also with Enter. detail has the row and the event. preventDefault() keeps it from being chosen",
       "cuttle-open": "When the reader opens a row. detail.row is its data",
       "cuttle-close": "When the reader closes a row. detail.row is its data",
+      "cuttle-page":
+        "When the reader goes to another page. detail has the row with the pages in it, the page and the pageSize",
+      "cuttle-load":
+        "When rows on the page are missing. detail has the row that they are in, or none at the top, and the places first and last, from 0",
       input: "As change",
       change: "When another row is chosen. value is its id. Those of your fields stay in the row",
     },
@@ -1194,13 +1206,26 @@ export const REFERENCE = {
       items: "Where the rows in it go, by themselves",
       ...icons("arrow"),
     },
-    states: states("open, selected"),
+    states: states("found, open, selected"),
     parts: {
       ...parts("base, arrow, text, effects"),
       row: "The row itself, without what is in it",
       items: "Around the form and the rows in it",
       form: "Around the form",
       guide: "The line that shows which rows are in it",
+      skeleton: "The gray shape in a row that is still to come",
+    },
+  },
+  "cuttle-data-tree-pager": {
+    slots: icons("previous-icon, next-icon"),
+    parts: {
+      ...parts("base, previous-icon, next-icon"),
+      row: "The row itself, as high as the others",
+      previous: "The button to the page before",
+      number: "The button with the page and how many there are",
+      field: "The field for another number, in the place of that button",
+      next: "The button to the page after",
+      range: "Which rows are on the page, out of how many",
     },
   },
   "cuttle-breadcrumb": {

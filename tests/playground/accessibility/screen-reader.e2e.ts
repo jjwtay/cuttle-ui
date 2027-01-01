@@ -63,7 +63,7 @@ describe("what a screen reader gets", () => {
       `<cuttle-tree label="A"><cuttle-tree-item open>B<cuttle-tree-item>C</cuttle-tree-item></cuttle-tree-item></cuttle-tree>`,
       ["treeitem C"],
     ],
-    ["tree", DATA_TREE, ["treeitem Places", "treeitem Zone", "treeitem Closed"]],
+    ["tree", DATA_TREE, ["treeitem Places", "treeitem Zone", "treeitem Closed", "treeitem Many"]],
     [
       "row",
       GRID,
@@ -87,7 +87,7 @@ describe("what a screen reader gets", () => {
   });
 });
 
-it("gives a screen reader the rows in a data tree, and the fields of a form there", async () => {
+it("gives a screen reader the rows and the pager in a data tree, and the fields of a form", async () => {
   const page = await show(DATA_TREE, { theme: "material-2" });
   const items = await itemsOf(page, "group");
   // What is around the fields has no name.
@@ -95,7 +95,11 @@ it("gives a screen reader the rows in a data tree, and the fields of a form ther
     "slider Width",
     "textbox Title",
     "treeitem Harbor",
+    // Without the rows that are still to come.
+    "treeitem Many, page 1 of 3",
+    "treeitem One",
     "treeitem Pier",
+    "treeitem Two",
   ]);
   await page.close();
 });

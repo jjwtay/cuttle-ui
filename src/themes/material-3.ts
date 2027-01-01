@@ -61,6 +61,7 @@ import {
   table,
   tree,
   treeItem,
+  treePager,
 } from "./material-3/navigation.js";
 import {
   accordion,
@@ -152,6 +153,7 @@ export const material3: StyleTheme = {
     "tree-item": treeItem,
     "data-tree": tree,
     "data-tree-item": treeItem,
+    "data-tree-pager": treePager,
     slider,
     "file-field": fileField,
     calendar,

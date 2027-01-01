@@ -114,6 +114,7 @@ In a page without a build step, also add it to the import map. `d3-path` comes w
   - `<cuttle-swipe>`: A button with `removes` has taken the row away. `detail.value` says which. Set `hidden` to false to put it back.
 - **`cuttle-load`**
   - `<cuttle-tree>`: A `lazy` row needs the rows in it. `detail.item` is the row.
+  - `<cuttle-data-tree>`: Rows on the page are missing. `detail` has the `row` that they are in, and the place of the `first` and the `last`, from 0. At the top there is no `row`.
   - `<cuttle-data-grid>`: With `server`, rows are needed. `detail` has the `first` and the `last`, the `sort`, the `filters`, a `signal` for `fetch`, and `show(rows, total)` to give them.
 - **`cuttle-select`**
   - `<cuttle-menu>`: An item is chosen. `detail` has its `value`, and `checked` when it can be checked. Can be stopped, and the menu stays open.
@@ -139,6 +140,7 @@ In a page without a build step, also add it to the import map. `d3-path` comes w
   - `<cuttle-data-grid>`: The reader filters. `detail.filters` has the filter of each key, such as `{ age: { $gte: 30 } }`. Can be stopped.
 - **`cuttle-page`**
   - `<cuttle-data-grid>`: The reader goes to another page. `detail` has the `page` and the `pageSize`.
+  - `<cuttle-data-tree>`: The same for the rows in one parent. `detail` also has the `row` that they are in.
 - **`cuttle-reorder`**
   - `<cuttle-data-grid>`: The reader has put the columns in another order. `detail.columnOrder` has all keys. Set `columnOrder` to undo it, or to have another order.
 - **`cuttle-resize`**

@@ -1,0 +1,151 @@
+/** The elements of a data tree: one for each row that shows, and for each pager. */
+import { CuttleDataTreeItem } from "./data-tree-item.js";
+import { CuttleDataTreePager } from "./data-tree-pager.js";
+import { hasPages } from "./data.js";
+import type { Level, RowPlace } from "./data.js";
+
+/** What the reader can go to. */
+export type Stop = CuttleDataTreeItem | CuttleDataTreePager;
+
+export const isItem = (node: unknown): node is CuttleDataTreeItem =>
+  node instanceof CuttleDataTreeItem;
+export const isPager = (node: unknown): node is CuttleDataTreePager =>
+  node instanceof CuttleDataTreePager;
+export const isStop = (node: unknown): node is Stop => isItem(node) || isPager(node);
+
+const STOPS = "cuttle-data-tree-item, cuttle-data-tree-pager";
+
+/** Puts elements in this order, and only moves those that are not in their place. */
+const arrange = (parent: Element, stops: readonly Stop[]): void => {
+  const present = [...parent.children].filter(isStop);
+  let next = 0;
+  for (const stop of stops) {
+    while (present[next] && present[next]?.parentElement !== parent) next += 1;
+    if (present[next] === stop) next += 1;
+    else parent.insertBefore(stop, present[next] ?? null);
+  }
+};
+
+/** What the tree puts in the elements. */
+export interface RowsOptions {
+  /** The tree. */
+  readonly host: HTMLElement;
+  readonly fillItem: (item: CuttleDataTreeItem, place: RowPlace) => void;
+  /** For a row that is still to come. */
+  readonly fillComing: (item: CuttleDataTreeItem) => void;
+  readonly fillPager: (pager: CuttleDataTreePager, level: Level) => void;
+}
+
+/** Makes the elements, keeps each for as long as it shows, and puts them in their place. */
+export class TreeRows {
+  readonly #options: RowsOptions;
+  readonly #items = new Map<string, CuttleDataTreeItem>();
+  /** By the id of the row that they are in. The top has no id. */
+  readonly #pagers = new Map<string | undefined, CuttleDataTreePager>();
+  readonly #coming = new Map<string | undefined, CuttleDataTreeItem[]>();
+
+  constructor(options: RowsOptions) {
+    this.#options = options;
+  }
+
+  /** The row with this id, when it shows. */
+  item(id: string): CuttleDataTreeItem | undefined {
+    return this.#items.get(id);
+  }
+  pager(parent: string | undefined): CuttleDataTreePager | undefined {
+    return this.#pagers.get(parent);
+  }
+  /** Not one of another tree, in a form, and not one that is still to come. */
+  isOwn(stop: Stop): boolean {
+    return stop === (isPager(stop) ? this.pager(stop.paging.parent) : this.item(stop.value));
+  }
+  /** What the reader can go to, from top to bottom. */
+  get shown(): readonly Stop[] {
+    const all = [...this.#options.host.querySelectorAll(STOPS)];
+    return all.filter((one) => isStop(one) && this.isOwn(one)) as Stop[];
+  }
+  /** The first of those directly in a row, or in the tree. */
+  firstIn(parent: Element): Stop | undefined {
+    return [...parent.children].filter(isStop).find((one) => this.isOwn(one));
+  }
+  /** What has an element, or the one around it, and so on. */
+  around(element: Element | null): Stop | undefined {
+    for (let at = element?.closest(STOPS); at; at = at.parentElement?.closest(STOPS))
+      if (isStop(at) && this.isOwn(at)) return at;
+    return undefined;
+  }
+  /** Waits until all of them show their last changes. */
+  async drawn(): Promise<void> {
+    const all = [...this.#items.values(), ...this.#pagers.values(), ...this.#coming.values()];
+    await Promise.all(all.flat().map(({ updateComplete }) => updateComplete));
+  }
+
+  /** An outer level comes before those in it. */
+  draw(levels: ReadonlyMap<string | undefined, Level>): void {
+    const places = [...levels.values()].flatMap((level) => level.places);
+    const shown = new Set(places.map((one) => (typeof one === "number" ? undefined : one.row.id)));
+    // First, so that the others do not have to move.
+    for (const [id, item] of this.#items) {
+      if (shown.has(id)) continue;
+      item.remove();
+      this.#items.delete(id);
+    }
+    for (const [parent, pager] of this.#pagers) {
+      if (hasPages(levels.get(parent))) continue;
+      pager.remove();
+      this.#pagers.delete(parent);
+    }
+    for (const [parent, coming] of this.#coming) {
+      const count = levels.get(parent)?.places.filter((one) => typeof one === "number").length ?? 0;
+      for (const item of coming.splice(count)) item.remove();
+      if (count === 0) this.#coming.delete(parent);
+    }
+    for (const [parent, level] of levels) {
+      const element = parent === undefined ? this.#options.host : this.item(parent);
+      if (element) arrange(element, this.#stopsOf(parent, level));
+    }
+  }
+  #stopsOf(parent: string | undefined, level: Level): readonly Stop[] {
+    const coming = this.#coming.get(parent) ?? [];
+    let used = 0;
+    const stops: Stop[] = level.places.map((place) => {
+      if (typeof place !== "number") return this.#itemFor(place);
+      const item = (coming[used] ??= this.#newComing());
+      used += 1;
+      this.#options.fillComing(item);
+      return item;
+    });
+    if (used > 0) this.#coming.set(parent, coming);
+    return hasPages(level) ? [...stops, this.#pagerFor(parent, level)] : stops;
+  }
+  #itemFor(place: RowPlace): CuttleDataTreeItem {
+    const { id } = place.row;
+    let item = this.item(id);
+    if (!item) {
+      item = document.createElement("cuttle-data-tree-item");
+      item.tabIndex = -1;
+      item.value = id;
+      this.#items.set(id, item);
+    }
+    this.#options.fillItem(item, place);
+    return item;
+  }
+  /** A reader hears that the rows are coming, and not each of them. */
+  #newComing(): CuttleDataTreeItem {
+    const item = document.createElement("cuttle-data-tree-item");
+    item.isComing = true;
+    item.setAttribute("aria-hidden", "true");
+    return item;
+  }
+  #pagerFor(parent: string | undefined, level: Level): CuttleDataTreePager {
+    let pager = this.pager(parent);
+    if (!pager) {
+      pager = document.createElement("cuttle-data-tree-pager");
+      pager.tabIndex = -1;
+      if (parent !== undefined) pager.slot = "items";
+      this.#pagers.set(parent, pager);
+    }
+    this.#options.fillPager(pager, level);
+    return pager;
+  }
+}

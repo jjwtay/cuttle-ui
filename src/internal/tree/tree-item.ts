@@ -3,6 +3,7 @@ import { CuttleElement } from "../element.js";
 import { icon, iconSlot } from "../icon.js";
 import { html, nothing } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
+import { scrollToRow } from "../scrolling.js";
 import type { ComponentName } from "../theme-registry.js";
 import { treeItemBase, treeItemForcedColors } from "./styles.js";
 
@@ -141,6 +142,12 @@ export class CuttleTreeItem extends CuttleElement {
       .join(" ")
       .replaceAll(/\s+/g, " ")
       .trim();
+  }
+
+  /** The browser would go by all of its rows, and leave it out of view when those are many. */
+  override focus(options?: FocusOptions): void {
+    super.focus({ ...options, preventScroll: true });
+    if (!options?.preventScroll) void this.updateComplete.then(() => scrollToRow(this, "nearest"));
   }
 
   override connectedCallback(): void {

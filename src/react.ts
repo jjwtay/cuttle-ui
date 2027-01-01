@@ -34,7 +34,13 @@ import type {
   GridSortDetail,
   GridStateDetail,
 } from "./data-grid.js";
-import type { CuttleDataTree, DataTreeClickDetail, DataTreeToggleDetail } from "./data-tree.js";
+import type {
+  CuttleDataTree,
+  DataTreeClickDetail,
+  DataTreeLoadDetail,
+  DataTreePageDetail,
+  DataTreeToggleDetail,
+} from "./data-tree.js";
 import type { CuttleDatePicker } from "./date-picker.js";
 import type { CuttleDateRangePicker, CuttleDateShortcut } from "./date-range-picker.js";
 import type { CuttleDateTimePicker } from "./date-time-picker.js";
@@ -134,6 +140,8 @@ interface TreeEvents extends Closing<TreeToggleDetail> {
 interface DataTreeEvents extends Closing<DataTreeToggleDetail> {
   "oncuttle-open": (event: CustomEvent<DataTreeToggleDetail>) => void;
   "oncuttle-click": (event: CustomEvent<DataTreeClickDetail>) => void;
+  "oncuttle-load": (event: CustomEvent<DataTreeLoadDetail>) => void;
+  "oncuttle-page": (event: CustomEvent<DataTreePageDetail>) => void;
 }
 interface ChartEvents {
   "oncuttle-click": (event: CustomEvent<ChartClickDetail>) => void;
@@ -513,6 +521,10 @@ declare module "react" {
         | "value"
         | "size"
         | "guides"
+        | "pageSize"
+        | "total"
+        | "locale"
+        | "labels"
         | "data"
         | "openRows"
         | "rowWidgets"
