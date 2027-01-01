@@ -33,6 +33,15 @@ const choose = async (page: Page, label: string, option: string): Promise<void> 
 const valueOf = (page: Page, selector: string): Promise<string> =>
   page.locator(selector).evaluate((element) => (element as HTMLInputElement).value);
 
+/** Goes to a small page, and says which themes it shows. */
+const themesAt = async (page: Page, query = ""): Promise<string[]> => {
+  await page.goto(`${address}/demo/playground/?component=divider${query}`, {
+    waitUntil: "domcontentloaded",
+  });
+  await page.locator("#color cuttle-option").first().waitFor({ state: "attached" });
+  return [await valueOf(page, "#theme"), await valueOf(page, "#color")];
+};
+
 const BROWSERS = [chromium, firefox, webkit].map((type) => [type.name(), type] as const);
 /** Opens the playground, and waits until the first example shows. */
 const openIn = async (
@@ -97,6 +106,35 @@ describe.concurrent.each(BROWSERS)("the playground in %s", (_, type) => {
         result.locator("html").evaluate((element) => getComputedStyle(element).backgroundColor),
       )
       .toBe("rgb(10, 10, 10)");
+    await page.close();
+  });
+
+  it("opens with the themes that the reader chose last, unless the address has others", async ({
+    expect,
+  }) => {
+    const { page } = await open();
+    await choose(page, "Theme", "Fluent");
+    await choose(page, "Color", "dark");
+    expect(await themesAt(page)).toEqual(["fluent", "dark"]);
+    expect(page.url()).toContain("theme=fluent&color=dark");
+
+    // A link shows what it says, and is not a choice of the reader.
+    expect(await themesAt(page, "&theme=bootstrap&color=light")).toEqual(["bootstrap", "light"]);
+    expect(await themesAt(page, "&theme=bootstrap")).toEqual(["bootstrap", "dark"]);
+    expect(await themesAt(page)).toEqual(["fluent", "dark"]);
+    await page.close();
+  });
+
+  it("opens with the first themes when what is saved makes no sense", async ({ expect }) => {
+    const { page } = await open();
+    await choose(page, "Theme", "Fluent");
+    // It can be from an older version, or from another page of the same site.
+    for (const saved of ["{", "null", '{ "theme": "gone", "color": 1 }']) {
+      await page.evaluate((text) => {
+        for (const key of Object.keys(localStorage)) localStorage.setItem(key, text);
+      }, saved);
+      expect(await themesAt(page)).toEqual(["material-2", "light"]);
+    }
     await page.close();
   });
 
@@ -242,7 +280,7 @@ describe.concurrent.each(BROWSERS)("the playground in %s", (_, type) => {
 
   it("has both menus in a small window too", async ({ expect }) => {
     const { page } = await open();
-    await page.setViewportSize({ width: 500, height: 800 });
+    await page.setViewportSize({ width: 700, height: 800 });
     const components = page.locator("#components");
     await components.waitFor({ state: "hidden" });
     await page.getByRole("button", { name: "Components" }).click();
@@ -254,6 +292,63 @@ describe.concurrent.each(BROWSERS)("the playground in %s", (_, type) => {
     const bar = await page.locator("#bar").boundingBox();
     const sections = await page.locator("#sections-bar").boundingBox();
     expect(sections?.y, "below the title bar").toBeCloseTo(bar?.height ?? 0, 0);
+    await page.close();
+  });
+
+  it("gives an example the width of a phone, and most of its height", async ({ expect }) => {
+    const { page } = await open();
+    await page.setViewportSize({ width: 390, height: 844 });
+    const frame = page.locator("#button-sizes iframe:not(.loading)");
+    await choose(page, "Section", "Sizes");
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(300);
+    expect(await frame.boundingBox()).toMatchObject({ x: 0, width: 390 });
+
+    // Only one low bar stays at the top, with both menus.
+    const bar = await page.locator("#sections-bar").boundingBox();
+    expect(bar?.y).toBe(0);
+    expect(bar?.height).toBeLessThanOrEqual(64);
+    await expect.poll(() => valueOf(page, "#section")).toBe("button-sizes");
+    const title = await page.locator("#bar").boundingBox();
+    expect((title?.y ?? 0) + (title?.height ?? 0), "the title bar is gone").toBeLessThanOrEqual(0);
+    await page.getByRole("button", { name: "Components" }).click();
+    await page.locator("#components").getByRole("link", { name: "Button", exact: true }).waitFor();
+    await page.close();
+  });
+
+  it("fills every phone with what is for a phone, and shows it as one on a large screen", async ({
+    expect,
+  }) => {
+    const { page } = await open();
+    await page.goto(`${address}/demo/playground/?component=tab-bar`);
+    const frame = page.locator("#tab-bar-basic iframe:not(.loading)");
+    const width = async (): Promise<number | undefined> => (await frame.boundingBox())?.width;
+    await expect.poll(width).toBe(390);
+    for (const phone of [360, 430, 540]) {
+      await page.setViewportSize({ width: phone, height: 900 });
+      await expect.poll(width).toBe(phone);
+    }
+    await page.close();
+  });
+
+  it("knows how high an example is before the reader gets there", async ({ expect }) => {
+    const { page } = await open();
+    await page.setViewportSize({ width: 390, height: 844 });
+    const heights = (): Promise<readonly number[]> =>
+      page
+        .locator("article:not([hidden]) .result iframe:not(.loading)")
+        .evaluateAll((frames) => frames.map((frame) => frame.getBoundingClientRect().height));
+    // One row of buttons is lower than the 150px that a frame has by itself.
+    await expect.poll(async () => (await heights())[0]).toBeLessThan(130);
+    await page.goto(`${address}/demo/playground/?component=meter`);
+    const boxes = page.locator("article:not([hidden]) .box");
+    await boxes.first().waitFor();
+    const count = await boxes.count();
+    await expect.poll(async () => (await heights()).length).toBe(count);
+    const before = await heights();
+    for (const section of await page.locator("article section:has(.box)").all())
+      await section.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+    expect(await heights()).toEqual(before);
     await page.close();
   });
 
@@ -608,10 +703,12 @@ describe("every example of every component", () => {
         for (let index = 0; index < count; index++) {
           await links.nth(index).click();
           const article = page.locator("article:not([hidden])");
-          await article.locator("iframe:not(.loading)").first().waitFor();
+          // They start a few at a time, so one without a frame has not had its turn yet.
+          await article.locator(".box").first().waitFor();
+          const boxes = await article.locator(".box").count();
           await expect
-            .poll(() => article.locator("iframe.loading").count(), { timeout: 5000 })
-            .toBe(0);
+            .poll(() => article.locator(".result iframe:not(.loading)").count(), { timeout: 8000 })
+            .toBe(boxes);
           expect(await article.locator(".error:not([hidden])").allTextContents()).toEqual([]);
           await expect
             .poll(async () => {

@@ -137,6 +137,27 @@ describe("several beside each other", () => {
     await vi.waitFor(() => expect(dots(host)).toHaveLength(0));
     expect(inside(host, '[part="base"]').hasAttribute("data-still")).toBe(true);
   });
+
+  it("come and go without an error of the browser when a page watches its own size", async () => {
+    const html = `<div>${carousel("several", "100px")}</div>`;
+    const host = await mount<CuttleCarousel>(html, "cuttle-carousel");
+    await vi.waitFor(() => expect(dots(host).length).toBeGreaterThan(1));
+    const heard = vi.fn();
+    const listen = (event: ErrorEvent): void => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      heard(event.message);
+    };
+    window.addEventListener("error", listen, { capture: true });
+    const sizes = new ResizeObserver(() => undefined);
+    sizes.observe(host.parentElement ?? host);
+    host.style.width = "800px";
+    await vi.waitFor(() => expect(dots(host)).toHaveLength(0));
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    sizes.disconnect();
+    window.removeEventListener("error", listen, { capture: true });
+    expect(heard.mock.calls).toEqual([]);
+  });
 });
 
 describe("for a screen reader", () => {
