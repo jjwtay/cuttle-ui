@@ -100,7 +100,10 @@ export class CuttleCarousel extends CuttleElement {
   #timer: ReturnType<typeof setTimeout> | undefined;
   /** Whether the page has sent it where it goes now. */
   #isSent = false;
-  readonly #sizes = new ResizeObserver(() => this.#measure());
+  // Not at once: the dots can change its height, and a page that watches its own size gets an error then.
+  readonly #sizes = new ResizeObserver(() =>
+    requestAnimationFrame(() => this.isConnected && this.#measure()),
+  );
 
   constructor() {
     super();
