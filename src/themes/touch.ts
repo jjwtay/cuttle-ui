@@ -91,6 +91,9 @@ const sheet = ({ corner, fill, edge, pad, title, close }: TouchLook): string => 
   [data-closable] [part="title"] { padding-inline-end: 44px; }
   [part="description"] { color: var(--cuttle-color-on-surface-muted); font-size: var(--cuttle-font-size-sm); }
   [part="content"] { padding-inline: ${space(pad)}; }
+  /* Room for a focus ring, and for a label on the border of a field. It is under what it lies over. */
+  [part="content"] { margin-top: -10px; padding-top: 10px; }
+  [part="handle"] { position: relative; }
   [part="close"] { ${close} position: absolute; top: ${space(-4)}; inset-inline-end: ${space(12)}; width: 40px; height: 40px; }
   @media (hover: hover) {
     [part="close"]:hover { background-color: ${HOVER}; }
