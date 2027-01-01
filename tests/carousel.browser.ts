@@ -81,6 +81,18 @@ describe("going through it", () => {
     await at(host, 0);
   });
 
+  it("still gets there when its height changes on the way", async () => {
+    const host = await mount<CuttleCarousel>(carousel());
+    await vi.waitFor(() => expect(dots(host)).toHaveLength(5));
+    host.next();
+    const picture = host.querySelector("div") as HTMLElement;
+    for (let height = 101; height < 111; height++) {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      picture.style.height = `${height}px`;
+    }
+    await at(host, 1);
+  });
+
   it("works with a mouse that drags it", async () => {
     const host = await mount<CuttleCarousel>(carousel());
     await dragMouse(host.children[0] as Element, { x: -200 });

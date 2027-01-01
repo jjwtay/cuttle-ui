@@ -15,6 +15,10 @@ export const placesOf = (starts: readonly number[], furthest: number): readonly 
   }
   return places;
 };
+/** Whether nothing has moved. While it scrolls, a browser gives the same place with another rounding. */
+export const areSamePlaces = (before: readonly number[], now: readonly number[]): boolean =>
+  before.length === now.length &&
+  before.every((place, index) => Math.abs(place - (now[index] ?? Infinity)) < SAME);
 /** Which of them is the nearest to how far it is scrolled. */
 export const nearestPlace = (places: readonly number[], scrolled: number): number => {
   const far = places.map((place) => Math.abs(place - scrolled));

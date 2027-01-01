@@ -1,7 +1,7 @@
 /** The heights of a sheet, and the places where a carousel stops. */
 import { describe, expect, it } from "vitest";
 
-import { nearestPlace, placesOf } from "../src/internal/carousel/places.js";
+import { areSamePlaces, nearestPlace, placesOf } from "../src/internal/carousel/places.js";
 import { cssOf, nearestTo, pixelsOf, stopsFrom } from "../src/internal/sheet/stops.js";
 
 describe("the heights of a sheet", () => {
@@ -42,5 +42,12 @@ describe("the places of a carousel", () => {
       0, 1, 1, 2,
     ]);
     expect(nearestPlace([], 10)).toBe(0);
+  });
+
+  it("are the same when only the rounding of the browser differs", () => {
+    expect(areSamePlaces([0, 320, 640], [0, 320.00001525878906, 639.9999847412109])).toBe(true);
+    expect(areSamePlaces([0, 320, 640], [0, 322, 644])).toBe(false);
+    expect(areSamePlaces([0, 320], [0, 320, 640])).toBe(false);
+    expect(areSamePlaces([], [])).toBe(true);
   });
 });
