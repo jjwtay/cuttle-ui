@@ -6,7 +6,7 @@ import type { PropertyOptions } from "../lit.js";
 import { isCalm } from "../media.js";
 import { followDrag } from "../touch/drag.js";
 import { CuttleCarouselItem } from "./carousel-item.js";
-import { nearestPlace, placesOf } from "./places.js";
+import { areSamePlaces, nearestPlace, placesOf } from "./places.js";
 
 const base = `
   :host { display: block; }
@@ -204,7 +204,7 @@ export class CuttleCarousel extends CuttleElement {
     const start = (box: DOMRect): number => (this.#toward > 0 ? box.left : -box.right);
     const starts = [0, ...others.map((box) => start(box) - start(first))];
     const places = placesOf(starts, track.scrollWidth - track.clientWidth);
-    if (String(places) === String(this.places)) return;
+    if (areSamePlaces(this.places, places)) return;
     this.places = places;
     // It stays at the same one.
     this.#send(places[Math.min(this.index, places.length - 1)] ?? 0, "instant");
