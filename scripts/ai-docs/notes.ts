@@ -9,6 +9,8 @@ export const HINTS: Readonly<Record<string, string>> = {
   "toggle-group": "joined buttons, one or several on",
   "date-range-picker": "a first and a last day",
   "data-grid": "many rows: sort, filter, choose, pages",
+  "data-tree": "rows in rows from your data, drawn by you",
+  tree: "a short one, written in HTML",
   table: "the look for a `<table>` of yours",
   player: "a clock that goes through a period, not video",
   sparkline: "tiny, without axes",
@@ -79,6 +81,13 @@ export const NOTES: Readonly<Record<string, readonly string[]>> = {
     "To delete: set `rows` to a new list, and `values` to `[]`, because chosen rows stay chosen. The page stays the same, or becomes the last one.",
     'A press on a row that opens it, while only the checkbox chooses: in `cuttle-click`, `if (detail.key && detail.area === "cell") { event.preventDefault(); open(detail.row); }`. Enter sends the event too. A press on a checkbox has no `key`.',
     "Without a height it is 400px high. It scrolls sideways by itself on a phone.",
+  ],
+  "data-tree": [
+    "It never changes `data`. For a change, hand in another list with other objects for what is new in it: it does not see a change in the same object.",
+    "The `id` of a row has to be another one in the entire tree, and a `name` has to be there, because a screen reader hears it.",
+    "Keep `renderRow` the same function. With another one, every row is drawn again.",
+    "`input` and `change` of a field in a row or a form do not leave the row. Listen in your component, and send an event with a name of your own that bubbles, such as `my-edit`.",
+    "A form stays the same element while its row is open, and goes away when it closes. So save what the reader does at once.",
   ],
   meter: [
     '`limits` is such as `[{ from: 375, intent: "warning", label: "Almost full" }]`. `from` is a value and not a percentage, and counts itself.',

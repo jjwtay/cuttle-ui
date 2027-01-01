@@ -12,6 +12,18 @@ export const GAPS = {
       instead: "The arrow keys reach all rows, and the filters look in all of them",
     },
   ],
+  "data-tree": [
+    {
+      who: "Screen readers",
+      what: "A form under a row is not a part of what a tree can have. The focus gets to it, but nobody has heard yet what is said there",
+      instead: "Offer the same form beside the tree too, or in a dialog",
+    },
+    {
+      who: "Screen readers",
+      what: "A button or a link in a row cannot be found",
+      instead: "Put it in a menu or a toolbar beside the tree, for the row that is chosen",
+    },
+  ],
   sparkline: [
     {
       who: "Screen readers",

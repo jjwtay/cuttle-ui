@@ -2,9 +2,10 @@
 import { CuttleElement } from "../element.js";
 import { html, nothing } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
-import { Typeahead } from "../popup/list-keys.js";
 import { checkedRows, toggled, valuesOf } from "./checked.js";
 import type { CheckRules } from "./checked.js";
+import { TreeKeys } from "./keys.js";
+import { treeBase } from "./styles.js";
 import { CuttleTreeItem, ROW_CHANGED } from "./tree-item.js";
 import type { TreeSize } from "./tree-item.js";
 
@@ -70,7 +71,7 @@ export class CuttleTree extends CuttleElement {
 
   protected override readonly component = "tree";
   protected override readonly componentStyles = {
-    base: `:host { position: relative; display: block; } [part="base"] { --_level: 0; box-sizing: border-box; }
+    base: `${treeBase}
   .status {
     position: absolute;
     width: 1px;
@@ -95,7 +96,14 @@ export class CuttleTree extends CuttleElement {
   readonly #loading = new Set<CuttleTreeItem>();
   /** What a screen reader hears. */
   #status = "";
-  readonly #typeahead = new Typeahead();
+  readonly #keys = new TreeKeys<CuttleTreeItem>({
+    shown: () => shownIn(this),
+    toggle: (row, open) => this.#toggle(row, open),
+    openAround: (row) => this.#openAround(row),
+    goInto: (row) => row.items.find((item) => !item.hidden)?.focus(),
+    around: ({ parentElement }) => (isRow(parentElement) ? parentElement : undefined),
+    press: (row, event) => this.#press(row, event),
+  });
   readonly #changes = new MutationObserver((records) => this.#rowsChanged(records));
 
   constructor() {
@@ -354,45 +362,15 @@ export class CuttleTree extends CuttleElement {
   };
 
   readonly #keyPressed = (event: KeyboardEvent): void => {
-    const { key, target: row } = event;
-    if (!isRow(row) || event.ctrlKey || event.metaKey || event.altKey) return;
-    if (this.#moved(row, key) || this.#acted(row, key)) event.preventDefault();
+    if (isRow(event.target)) this.#keys.pressed(event.target, event);
   };
-  /** Goes to another row, or in and out of this one. Whether the key does that. */
-  #moved(row: CuttleTreeItem, key: string): boolean {
-    const shown = shownIn(this);
-    const index = shown.indexOf(row);
-    const isRtl = getComputedStyle(this).direction === "rtl";
-    const [into, out] = isRtl ? ["ArrowLeft", "ArrowRight"] : ["ArrowRight", "ArrowLeft"];
-    const isOpen = row.open && row.isParent;
-    if (key === "ArrowDown") shown[index + 1]?.focus();
-    else if (key === "ArrowUp") shown[index - 1]?.focus();
-    else if (key === "Home") shown[0]?.focus();
-    else if (key === "End") shown.at(-1)?.focus();
-    else if (key === into && isOpen) row.items.find((item) => !item.hidden)?.focus();
-    else if (key === into) this.#toggle(row, true);
-    else if (key === out && isOpen) this.#toggle(row, false);
-    else if (key === out && isRow(row.parentElement)) row.parentElement.focus();
-    else return key === out;
-    return true;
+  /** Enter also tries again what has failed. */
+  #press(row: CuttleTreeItem, { key }: KeyboardEvent): void {
+    if (key === "Enter" && row.open && row.hasFailed) this.#retry(row);
+    else this.#choose(row);
   }
-  /** Chooses, opens the rows beside it, or goes to what is typed. Whether the key does that. */
-  #acted(row: CuttleTreeItem, key: string): boolean {
-    if (key === "*") {
-      for (const one of row.parentElement?.children ?? [])
-        if (isRow(one) && !one.lazy) this.#toggle(one, true);
-      return true;
-    }
-    if (key === "Enter") {
-      if (row.open && row.hasFailed) this.#retry(row);
-      else this.#choose(row);
-      return true;
-    }
-    const shown = shownIn(this);
-    const texts = shown.map(({ label }) => label);
-    const found = this.#typeahead.find(key, { texts, current: shown.indexOf(row) });
-    if (found !== undefined) shown[found]?.focus();
-    else if (key === " ") this.#choose(row);
-    return found !== undefined || key === " ";
+  #openAround(row: CuttleTreeItem): void {
+    for (const one of row.parentElement?.children ?? [])
+      if (isRow(one) && !one.lazy) this.#toggle(one, true);
   }
 }

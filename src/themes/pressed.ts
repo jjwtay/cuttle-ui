@@ -62,6 +62,8 @@ const PRESSED: Readonly<Partial<Record<ComponentName, string>>> = {
   "tab-bar-item": '[part="base"]:has([part="action"]:active) [part="effects"]',
   "tree-item":
     '[part="base"]:not([data-disabled]) > [part="row"]:active, [part="arrow"]:active, [part="retry"]:active',
+  "data-tree-item":
+    '[part="base"]:not([data-disabled]) > [part="row"]:active, [part="arrow"]:active',
   "grid-header": '[part="filter"]:active',
   "data-grid":
     '[data-sortable]:not([data-on-filter], [part~="header-moving"]):active, [part="retry"]:active, [data-choosable]:active::after, [data-choose]:active .choice',

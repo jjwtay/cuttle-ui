@@ -1150,6 +1150,59 @@ export const REFERENCE = {
       guide: "The line that shows which rows are in it",
     },
   },
+  "cuttle-data-tree": {
+    attributes: {
+      label: ["text", "Its name for a screen reader"],
+      value: ["text", "The id of the chosen row"],
+      size: ["small or medium", "The height of the rows. Default: medium"],
+      guides: [YES, "Lines show the levels"],
+    },
+    properties: {
+      data: [
+        "list of objects",
+        "The rows: id, name, and maybe kind and children. What else is in them is for you. Set another list to change them",
+      ],
+      openRows: ["list of texts", "The ids of the open rows. The reader changes it too"],
+      rowWidgets: [
+        "object",
+        'The tag of your web component for each kind, such as { pin: "my-pin-row" }. It gets the data in its property row, and again when that changes',
+      ],
+      editWidgets: [
+        "object",
+        "The tag of your form for each kind, which opens under the row. It gets row too",
+      ],
+      renderRow: [
+        "function",
+        "Gets the data of a row, and gives an element or a text. Without an answer, rowWidgets or the name is used",
+      ],
+    },
+    events: {
+      "cuttle-click":
+        "When the reader presses a row, also with Enter. detail has the row and the event. preventDefault() keeps it from being chosen",
+      "cuttle-open": "When the reader opens a row. detail.row is its data",
+      "cuttle-close": "When the reader closes a row. detail.row is its data",
+      input: "As change",
+      change: "When another row is chosen. value is its id. Those of your fields stay in the row",
+    },
+    slots: { default: "The rows. The tree puts them there" },
+    parts: parts("base"),
+  },
+  "cuttle-data-tree-item": {
+    slots: {
+      default: "What draws the row. The tree puts it there",
+      form: "The form under it. The tree puts it there",
+      items: "Where the rows in it go, by themselves",
+      ...icons("arrow"),
+    },
+    states: states("open, selected"),
+    parts: {
+      ...parts("base, arrow, text, effects"),
+      row: "The row itself, without what is in it",
+      items: "Around the form and the rows in it",
+      form: "Around the form",
+      guide: "The line that shows which rows are in it",
+    },
+  },
   "cuttle-breadcrumb": {
     attributes: { label: ["text", "Its name for a screen reader. Default: Breadcrumb"] },
     slots: { default: "The <cuttle-breadcrumb-item> elements. The last one is this page" },

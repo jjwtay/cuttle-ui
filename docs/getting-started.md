@@ -34,7 +34,7 @@ This is how a page uses Cuttle, without a build step. In a bundler, the import m
 - **Touch:** swipe actions, pull to refresh, bottom sheet, carousel
 - **Feedback:** alert, toast, progress, skeleton
 - **Content:** accordion, avatar, badge, card, chip, divider, list, table
-- **Data:** data grid, player
+- **Data:** data grid, data tree, player
 - **Charts:** sparkline, meter, chart, donut
 
 The chart and the donut [need another package](./charts.md#what-the-chart-and-the-donut-need), and nothing else does.

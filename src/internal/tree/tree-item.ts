@@ -3,6 +3,7 @@ import { CuttleElement } from "../element.js";
 import { icon, iconSlot } from "../icon.js";
 import { html, nothing } from "../lit.js";
 import type { PropertyOptions } from "../lit.js";
+import type { ComponentName } from "../theme-registry.js";
 import { treeItemBase, treeItemForcedColors } from "./styles.js";
 
 /** The height of the rows. */
@@ -68,7 +69,7 @@ export class CuttleTreeItem extends CuttleElement {
   /** Set by the tree: whether a line shows which rows are in it. */
   declare guides: boolean;
 
-  protected override readonly component = "tree-item";
+  protected override readonly component: ComponentName = "tree-item";
   protected override readonly componentStyles = {
     base: treeItemBase,
     forcedColors: treeItemForcedColors,
@@ -111,6 +112,24 @@ export class CuttleTreeItem extends CuttleElement {
   get label(): string {
     return this.#textOf((node) => !(node instanceof Element && node.slot));
   }
+  /** What a screen reader hears: its text, with what is at its end. */
+  protected get spoken(): string {
+    return this.#textOf((node) => !(node instanceof Element && SILENT.includes(node.slot)));
+  }
+  /** Whether nothing is in it, apart from its text. */
+  protected get isEmpty(): boolean {
+    return this.items.length === 0;
+  }
+  /** What shows in the row itself, after the arrow and the checkbox. */
+  protected texts(): unknown {
+    return html`<slot name="start"></slot>
+      <span part="text"><slot></slot></span>
+      <slot name="end"></slot>`;
+  }
+  /** What is in it before the rows. */
+  protected beforeItems(): unknown {
+    return nothing;
+  }
   /** The text that the page puts in a slot, or what is there without it. */
   #slotted(name: string, otherwise: string): string {
     return this.#textOf((node) => node instanceof Element && node.slot === name) || otherwise;
@@ -142,7 +161,7 @@ export class CuttleTreeItem extends CuttleElement {
     const { internals, choice, disabled, indeterminate, isParent, open, selected } = this;
     const several = choice === "several";
     const showsError = this.hasFailed && open;
-    const name = this.#textOf((node) => !(node instanceof Element && SILENT.includes(node.slot)));
+    const name = this.spoken;
     // A screen reader cannot find the button, so the row says it.
     internals.ariaLabel = showsError
       ? [name, this.#slotted("error", this.error), this.#slotted("retry", this.retryLabel)].join(
@@ -190,9 +209,7 @@ export class CuttleTreeItem extends CuttleElement {
               </span>`
             : nothing
         }
-        <slot name="start"></slot>
-        <span part="text"><slot></slot></span>
-        <slot name="end"></slot>
+        ${this.texts()}
       </div>
       ${
         showsError
@@ -204,8 +221,9 @@ export class CuttleTreeItem extends CuttleElement {
             </div>`
           : nothing
       }
-      <div part="items" role="group" ?hidden=${!open || this.items.length === 0}>
+      <div part="items" role="group" ?hidden=${!open || this.isEmpty}>
         <span part="guide"></span>
+        ${this.beforeItems()}
         <slot name="items" @slotchange=${this.#itemsChanged}></slot>
       </div>
     </div>`;

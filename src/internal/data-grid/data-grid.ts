@@ -20,7 +20,7 @@ import type { FilterTypes } from "./filter-types.js";
 import { filteredRows, withFilters } from "./filtering.js";
 import type { CreateFilter, FilterChanges, Filters } from "./filtering.js";
 import { gridHeaderIn, isForFilter } from "./grid-header.js";
-import { focusableIn, focused, isFocusable } from "./focus.js";
+import { focusableIn, focused, isFocusable } from "../focus.js";
 import { formatOf, textOf } from "./formatters.js";
 import type { Formatters } from "./formatters.js";
 import { placeAfter } from "./keys.js";

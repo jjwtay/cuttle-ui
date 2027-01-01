@@ -7,6 +7,7 @@ import { useBrowser } from "./browser.ts";
 import { EVERYTHING } from "./examples/components.ts";
 import { GRID } from "./examples/grids.ts";
 import { COMBOBOX, MENU } from "./examples/popups.ts";
+import { DATA_TREE } from "./examples/trees.ts";
 
 const show = useBrowser();
 
@@ -62,6 +63,7 @@ describe("what a screen reader gets", () => {
       `<cuttle-tree label="A"><cuttle-tree-item open>B<cuttle-tree-item>C</cuttle-tree-item></cuttle-tree-item></cuttle-tree>`,
       ["treeitem C"],
     ],
+    ["tree", DATA_TREE, ["treeitem Places", "treeitem Zone", "treeitem Closed"]],
     [
       "row",
       GRID,
@@ -83,6 +85,19 @@ describe("what a screen reader gets", () => {
     expect(await itemsOf(page, list)).toEqual(items);
     await page.close();
   });
+});
+
+it("gives a screen reader the rows in a data tree, and the fields of a form there", async () => {
+  const page = await show(DATA_TREE, { theme: "material-2" });
+  const items = await itemsOf(page, "group");
+  // What is around the fields has no name.
+  expect(items.filter((item) => !/^(?:generic|LabelText) $/.test(item)).toSorted()).toEqual([
+    "slider Width",
+    "textbox Title",
+    "treeitem Harbor",
+    "treeitem Pier",
+  ]);
+  await page.close();
 });
 
 it("tells a screen reader which choice of a combobox is current", async () => {

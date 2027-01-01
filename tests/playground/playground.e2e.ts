@@ -240,6 +240,8 @@ describe.concurrent.each(BROWSERS)("the playground in %s", (_, type) => {
     await find.fill("");
     await expect.poll(names).toEqual(before);
     await find.fill("tree");
+    await expect.poll(names).toEqual(["Data tree", "Tree view"]);
+    await find.fill("tree v");
     await find.press("Enter");
     await page.locator("h2:visible", { hasText: "Tree view" }).waitFor();
     expect(await valueOf(page, "#find")).toBe("");
@@ -712,7 +714,7 @@ describe("every example of every component", () => {
         while ((await closed.count()) > 0) await closed.first().click();
         const links = page.locator("#components").getByRole("link");
         const count = await links.count();
-        expect(count).toBe(55);
+        expect(count).toBe(56);
         for (let index = 0; index < count; index++) {
           await links.nth(index).click();
           const article = page.locator("article:not([hidden])");

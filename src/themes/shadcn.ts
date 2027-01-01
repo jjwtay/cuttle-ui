@@ -149,6 +149,8 @@ export const shadcn: StyleTheme = {
     table,
     tree,
     "tree-item": treeItem,
+    "data-tree": tree,
+    "data-tree-item": treeItem,
     slider,
     "file-field": fileField,
     calendar,

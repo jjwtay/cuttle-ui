@@ -33,7 +33,7 @@ export const problems = async (page: Page): Promise<readonly string[]> => {
         .filter(
           ({ target }) =>
             id !== "label-content-name-mismatch" ||
-            !/(?:^|[ >])cuttle-tree-item[^ >]*$/.test(String(target.at(-1))),
+            !/(?:^|[ >])cuttle-(?:data-)?tree-item[^ >]*$/.test(String(target.at(-1))),
         )
         .map(({ target, failureSummary }) => `${id}: ${target.join(" ")} ${failureSummary}`),
     );

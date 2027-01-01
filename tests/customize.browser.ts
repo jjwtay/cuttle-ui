@@ -261,6 +261,21 @@ const collect = async (name: string): Promise<Record<"parts" | "slots" | "states
       await vi.waitFor(() => inside(element, "cuttle-grid-filter"));
       look(element);
     }
+    if (name === "data-tree-item") {
+      // The data tree makes it.
+      const tree = await mount("<cuttle-data-tree></cuttle-data-tree>");
+      Object.assign(tree, {
+        data: [{ id: "a", name: "A", kind: "a", children: [{ id: "b", name: "B" }] }],
+        openRows: ["a"],
+        editWidgets: { a: "cuttle-divider" },
+        value: "a",
+      });
+      await rendered(tree);
+      const item = tree.querySelector<HTMLElement>("cuttle-data-tree-item");
+      if (!item) throw new Error("There is no row");
+      await rendered(item);
+      look(item);
+    }
     element.focus();
     await rendered(element);
     look(element);

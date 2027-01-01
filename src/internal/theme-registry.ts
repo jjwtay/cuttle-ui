@@ -59,6 +59,8 @@ export const COMPONENT_NAMES = [
   "grid-header",
   "tree",
   "tree-item",
+  "data-tree",
+  "data-tree-item",
   "slider",
   "file-field",
   "calendar",

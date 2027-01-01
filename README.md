@@ -20,7 +20,7 @@ The [documentation](https://jjwtay.github.io/cuttle-ui/) has the guides, and the
 - **Touch:** swipe actions, pull to refresh, bottom sheet, carousel
 - **Feedback:** alert, toast, progress, skeleton
 - **Content:** accordion, avatar, badge, card, chip, divider, list, table
-- **Data:** data grid, player
+- **Data:** data grid, data tree, player
 - **Charts:** sparkline, meter, chart, donut
 
 ## Try it
@@ -101,12 +101,14 @@ In a page without a build step, also add it to the import map. `d3-path` comes w
 - **`cuttle-open`**
   - `<cuttle-dialog>`, `<cuttle-drawer>`, `<cuttle-sheet>`, `<cuttle-popover>`, `<cuttle-ribbon-group>`, `<cuttle-menu>`, `<cuttle-select>`, `<cuttle-combobox>`, `<cuttle-date-picker>`, `<cuttle-date-range-picker>`, `<cuttle-time-picker>`, `<cuttle-date-time-picker>`, `<cuttle-color-picker>`, `<cuttle-accordion-item>`, `<cuttle-nav-group>`, `<cuttle-player>`: It opens.
   - `<cuttle-tree>`: The reader opens a row. `detail.item` is the row.
+  - `<cuttle-data-tree>`: The reader opens a row. `detail.row` is its data.
 - **`cuttle-close`**
   - `<cuttle-popover>`, `<cuttle-ribbon-group>`, `<cuttle-menu>`, `<cuttle-select>`, `<cuttle-combobox>`, `<cuttle-date-picker>`, `<cuttle-date-range-picker>`, `<cuttle-time-picker>`, `<cuttle-date-time-picker>`, `<cuttle-color-picker>`, `<cuttle-accordion-item>`, `<cuttle-nav-group>`, `<cuttle-player>`, `<cuttle-toast>`: It closes.
   - `<cuttle-dialog>`, `<cuttle-drawer>`: The reader wants to close it. `detail.reason` is `escape`, `button` or `backdrop`. Can be stopped.
   - `<cuttle-sheet>`: The reader wants to close it. `detail.reason` is `drag`, `escape` or `button`. Can be stopped.
   - `<cuttle-alert>`: The reader wants to close it. Can be stopped.
   - `<cuttle-tree>`: The reader closes a row. `detail.item` is the row.
+  - `<cuttle-data-tree>`: The reader closes a row. `detail.row` is its data.
 - **`cuttle-closed`**
   - `<cuttle-dialog>`, `<cuttle-drawer>`, `<cuttle-sheet>`: It is gone, after its animation.
   - `<cuttle-swipe>`: A button with `removes` has taken the row away. `detail.value` says which. Set `hidden` to false to put it back.
@@ -126,6 +128,7 @@ In a page without a build step, also add it to the import map. `d3-path` comes w
   - `<cuttle-combobox>`: The reader has typed another text to search for, and has paused. `detail.text` has it. Empty when the reader stops searching.
 - **`cuttle-click`**
   - `<cuttle-data-grid>`: The reader presses a cell or a header, also with Enter. `detail` has the `area`, the `row`, the `key`, the `value`, the `text` and the `event` of the browser. Can be stopped, and nothing is sorted or chosen.
+  - `<cuttle-data-tree>`: The reader presses a row, also with Enter. `detail` has the `row`, which is its data, and the `event` of the browser. Can be stopped, and the row is not chosen.
   - `<cuttle-chart>`: The reader presses a row, also with Enter. `detail` has the `row`, and the `key` and the `value` when a series is there.
   - `<cuttle-donut>`: The reader presses a part, also with Enter. `detail.segments` has it, or several when small ones are together.
 - **`cuttle-dblclick`**

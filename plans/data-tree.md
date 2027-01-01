@@ -1,6 +1,6 @@
 # Plan: data tree
 
-Status: **decided**, and step 1 is being built. The maintainer has approved the draft. It is in `demo/drafts/` until the component can do the same: run `npm run playground`, and open `/demo/drafts/`.
+Status: **decided**, and step 1 is built. The maintainer has approved the draft. It is in `demo/drafts/` until the component can do the same: run `npm run playground`, and open `/demo/drafts/`.
 
 A tree for a lot of data, such as the layers of a map with thousands of places in a folder. The app hands in the data, and says how a row looks. The reader goes through it in pages, and changes the order by dragging or with a menu. It is `<cuttle-data-tree>`, a component of its own. A short tree that is written in HTML still goes in `<cuttle-tree>`, which stays as it is. See [its plan](tree-view.md).
 
@@ -60,8 +60,8 @@ Status: a trial in the draft. The areas open a form with a color and a radius. T
 - **The app gives the form,** as it gives the rows: `editWidgets = { area: "my-area-editor" }`, with the name that the plan of the data grid has for editing cells. A row with a form can be opened, also without rows in it.
 - **The tree only opens it.** The form tells the app what changes, and the app hands in other data. The form stays the same element, so a reader can go on with a slider while the data changes.
 - **The form has the mouse and the keys for itself.** Dragging a slider does not drag the row, and letters do not go to another row. Arrow right on an open row goes into the form, and Escape goes back to the row.
-- **A `change` of a field would look like that of the tree,** which is about the checkboxes. In the draft the form stops it. The tree has to do that by itself, because an app will forget it.
-- **Still open: a screen reader.** Only rows belong in a tree, and a form is not one. The focus does get there, but what a screen reader says has to be tried before this is decided. Otherwise the form goes beside the tree, or the tree becomes a tree grid.
+- **A `change` of a field would look like that of the tree,** which is about the chosen rows. So no `input` or `change` leaves a row. A component of the app listens in itself, and sends an event with a name of its own.
+- **Still open: a screen reader.** Only rows belong in a tree, and a form is not one. The focus does get there, but what a screen reader says has to be tried before this is decided. Otherwise the form goes beside the tree, or the tree becomes a tree grid. Until then it is in the [known gaps](../docs/accessibility.md#known-gaps).
 
 ## What is checked
 
@@ -114,11 +114,20 @@ The pager is a row itself, because a screen reader cannot find a button in a tre
 - Changing the name of a row in its place
 - Columns. That is a tree grid, and closer to the data grid
 
+## What is built
+
+- `<cuttle-data-tree>` has `data`, `openRows`, `rowWidgets`, `editWidgets`, `renderRow`, `value`, `label`, `size` and `guides`. It sends `cuttle-click`, `cuttle-open`, `cuttle-close`, `input` and `change`.
+- **Pressing a row chooses it,** as in the regular tree without `multiple`, unless the app stops `cuttle-click`. `value` is its id.
+- Each row is a `<cuttle-data-tree-item>`, which the tree makes. It is the row of the regular tree, so a theme has the same CSS for both, and both trees have the same code for the keys.
+- A row is the same element for as long as its id shows, also in another parent. So the focus and what is typed in a form stay when the data changes.
+- When a row with the focus goes away, the focus goes to the next one beside it, or to its parent.
+- Every open row is in the page until there are pages. So a parent with thousands of rows has to wait for step 2.
+
 ## Steps
 
 Each step ends with something that works, with tests.
 
-1. Rows from data: components, a function, a form under a row, opening and closing, the keyboard and the screen reader, in all themes. The form is here so that somebody can try it with a screen reader before the rest depends on it
+1. Rows from data: components, a function, a form under a row, opening and closing, the keyboard and the screen reader, in all themes. The form is here so that somebody can try it with a screen reader before the rest depends on it. **Built**
 2. Pages: the pager, rows that are still to come, and going to a row
 3. Checkboxes, also for rows that are not there
 4. Moving: the events, the menu and the keyboard

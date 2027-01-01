@@ -2,10 +2,12 @@
 
 import { testWithAxe } from "./axe.ts";
 import { CONTENT, CONTROLS, EVERYTHING, TOUCH } from "./examples/components.ts";
+import { DATA_TREE } from "./examples/trees.ts";
 
 testWithAxe({
   everything: { html: EVERYTHING },
   "the content": { html: CONTENT },
   "the controls": { html: CONTROLS },
   "what a finger moves": { html: TOUCH },
+  "a data tree with a form": { html: DATA_TREE },
 });

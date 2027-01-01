@@ -23,6 +23,7 @@ const MODULES = {
   "cuttle-nav-group": "nav",
   "cuttle-tab-bar-item": "tab-bar",
   "cuttle-tree-item": "tree",
+  "cuttle-data-tree-item": "data-tree",
   "cuttle-grid-header": "data-grid",
   "cuttle-ribbon-tab": "ribbon",
   "cuttle-ribbon-group": "ribbon",

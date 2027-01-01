@@ -1,5 +1,8 @@
-/** The styles of a row in a tree that are the same in every theme. */
+/** The styles of a tree and of a row in it that are the same in every theme. */
 import { space } from "../css.js";
+
+/** The tree around the rows. They count their levels from it. */
+export const treeBase = `:host { position: relative; display: block; } [part="base"] { --_level: 0; box-sizing: border-box; }`;
 
 /**
  * Each level lies `--_indent` further from the edge. A theme sets that, and `--_start`, the room

@@ -1,0 +1,85 @@
+/** One row of a data tree. The tree makes it, and sets everything. */
+import { html, nothing } from "../lit.js";
+import type { PropertyOptions } from "../lit.js";
+import { treeItemBase, treeItemForcedColors } from "../tree/styles.js";
+import { CuttleTreeItem } from "../tree/tree-item.js";
+import { dataTreeItemBase } from "./styles.js";
+
+/**
+ * One row of a `<cuttle-data-tree>`. The tree makes it, and a page only styles it.
+ *
+ * Slots, which the tree fills: what draws the row, `form` for what opens under it, and `items` for
+ * the rows in it.
+ * Parts: `base`, `row`, `arrow`, `text`, `items`, `form`, `guide` and `effects`.
+ */
+export class CuttleDataTreeItem extends CuttleTreeItem {
+  static override properties: Readonly<Record<string, PropertyOptions>> = {
+    name: { state: true },
+    canOpen: { state: true },
+    hasForm: { state: true },
+    place: { state: true },
+    beside: { state: true },
+  };
+
+  /** Set by the tree: what a screen reader hears. */
+  declare name: string;
+  /** Set by the tree: whether there is something in it. */
+  declare canOpen: boolean;
+  /** Set by the tree: whether a form is under it now. */
+  declare hasForm: boolean;
+  /** Set by the tree: its place among the rows beside it, from 1. */
+  declare place: number;
+  /** Set by the tree: how many those are, with itself. */
+  declare beside: number;
+
+  protected override readonly component = "data-tree-item";
+  protected override readonly componentStyles = {
+    base: treeItemBase + dataTreeItemBase,
+    forcedColors: treeItemForcedColors,
+  };
+
+  constructor() {
+    super();
+    this.name = "";
+    this.canOpen = false;
+    this.hasForm = false;
+    this.place = 1;
+    this.beside = 1;
+    // Those of a field would look like those of the tree, which are about the chosen row.
+    for (const type of ["input", "change"])
+      this.addEventListener(type, (event) => event.stopPropagation());
+  }
+
+  /** Everything comes from the data, so a page has nothing to write here. */
+  static override get observedAttributes(): string[] {
+    // Lit prepares the properties when it is asked for them.
+    return super.observedAttributes.slice(0, 0);
+  }
+
+  override get isParent(): boolean {
+    return this.canOpen;
+  }
+  override get label(): string {
+    return this.name;
+  }
+  protected override get spoken(): string {
+    return this.name;
+  }
+  protected override get isEmpty(): boolean {
+    return super.isEmpty && !this.hasForm;
+  }
+  /** What draws it has all of the room. */
+  protected override texts(): unknown {
+    return html`<span part="text"><slot></slot></span>`;
+  }
+  protected override beforeItems(): unknown {
+    return this.hasForm ? html`<div part="form"><slot name="form"></slot></div>` : nothing;
+  }
+  protected override render(): unknown {
+    const { internals } = this;
+    // The rows of the browser are only those that show now.
+    internals.ariaPosInSet = String(this.place);
+    internals.ariaSetSize = String(this.beside);
+    return super.render();
+  }
+}

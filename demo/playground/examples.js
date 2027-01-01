@@ -6,6 +6,7 @@ import { meter, sparkline } from "./examples/charts.js";
 import { accordion, avatar, card, chip, divider, list, table } from "./examples/content.js";
 import { colorPanel, colorPicker } from "./examples/colors.js";
 import { dataGrid } from "./examples/data-grid.js";
+import { dataTree } from "./examples/data-tree.js";
 import { alert, badge, progress, skeleton, toast } from "./examples/feedback.js";
 import { player } from "./examples/player.js";
 import { ribbon } from "./examples/ribbon.js";
@@ -67,6 +68,7 @@ export const COMPONENTS = [
   colorPicker,
   colorPanel,
   dataGrid,
+  dataTree,
   table,
   list,
   tree,
